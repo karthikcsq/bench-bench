@@ -1,0 +1,366 @@
+{
+  "slug": "mle-bench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:environment/Dockerfile:1-36",
+        "paper:Section A.6"
+      ],
+      "note": "The agent uses a real shell and Python environment with unpinned system packages. The scaffold prompts state resource limits and hardware but omit exact software versions."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.3.1",
+        "paper:Section A.5"
+      ],
+      "note": "The evaluation blocks internet access and prohibits calls to external services for the task. Kaggle downloads occur during dataset preparation."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:agents/run.py:46-63",
+        "repo:agents/run.py:137-156",
+        "paper:Section A.6"
+      ],
+      "note": "The benchmark runner streams the scaffold's output and saves its artifacts. It does not classify model API interruptions for task retry or exclusion."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:agents/run.py:66-84",
+        "repo:agents/run.py:113-156"
+      ],
+      "note": "The runner creates a new competition container with read-only dataset mounts and stops and removes it in cleanup."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:273-282",
+        "repo:environment/Dockerfile:72-80"
+      ],
+      "note": "The grader's answer files are permission-restricted. The project nevertheless documents test features that directly leak labels or make near-perfect predictions trivial.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 6"
+      ],
+      "note": "The authors compare example and gold submission scores to check distribution and grading parity. They report no expert re-annotation or audit of all labels or a stated random sample."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6",
+        "paper:Section A.1"
+      ],
+      "note": "The authors screen competition descriptions for solvability and check sample and gold submissions against the competition scoring and human leaderboards."
+    },
+    {
+      "id": "T.9",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Medals are assigned relative to human leaderboard thresholds, and the underlying task metrics are continuous."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section A.3"
+      ],
+      "note": "The authors analyze performance and review medal-winning runs for rule violations. They do not report a post-pilot error review of competitions at both unanimous extremes."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "Tasks require prediction files over many held-out examples and grade them against human competition performance. There is no designated empty or trivial correct answer."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section A.1",
+        "paper:Section A.2"
+      ],
+      "note": "The authors screen a defined Kaggle candidate pool for relevant ML engineering skills and include competitions spanning 15 categories and varied complexity."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section A.6"
+      ],
+      "note": "The authors inspect agent transcripts and identify missing validation, premature stopping, context exhaustion, and resource overruns as distinct causes of failure."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4",
+        "paper:Section 6"
+      ],
+      "note": "The authors test scaffold choice and contamination and discuss dataset reconstruction, hardware and time limits, and comparability with human Kaggle scores."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:174-206",
+        "repo:agents/README.md:1-10",
+        "repo:agents/README.md:31-49"
+      ],
+      "note": "Competition graders and the local container runner are public. The documentation links the open-source scaffolds used for the paper."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 3.1"
+      ],
+      "note": "The paper reports means and standard errors across repeated seeded benchmark runs."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:agents/README.md:31-49",
+        "repo:README.md:219-226"
+      ],
+      "note": "The docs show separate commands for running agents, turning outputs into a submission manifest, and grading. They do not provide a single script that reproduces the reported pipeline and results."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 6",
+        "repo:README.md:139-151"
+      ],
+      "note": "The inputs and labels derive from public Kaggle data. Runtime restrictions and contamination probes do not prevent the original public material from reaching training."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md:137-154"
+      ],
+      "note": "Labels are withheld from the running agent, but the original data and the scripts to reconstruct the evaluation splits are publicly obtainable."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section A.7",
+        "paper:Section A.9"
+      ],
+      "note": "Competitions carry public release dates, and the paper reports results by competition date."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2"
+      ],
+      "note": "The authors test model familiarity with historical Kaggle solutions and measure the effect of obfuscating competition descriptions."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 6",
+        "https://openai.com/index/mle-bench/"
+      ],
+      "note": "The paper compares scores with Kaggle participants on the source competitions. I found no validation on external ML work in the repo, OpenAI's release, or web search."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:234-253",
+        "paper:Section 2.1"
+      ],
+      "note": "The benchmark uses fixed test labels to score predictions. The authors report individual label and preparation defects but no rate from a re-annotated sample, and they defer fixes."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 4.2",
+        "repo:README.md:273-282"
+      ],
+      "note": "The authors describe screening descriptions for solvability and obfuscating them in a contamination experiment. They do not document checking all task statements and links for answers or reference solutions."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "The headline metric pools medal outcomes over competition attempts."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "Historical human Kaggle leaderboards anchor medal thresholds for each competition."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 3"
+      ],
+      "note": "The benchmark item is a whole competition with its own data and brief. Multiple seeded runs repeat those items."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 3.4",
+        "paper:Section A.5"
+      ],
+      "note": "The paper gives hardware and per-attempt time budgets. It does not report actual token spend, total runtime, or total GPU-hours for a full evaluation with its parallelism."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section A.9",
+        "repo:README.md:157-161"
+      ],
+      "note": "The paper provides a lower-complexity split and tabulates its medal rates alongside the full-set rates. It does not assess agreement, and the table shows some model ranks change."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 3.1"
+      ],
+      "note": "The results report competition-specific raw prediction scores alongside binary medal attainment for the same tasks."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:137-151",
+        "paper:Section 6"
+      ],
+      "note": "The preparation scripts reconstruct test sets from public competition data. The release gives no blanket license restriction against training use."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:3-6"
+      ],
+      "note": "The maintainers suspended outside leaderboard submissions in April 2026."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:README.md:174-189",
+        "repo:mlebench/grade.py:52-91"
+      ],
+      "note": "The documentation describes competition metrics and medal thresholds. The treatment of missing or invalid files is explicit in the grader, rather than specified in the scoring documentation."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:mlebench/grade.py:27-37",
+        "repo:mlebench/grade.py:61-75"
+      ],
+      "note": "The results include invalid and missing submission rates. The documentation does not specify a uniform policy for keeping crashes, timeouts, and unparseable output in the denominator."
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "Competition scores and medal thresholds are fixed numeric rules applied against labels and leaderboard positions."
+    },
+    {
+      "id": "O.x.7",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "The scored output uses numeric competition metrics and deterministic medal thresholds."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section A.3",
+        "paper:Section A.4"
+      ],
+      "note": "The authors screened medal-winning code and logs for unauthorized data access and hand-written predictions, reviewed flagged runs, and reported the findings."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section A.7"
+      ],
+      "note": "The benchmark is built from previously published Kaggle competitions."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-4-thinking/cybersecurity-1",
+        "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=54"
+      ],
+      "note": "OpenAI and Meta report MLE-bench scores in 2026 model evaluation reports."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/openai/mle-bench/issues/77",
+        "https://github.com/openai/mle-bench/issues/93",
+        "repo:README.md:273-282"
+      ],
+      "note": "Outside contributors documented competition-specific test-label leakage that the maintainers acknowledge in the repository."
+    }
+  ]
+}

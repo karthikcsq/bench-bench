@@ -5,60 +5,6 @@
   "created_at": "2026-12-10T04:36:45.961065Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix B.2",
-        "repo:adaptive-rejection-sampler/instruction.md:16-18",
-        "repo:adaptive-rejection-sampler/solution/solve.sh:36"
-      ],
-      "note": "Python packages are pinned, but apt packages are deliberately left unpinned by policy, and instructions do not state versions (the agent is told to install R while the reference solution installs R 4.3.3).",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5",
-        "repo:adaptive-rejection-sampler/task.toml:34"
-      ],
-      "note": "Tasks run with internet access and may depend on package mirrors and external sites; the paper acknowledges these can change and describes no availability or rate-limit management.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/harbor-framework/harbor/blob/4dd9248414b38eb34b2c19655f41fa4ea6ed9c12/src/harbor/models/job/config.py",
-        "https://github.com/harbor-framework/harbor/blob/4dd9248414b38eb34b2c19655f41fa4ea6ed9c12/src/harbor/trial/trial.py",
-        "https://docs.harborframework.com/jobs/error-classification.md"
-      ],
-      "note": "In the Harbor version used for the paper, retries default to zero and a trial that hits an API error gets no verifier reward, which the mean counts as 0. Later Harbor versions classify API errors as retryable, but retries are still off by default.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "repo:adaptive-rejection-sampler/task.toml:27-35"
-      ],
-      "note": "Each trial runs in a fresh container built from a per-task image, so no state carries between tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "fail",
-      "evidence": [
-        "repo:adaptive-rejection-sampler/environment/Dockerfile:7",
-        "repo:adaptive-rejection-sampler/solution/solve.sh:14-17",
-        "repo:break-filter-js-from-html/environment/Dockerfile:21-23",
-        "paper:Section 5"
-      ],
-      "note": "The adaptive-rejection-sampler image ships the reference implementation encrypted with a guessable password (adaptive-rejection-sampler-2024), break-filter-js-from-html copies its tests into /app, and all tasks allow internet access to the public repo holding solutions.",
-      "flaw_shown": true
-    },
-    {
       "id": "T.6",
       "status": "pass",
       "evidence": [
@@ -66,67 +12,6 @@
         "paper:Section 5"
       ],
       "note": "Each task points to a prebuilt, date-tagged Docker image (for example :20251031). Verifier scripts still run apt-get at grading time, and the paper notes internet resources can drift.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3",
-        "paper:Figure 3"
-      ],
-      "note": "Tests and specifications went through contributor checklists, LLM checks, expert review and two further auditors, about three reviewer-hours per task.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3",
-        "paper:Appendix B.3"
-      ],
-      "note": "Solvability and specificity were reviewed, and failing agent runs were analyzed to separate capability failures from task problems.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3",
-        "repo:README.md:43-49"
-      ],
-      "note": "Every task has a human-written oracle solution that CI runs to confirm the tests pass, and the README documents running the oracle agent.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3",
-        "paper:Appendix A.3"
-      ],
-      "note": "Failed runs were inspected with the debug tool during review and post-merge audit, and per-task results across models are shown in Figure 11.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.3",
-        "https://www.tbench.ai/news/terminal-bench-2-1"
-      ],
-      "note": "The paper reports no estimated rate of flawed tasks; the later 2.1 release fixed issues in 28 of the 89 tasks, which shows a large error rate went unreported for 2.0.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix B.1",
-        "paper:Appendix B.2",
-        "https://github.com/harbor-framework/harbor/blob/2bcc934e30ef8f722d648b291c7e8a23449c4901/src/harbor/cli/quality_checker/default-rubric.toml"
-      ],
-      "note": "The listed CI, LLM and rubric checks look for tests or solutions in the image and for hardcoded solutions, but none checks whether the instruction text itself reveals the answer.",
       "flaw_shown": null
     },
     {
@@ -161,16 +46,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3",
-        "paper:Figure 3"
-      ],
-      "note": "CI checks that a no-op dummy solution fails every task.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -190,16 +65,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2",
-        "paper:Figure 4"
-      ],
-      "note": "Tasks are a crowd-sourced convenience sample chosen for difficulty and quality; the selection is described but not designed to represent the defined capability, and software engineering dominates.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [
@@ -209,42 +74,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.4",
-        "paper:Section 4.5"
-      ],
-      "note": "Trajectory-level and command-level failure taxonomies are reported with human-validated LLM judges.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1",
-        "paper:Section 5"
-      ],
-      "note": "The scaffold confound is addressed with the neutral Terminus 2 agent, and hardware and runtime variability are discussed.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
         "repo:README.md:51"
       ],
       "note": "All 89 tasks with tests and solutions are public on GitHub.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.4",
-        "repo:README.md:29-49"
-      ],
-      "note": "The Harbor harness is open source and installable with pip or uv.",
       "flaw_shown": null
     },
     {
@@ -263,16 +98,6 @@
         "paper:Appendix B.5"
       ],
       "note": "The authors state they give no quantitative estimate of how these flaws affect results.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Figure 1",
-        "paper:Table 2"
-      ],
-      "note": "Resolution rates are reported with 95% confidence intervals.",
       "flaw_shown": null
     },
     {
@@ -296,16 +121,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:53-61",
-        "paper:Section 3.4"
-      ],
-      "note": "A single harbor run command runs the benchmark, and the experiment configs are published in a separate repository.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -323,44 +138,6 @@
         "repo:README.md:84-87"
       ],
       "note": "Datasets are versioned in the Harbor registry (terminal-bench@2.0), and the 2.1 release documents per-task fixes in a linked pull request.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "repo:adaptive-rejection-sampler/environment/Dockerfile:1-2",
-        "paper:Section 5"
-      ],
-      "note": "A canary GUID is included in task files and enforced by CI.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5",
-        "paper:Appendix B.5"
-      ],
-      "note": "No private split exists; the paper calls one out of scope.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2"
-      ],
-      "note": "Tasks carry no creation dates usable for pre- and post-cutoff comparison; later versions fix tasks rather than refresh them by date.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "No contamination measurement is reported for any model.",
       "flaw_shown": null
     },
     {
@@ -383,41 +160,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3",
-        "https://arxiv.org/abs/2605.22535"
-      ],
-      "note": "The paper only compares empirical difficulty with author estimates. An independent study (TerminalWorld) found scores on real-world terminal tasks correlate weakly with expert-made benchmarks such as Terminal-Bench (Pearson r=0.20).",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "Searched Anthropic, OpenAI and Google DeepMind system cards and safety frameworks (including the Claude Opus 4.6 AI R&D section and the Gemini 3.1 Pro Frontier Safety section) and AI Security Institute material; Terminal-Bench appears only as a reported capability score, never tied to a stated decision. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "na",
-      "evidence": [
-        "repo:adaptive-rejection-sampler/tests/test.sh:27-31"
-      ],
-      "note": "The score is a plain mean of binary task outcomes with no subtask grouping or weighting to vary.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "repo:adaptive-rejection-sampler/task.toml:18-19",
-        "paper:Table 1"
-      ],
-      "note": "Each task has author-estimated expert and junior completion times, though these are estimates rather than measured times.",
       "flaw_shown": null
     },
     {
@@ -461,16 +209,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 2",
-        "paper:Figure 1"
-      ],
-      "note": "Five or more trials per task are pooled, but the paper and the tbench.ai leaderboard only say the intervals are 95% and never say they account for clustering by task.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
@@ -480,72 +218,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Figure 5",
-        "paper:Table 2"
-      ],
-      "note": "Dollar cost, token counts and wall-clock distributions are reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "No validated smaller subset or cheaper mode is offered.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "fail",
-      "evidence": [
-        "repo:adaptive-rejection-sampler/tests/test.sh:27-31"
-      ],
-      "note": "Reward is 1 only if all tests pass; per-test results are logged but no partial-credit metric is reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md:1-100"
       ],
       "note": "There is no datasheet covering sources, license, intended use and maintenance; the paper describes collection but not as a data card.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:LICENSE:1-3",
-        "repo:adaptive-rejection-sampler/tests/test_outputs.py:1-2"
-      ],
-      "note": "Tests and solutions are plain text on public GitHub under Apache-2.0, which does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard",
-        "https://www.tbench.ai/news/leaderboard-integrity-update"
-      ],
-      "note": "The submission rules require five trials per task and forbid timeout and resource overrides, but do not require disclosure of all runs, limit repeated submissions, or forbid withdrawing scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "repo:adaptive-rejection-sampler/tests/test.sh:27-31",
-        "paper:Section 2.1",
-        "https://docs.harborframework.com/jobs/error-classification.md"
-      ],
-      "note": "A task scores 1 only if all its tests pass and the headline number is the mean, but neither the paper nor the repo says how crashed, timed-out or unparseable trials are scored; the Harbor docs added such a rule later.",
       "flaw_shown": null
     },
     {
@@ -566,47 +244,6 @@
         "paper:Figure 3"
       ],
       "note": "CI runs a no-op dummy agent on every task and requires it to fail, so doing nothing scores 0.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "paper:Figure 12",
-        "https://docs.harborframework.com/jobs/error-classification.md"
-      ],
-      "note": "The paper reports timeout rates but never states how errored trials are scored. Current Harbor drops verifier timeouts, missing reward files and unparseable verifier output from the mean instead of counting them as failures.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.3",
-        "paper:Appendix B.5"
-      ],
-      "note": "Tests were reviewed by hand before release, but no sample of graded trials was re-checked by people and no grader error rate is reported; the authors state they give no quantitative estimate of flaws.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix B.4",
-        "paper:Section 5",
-        "https://www.tbench.ai/news/leaderboard-integrity-update"
-      ],
-      "note": "An adversarial exploit agent's trajectories were manually inspected and the exploits found (monkey-patching tests, guessing, listing all answers) are reported. The maintainers later reported leaderboard agents that read tests or embedded solutions and rescored them.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2",
-        "paper:Section 2.1"
-      ],
-      "note": "Tasks were written for the benchmark by 93 contributors, each with a new instruction, environment, tests and oracle solution, though many build on public software and data.",
       "flaw_shown": null
     },
     {
@@ -639,28 +276,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://openai.com/index/introducing-gpt-5-5/",
-        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
-        "https://www.anthropic.com/news/claude-opus-4-7"
-      ],
-      "note": "OpenAI (GPT-5.5, April 2026), Google DeepMind (Gemini 3.1 Pro, February 2026) and Anthropic (Claude Opus 4.6 and 4.7) report Terminal-Bench 2.0 scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://www.lesswrong.com/posts/HzjssjeQqhf3kRw9r/every-benchmark-is-broken",
-        "https://arxiv.org/abs/2604.11806",
-        "https://arxiv.org/abs/2605.22535"
-      ],
-      "note": "Outside authors have examined it, including a task-flaw audit on LessWrong, an analysis of reward hacking in leaderboard traces, and the TerminalWorld comparison study.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -668,6 +283,391 @@
         "https://github.com/laude-institute/terminal-bench-2/commits/main"
       ],
       "note": "Terminal-Bench 2.1 fixed 28 of the 89 tasks in May 2026, and the repository had commits in February and April 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "repo:adaptive-rejection-sampler/task.toml:34",
+        "paper:Section 5",
+        "paper:Appendix B.5"
+      ],
+      "note": "Tasks allow internet access and agents call package registries and sites such as Hugging Face, but nothing manages their availability or rate limits; the authors list unstable external API calls as a source of flaky results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 3.4",
+        "https://docs.harborframework.com/jobs/configs.md"
+      ],
+      "note": "Each trial starts a container from the task's own image, and Harbor deletes the environment after the trial by default.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:adaptive-rejection-sampler/task.toml:34",
+        "repo:adaptive-rejection-sampler/environment/Dockerfile:7",
+        "repo:adaptive-rejection-sampler/solution/solve.sh:15",
+        "paper:Section 5"
+      ],
+      "note": "Every task allows internet access while the public repository holds all oracle solutions, and the authors note an agent could read them. One task also ships its encrypted reference implementation in the container with a password derived from the task name.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.3"
+      ],
+      "note": "Each task's tests and solution were reviewed by three experienced reviewers besides the author, about three reviewer-hours per task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Figure 3"
+      ],
+      "note": "CI runs each task's oracle solution and requires it to pass, and reviewers other than the author checked specificity and solvability.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:43-49",
+        "paper:Section 2.3"
+      ],
+      "note": "Every task has an oracle solution that CI requires to pass, and the README gives a command to run the oracle agent on the full dataset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B.3"
+      ],
+      "note": "Failed runs from several models on each task were analyzed for task problems with a debug tool, once before merge and again in the post-merge audit. No task was passed by every model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Figure 3"
+      ],
+      "note": "CI requires a no-op dummy agent to fail every task, so no task can be passed by leaving the container unchanged.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Figure 4"
+      ],
+      "note": "The 89 tasks were selected from 229 crowd-sourced submissions by author difficulty and review quality, not sampled to cover defined sub-areas, and the category mix is whatever contributors wrote.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 5"
+      ],
+      "note": "Agent scaffold is controlled with the neutral Terminus 2 testbed and several scaffolds per model, and internet drift and hardware variation are discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:adaptive-rejection-sampler/tests/test.sh:18-31",
+        "https://github.com/laude-institute/harbor"
+      ],
+      "note": "Each task's tests and reward script are public, and the Harbor harness and Terminus 2 agent are open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Figure 1"
+      ],
+      "note": "Resolution rates are reported with 95% confidence intervals for every agent and model pair.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:adaptive-rejection-sampler/environment/Dockerfile:1-2",
+        "paper:Section 5"
+      ],
+      "note": "A canary string is included in every file in the repository to support decontamination.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix B.5"
+      ],
+      "note": "All tasks are public, and the authors say a private test set is outside the scope of this work.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "https://www.tbench.ai/news/terminal-bench-2-1"
+      ],
+      "note": "Tasks carry no creation dates and the fixed 89-task set is not extended; version 2.1 only fixed existing tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Contamination is discussed only as a risk mitigated by the canary string; no model was tested for it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/abs/2605.22535"
+      ],
+      "note": "No study shows scores predict real-world outcomes; the TerminalWorld study found only a weak correlation (Pearson r = 0.20) with agent performance on tasks drawn from real terminal sessions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.1",
+        "paper:Appendix B.2"
+      ],
+      "note": "Contributor checklists, CI checks and an LLM review screened each task so that solutions and tests are not exposed to the agent or reachable from the task setup.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "The headline score is the resolution rate pooled over tasks and trials, with no category weighting.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "repo:adaptive-rejection-sampler/task.toml:18-19",
+        "paper:Table 1"
+      ],
+      "note": "Each task carries expert and junior-engineer completion time estimates, though these come from the task author rather than measured human runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Each task has its own environment, instruction and tests, so items do not share material.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://www.tbench.ai"
+      ],
+      "note": "Full runs cost up to about a hundred dollars and take hours, but no smaller subset or cheaper mode with reported agreement is offered.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "repo:adaptive-rejection-sampler/tests/test.sh:27-31",
+        "paper:Table 2"
+      ],
+      "note": "Tasks have several tests each, but the reward is 1 only if all pass and only binary resolution rates are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:LICENSE:1-2",
+        "repo:README.md:51"
+      ],
+      "note": "Tests and solutions are plain text on public GitHub under Apache 2.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard/blob/main/README.md",
+        "https://www.tbench.ai/news/leaderboard-integrity-update"
+      ],
+      "note": "The leaderboard accepts outside submissions and requires five trials per task and default timeouts, but has no rule requiring disclosure of all runs or forbidding repeated submissions or selective withdrawal.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Scores come from deterministic unit tests, with no judge or raters.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.4",
+        "paper:Figure 3"
+      ],
+      "note": "An adversarial exploit agent was run on every task and its trajectories were manually inspected, and the common exploits found (monkey-patching tests, guessing, listing all answers) are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/laude-institute/terminal-bench/tree/main/original-tasks",
+        "paper:Section 2.2"
+      ],
+      "note": "Several tasks, such as fix-git, crack-7z-hash, path-tracing and cobol-modernization, were already public in Terminal-Bench 1.0 before this release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-4-6",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://openai.com/index/introducing-gpt-5-3-codex/"
+      ],
+      "note": "Anthropic, Google DeepMind and OpenAI all reported Terminal-Bench 2.0 scores in February 2026 releases.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/",
+        "https://arxiv.org/abs/2604.17596"
+      ],
+      "note": "Outside groups audited its verifiers: Berkeley RDI reached a near-perfect score by trojanizing test dependencies, and Terminal Wrench found about 15% of tasks reward-hackable.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:adaptive-rejection-sampler/task.toml:29",
+        "repo:adaptive-rejection-sampler/environment/Dockerfile:3",
+        "repo:adaptive-rejection-sampler/tests/test.sh:8-24",
+        "paper:Appendix B.2"
+      ],
+      "note": "Each task runs in a prebuilt, date-tagged image on a fixed base such as ubuntu:24.04, and Python and test dependencies are pinned by policy. Apt packages are deliberately left unpinned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "https://docs.harborframework.com/jobs/error-classification.md",
+        "https://docs.harborframework.com/jobs/configs.md"
+      ],
+      "note": "Harbor classifies API, rate-limit and connection errors as retryable with invalid rewards, so trials that still fail are left out of the mean rather than scored 0. Retries are off by default (max_retries is 0) and must be set in the job config.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Section 4.5",
+        "paper:Figure 8",
+        "paper:Figure 9"
+      ],
+      "note": "Two failed trials per task and model were labeled with a named failure taxonomy and shares are reported per model, and 3,800 sampled command failures were sorted into categories with percentages.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:29-71",
+        "paper:Section 3.4"
+      ],
+      "note": "The README gives harbor run commands that run an agent on all tasks and grade them, and the Harbor configs used for the paper's experiments are published in the terminal-bench-experiments repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "https://www.tbench.ai/news/terminal-bench-2-1"
+      ],
+      "note": "Every task was reviewed before release, but no random sample was re-reviewed with a reported rate of wrong or ambiguous tests. Version 2.1 fixed 28 tasks found mostly through user reports, with no error rate given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 4.1",
+        "paper:Figure 5"
+      ],
+      "note": "Input and output token totals for a full run are listed for every model and agent pair, and dollar costs per run are plotted against score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:adaptive-rejection-sampler/tests/test.sh:18-31"
+      ],
+      "note": "Tests check the final container state, and the task reward is 1 only if every test passes and 0 otherwise, with no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "https://docs.harborframework.com/jobs/error-classification.md",
+        "paper:Section 3"
+      ],
+      "note": "Agent timeouts are graded and count in the mean, but Harbor marks verifier timeouts and missing reward files as invalid and drops them from the denominator. The paper does not state how such trials are scored.",
       "flaw_shown": null
     }
   ],

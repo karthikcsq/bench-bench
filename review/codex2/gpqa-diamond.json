@@ -1,0 +1,322 @@
+{
+  "slug": "gpqa-diamond",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:baselines/open_book.py:119-139"
+      ],
+      "note": "The official open-book setup passes live search results to the model. The search wrapper has no filter for benchmark questions or answer keys.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.3"
+      ],
+      "note": "Two domain experts reviewed each question. Diamond selection required both experts to endorse the answer, including documented explanations for some second-review disagreements."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.3"
+      ],
+      "note": "For each Diamond question, the first expert validator independently solved it. The second reviewed the revised question and either solved it or explained their error or understanding."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4"
+      ],
+      "note": "The authors examined expert disagreements and reported model baselines. They did not report inspecting both unanimously missed and unanimously solved model items after pilot runs."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:README.md:4-9",
+        "repo:baselines/run_baseline.py:17-29",
+        "repo:baselines/utils.py:197-209",
+        "repo:baselines/run_baseline.py:161-165"
+      ],
+      "note": "The default shuffle puts 60 of 198 Diamond answers in position B before the runner's one forced miss. Always choosing B exceeds the stated 25% baseline even with that miss.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:4-9",
+        "repo:baselines/run_baseline.py:97-105",
+        "repo:baselines/run_baseline.py:190-205"
+      ],
+      "note": "Diamond includes a question whose keyed option is zero. An empty response or a bare zero fails because the scorer requires the corresponding option letter."
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.3",
+        "paper:Section 6"
+      ],
+      "note": "The authors chose topics partly by contractor availability and filtered items for difficulty and agreement. They explicitly say the sample is not representative of questions in scientific practice."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4",
+        "paper:Section A.3"
+      ],
+      "note": "The detailed error categories cover expert validators. The model analysis reports accuracy and abstention rates without a cause-coded sample of wrong model outputs."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section A.2",
+        "paper:Section 6"
+      ],
+      "note": "The authors compare prompt and search settings, test for answer-choice cues, and discuss selection effects and limits of the annotator pool."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:16-43",
+        "repo:baselines/utils.py:31-75",
+        "repo:baselines/run_baseline.py:182-205"
+      ],
+      "note": "The repository publishes the answer parser, scoring loop, and scaffold for the multi-call and search baselines."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4",
+        "paper:Section A.2"
+      ],
+      "note": "The paper reports a confidence interval for expert performance on GPQA Extended. It reports Diamond accuracy as point estimates without uncertainty."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:16-43",
+        "paper:Section 4"
+      ],
+      "note": "The authors document commands for the closed- and open-book pipelines, with a dataset flag that selects Diamond. Those commands generate and score the supported GPT baselines."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:4-9",
+        "paper:Section 2.3"
+      ],
+      "note": "The release includes a canary, a password-protected archive, and an unreleased held-out set."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "The authors withheld 18 questions from the GPQA collection and did not release them."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "https://huggingface.co/datasets/Idavidrein/gpqa"
+      ],
+      "note": "Diamond is released as a fixed split without item creation dates or an ongoing stream of fresh items."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "https://epoch.ai/benchmarks/gpqa-diamond/review"
+      ],
+      "note": "The authors report model baselines without measuring training contamination. Epoch independently found signs of prior answer exposure in model traces."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 6",
+        "https://epoch.ai/benchmarks/gpqa-diamond/review"
+      ],
+      "note": "I checked the paper, repository, and public studies including Epoch's review. I found no study relating Diamond scores to performance on scientific work outside the benchmark."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 3.1"
+      ],
+      "note": "The authors report rates from re-reviewing 191 expert disagreements and used the classifications to exclude or retain items in Diamond."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section A.5.1",
+        "paper:Section A.5.2"
+      ],
+      "note": "The writing and validation instructions cover objective answers and resistance to easy web search. They do not document a check for a keyed answer disclosed by the question text or its links."
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:19-26",
+        "repo:baselines/utils.py:197-209",
+        "paper:Section A.2"
+      ],
+      "note": "The runner permutes choices. The authors report answer-only baselines without measuring score changes when the same questions are evaluated in different option orders."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:baselines/run_baseline.py:197-205",
+        "paper:Section 4"
+      ],
+      "note": "Overall accuracy pools the questions into a single numerator and denominator."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 4"
+      ],
+      "note": "Domain experts answered the questions independently. The paper reports their success rate on Diamond and documents the selection effect."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "Questions are independently written and presented as standalone items. Broad scientific topics do not establish shared task material."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:README.md:16-39"
+      ],
+      "note": "The baseline setup gives model and prompt choices. It does not report a full Diamond run in tokens, dollars, or timed compute."
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 4"
+      ],
+      "note": "The headline Diamond assessment is a 198-item multiple-choice test."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:4-9",
+        "https://huggingface.co/datasets/Idavidrein/gpqa"
+      ],
+      "note": "The archive is protected and Hugging Face gates access. The dataset carries CC BY 4.0, which does not prohibit training."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/Idavidrein/gpqa"
+      ],
+      "note": "The dataset page hosts a Diamond leaderboard with public third-party results. No complete-run disclosure, repeat private-test limit, or score withdrawal rule is stated there."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section A.3.1",
+        "repo:baselines/run_baseline.py:190-205"
+      ],
+      "note": "The paper reports accuracy and abstentions, with a fallback for the search baseline. The general treatment of unparseable choices is explicit only in the code."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:baselines/run_baseline.py:182-205"
+      ],
+      "note": "Code counts an unparsed answer against the full denominator. Documentation does not specify a failure-scoring rule for crashes and timeouts."
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "repo:baselines/run_baseline.py:197-205"
+      ],
+      "note": "The parsed option is compared with a fixed answer key."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section A.2"
+      ],
+      "note": "The paper tests for answer-choice cues with answer-only models. It does not report reviewing model outputs for exploitation of the grader."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section A.5.1"
+      ],
+      "note": "Experts were hired to write new questions for the benchmark, with instructions requiring originality."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-4/",
+        "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf#page=4"
+      ],
+      "note": "OpenAI and Google DeepMind both report GPQA Diamond scores in 2026 model releases."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/gpqa-diamond/review"
+      ],
+      "note": "Epoch AI independently audited Diamond's questions, answer extraction, and contamination."
+    }
+  ]
+}

@@ -5,52 +5,6 @@
   "created_at": "2026-12-10T05:20:12.240417Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Systems under test are closed commercial agents run through their own web UIs on the live web, so there are no self-hosted tools for the benchmark to pin.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "pass",
-      "evidence": [
-        "repo:mind2web2/llm_client/openai_client.py:82-112",
-        "repo:run_eval.py:46-54"
-      ],
-      "note": "Judge LLM calls use exponential backoff on rate limit and connection errors, and semaphores cap concurrent LLM and webpage requests.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:mind2web2/evaluator.py:545-560",
-        "repo:mind2web2/eval_toolkit.py:328-338",
-        "repo:mind2web2/eval_runner.py:576-617",
-        "repo:run_eval.py:116-136"
-      ],
-      "note": "LLM calls are retried, but any other verification exception is silently scored as a failed node and extraction errors return an empty template. Answers whose evaluation crashes, and tasks with no answer folder, are dropped from the summary denominator instead of being flagged or counted.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "na",
-      "evidence": [],
-      "note": "Agents run externally on the live web and only submit answer files, so the benchmark has no shared environment state to clean between tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "fail",
-      "evidence": [
-        "repo:eval_scripts/dev_set/yu_lineage.py:20-26",
-        "repo:README.md:18"
-      ],
-      "note": "Ground truth is embedded in judge scripts that are public on GitHub for the dev set and released on Hugging Face for the test set since October 2025. Agents browse the open web with no restriction keeping them away from these files.",
-      "flaw_shown": true
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -61,57 +15,6 @@
       "flaw_shown": null
     },
     {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Appendix C.3",
-        "paper:Appendix D.4"
-      ],
-      "note": "Each task passed refinement by experts and validation by at least two independent validators, and judge scripts went through two-stage manual validation.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix C.3"
-      ],
-      "note": "Validators verify feasibility by fully completing each task and reject or revise tasks found ambiguous or infeasible.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 3",
-        "paper:Appendix D.3"
-      ],
-      "note": "No reference answer is shown to score 1.0 on every judge script; humans reach only 0.54 success on Subset-30, and self-debug runs used Deep Research answers with verification disabled.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Section 4.4"
-      ],
-      "note": "The paper does not report inspecting tasks that every system fails or passes, and the human judge study explicitly excluded total-failure cases.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.c.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.4",
-        "paper:Appendix D.5",
-        "repo:mind2web2/eval_toolkit.py:525-559"
-      ],
-      "note": "A human evaluator labeled 720 leaf nodes across 15 tasks and the judge was correct on 99% of them; verifications use 3-trial majority voting. The study used a single annotator.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.c.2",
       "status": "pass",
       "evidence": [
@@ -119,13 +22,6 @@
         "repo:mind2web2/eval_toolkit.py:487"
       ],
       "note": "Rubrics gate on critical existence nodes that require extracted items and sources, so empty or refusing answers score 0, and the URL verifier is told to reject irrelevant or inaccessible pages.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Tasks ask the agent to find and cite specific items, so none has an empty or not-applicable correct answer.",
       "flaw_shown": null
     },
     {
@@ -149,41 +45,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Appendix C.1",
-        "paper:Appendix A"
-      ],
-      "note": "Tasks were freely proposed by computer science students from personal needs and domain prompts, not sampled from a defined user query distribution, and several task categories were excluded.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "All 130 tasks were newly written for this benchmark; only the domain taxonomy draws on prior work.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Appendix F.1"
-      ],
-      "note": "Answers on Subset-30 were hand-labeled into seven error types across five systems and humans.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix E.1"
-      ],
-      "note": "The paper discusses answer length, inference time, attribution formatting, and live browsing ability as factors, and adjusted prompts for systems that skipped citations.",
       "flaw_shown": null
     },
     {
@@ -194,16 +59,6 @@
         "repo:README.md:24-39"
       ],
       "note": "Dev and test task descriptions are on Hugging Face behind a click-through, and the leaderboard submission route is documented.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:run_eval.py:193-225",
-        "repo:mind2web2/eval_runner.py:201-500"
-      ],
-      "note": "The judge toolkit, runner, and caching scripts are open source under MIT.",
       "flaw_shown": null
     },
     {
@@ -223,15 +78,6 @@
         "paper:Section 4.4"
       ],
       "note": "Judge limitations are quantified, including 4 of 720 nodes failing because content was hidden in collapsed page sections.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Table 3"
-      ],
-      "note": "Standard deviations over three runs are reported for each system; no confidence interval over tasks is given.",
       "flaw_shown": null
     },
     {
@@ -255,16 +101,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix E.1",
-        "repo:README.md:149-169"
-      ],
-      "note": "Only grading is scripted; the reported systems were run manually through web UIs, so a command cannot reproduce the paper's numbers.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -282,44 +118,6 @@
         "repo:run_eval.py:39-40"
       ],
       "note": "Dated updates are logged and evaluation scripts carry a version flag.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.5",
-        "paper:Appendix B"
-      ],
-      "note": "A 120-task private test set with hidden judge scripts was kept to limit contamination and reward hacking, though the scripts were later released.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:18"
-      ],
-      "note": "Test task descriptions were always public and since October 2025 the test judge scripts, which embed ground truth, are released too, so no unpublished split remains.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix C.4",
-        "paper:Appendix E.1"
-      ],
-      "note": "Answers are dated but tasks are not refreshed on a schedule or tagged so pre- and post-cutoff items can be compared.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "No contamination measurement is reported for any evaluated system.",
       "flaw_shown": null
     },
     {
@@ -341,40 +139,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.4"
-      ],
-      "note": "Evidence covers judge agreement with human graders, not whether benchmark scores predict real-world agentic search usefulness.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "https://osu-nlp-group.github.io/Mind2Web-2/"
       ],
       "note": "No organization was found using the benchmark for a deployment, safety, or procurement decision.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.4"
-      ],
-      "note": "The re-check covered 15 rubrics and leaf judgments, not an estimated rate of wrong or ambiguous ground-truth keys across tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix C.2",
-        "paper:Appendix C.3"
-      ],
-      "note": "Tasks were checked for ambiguity and feasibility, but no check for answer leakage in task statements is described.",
       "flaw_shown": null
     },
     {
@@ -394,26 +164,6 @@
         "repo:mind2web2/eval_runner.py:136-145"
       ],
       "note": "All scoring uses o4-mini with fixed prompts and judge-model or prompt variance is not reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3"
-      ],
-      "note": "The gate-then-average aggregation is stated formally, but ranking stability under another rule or weighting is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Table 2",
-        "paper:Table 3",
-        "paper:Appendix E.3"
-      ],
-      "note": "Human completion time, success rate, and partial completion are reported on Subset-30, with three humans per task.",
       "flaw_shown": null
     },
     {
@@ -456,13 +206,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "na",
-      "evidence": [],
-      "note": "Tasks are standalone and not grouped by shared passages or environments.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -472,70 +215,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A"
-      ],
-      "note": "Agent wall-clock time is reported but judge evaluation cost and agent token or dollar cost are not; the paper says costs could not be estimated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.5"
-      ],
-      "note": "Subset-30 and the 10-task dev set exist, but their agreement with the full test set is not reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Table 3"
-      ],
-      "note": "Partial completion from the rubric tree is reported alongside success rate and pass@3.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "https://huggingface.co/datasets/osunlp/Mind2Web-2"
       ],
       "note": "The dataset card has only links, changelog, and citation; collection details sit in the paper appendix and no datasheet covers intended use or maintenance in one place.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/osunlp/Mind2Web-2",
-        "repo:eval_scripts/dev_set/yu_lineage.py:20-26"
-      ],
-      "note": "The Hugging Face files sit behind a click-through, but they are CC-BY-4.0 with no ban on training use or canary string, and dev ground truth is plain text on GitHub.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:24-54"
-      ],
-      "note": "Submissions are emailed answers or self-run results, with no rules on disclosing all runs, limiting repeat submissions, or withdrawing scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3",
-        "repo:mind2web2/verification_tree.py:89-139",
-        "repo:mind2web2/eval_runner.py:578-617"
-      ],
-      "note": "The gate-then-average rule with partial credit is given formally and matches the code. The paper does not state how missing answers or answers whose evaluation fails are scored, and the code drops tasks with no summary from the average.",
       "flaw_shown": null
     },
     {
@@ -557,56 +242,6 @@
         "paper:Section 4.4"
       ],
       "note": "No empty, refusal, or constant answer was run through the judge scripts; the human judge study also excluded total-failure answers.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:mind2web2/eval_runner.py:578-617",
-        "repo:run_eval.py:116-136"
-      ],
-      "note": "Task folders with no or unreadable summary are skipped and averages are taken only over tasks that produced results, and no rule for crashes or timeouts is stated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.4",
-        "paper:Appendix D.5"
-      ],
-      "note": "A human re-labeled 720 leaf verifications on 15 tasks and found 35 disagreements, of which 8 were confirmed judge errors.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.4",
-        "paper:Section 4.2"
-      ],
-      "note": "Answer length is reported next to scores, but the o4-mini judge is not tested for bias toward length, formatting, or OpenAI systems, which include the top-ranked one.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Appendix F.1"
-      ],
-      "note": "Error analysis covers failure types such as missing or invalid attribution, but no review of outputs for answers that game the judge is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Appendix C.3"
-      ],
-      "note": "Tasks were proposed by annotators from their own needs and then refined and validated by experts, not collected from existing datasets or exam banks.",
       "flaw_shown": null
     },
     {
@@ -638,30 +273,393 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://osu-nlp-group.github.io/Mind2Web-2/"
-      ],
-      "note": "Searches found no frontier lab model card or release post from the past 12 months reporting Mind2Web 2.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Web searches for follow-up versions, independent audits, or analysis papers found only summaries of the original paper, and the GitHub issues show no outside examination. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
         "https://github.com/OSU-NLP-Group/Mind2Web-2/commits/main"
       ],
       "note": "The latest commit on main, a codebase refactor merged on February 18, 2026, is within the past 12 months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.1",
+        "paper:Appendix C.4"
+      ],
+      "note": "Agents search and browse the live web through their own products, and nothing manages site availability or rate limits during answering; the paper only promises to update tasks if websites change or disappear.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Answers were collected from each vendor's web UI or the agent's own runtime, so the benchmark runs no persistent environment between tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.1",
+        "paper:Section 3.5",
+        "https://huggingface.co/datasets/osunlp/Mind2Web-2"
+      ],
+      "note": "The agent receives only the task description and a fixed system prompt; test-set rubric scripts stay with the grader and were later released only on a gated Hugging Face repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D.4",
+        "paper:Section 4.4"
+      ],
+      "note": "Every judge script went through two stages of human review, including checks against real answers from six systems, and an independent evaluator re-assessed rubrics and leaf nodes on 15 random tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix C.3"
+      ],
+      "note": "Each task was completed in full by at least two independent validation experts checking feasibility and ambiguity, and failing tasks were revised or rejected.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Appendix C.3"
+      ],
+      "note": "Validators completed tasks, but no reference answers were shown to score 1 under the judge scripts, and humans reached only 54% success on Subset-30.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3"
+      ],
+      "note": "No inspection of tasks that every system failed or passed is reported; the error analysis covers model failure types on Subset-30, not task errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks ask the agent to find and cite specific items or facts on the web; no task has an empty, none or constant correct answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix C.1"
+      ],
+      "note": "Annotators proposed tasks freely from their own needs and a domain list, filtered for tediousness; the domain mix follows what was proposed rather than a sampling plan over the capability.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.2",
+        "paper:Appendix E.1"
+      ],
+      "note": "The paper discusses answer length, browsing versus search-API access on time-varying tasks, citation instruction following, and excludes video, non-English and heavy-reasoning tasks to keep the focus on search.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:24-39",
+        "paper:Appendix E.1"
+      ],
+      "note": "The judge code and scripts are open, but no code is released for generating answers; the paper's answers were collected by hand from vendor UIs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Partial completion and success rate are reported with standard deviations across three runs; these reflect run-to-run variation only, not task sampling.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.5",
+        "paper:Appendix B",
+        "https://huggingface.co/datasets/osunlp/Mind2Web-2"
+      ],
+      "note": "The paper kept test rubrics private to limit contamination and reward hacking; since October 2025 the test scripts are released, but only behind a gated Hugging Face access form.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:18"
+      ],
+      "note": "The original 120-task private test set had its evaluation scripts released on October 23, 2025, so no unpublished split remains.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/osunlp/Mind2Web-2",
+        "repo:README.md:17-21"
+      ],
+      "note": "Tasks carry no creation dates and no new tasks have been added since the 130-task release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination measurement is reported for any evaluated system.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://osu-nlp-group.github.io/Mind2Web-2/",
+        "paper:Section 4.2"
+      ],
+      "note": "Web searches and the paper found no evidence linking scores to real-world use or human preference rankings; the human comparison is a baseline, not a validity check.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "Items have rubrics rather than reference answers; only a minor share of criteria use fixed ground truth.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline partial completion and success rate are plain means over tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Table 3",
+        "paper:Appendix E.3"
+      ],
+      "note": "Human completion time, partial completion and success rate are measured on a random 30-task subset with three completers per task, so scores can be read against human performance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks are independent information-seeking queries that do not share a passage, repository or environment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:149-186",
+        "paper:Section 3.5"
+      ],
+      "note": "Only a 10-task dev set and per-task runs exist, and no agreement between a cheaper subset and the full benchmark is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Section 3.3"
+      ],
+      "note": "Partial completion from the rubric tree is reported next to success rate and pass@3 for the same test set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/osunlp/Mind2Web-2"
+      ],
+      "note": "The dataset is gated, but it is licensed CC BY 4.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:24-54"
+      ],
+      "note": "The leaderboard takes emailed submissions, but no rules require disclosing all runs, limit repeat submissions or forbid withdrawing scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix D.5"
+      ],
+      "note": "A human evaluator re-labeled 720 leaf nodes on 15 random tasks and 35 discrepancies were reported and adjudicated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Appendix F.2"
+      ],
+      "note": "The error analysis covers hallucinated and invalid citations but does not report a review of outputs for attempts to exploit the judge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix C.3"
+      ],
+      "note": "All 130 tasks were proposed, refined and validated by the authors' annotators for this benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://osu-nlp-group.github.io/Mind2Web-2/",
+        "https://www.alphaxiv.org/benchmarks/the-ohio-state-university/mind2web-2"
+      ],
+      "note": "Searches of model cards, release posts and technical reports found no frontier lab reporting Mind2Web 2 in the past 12 months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://osu-nlp-group.github.io/Mind2Web-2/"
+      ],
+      "note": "Web searches found no independent audit of its tasks or judge and no outside follow-up version; outside work only cites it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "The benchmark releases no agent environment; each system under test runs in its vendor's own product on the live web with its own browser and tools, so there is no released agent software to pin.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:mind2web2/llm_client/openai_client.py:82-112",
+        "paper:Appendix E.1"
+      ],
+      "note": "Judge LLM calls retry with exponential backoff, but neither the paper, README nor repo says how failed or crashed runs of the systems under test were retried or excluded. Answers were collected by hand from vendor UIs with no stated policy.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix D.5"
+      ],
+      "note": "A human evaluator labeled 720 leaf-node verifications on 15 random tasks; of 35 discrepancies, 27 were human errors and 8 were judge errors or retrieval limits.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Figure 5",
+        "paper:Appendix F.1"
+      ],
+      "note": "Annotators labeled answers on Subset-30 into seven named error types, and the share of tasks with each type is reported per system and for humans.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:30-39",
+        "paper:Appendix E.1"
+      ],
+      "note": "Commands are documented for caching and scoring answers, but not for generating them; the reported answers were collected by hand from vendor web UIs, so the pipeline cannot be rerun from the docs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix D.5"
+      ],
+      "note": "An independent evaluator reviewed the rubrics of 15 randomly sampled tasks and fully agreed with all 15, offering minor strictness suggestions on two; no rubric was found wrong.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Table 3"
+      ],
+      "note": "Only completion time and answer length are reported; the paper says precise inference costs could not be estimated for black-box systems, and no judge cost for a full run is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "Binary leaf scores are aggregated by a stated gate-then-average formula with critical and sequential nodes, giving partial completion and a success rate for a root score of 1.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:mind2web2/eval_runner.py:455-485",
+        "repo:mind2web2/eval_runner.py:578-617",
+        "paper:Appendix E.1"
+      ],
+      "note": "The paper does not say how crashed or missing agent runs are scored. In the code, answers whose evaluation raises an error are left out of the task summary, and tasks with no summary are skipped when averaging, so they drop from the denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Section 4.2"
+      ],
+      "note": "The human study checks judge accuracy but no test of judge bias toward length, formatting, tone or model family is reported; the length discussion concerns agent performance, not the judge.",
       "flaw_shown": null
     }
   ],

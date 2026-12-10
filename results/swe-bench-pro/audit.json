@@ -5,55 +5,6 @@
   "created_at": "2026-12-10T04:33:48.573965Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/instruction.md:1-44",
-        "repo:v2/tooling/locked_claude_code.py:45-53"
-      ],
-      "note": "Dependencies are frozen inside per-task images, but the instruction never states language or package versions to the agent, and the agent CLI version is optional and unpinned by default.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "na",
-      "evidence": [],
-      "note": "The agent phase runs with no network and no external API tools; only the model endpoint is whitelisted.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:swe_bench_pro_eval.py:543-547",
-        "repo:swe_bench_pro_eval.py:563-565",
-        "repo:v2/GATE.md:10-18"
-      ],
-      "note": "The v1 grader records sandbox errors and missing output as a failed task. V2 infrastructure errors were rerun by hand for the release gate, with no automatic detection documented for model runs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:v2/tooling/patch_replay.py:1-11",
-        "repo:swe_bench_pro_eval.py:350-355"
-      ],
-      "note": "Each task runs in its own container, and V2 re-grades the captured diff on a pristine image.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:v2/README.md:24-26",
-        "repo:v2/README.md:72-77",
-        "repo:v2/tooling/probe/leakprobe_solve.sh.tmpl:1-25"
-      ],
-      "note": "V2 images ship a sanitised git history without the fixing commit, the verifier runs outside the agent sandbox, and a probe checks for leftover history and hidden test files.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.6",
       "status": "pass",
       "evidence": [
@@ -62,65 +13,6 @@
         "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/environment/Dockerfile:1"
       ],
       "note": "Per-task images are public on GHCR and manifests were verified at release, though Dockerfiles reference tags rather than digests.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "repo:v2/README.md:99-105"
-      ],
-      "note": "Tests went through human verification, and V2 revised 214 test patches and 38 gold patches after review.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "repo:v2/README.md:100-102"
-      ],
-      "note": "V2 rewrote 529 statements so every graded assertion traces to the text, and each correction was implemented blind by a second engineer and graded by the hidden tests.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "repo:v2/GATE.md:7",
-        "repo:v2/README.md:37-42"
-      ],
-      "note": "The reference patch resolves 642 of 642 V2 tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "pass",
-      "evidence": [
-        "repo:v2/README.md:84-86"
-      ],
-      "note": "Tasks failed by most model families were reviewed for HARD-51 and three were removed as ambiguous; tasks every model passes were not reported as inspected.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "pass",
-      "evidence": [
-        "repo:v2/README.md:99-105",
-        "https://epoch.ai/benchmarks/swe-bench-pro/review"
-      ],
-      "note": "After external audits estimated 30 percent or more of v1 tasks broken, V2 dropped 89 of 731 tasks and rewrote 529 statements.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/instruction.md:9-18",
-        "paper:Section 4.2"
-      ],
-      "note": "Requirements are written from the gold patch and can spell out the implementation, and no check of statements for solution leakage is documented.",
       "flaw_shown": null
     },
     {
@@ -153,16 +45,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.1",
-      "status": "pass",
-      "evidence": [
-        "repo:v2/GATE.md:8",
-        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/tests/test.sh:212-228"
-      ],
-      "note": "The empty patch resolves 0 of 642 tasks because every task requires fail-to-pass tests to pass.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -183,57 +65,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Section 3.1"
-      ],
-      "note": "Tasks come from consecutive commit pairs in copyleft and purchased repositories, capped at 50 to 100 per repo with a 10-line minimum change.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "Tasks are newly collected from repository histories rather than reused from an existing dataset.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 6.3"
-      ],
-      "note": "An LLM-judge failure-mode analysis of unresolved trajectories is reported per model.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 6.2",
-        "paper:Section 5"
-      ],
-      "note": "The paper ablates the requirements and interface text and discusses scaffold choice as confounds.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "Scores are a plain pass@1 over all tasks, and ranking stability under per-repo or other weighting is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Abstract"
-      ],
-      "note": "The paper asserts tasks take hours to days for professionals but gives no measured human time or success rate.",
       "flaw_shown": null
     },
     {
@@ -244,16 +79,6 @@
         "paper:Section 3.3"
       ],
       "note": "The public split is on HuggingFace and the held-out and commercial splits are stated to stay private.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:swe_bench_pro_eval.py:1-34",
-        "repo:v2/README.md:9-22"
-      ],
-      "note": "Graders, run scripts, parsers and agent tooling are open source.",
       "flaw_shown": null
     },
     {
@@ -273,15 +98,6 @@
         "paper:Section 6.2"
       ],
       "note": "The ablation shows resolve rates fall from about 23 to 26 percent to about 8 percent without the augmentations.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "Resolve rates are reported as point estimates with no confidence intervals or significance tests.",
       "flaw_shown": null
     },
     {
@@ -342,15 +158,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "Tasks cluster within 11 to 41 repositories, but no clustered standard errors are reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
@@ -361,49 +168,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 6",
-        "repo:traj/README.md:10"
-      ],
-      "note": "Only a per-task cost cap is stated; total tokens, dollars or wall-clock for a full run are not reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:v2/README.md:82-86"
-      ],
-      "note": "HARD-51 is a harder subset, not a validated cheaper proxy, and its agreement with the full set is not quantified.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "fail",
-      "evidence": [
-        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/tests/test.sh:212-228"
-      ],
-      "note": "Only binary resolution is reported even though the share of required tests passed is available.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md:1-60"
       ],
       "note": "The repo has no datasheet covering license, intended uses and maintenance plan; collection is described only in the paper.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:v2/README.md:44-56"
-      ],
-      "note": "Documented harbor commands run the locked protocol and the fresh-sandbox re-grade.",
       "flaw_shown": null
     },
     {
@@ -427,62 +197,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1",
-        "paper:Section 3.3"
-      ],
-      "note": "Copyleft-only repositories, private commercial repos and a held-out split are used against contamination.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3"
-      ],
-      "note": "858 held-out and 276 commercial problems are not published.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3"
-      ],
-      "note": "Items are not refreshed or compared before and after model cutoffs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "No contamination measurement is reported, and the held-out set has not been used for an overfitting check in the paper.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/ScaleAI/SWE-bench_Pro",
-        "repo:v2/README.md:9-18"
-      ],
-      "note": "Problems, gold patches and tests are plain text in a public GitHub repo and HuggingFace dataset, and GPL does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "unverifiable",
-      "evidence": [
-        "repo:README.md:16"
-      ],
-      "note": "No leaderboard submission rules were found, and the maintainers note unresolved leaderboard issues.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "pass",
       "evidence": [
@@ -502,32 +216,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "No study linking scores to real-world engineering outcomes or human judgments was found. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "No organization was found using it for a deployment, safety or procurement decision. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/tests/test.sh:212-228",
-        "repo:v2/README.md:78",
-        "paper:Section 5"
-      ],
-      "note": "A task is resolved only if every fail-to-pass and pass-to-pass test passes, the score is Pass@1 with no partial credit, and a timed-out run still has its partial patch graded.",
       "flaw_shown": null
     },
     {
@@ -548,46 +242,6 @@
         "repo:v2/README.md:37-42"
       ],
       "note": "The empty patch was run through the verifier and resolves 0 of 642 tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "repo:swe_bench_pro_eval.py:543-565",
-        "repo:v2/README.md:78"
-      ],
-      "note": "The v1 grader records missing output and exceptions as unresolved, and V2 grades whatever patch exists at the 50-minute timeout.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3",
-        "repo:v2/README.md:103-105"
-      ],
-      "note": "Verifiers were repaired after review, but no human re-check of graded model patches with a grader disagreement rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "repo:v2/README.md:103-105",
-        "paper:Section 6.3"
-      ],
-      "note": "V2 reverts agent edits to fixtures and restores hidden-test paths, but no review of transcripts for grader gaming or its findings is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Section 3.1"
-      ],
-      "note": "Tasks come from existing commits in public GPL repositories, so the code changes and tests were already online; only the problem statements were newly written.",
       "flaw_shown": null
     },
     {
@@ -620,26 +274,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
-        "https://www-cdn.anthropic.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e/Claude%20Sonnet%205%20System%20Card.pdf"
-      ],
-      "note": "OpenAI reports it in place of SWE-bench Verified, and Anthropic's June 2026 Claude Sonnet 5 system card has a SWE-bench Pro section.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://epoch.ai/benchmarks/swe-bench-pro/review",
-        "https://safe.ai/blog/evaluating-ai-progress-on-swe-bench-pro"
-      ],
-      "note": "Epoch AI published an independent review and CAIS ran its own evaluation.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -647,6 +281,367 @@
         "repo:v2/README.md:97-106"
       ],
       "note": "V2 was released in September 2026 and fixes problems that outside audits reported in v1.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The agent phase runs with network_mode no-network and only the model endpoint allowed, so the agent calls no external services.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/README.md:74-77",
+        "repo:v2/tooling/patch_replay.py:1-11"
+      ],
+      "note": "Each task runs in its own container, and the captured patch is re-graded on a pristine image so no agent state carries over.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/README.md:24-26",
+        "repo:v2/README.md:72-80",
+        "repo:v2/tooling/probe/make_probe_task.py:8-11"
+      ],
+      "note": "The image has sanitised git history without the fixing commit, tests are applied only in the verifier phase, and a leak probe checks this.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "repo:v2/README.md:99-105"
+      ],
+      "note": "All fail2pass tests were human-verified, and in V2 each corrected task was implemented blind by a second engineer and graded by its hidden tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/GATE.md:7",
+        "repo:v2/README.md:100-102"
+      ],
+      "note": "The reference patch resolves all 642 tasks, and rewritten statements were solved blind by a second engineer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/GATE.md:7"
+      ],
+      "note": "The oracle agent resolves 642 of 642 tasks on the released tree.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "repo:v2/README.md:84-86"
+      ],
+      "note": "Tasks failed by several model families were reviewed and three ambiguous ones removed, but there is no record of inspecting tasks every model passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2",
+        "repo:v2/README.md:24-26"
+      ],
+      "note": "Requirements are written not to include implementation code, and the image history is sanitised so the fixing commit cannot be found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every task needs a non-empty code change, and no task has an empty or constant correct answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from fixed unit tests with no judge or rater.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/tooling/patch_replay.py:1-11",
+        "repo:v2/README.md:103-105"
+      ],
+      "note": "V2 documents verifier tampering seen in agent sandboxes (shimmed tools, edited fixtures and node_modules) and closes it with fresh-sandbox re-grading.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4.1"
+      ],
+      "note": "Repositories were picked for copyleft licenses and domain spread and commits filtered by size, but how commits were sampled within each repository is not described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 6.2"
+      ],
+      "note": "Task ambiguity and interface mismatch are named as confounds, controlled with requirements and interfaces, and measured in an ablation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline score is a pooled resolve rate over tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Abstract"
+      ],
+      "note": "The paper says tasks may take hours to days for an engineer, but no per-task human time or success rate is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:120-189",
+        "repo:v2/README.md:44-60"
+      ],
+      "note": "The evaluator, verifier scripts and agent scaffolds (SWE-agent, mini-swe-agent and locked agents) are open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Results tables give point resolve rates with no confidence intervals or standard errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 5"
+      ],
+      "note": "Tasks come in groups of 50 to 100 from the same repository, and no clustered standard errors are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:v2/README.md:82-86"
+      ],
+      "note": "The HARD-51 subset is provided, but its agreement with full-set scores or rankings is not reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/tests/test.sh:212-228"
+      ],
+      "note": "Only binary resolve rates are reported; the share of required tests passed is computed but not reported as a metric.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "A held-out set of 858 tasks and a commercial set of 276 tasks are kept private.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The held-out and commercial splits are not published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "repo:helper_code/sweap_eval_full_v2.jsonl:1"
+      ],
+      "note": "Each task record carries a created_at timestamp from its source commit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 5"
+      ],
+      "note": "The held-out set is kept for future overfitting checks, but no contamination measurement is reported for any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:34-38",
+        "repo:v2/README.md:12-17"
+      ],
+      "note": "Public tasks, tests and gold patches are plain text on ungated HuggingFace and GitHub.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scale runs the leaderboard evaluations itself, and no outside submission process is documented in the repo or paper.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Public tasks are built from existing commits in public GitHub repositories.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/swe-bench-pro/review",
+        "paper:Section 6"
+      ],
+      "note": "No study linking SWE-bench Pro scores to deployment outcomes or human preference rankings was found in the paper, the repo, the Epoch AI review or a web search.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+        "https://www-cdn.anthropic.com/480e0bb54327b9622282e9c39a83a4f490ed377e/Claude%20Sonnet%205%20System%20Card.pdf"
+      ],
+      "note": "OpenAI and Anthropic (Claude Sonnet 5 system card, June 2026) both report SWE-bench Pro.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/swe-bench-pro/review",
+        "https://openai.com/index/separating-signal-from-noise-coding-evaluations/"
+      ],
+      "note": "Epoch AI and OpenAI audited its tasks and estimate around 30 percent are broken.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/task.toml:29-36",
+        "repo:v2/README.md:24-26",
+        "repo:v2/tooling/locked_codex.py:30-31"
+      ],
+      "note": "The shell, interpreters and dependencies ship in a prebuilt public image per task whose manifests were verified at release, and the Codex CLI is pinned to a release with a checksum.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:swe_bench_pro_eval.py:545-547",
+        "repo:swe_bench_pro_eval.py:563-565",
+        "repo:v2/GATE.md:10-18"
+      ],
+      "note": "No retry or exclusion policy for failed model API calls is documented, and the v1 evaluator scores any evaluation exception as unresolved; infrastructure reruns are only reported for the oracle and empty-patch gate runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.3",
+        "paper:Appendix A"
+      ],
+      "note": "Unresolved trajectories for six models are sorted into named failure modes such as wrong solution, syntax error and context overflow, with shares and counts in Table 4.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/README.md:28-60",
+        "repo:README.md:182-189",
+        "repo:README.md:24"
+      ],
+      "note": "Documented commands run the agent and re-grade its patches, and the maintainers state the SWE-agent pipeline reproduces the Sonnet 4.5 result.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/README.md:97-106",
+        "paper:Section 4.3"
+      ],
+      "note": "For V2 all 731 public tasks were re-reviewed, with 89 dropped and 214 test patches and 38 gold patches revised, and corrected tasks were re-solved blind by a second engineer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "repo:traj/README.md:10"
+      ],
+      "note": "Only a per-task cost cap of $2 and turn limits are given; no total token, dollar or GPU-hour cost of a full run is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 5",
+        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/tests/test.sh:212-228"
+      ],
+      "note": "A task counts as resolved only when the patch makes every fail2pass and pass2pass test pass, and the score is the Pass@1 resolve rate with no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:v2/README.md:78",
+        "repo:swe_bench_pro_eval.py:569-571"
+      ],
+      "note": "The docs only say a timed-out agent's partial patch is still graded, and the v1 evaluator divides by the number of submitted patches, so tasks with no patch drop out of the denominator.",
       "flaw_shown": null
     }
   ],

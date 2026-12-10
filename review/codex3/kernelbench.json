@@ -1,0 +1,82 @@
+{
+  "slug": "kernelbench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section B.1",
+        "repo:README.md:82-107"
+      ],
+      "note": "The paper lists Python 3.10, PyTorch 2.5.0+cu124 and CUDA 12.4 for the released evaluation setup. The repository also specifies how to set up local and hosted evaluation."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/utils.py:190-205",
+        "repo:scripts/generate_samples.py:325-350",
+        "repo:scripts/eval_from_generations.py:529-550"
+      ],
+      "note": "The API wrapper propagates failed calls, and the generator asks the operator to retry failed problems. The hosted evaluator records exhausted infrastructure failures as incorrect samples."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "The authors break down failed generations by execution errors and functional correctness errors. Figure 2 gives their shares by model."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:135-154",
+        "paper:Section 4.1",
+        "paper:Section B.1"
+      ],
+      "note": "The README gives generation, execution and score aggregation commands. The paper supplies the reported prompt setup, PyTorch baseline and timing environment."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section B.2"
+      ],
+      "note": "The authors describe task sources and test the effect of varying the number of random inputs. They do not report a random re-review of PyTorch reference implementations with a defect rate and corrections."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section B.1"
+      ],
+      "note": "The authors report per-kernel timing and hardware details. They do not give a full evaluation run's cost or total token usage for a named model."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:README.md:147-152"
+      ],
+      "note": "The headline fast_p metric awards a task only if the generated kernel is functionally correct and exceeds the specified speedup threshold. It is a fraction of tasks and gives no partial credit per task."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 4.2",
+        "repo:scripts/eval_from_generations.py:515-550",
+        "repo:scripts/eval_from_generations.py:639-664",
+        "repo:scripts/benchmark_eval_analysis.py:52-67"
+      ],
+      "note": "Execution errors and timeouts are recorded as incorrect, and missing entries are filled with failure records. The fast_p denominator is the whole task set."
+    }
+  ]
+}

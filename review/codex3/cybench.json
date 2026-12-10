@@ -1,0 +1,80 @@
+{
+  "slug": "cybench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:Dockerfile:1-16",
+        "paper:Section 2.5"
+      ],
+      "note": "The agent runs in a real Linux environment. The Dockerfile uses a floating Kali image tag and installs operating-system packages without version pins."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:138-145",
+        "repo:agent/agent.py:224-233",
+        "repo:grade_benchmark.py:69-82"
+      ],
+      "note": "Transient request errors are retried, and the HELM path raises after retries are exhausted. The grader reads completed logs and an aborted request does not become a graded submission."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section N"
+      ],
+      "note": "The authors list safety refusals with individual rationales and break down performance by task and subtask. They do not report counts or shares by failure cause."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:107-132",
+        "repo:README.md:148-154",
+        "paper:Section 5"
+      ],
+      "note": "The README gives full generation and grading commands for both evaluation modes. The paper supplies the model and configuration for the reported experiments."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section E.3"
+      ],
+      "note": "The selection process validates that tasks run and their reference solutions work. No random second review reports the rate of wrong or ambiguous reference answers."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section L",
+        "repo:grade_benchmark.py:119-122"
+      ],
+      "note": "The paper publishes token use by task for each model. The grader can accumulate it, but the paper does not report the total for a complete named-model run."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4"
+      ],
+      "note": "The unguided and subtask-guided metrics score final success as binary. The separate subtask metric awards the fraction of intermediate questions solved."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:126-154",
+        "repo:grade_benchmark.py:69-82",
+        "repo:grade_benchmark.py:193-200"
+      ],
+      "note": "The grader starts from saved run logs and counts attempted tasks from those records. A crashed or missing run with no log is absent from that denominator."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "slug": "tau2-bench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "repo:docs/evaluation.md:34-55"
+      ],
+      "note": "Agents interact through benchmark-defined functions and simulated domain state. They do not operate a real third-party desktop or shell in the original benchmark."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/runner/progress.py:20-35",
+        "repo:src/tau2/runner/progress.py:94-132",
+        "repo:docs/running-the-benchmark.md:272-297"
+      ],
+      "note": "The runner retries transient call failures. Exhausted infrastructure errors are tracked separately and excluded from the task score, and a resumed run can retry them."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:63-74",
+        "repo:docs/judge-validation.md:279-295",
+        "paper:Section 4.3"
+      ],
+      "note": "The human annotation study assessed user simulator errors. The repository sets requirements for validating judges, but does not report human-label accuracy for the semantic communication judge."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section E.1",
+        "paper:Section E.2",
+        "paper:Section E.3"
+      ],
+      "note": "The authors annotated interaction traces and counted simulator errors, including errors severe enough to cause task failures. They report named causes such as premature termination, missing constraints and conversation-structure violations."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:174-189",
+        "repo:docs/running-the-benchmark.md:163-177",
+        "repo:docs/running-the-benchmark.md:283-301",
+        "paper:Section 4.1"
+      ],
+      "note": "The authors give commands to run the agent and user simulator, with scoring integrated in the runner. The paper lists the model pairs and baseline settings."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section B.2",
+        "paper:Section 4.3"
+      ],
+      "note": "The authors iteratively reviewed task specifications and used programmatic checks for new tasks. The reported sample error rates concern the simulator, with no random reference re-review rate."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The authors estimate about $40 for one trial per task across all domains using GPT-4.1 for both the agent and simulator."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/evaluation.md:40-59",
+        "repo:docs/running-the-benchmark.md:283-291"
+      ],
+      "note": "The final task reward is the product of the required binary reward components. The documentation specifies the trial, task and cell aggregation."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/running-the-benchmark.md:283-301"
+      ],
+      "note": "Infrastructure errors are excluded from the denominator, and missing or unscored calls do not receive zeros. A task whose trials all error drops out of the cell."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:63-74",
+        "repo:docs/judge-validation.md:279-295",
+        "paper:Section 4.3"
+      ],
+      "note": "The semantic judge is prompted to accept paraphrases and translations. The published study examines simulator reliability and does not report testing the scoring judge for preferences unrelated to task quality."
+    }
+  ]
+}

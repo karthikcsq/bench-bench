@@ -30,11 +30,30 @@ def _audits() -> dict[str, dict[str, str]]:
     return out
 
 
+REVIEW2 = ROOT / "review" / "codex2"
+REWORDED = ROOT / "review" / "reworded.json"
+
+
 def _codex() -> dict[str, dict[str, str]]:
-    out = {}
+    """The second auditor's verdicts. Checks reworded after the first round use the second
+    round, which was audited blind against the new wording."""
+    reworded = set(json.loads(REWORDED.read_text())) if REWORDED.exists() else set()
+    out: dict[str, dict[str, str]] = {}
     for f in REVIEW.glob("*.json"):
         a = json.loads(f.read_text())
-        out[a["slug"]] = {r["id"]: r["status"] for r in a["items"]}
+        out[a["slug"]] = {r["id"]: r["status"] for r in a["items"] if r["id"] not in reworded}
+    # Later rounds re-audited reworded checks blind; each round replaces the earlier verdicts.
+    rounds = [(REVIEW2, "reworded3.json"), (ROOT / "review" / "codex3", "reworded4.json"), (ROOT / "review" / "codex4", None)]
+    for rnd, later_name in rounds:
+        later = ROOT / "review" / later_name if later_name else None
+        drop = set(json.loads(later.read_text())) if later and later.exists() else set()
+        for f in rnd.glob("*.json"):
+            a = json.loads(f.read_text())
+            d = out.setdefault(a["slug"], {})
+            if rnd != REVIEW2:
+                for k in [k for k in d if k in {r["id"] for r in a["items"]}]:
+                    d.pop(k)
+            d.update({r["id"]: r["status"] for r in a["items"] if r["id"] not in drop})
     return out
 
 
@@ -73,7 +92,7 @@ def analyze() -> dict:
                 xs.append(1.0 if v == "pass" else 0.0)
                 rest.append(sum(others) / len(others))
         pairs = [(_norm(audits[s][cid]), _norm(c[cid])) for s, c in codex.items()
-                 if s in audits and cid in c and cid in audits[s]]
+                 if s in audits and cid in c and cid in audits[s] and cid != "U.7"]
         agree = sum(a == b for a, b in pairs) / len(pairs) if len(pairs) >= 5 else None
         share = sum(xs) / len(xs) if xs else 0.0
         r = _corr(xs, rest)
@@ -93,7 +112,7 @@ def analyze() -> dict:
     judged = [r for r in rows if r["scored"] and r["status"] != "too few"]
     good = [r for r in judged if r["status"] == "good"]
     pairs_all = [(_norm(audits[s][k]), _norm(v)) for s, c in codex.items() if s in audits
-                 for k, v in c.items() if k in audits[s] and k in items and items[k].scored]
+                 for k, v in c.items() if k in audits[s] and k in items and items[k].scored and k != "U.7"]
     overall = sum(a == b for a, b in pairs_all) / len(pairs_all) if pairs_all else None
     return {
         "score": len(good) / len(judged) if judged else None,

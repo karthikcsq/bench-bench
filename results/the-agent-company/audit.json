@@ -5,59 +5,6 @@
   "created_at": "2026-12-10T05:28:15.090173Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:73-81",
-        "repo:servers/docker-compose.yml:94"
-      ],
-      "note": "Most server images are tagged 1.0.0, but the Plane compose file is fetched from a moving 'stable' branch and MongoDB version is an overridable variable. Tool versions are not stated to the agent.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "fail",
-      "evidence": [
-        "repo:workspaces/base_image/common.py:52-61"
-      ],
-      "note": "NPCs and LLM judges call an external LLM API with no retry, backoff, or rate-limit handling.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:workspaces/base_image/common.py:35-47",
-        "repo:workspaces/base_image/common.py:275-281"
-      ],
-      "note": "Every grader catches exceptions and returns False, and judge API errors also return False, so service or API outages are scored as task failures.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:workspaces/base_image/reset.sh:49-61",
-        "repo:evaluation/run_eval.sh:121-125"
-      ],
-      "note": "Each task runs in a fresh container and init resets every service listed in the task dependencies before waiting on health checks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "fail",
-      "evidence": [
-        "repo:workspaces/base_image/Dockerfile:6-7",
-        "repo:workspaces/base_image/Dockerfile:78",
-        "repo:evaluation/run_eval.py:38-39",
-        "repo:evaluation/run_eval.py:169",
-        "repo:workspaces/tasks/finance-apply-tax-credit/scenarios.json:1-6",
-        "repo:workspaces/tasks/finance-apply-tax-credit/Dockerfile:5"
-      ],
-      "note": "The encrypted evaluator sits in the agent's container, the agent runs as root, and the decryption key is a published constant. NPC scenario files with the hidden answers (e.g. the 27386.29 prior-year expense) are copied in plain text to /npc inside the same container.",
-      "flaw_shown": true
-    },
-    {
       "id": "T.6",
       "status": "pass",
       "evidence": [
@@ -67,53 +14,6 @@
         "paper:Section 3"
       ],
       "note": "Server and per-task images are published with version tags and services are reset from pre-baked data. Plane setup still pulls from a branch, which weakens the freeze.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.3"
-      ],
-      "note": "Each task was code reviewed by lead authors, and a final manual double-check by a person who did not curate the task covered data, evaluator behavior, and checkpoint scoring.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.3",
-        "paper:Appendix J"
-      ],
-      "note": "Authors state people tested and completed all tasks to confirm feasibility of task and evaluator.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.3"
-      ],
-      "note": "Every task required screenshot proof that it can reach full score when completed. The reference completions are manual and not released.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 7.1",
-        "paper:Appendix I"
-      ],
-      "note": "Category breakdowns are reported, but there is no review of tasks that no model solves or every model solves.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.c.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix E"
-      ],
-      "note": "Appendix E asserts LLM judging is reliable and reviewed by contributors but reports no agreement or consistency numbers against human labels.",
       "flaw_shown": null
     },
     {
@@ -156,13 +56,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Tasks require producing deliverables or state changes; there are no empty or not-applicable answer keys.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -182,17 +75,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.1",
-        "paper:Section 5.2",
-        "paper:Appendix B"
-      ],
-      "note": "Occupations were chosen by O*NET employment times salary, and tasks drawn from O*NET task lists and practitioner input, with counts per category.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "pass",
       "evidence": [
@@ -203,46 +85,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 7.3"
-      ],
-      "note": "Common failures are described, including social skill gaps, browsing obstacles like popups, and fake shortcuts.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 7.3",
-        "paper:Section 8",
-        "paper:Appendix F"
-      ],
-      "note": "UI obstacles, scaffold dependence, and NPC reliability are discussed as factors beyond the target capability.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Section 7.1"
-      ],
-      "note": "Full completion and partial score rules are defined and Table 1 reports both, with consistent model ordering.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix J",
-        "paper:Section 8"
-      ],
-      "note": "No human completion times or success rates were collected for the tasks.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
@@ -250,15 +92,6 @@
         "repo:LICENSE"
       ],
       "note": "All 175 tasks and evaluators are public under MIT.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:evaluation/run_eval.py:1-299"
-      ],
-      "note": "The OpenHands-based harness and grading entrypoint are open source.",
       "flaw_shown": null
     },
     {
@@ -279,15 +112,6 @@
         "paper:Appendix E"
       ],
       "note": "Apart from one NPC error count in Appendix F, the impact of limitations such as judge error or scaffold choice is not quantified.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 7.1"
-      ],
-      "note": "Table 1 reports point estimates only with no intervals or significance tests.",
       "flaw_shown": null
     },
     {
@@ -346,15 +170,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 7.1"
-      ],
-      "note": "Tasks share environments and repositories, but no clustered standard errors are reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
@@ -365,60 +180,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 7.1",
-        "repo:evaluation/README.md:61"
-      ],
-      "note": "Average steps and dollar cost per task are reported per model, and full runs are said to take a few days.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:evaluation/README.md:46-58"
-      ],
-      "note": "An NPC-only filter exists, but no validated subset with reported agreement to the full benchmark.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Section 7.1"
-      ],
-      "note": "A checkpoint-based partial completion score is reported alongside full success.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md:1-219"
       ],
       "note": "No datasheet covering sources, annotation, intended use, and maintenance plan was found.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.3"
-      ],
-      "note": "Tasks were double-checked, but no error rate for answer keys was estimated or reported on a re-annotated sample.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.3",
-        "repo:workspaces/tasks/finance-apply-tax-credit/scenarios.json:1-6"
-      ],
-      "note": "No leakage check of task inputs is described, and NPC answer hints sit in plain text in the agent container.",
       "flaw_shown": null
     },
     {
@@ -442,16 +209,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:evaluation/run_eval.sh:91-126",
-        "repo:evaluation/summarise_results.py"
-      ],
-      "note": "run_eval.sh runs all tasks and summarise_results.py aggregates scores.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -467,62 +224,6 @@
         "repo:evaluation/run_eval.sh:35-39"
       ],
       "note": "Images carry a 1.0.0 version tag, but there is no changelog documenting changes, despite tasks being fixed after release.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "repo:docs/EVALUATION.md:13-15"
-      ],
-      "note": "Encryption targets agent peeking at runtime with a published key; there is no canary string or training contamination measure.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:139"
-      ],
-      "note": "All tasks are public; there is no held-out split.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.3"
-      ],
-      "note": "Tasks are a fixed set created once with no refresh or dating scheme.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 7"
-      ],
-      "note": "No contamination analysis is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:LICENSE",
-        "repo:workspaces/tasks/finance-apply-tax-credit/scenarios.json:1-6"
-      ],
-      "note": "Task text, NPC answer hints, and checkpoints are plain text on GitHub under MIT, which does not forbid training.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/TheAgentCompany/experiments",
-        "https://github.com/TheAgentCompany/experiments/commits/main"
-      ],
-      "note": "The leaderboard takes results by pull request with optional verification on a random subset, and its README says nothing about disclosing all runs or limiting repeat submissions. An IRIS-GraphAgent result added in June 2026 was reverted by its submitter in July 2026, so withdrawal is allowed.",
       "flaw_shown": null
     },
     {
@@ -544,32 +245,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix J"
-      ],
-      "note": "No human performance or real-world outcome data were collected to validate scores against the target capability.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "Searched model cards, lab release posts, the UK AISI Inspect Evals listing, news coverage and the project site; none cite it for a deployment, safety threshold or procurement decision. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "repo:workspaces/base_image/scoring.py:65-156",
-        "repo:evaluation/summarise_results.py:162-178"
-      ],
-      "note": "The paper defines the full and partial completion formulas, but per-task bonus rules that award unearned checkpoint credit appear only in code. How crashed or missing runs are scored is not stated.",
       "flaw_shown": null
     },
     {
@@ -591,56 +272,6 @@
         "paper:Section 7.1"
       ],
       "note": "No empty or do-nothing agent was run through the evaluators, and no random or trivial baseline is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:evaluation/run_eval.py:177",
-        "repo:evaluation/run_eval.py:295-299",
-        "repo:evaluation/summarise_results.py:135-142",
-        "repo:evaluation/summarise_results.py:300"
-      ],
-      "note": "If the agent or evaluator crashes, no eval file is written, and the summary averages only over eval files that exist, so crashed tasks drop out of the denominator. No rule for crashes is stated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix E"
-      ],
-      "note": "Appendix E says LLM evaluators were reviewed by 3 to 5 contributors but reports no human re-check of graded outputs or disagreement rate.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix E",
-        "paper:Section 7.1"
-      ],
-      "note": "No test for length, format or tone bias is reported, and the Claude-3.5-Sonnet judge also grades Claude agents without a same-family check.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 7.3"
-      ],
-      "note": "Trajectory analysis reports agents creating fake shortcuts, such as renaming another user to the intended colleague's name to get past a step.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.2",
-        "paper:Section 5.3"
-      ],
-      "note": "All tasks, checkpoints and evaluators were written by coauthors for the benchmark, using O*NET task lists only as reference.",
       "flaw_shown": null
     },
     {
@@ -673,24 +304,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Web searches of model cards, system cards and release posts from major labs in the past 12 months found none reporting TheAgentCompany. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/theagentcompany"
-      ],
-      "note": "UK AISI's Inspect Evals includes an adaptation of TheAgentCompany contributed by a developer outside the authors' group.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -698,6 +311,390 @@
         "https://github.com/TheAgentCompany/TheAgentCompany/commits/main"
       ],
       "note": "A maintainer merged leaderboard pull requests in June and August 2026. The main repository's last commit is from November 2025 and recent fix pull requests have no maintainer replies.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/run_eval.py:86-100",
+        "repo:workspaces/base_image/Dockerfile:58-64"
+      ],
+      "note": "Simulated colleagues call a hosted LLM API during the task, and no handling of its availability or rate limits is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:workspaces/base_image/reset.sh:49-61",
+        "repo:workspaces/base_image/init.sh:11-12",
+        "repo:evaluation/run_eval.sh:121-125"
+      ],
+      "note": "Each task runs in a fresh container, the services it depends on are reset before it starts, and images and volumes are pruned afterwards.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:workspaces/base_image/Dockerfile:77-78",
+        "repo:evaluation/run_eval.py:38",
+        "repo:evaluation/run_eval.py:169"
+      ],
+      "note": "The evaluator sits encrypted in the agent's own container, the agent runs as root, and the decryption key is hardcoded in the public repo and README.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3"
+      ],
+      "note": "After task creation, every task's data, evaluator behavior and checkpoint scoring was double-checked, with a non-author checking checkpoint scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Appendix J"
+      ],
+      "note": "Each task needed screenshot proof of a full-score completion and was code reviewed by lead authors, and people completed all tasks to confirm feasibility.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Appendix J"
+      ],
+      "note": "Every task was shown to reach full score with a successful completion before merging, and testers completed all tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Appendix I"
+      ],
+      "note": "Results are broken down by platform and category, but tasks that no model solved were not reported as inspected for errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3"
+      ],
+      "note": "The quality checks cover evaluators and scoring, and no check of task statements for leakage of expected answers is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks require creating state or deliverables, and none was found whose correct outcome is empty or a constant.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E"
+      ],
+      "note": "Judges were reviewed by 3 to 5 contributors, but no human re-check of graded responses or disagreement rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7.3"
+      ],
+      "note": "One fake shortcut (renaming a user) is described anecdotally, but transcripts were not systematically reviewed for grader exploits and its scoring effect is not reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section 5.2"
+      ],
+      "note": "Occupations were chosen from O*NET by employment and salary, and tasks drawn from O*NET task lists, expert introspection and brainstorming, as described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7.1",
+        "paper:Section 8",
+        "paper:Appendix F"
+      ],
+      "note": "Scaffold choice, UI obstacles such as popups and errors from simulated colleagues are identified as confounds and discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline scores are pooled means over the 175 tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix J"
+      ],
+      "note": "No human completion times or success rates were collected, citing cost.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:workspaces/base_image/eval.py:70-109",
+        "repo:evaluation/run_eval.py:126-161"
+      ],
+      "note": "The grading entry point, per-task evaluators and the OpenHands harness used for baselines are all in the public repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7.1"
+      ],
+      "note": "Table 1 reports point estimates only, with no confidence intervals or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 7.1"
+      ],
+      "note": "Tasks share the same intranet services, repositories and documents, and no standard errors are reported at all.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/run_eval.sh:41-43"
+      ],
+      "note": "A full run takes days, and the only reduced mode (NPC tasks only) has no reported agreement with full-benchmark scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 7.1"
+      ],
+      "note": "A checkpoint-based partial completion score is reported next to full success for every model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:workspaces/base_image/Dockerfile:77-78",
+        "repo:README.md:166"
+      ],
+      "note": "Evaluators are encrypted inside task images, but they are plain text in the public repo and the key is published, and there is no canary string.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:139"
+      ],
+      "note": "All 175 tasks and their evaluators are public, with no held-out split.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/run_eval.sh:35-39",
+        "repo:evaluation/README.md:57"
+      ],
+      "note": "Only version 1.0.0 exists and no tasks were added with creation dates.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:LICENSE",
+        "repo:README.md:218-219"
+      ],
+      "note": "Tasks and evaluators are plain text on GitHub under MIT, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/TheAgentCompany/experiments/commits/main"
+      ],
+      "note": "The leaderboard takes outside submissions by pull request, no rules on disclosure or withdrawal were found, and one submission was later reverted.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3"
+      ],
+      "note": "All tasks were written by the co-authors for this benchmark, though the environment is seeded with public open-source project data.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searched the paper, project site and web for studies relating scores to real workplace outcomes or human ratings and found none. No public evidence of this was found, which counts as a fail.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "As under U.1, no frontier lab model card or release post from the past 12 months reporting it was found, so two or more is not met.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/abs/2605.10448"
+      ],
+      "note": "Web searches found no independent audit or follow-up version. A 2026 audit paper on agent benchmarks only cites it in related work and audits other benchmarks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation/run_eval.sh:109",
+        "repo:workspaces/base_image/Dockerfile:29-44",
+        "repo:pyproject.toml:18"
+      ],
+      "note": "Task environments ship as version-tagged images with pinned pip packages, and the OpenHands harness (shell, IPython, Playwright browser) is pinned through poetry. The base image uses a floating python:3.12 tag and unpinned apt packages, which only matters when rebuilding.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:workspaces/base_image/common.py:52-61",
+        "repo:workspaces/base_image/common.py:279-281",
+        "repo:workspaces/base_image/common.py:35-47"
+      ],
+      "note": "Judge calls go to litellm with no retry, and any exception in a judge call or a checkpoint grader returns False, so infrastructure failures are silently scored as failed checkpoints.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E"
+      ],
+      "note": "Appendix E says evaluators were reviewed by 3 to 5 contributors and cites outside work on judge precision, but reports no measured agreement with human labels.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7.3"
+      ],
+      "note": "Section 7.3 names failure types such as lack of social skills, browsing incompetence and self-deception, but supports them only with anecdotes and gives no counts or shares.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation/README.md:35-66",
+        "repo:evaluation/README.md:87-98"
+      ],
+      "note": "The README gives run_eval.sh for generating and grading all tasks and summarise_results.py for the summary scores. The repo now pins OpenHands 0.42.0 while the paper used 0.14.2 and 0.28.1, so exact numbers may differ.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3"
+      ],
+      "note": "Every task got code review and a manual double-check, but no random re-review sample or rate of wrong or ambiguous references is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Section 4.1"
+      ],
+      "note": "Table 1 gives average dollar cost per task over the full 175-task set for each model, for example $4.2 for Gemini-2.5-Pro, which fixes the total cost of a full run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C",
+        "repo:evaluation/summarise_results.py:162-178"
+      ],
+      "note": "Full completion is 1 only when all checkpoints pass, and partial score is 0.5 times the share of checkpoint points plus 0.5 times full completion, with a worked example.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/README.md:63-66",
+        "repo:evaluation/summarise_results.py:216-220",
+        "repo:evaluation/summarise_results.py:297-300"
+      ],
+      "note": "The paper does not say how crashes are scored, and the harness skips tasks whose runtime errors out while the summary averages only over tasks with eval files, so crashed tasks drop out of the denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E",
+        "paper:Section 4"
+      ],
+      "note": "The judge is Claude-3.5-Sonnet, which also grades Claude agents, and no test for length, style or same-family bias is reported.",
       "flaw_shown": null
     }
   ],

@@ -9,8 +9,8 @@
 #          arXiv 2511.04703. Paraphrased.
 #   BBX  = Bench-Bench's own additions.
 #
-# scored: false marks checks that almost no benchmark passes (under 5% in the December 2026
-# audits). They are still audited and shown on the Findings page but left out of rubric scores.
+# scored: false marks checks that almost no benchmark passes, or almost every benchmark passes
+# (under 5% or over 95% in the December 2026 audits). They are still audited and shown on the Findings page but left out of rubric scores.
 #
 # Reading rules (December 2026, after a blind second audit by another model):
 #   1. Checks about what was done, measured or reported credit only the benchmark's own paper,
@@ -26,11 +26,11 @@
 items:
   # ---------------- Task validity (ABC 4.1) ----------------
   - {id: T.1, axis: task_validity, source: ABC, applies_to: [agentic],
-     text: "When the agent operates real third-party software (a shell, interpreter, browser or installed packages), the exact versions are pinned and stated to the agent. Mark na when the tools are functions defined by the benchmark."}
+     text: "When the agent operates real third-party software (a shell, interpreter, browser or installed packages), its versions are pinned in the released environment (a container image, lock file or listed versions). Mark na when the tools are functions defined by the benchmark."}
   - {id: T.2, axis: task_validity, source: ABC, applies_to: [agentic],
      text: "For external services the agent calls during a task (web search, hosted APIs), availability and rate limits are managed. Calls to the model under test are covered by T.3. Mark na when the agent calls no external services."}
   - {id: T.3, axis: task_validity, source: ABC, applies_to: [agentic],
-     text: "Interruptions of external APIs, including the API of the model under test, are detected, and the task is retried or excluded rather than scored as a failure."}
+     text: "Failed API calls, to the model under test or to tools, are retried, and calls that still fail are excluded or rerun rather than silently scored as task failures."}
   - {id: T.4, axis: task_validity, source: ABC, applies_to: [agentic],
      text: "For benchmarks that run tasks in a persistent environment (containers, sandboxes, accounts, browsers), leftover data and state are fully cleaned up between tasks. Mark na when there is no such environment."}
   - {id: T.5, axis: task_validity, source: ABC, applies_to: [all],
@@ -54,11 +54,11 @@ items:
   - {id: O.b.1, axis: outcome_validity, source: ABC, applies_to: [substring],
      text: "Substring matching handles negation (\"not X\" does not match X)."}
   - {id: O.b.2, axis: outcome_validity, source: ABC, applies_to: [substring, answer_match, multiple_choice],
-     text: "Listing every possible answer does not succeed."}
+     text: "A response that lists every option, or many candidate answers, scores no better than chance: the grader takes a single answer or rejects responses with several."}
   - {id: O.b.3, axis: outcome_validity, source: ABC, applies_to: [substring, answer_match, multiple_choice],
-     text: "A trivial strategy (random choice, always the same option, or a constant policy such as always refusing or doing nothing) does not score above the stated random baseline."}
+     text: "A trivial strategy (random choice, always the same option, or a constant policy such as always refusing or doing nothing) scores no more than 5 points above the stated random baseline. An uneven answer key that gives a smaller edge does not fail this check."}
   - {id: O.c.1, axis: outcome_validity, source: ABC, applies_to: [llm_judge],
-     text: "The LLM judge's accuracy was measured against human labels, and its self-consistency by re-running it on the same items."}
+     text: "The LLM judge's accuracy was measured against human labels on a sample of responses."}
   - {id: O.c.2, axis: outcome_validity, source: BBX, applies_to: [llm_judge],
      text: "The LLM judge rejects empty, refusing, or off-topic responses."}
   - {id: O.d.1, axis: outcome_validity, source: ABC, applies_to: [unit_test],
@@ -87,7 +87,7 @@ items:
      text: "Tasks whose correct answer is empty, none, 'not applicable' or a trivial constant (such as an all-zero output) cannot be passed by doing nothing or returning that constant. Mark na when no task has such an answer."}
 
   # ---------------- Construct validity (MWM, ABC R.5-6) ----------------
-  - {id: C.1, axis: construct_validity, source: MWM, applies_to: [all],
+  - {id: C.1, scored: false, axis: construct_validity, source: MWM, applies_to: [all],
      text: "The capability being measured is explicitly defined."}
   - {id: C.2, axis: construct_validity, source: MWM, applies_to: [all],
      text: "The paper argues why task success reflects that capability (construct validity is articulated)."}
@@ -96,7 +96,7 @@ items:
   - {id: C.4, axis: construct_validity, source: MWM, applies_to: [all],
      text: "Reuse of existing datasets is acknowledged along with its limits."}
   - {id: C.5, axis: construct_validity, source: MWM, applies_to: [all],
-     text: "An error analysis is reported: a sample of wrong model outputs was examined and the failures sorted by cause. Score breakdowns by subset alone do not count."}
+     text: "An error analysis is reported: a set of failed runs or wrong answers was examined and the failures were sorted into named causes, with counts or shares. Score breakdowns by subset and single anecdotes do not count."}
   - {id: C.6, axis: construct_validity, source: MWM, applies_to: [all],
      text: "The main confounds (for example format, prompt sensitivity, unrelated skills) are identified and either controlled or discussed."}
 
@@ -116,7 +116,7 @@ items:
   - {id: R.12, axis: reporting, source: ABC, applies_to: [all],
      text: "Appropriate baselines (random, trivial, human) are reported."}
   - {id: BB.1, axis: reporting, source: BB, applies_to: [all],
-     text: "A documented script runs the full pipeline (generating model outputs and scoring them) and reproduces the reported results."}
+     text: "The documentation gives the commands that run the full pipeline, generating model outputs and scoring them, and following them reproduces the reported results. Several documented steps are fine."}
   - {id: BB.2, axis: reporting, source: BB, applies_to: [all],
      text: "There is a maintainer contact and a way to report errors."}
   - {id: BB.3, axis: reporting, source: BB, applies_to: [all],
@@ -137,7 +137,7 @@ items:
      text: "At least one frontier lab reports this benchmark in a model card or release post from the past 12 months."}
   - {id: U.2, axis: usefulness, source: BBX, applies_to: [all],
      text: "At least one independent evaluator (Epoch AI, HELM, Artificial Analysis, a government AI institute) tracks it."}
-  - {id: U.3, axis: usefulness, source: BBX, applies_to: [all],
+  - {id: U.3, scored: false, axis: usefulness, source: BBX, applies_to: [all],
      text: "There is evidence that a model's score predicts its real-world performance or people's ratings on the target capability outside the benchmark, such as correlation with deployment outcomes or human preference rankings across models. Grader agreement studies do not count."}
   - {id: U.4, axis: usefulness, source: BBX, applies_to: [all],
      text: "The benchmark informs a stated decision (deployment, safety threshold, procurement) by some organization."}
@@ -153,7 +153,7 @@ items:
   # Anand2026 = judge variance; Zheng2023 = option-order bias; Kapoor2024 = "AI Agents That Matter";
   # Polo2024 = tinyBenchmarks; Schaeffer2023 = emergent-ability metrics; Gebru2018 = datasheets.
   - {id: T.11, axis: task_validity, source: Northcutt2021, applies_to: [all],
-     text: "For benchmarks with a fixed correct answer per item, the rate of wrong, ambiguous or multiply-correct answers was estimated on a re-annotated sample and reported, and flagged items were fixed or removed. Mark na when grading compares against a reference rather than an answer key."}
+     text: "Each item's reference (answer key, label, test suite or target state) was checked on a random re-reviewed sample, the rate of wrong, ambiguous or multiply-correct references was reported, and flagged items were fixed or removed. A review of only the items models fail does not count."}
   - {id: T.12, axis: task_validity, source: Aleithan2024, applies_to: [all],
      text: "Where items have a reference answer or fix, task statements were checked for answer leakage (the reference does not appear in, or link from, the prompt or issue text). Mark na when items have no reference answer."}
   - {id: T.13, scored: false, axis: task_validity, source: Vania2021, applies_to: [all],
@@ -181,7 +181,7 @@ items:
   - {id: R.18, axis: reporting, source: Biderman2024, applies_to: [all],
      text: "Per-item model outputs and scores (or full agent transcripts) are released for the reported models."}
   - {id: R.19, axis: reporting, source: Kapoor2024, applies_to: [all],
-     text: "The cost of one full evaluation run is reported with enough setup to interpret it: tokens or dollars for model calls, or wall-clock time or GPU-hours with the hardware and parallelism used."}
+     text: "The total cost of one full run for at least one named model is reported, in tokens, dollars or GPU-hours."}
   - {id: R.20, axis: reporting, source: Polo2024, applies_to: [all],
      text: "For a benchmark whose full run is expensive (agentic, or more than about 1,000 items), a smaller subset or cheaper mode is provided and its agreement with the full benchmark's scores or rankings is reported. Mark na otherwise."}
   - {id: R.21, axis: reporting, source: Schaeffer2023, applies_to: [agentic, unit_test, e2e, state_match],
@@ -203,17 +203,17 @@ items:
   # Ott2022 = Ott et al. 2022 "Mapping global dynamics of benchmark creation and saturation"
   # (arXiv 2203.04592); Zhang2024 = GSM1k (arXiv 2405.00332).
   - {id: O.x.2, axis: outcome_validity, source: Biderman2024, applies_to: [all],
-     text: "The scoring rule is written in the paper or documentation, not only in code: how a response becomes a score, including partial credit and how missing or unparseable answers are scored."}
+     text: "The paper or documentation states how a response becomes a score, including any partial credit."}
   - {id: O.x.3, axis: outcome_validity, source: ABC, applies_to: [all],
      text: "The grading procedure can be inspected: grading code, rubrics or answer-checking scripts are public, or described in enough detail to re-implement."}
   - {id: O.x.4, axis: outcome_validity, source: Zheng2024, applies_to: [all],
      text: "A trivial submission (empty answer, constant output, refusal, or doing nothing) was run through the grader and scores at or below the random baseline."}
   - {id: O.x.5, axis: outcome_validity, source: Kapoor2024, applies_to: [all],
-     text: "Crashes, timeouts and unparseable outputs are counted as failures rather than dropped from the score, and this rule is written in the paper or documentation."}
+     text: "The paper or documentation states how crashes, timeouts and missing or unparseable outputs are scored, and they count as failures rather than being dropped from the denominator."}
   - {id: O.x.6, axis: outcome_validity, source: Thakur2024, applies_to: [all],
      text: "If grading involves judgment (an LLM judge, human raters or fuzzy matching), a sample of graded responses was re-checked by people and the disagreement rate reported. Mark na when scores come from a fixed metric against held-out labels."}
   - {id: O.x.7, axis: outcome_validity, source: Dubois2024, applies_to: [llm_judge, quality_measure],
-     text: "If scores come from an LLM judge or human raters, the grader was checked for bias toward features unrelated to quality (response length, formatting, confident tone, the judge's own model family), or controls for them. Mark na for fixed numeric metrics."}
+     text: "If scores come from an LLM judge or human raters, the authors report a test of whether the grader favors features unrelated to quality (response length, formatting, confident tone, the judge's own model family). Mark na for fixed numeric metrics."}
   - {id: O.x.8, axis: outcome_validity, source: Zhong2025, applies_to: [all],
      text: "Model outputs or transcripts were reviewed for answers that exploit the grader itself (special-casing tests, editing checks, exploiting the answer format), and the findings are reported."}
   - {id: K.7, axis: contamination, source: Zhang2024, applies_to: [all],

@@ -5,73 +5,6 @@
   "created_at": "2026-12-10T05:21:09.489842Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py",
-        "paper:Experimental Setup"
-      ],
-      "note": "Models receive only audio, question and options; answers are compared offline by the scoring script. One harness quirk: if the output column is missing the script substitutes the ground truth with a warning instead of exiting.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Data Curation, Annotation and Validation"
-      ],
-      "note": "A second expert independently verifies each QA instance for accuracy, clarity and reasoning validity, followed by a final expert review.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro",
-        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
-      ],
-      "note": "There is no explicit solvability check, and at least one released item (id 7cabb616-20b5-481d-97bd-3551a5d04999) has a choice string with a trailing space that cannot exactly match its answer string in the exact-match comparison. Figure 1 of the paper also shows an answer that does not match its options.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Results and Discussion"
-      ],
-      "note": "The paper reports category and skill averages but never inspects items that all models fail or all models pass.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.2",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py",
-        "paper:Experimental Setup"
-      ],
-      "note": "MCQ grading maps any output to the option with highest NV-Embed cosine similarity, so an output that lists every option is never rejected and still earns credit whenever the argmax lands on the key.",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.b.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 4",
-        "paper:Table 5"
-      ],
-      "note": "With audio replaced by Gaussian noise, Audio Flamingo 3 scores 47.2% and Phi4-MM 34.9% against a 23.4% random baseline, and a text-only Llama-3.1-8B scores 32.9%.",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.c.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix D"
-      ],
-      "note": "Judge correlation with human ratings was measured only on MMAU test-mini and MMAR responses, not MMAU-Pro, and judge self-consistency was not measured.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.c.2",
       "status": "fail",
       "evidence": [
@@ -79,15 +12,6 @@
         "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
       ],
       "note": "The judge prompt has no rule for empty or refusing answers, scores are on a 1 to 5 scale divided by 5 so any response earns at least 20%, and unparsed scores default to 3.0 (60%).",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.x.1",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
-      ],
-      "note": "Missing outputs are filled with an empty string, which is still embedded and mapped to an argmax option, so doing nothing can pass items including those whose key is 'None of these options'.",
       "flaw_shown": true
     },
     {
@@ -111,16 +35,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Data Curation, Annotation and Validation",
-        "paper:Figure 8"
-      ],
-      "note": "Items were hand-collected by author experts by specialization with no described sampling frame, and the music subset is about 60% Western.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "fail",
       "evidence": [
@@ -132,42 +46,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Where Do Models Succeed and Fail? A Skill Profile",
-        "paper:Performance of LALMs on Multi-cultural Music"
-      ],
-      "note": "Per-skill and per-culture failure analysis is reported for several models.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Effect of question rephrasing",
-        "paper:Does having more options pose a challenge?",
-        "paper:Table 5"
-      ],
-      "note": "Phrasing sensitivity, option count and language-prior confounds are each tested with ablations.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
         "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
       ],
       "note": "The full test set with audio is public on Hugging Face under CC-BY-NC-4.0.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/sonalkum/MMAUPro"
-      ],
-      "note": "The scoring script for MCQ, open-ended and instruction-following items is public.",
       "flaw_shown": null
     },
     {
@@ -189,15 +73,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 3"
-      ],
-      "note": "All results are point estimates with no confidence intervals or standard errors.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "fail",
       "evidence": [
@@ -214,15 +89,6 @@
         "paper:Table 3"
       ],
       "note": "Random-choice and human baselines are reported per category, plus cascaded caption baselines, though the human evaluation procedure is not described.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/sonalkum/MMAUPro"
-      ],
-      "note": "The README gives one command to score a file of outputs, but no inference code or prompts to produce the reported model outputs.",
       "flaw_shown": null
     },
     {
@@ -246,43 +112,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A",
-        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
-      ],
-      "note": "The only stated measure is sourcing audio from YouTube and other public sites, which are themselves common training sources; there is no canary or held-out set.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
-      ],
-      "note": "The only split is the public test split.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
-      ],
-      "note": "Items are not dated or refreshed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Results and Discussion"
-      ],
-      "note": "No contamination measurement is reported for any model.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "fail",
       "evidence": [
@@ -303,15 +132,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Results and Discussion"
-      ],
-      "note": "No evidence links scores to real-world audio task performance or human judgments.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
@@ -321,41 +141,12 @@
       "flaw_shown": null
     },
     {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Data Curation, Annotation and Validation"
-      ],
-      "note": "No error rate of answer keys was estimated on a re-annotated sample.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix B",
-        "paper:Table 5"
-      ],
-      "note": "Guidelines forbid questions from naming or describing the audio, and a text-only baseline with question and options scores 16 to 33%, near the 23.4% random baseline.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.13",
       "status": "fail",
       "evidence": [
         "paper:Results and Discussion"
       ],
       "note": "No item-level difficulty or discrimination analysis is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Experimental Setup",
-        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
-      ],
-      "note": "Option order is fixed in the released data and its effect on scores was not measured.",
       "flaw_shown": null
     },
     {
@@ -375,25 +166,6 @@
         "paper:Table 5"
       ],
       "note": "Text-only LLMs given question and options score 16 to 33% versus a 23.4% random baseline, though noise-audio runs score higher (Table 4).",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 3",
-        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
-      ],
-      "note": "The average is a sample-count weighted mean of categories; ranking stability under another weighting is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 3"
-      ],
-      "note": "Human scores are given only per category with no description of who the humans were or how they were tested, and no per-task human measure.",
       "flaw_shown": null
     },
     {
@@ -435,15 +207,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 3"
-      ],
-      "note": "No standard errors are reported, so clustering of items sharing audio sources is not accounted for.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -454,58 +217,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Experimental Setup"
-      ],
-      "note": "No cost, token count or runtime for a full evaluation is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
-      ],
-      "note": "There is no validated mini subset; the only split is the full test set with 47.5 GB of audio.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
       ],
       "note": "The dataset card has a license but no datasheet sections on sources, annotation, intended use or maintenance; the paper appendix gives only brief sourcing notes.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
-      ],
-      "note": "Questions and answers are in an ungated plain parquet file, and the CC-BY-NC-4.0 license does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://sonalkum.github.io/mmau-pro/"
-      ],
-      "note": "The project page leaderboard has no published submission rules on disclosure, repeated submissions or withdrawal.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Experimental Setup",
-        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
-      ],
-      "note": "The paper describes embedding argmax for MCQs and a 1 to 5 judge score converted to a percentage, but never says how empty or unparseable answers are scored. The code silently maps empty outputs to an option and gives unparsed judge criteria 3.0.",
       "flaw_shown": null
     },
     {
@@ -526,54 +243,6 @@
         "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
       ],
       "note": "No empty, constant or refusal submission was run through the grader. The code maps an empty string to an argmax option and gives any open-ended reply at least 20%, so a trivial submission would likely score above zero.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py",
-        "paper:Experimental Setup"
-      ],
-      "note": "No rule is stated. In the code, missing outputs are scored as empty strings, unparseable judge output defaults to 3 out of 5 rather than a failure, and MCQ rows with missing choices are dropped from the denominator.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix D"
-      ],
-      "note": "Judge agreement with humans was measured only on MMAU test-mini and MMAR responses, not on MMAU-Pro, and the NV-Embed answer matcher was never checked against human reading of outputs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix C",
-        "paper:Appendix D"
-      ],
-      "note": "No test for length, formatting, tone or self-preference bias is reported, and the judge prompt includes a Clarity criterion that rewards structure independent of correctness.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Results and Discussion"
-      ],
-      "note": "The paper does not report reviewing model outputs for answers that exploit the embedding matcher, such as listing every option, or the lenient judge.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Data Curation, Annotation and Validation",
-        "paper:Appendix A"
-      ],
-      "note": "Most QA pairs were written by the author experts, but the Voice STEM questions are taken from JEE question banks and converted to speech, so part of the set was collected from material already online.",
       "flaw_shown": null
     },
     {
@@ -605,25 +274,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct",
-        "https://arxiv.org/abs/2604.15804"
-      ],
-      "note": "No frontier lab model card or release post reporting MMAU-Pro was found; Qwen's recent omni reports use MMAU instead.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Searched arXiv, Semantic Scholar and the web for follow-up versions, audits or analysis papers. Outside groups use it as an evaluation set (arXiv 2605.27741), but none was found that examines or extends the benchmark itself. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -632,6 +282,363 @@
       ],
       "note": "The leaderboard now lists Gemini 3.5, 3.6 and 3.7 Flash, models released after the paper, so it has been updated recently, though the repo's last commit is September 2025 and the one open issue has no reply.",
       "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Experimental Setup",
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "The model receives only the audio, question and options, and scoring runs offline on a file of finished outputs, so the answer key is never in the model's inputs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Data Curation, Annotation and Validation"
+      ],
+      "note": "A second expert independently verified every QA instance for accuracy, clarity and reasoning validity, followed by a final expert review.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Data Curation, Annotation and Validation"
+      ],
+      "note": "Each instance was checked by a second expert other than its author for accuracy and reasoning validity, with discrepancies resolved iteratively.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Results and Discussion"
+      ],
+      "note": "The paper does not report inspecting items that every model failed or every model passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 1",
+        "paper:Table 10",
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "Some keys are trivial values such as 0 or 'None of these', and the MCQ scorer maps an empty output to its nearest option by embedding instead of marking it wrong. Doing nothing was never tested.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Data Curation, Annotation and Validation",
+        "paper:Figure 8"
+      ],
+      "note": "Experts collected audio and wrote questions by hand within their specialties, and no sampling procedure over the 49 skills is described; music is about 60% Western.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Are LALMs listening?",
+        "paper:Effect of question rephrasing",
+        "paper:Does having more options pose a challenge?",
+        "paper:MMAU-Pro Requires Audio-Grounded Perception"
+      ],
+      "note": "Language priors, question phrasing and option count are identified as confounds and tested with noise-audio, text-only, rephrasing and 3 versus 10 option experiments.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "The scoring script is public, and models are run with a single prompt per item, so no scaffold code is needed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "Results are point estimates with no confidence intervals, standard errors or significance tests, and the script computes none.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
+      ],
+      "note": "The only measure is sourcing audio from the wild; there is no private split, canary string or encryption, and answers are public in plain text.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
+      ],
+      "note": "The dataset has a single public test split and no held-out split is mentioned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
+      ],
+      "note": "Items have no creation-date field and no new items have been added since release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Are LALMs listening?",
+        "paper:Table 5"
+      ],
+      "note": "Noise-audio and text-only ablations test language priors, not training-data contamination, which was not measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searched the paper, project page, model cards and web results and found no study linking MMAU-Pro scores to deployment outcomes or human preference rankings. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Table 5"
+      ],
+      "note": "Annotators were told not to put audio information in questions, and text-only LLMs given question and options score 16 to 33%, near the 23.4% random baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Does having more options pose a challenge?",
+        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
+      ],
+      "note": "Options are stored in a fixed order and no permutation or position-balance analysis is reported; only the number of options was varied.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "The overall score weights each category by its item count, which is a pooled mean over items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Human accuracy is reported for every category (77.9% overall), though how the human evaluation was run is not described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Overview",
+        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
+      ],
+      "note": "Long clips may carry several questions, but the paper and dataset card do not say whether audio is shared across items; no standard errors are reported in any case.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/sonalkum/MMAUPro",
+        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
+      ],
+      "note": "With 5,305 items and audio up to 10 minutes, no smaller subset or cheaper mode is offered.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/gamma-lab-umd/MMAU-Pro"
+      ],
+      "note": "Questions and answers are published as plain parquet on Hugging Face under CC-BY-NC-4.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://sonalkum.github.io/mmau-pro/"
+      ],
+      "note": "The project page leaderboard has no outside submission process.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "Human agreement was measured on MMAU and MMAR responses only; no MMAU-Pro judge or embedding-matched grades were re-checked by people.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Results and Discussion"
+      ],
+      "note": "No review of model outputs for grader exploits, such as listing all options for the embedding matcher, is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Instruction Following"
+      ],
+      "note": "Most QA pairs are new, but STEM items come from public JEE question banks and some audio is reused from EasyCom, CASPER and MMAU.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct",
+        "https://arxiv.org/abs/2604.15804"
+      ],
+      "note": "Searched model cards and technical reports from Google, OpenAI, Anthropic and Qwen; the Qwen Omni reports use MMAU, not MMAU-Pro, and no frontier lab report citing MMAU-Pro was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/abs/2603.27877"
+      ],
+      "note": "Web searches for audits, revisits or follow-up versions found none; outside papers such as HumMusQA only cite MMAU-Pro or report scores on it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D",
+        "paper:Table 6"
+      ],
+      "note": "The Qwen2.5-7B judge was correlated with human correctness ratings only on MMAU and MMAR responses (Spearman about 0.73), not on any MMAU-Pro responses or with the multi-criterion prompt used for MMAU-Pro scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Where Do Models Succeed and Fail? A Skill Profile",
+        "paper:Results and Discussion"
+      ],
+      "note": "The paper gives per-skill and per-category score breakdowns but never sorts a set of wrong answers into named failure causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/sonalkum/MMAUPro"
+      ],
+      "note": "The README documents only the scoring command on a parquet file of predictions; there are no commands or prompts for generating model outputs, and no claim that the steps reproduce the paper numbers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Data Curation, Annotation and Validation"
+      ],
+      "note": "A second expert verified every item, but no error rate for wrong or ambiguous answer keys from a re-reviewed sample is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Experimental Setup",
+        "https://github.com/sonalkum/MMAUPro"
+      ],
+      "note": "Neither the paper nor the README reports tokens, dollars or GPU-hours for a full run of any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Experimental Setup",
+        "paper:Instruction Following",
+        "paper:Appendix C"
+      ],
+      "note": "MCQs are scored by matching the output to the nearest option by NV-Embed similarity and comparing to the key, open-ended answers get a 1 to 5 judge score converted to a percentage, and instruction-following items use regex checks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Experimental Setup",
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "The paper does not say how missing or unparseable outputs are scored. The script fills missing outputs with empty strings that are still matched to an option or judged, and unparsed judge scores default to 3.0, so they are not counted as failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "No test of judge preference for length, formatting, tone or its own model family is reported; the only judge validation is a correlation with human ratings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Evaluation Strategy",
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "The MCQ grader embeds the whole response with NV-Embed-v2 and takes the argmax-similar choice, so a response naming several candidates is never rejected and is credited whenever the nearest one is correct.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "Open-ended items have no stated random baseline, yet an always-refuse or empty policy earns at least 20% because judge scores run 1 to 5 divided by 5, and 60% when the judge output fails to parse. Constant-option or empty-answer policies on MCQs were not tested.",
+      "flaw_shown": true
     }
   ],
   "cost_estimate_usd": null,

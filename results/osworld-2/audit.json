@@ -5,57 +5,6 @@
   "created_at": "2026-12-10T05:25:09.247903Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:benchmark_releases/osworld-v2.1.json:41-63",
-        "repo:desktop_env/task_base.py:11-29"
-      ],
-      "note": "App versions are fixed by pinned AMI and Docker image digests, but task instructions do not state tool or package versions to the agent.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:311-314",
-        "paper:Appendix C.2"
-      ],
-      "note": "Most services are self-hosted, but the agent keeps open-web access and the README says tasks may fail and lower the score when proxy settings for website defenses are missing.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:mm_agents/anthropic/main.py:799-830",
-        "repo:lib_run_single.py:1535-1558"
-      ],
-      "note": "When the model API call fails the agent returns no actions, which the runner treats as an ASK_USER turn that consumes a step, and the task is still scored normally.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:desktop_env/desktop_env.py:335-349",
-        "paper:Appendix C.2"
-      ],
-      "note": "A used VM is reverted to its snapshot before each task, and website state is cookie-scoped per user and reset with its uploaded files.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:evaluation_examples/task_class/README_v2.1.md:5-11",
-        "repo:evaluation_examples/task_class/README_v2.1.md:117-132",
-        "repo:README.md:271-277"
-      ],
-      "note": "Task classes and gold assets are gated on Hugging Face and gold files are fetched to the host at evaluation time. The 108 task classes are not in the public repo, so per-task checks were not possible.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.6",
       "status": "pass",
       "evidence": [
@@ -64,44 +13,6 @@
         "paper:Appendix C.6"
       ],
       "note": "Releases pin code, website, task and asset commits, a task hash manifest, AMI IDs and Docker image digests. The v2.1 manifest notes AWS and Docker guest equivalence is not established.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.4",
-        "paper:Section 2.1.1"
-      ],
-      "note": "Each task is peer cross-checked at proposal, then two independent annotators complete it end to end and check the rubric, with disagreements triggering revision.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.4"
-      ],
-      "note": "Human annotators verify each task is solvable from the instruction and environment, and infeasible or ambiguous tasks are removed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "fail",
-      "evidence": [
-        "repo:benchmark_releases/osworld-v2.1.json:64-77"
-      ],
-      "note": "There is no automated oracle run over all tasks; the current release manifest states no full 108-task evaluation was run and Task029 setup times out.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 4.3"
-      ],
-      "note": "The paper does not report inspecting tasks that every model fails or every model passes.",
       "flaw_shown": null
     },
     {
@@ -136,13 +47,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Tasks are workflows with a concrete deliverable or final state; no task's correct answer is empty or not applicable.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -163,17 +67,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.1",
-        "paper:Section 2.2.1",
-        "paper:Appendix G.1"
-      ],
-      "note": "Collection channels are described, with about 90% from internal annotator brainstorming, and coverage is mapped to domains and an occupation-based GDP proxy.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [
@@ -183,44 +76,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.4",
-        "paper:Section 3.2",
-        "paper:Appendix G.3"
-      ],
-      "note": "The paper gives a qualitative failure-mode analysis and a trajectory-level exposure attribution per challenge phenomenon.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 4.1.1",
-        "paper:Section 4.4"
-      ],
-      "note": "Exposure attribution separates failures not caused by the phenomenon, and the paper discusses screenshot latency, tool batching and strategy confounds.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
         "repo:README.md:243-261"
       ],
       "note": "All 108 task classes and assets are available through gated Hugging Face datasets with automatic approval.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:lib_run_single.py:1491-1622",
-        "repo:desktop_env/desktop_env.py:594-639"
-      ],
-      "note": "The runner, environment, evaluators and agent implementations are open source under Apache-2.0.",
       "flaw_shown": null
     },
     {
@@ -241,15 +102,6 @@
         "paper:Appendix H.4.2"
       ],
       "note": "Model-judge agreement with humans is measured at 93% to 98.5%, and a UI-bypass case that still scored 1.0 is illustrated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "Main results are single point estimates with no confidence intervals or standard errors.",
       "flaw_shown": null
     },
     {
@@ -274,15 +126,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:316-335"
-      ],
-      "note": "A documented script, scripts/bash/run_multienv_claude.sh, runs the full evaluation once provider, website and credential variables are filled in.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -299,42 +142,6 @@
         "repo:README.md:139-154"
       ],
       "note": "Three releases have immutable manifests, and the README documents changes and migration steps between them.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "repo:evaluation_examples/task_class/README_v2.1.md:5-11"
-      ],
-      "note": "Task code and assets are gated rather than public on GitHub, explicitly to reduce benchmark leakage. No canary string is used.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:243-261"
-      ],
-      "note": "All 108 tasks are distributed through the gated dataset; there is no unpublished held-out split.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix C.6"
-      ],
-      "note": "Releases are dated, but items are not refreshed in a way that allows pre-cutoff versus post-cutoff comparison.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3"
-      ],
-      "note": "No contamination measurement is reported for any evaluated model.",
       "flaw_shown": null
     },
     {
@@ -357,40 +164,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3"
-      ],
-      "note": "The paper relates agent difficulty to human time estimates but offers no evidence that scores predict real-world deployment performance.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "Searched the paper, the Anthropic and OpenAI launch posts, OpenAI's Preparedness Framework, Meta's scaling framework, Snorkel, Steel and Epoch pages; none ties a deployment, safety or procurement decision to OSWorld 2.0 scores. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1.4"
-      ],
-      "note": "Tasks were cross-checked, but no rate of wrong or ambiguous answer keys is estimated or reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1.4",
-        "repo:evaluation_examples/task_class/README_v2.1.md:5-11"
-      ],
-      "note": "The QA stack audits reward hacking through files, APIs and browser storage, and task code is gated to keep answers offline, but no check of instruction text for leaked answers is reported.",
       "flaw_shown": null
     },
     {
@@ -401,27 +180,6 @@
         "paper:Appendix G.2"
       ],
       "note": "Difficulty is compared with human time, but no item discrimination analysis or review of unsolved items is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1.3",
-        "paper:Appendix G.2",
-        "paper:Section 3.2"
-      ],
-      "note": "Binary requires all weighted checkpoints and partial is the weighted share. Rankings differ between the two metrics and no reweighting stability analysis is shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2.1",
-        "paper:Appendix G.2"
-      ],
-      "note": "Every task carries two annotators' completion-time estimates, with a median of about 1.6 hours.",
       "flaw_shown": null
     },
     {
@@ -463,49 +221,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "Tasks share websites and apps, but no standard errors are reported, clustered or otherwise.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
         "repo:README.md:10-11"
       ],
       "note": "Agent trajectories are released on Hugging Face and in a public trajectory viewer.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "Table 3 reports dollar cost, tool calls, output tokens and steps per task for each model.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:evaluation_examples/test_v2_offline_no_internet.json"
-      ],
-      "note": "An offline subset and per-phenomenon task lists exist, but their agreement with the full benchmark is not reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.3",
-        "paper:Section 3.2"
-      ],
-      "note": "A checkpoint-weighted partial score is reported alongside binary completion for every model.",
       "flaw_shown": null
     },
     {
@@ -516,36 +237,6 @@
         "paper:Appendix D"
       ],
       "note": "Licenses and collection are described in prose, but there is no datasheet covering intended uses and a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:243-250",
-        "repo:README.md:21-23"
-      ],
-      "note": "Tasks are gated, but access is auto-approved and the Apache-2.0 license does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "repo:docs/PUBLIC_EVALUATION_GUIDELINE_v2.1.md:355-359"
-      ],
-      "note": "The leaderboard accepts self-reported results with no rules requiring disclosure of all runs or limiting repeated submissions or withdrawal.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1.3",
-        "paper:Appendix G.2",
-        "paper:Appendix F"
-      ],
-      "note": "Partial score is the weighted share of checkpoints and binary completion requires a partial score of 1.00, but the paper does not state how crashed or unscored runs count, and Table 15 simply drops one missing Opus 4.7 score.",
       "flaw_shown": null
     },
     {
@@ -567,48 +258,6 @@
         "paper:Section 2.1.4"
       ],
       "note": "No empty, do-nothing or refusal submission is reported as run through the graders, and no random or no-op baseline score is given.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:scripts/python/run_multienv_claude.py:648-673",
-        "repo:scripts/python/run_multienv_claude.py:920-952",
-        "paper:Appendix F"
-      ],
-      "note": "A task that raises an exception writes no result.txt, and the score averages only tasks with a result file; Table 15 likewise reports Opus 4.7 over 107 scored tasks. No rule for crashes is stated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix E.1",
-        "paper:Section 2.1.3"
-      ],
-      "note": "Human agreement is measured only for the model judge, which carries 11.53% of the score; no human re-check of the functional checkpoints on graded runs is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.4",
-        "paper:Appendix F",
-        "paper:Appendix H.4.2"
-      ],
-      "note": "Rollouts were inspected for reward hacking, Table 14 counts trajectories that read hidden states or bypass the UI, and a UI-bypass case that still scored 1.0 is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.1",
-        "paper:Appendix C.7"
-      ],
-      "note": "Annotators drafted the tasks themselves, inspired by forums, tutorials and their own work, and the task files and artifacts are described as newly author-created.",
       "flaw_shown": null
     },
     {
@@ -642,31 +291,383 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://www.anthropic.com/news/claude-opus-5",
-        "https://openai.com/index/introducing-gpt-6-sol-and-luna/"
-      ],
-      "note": "Anthropic and OpenAI both report OSWorld 2.0 in 2026 model release posts.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Searched arXiv, Steel, Snorkel and Epoch. Snorkel and Simular are co-authors, version 2.1 came from the maintainers, and outside papers such as RSIAgent (arXiv 2609.15364) only use it for evaluation. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
         "repo:README.md:139-144"
       ],
       "note": "The maintainers published releases on 2026-08-08 and 2026-09-16, the latter a bug-fix release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.2",
+        "repo:README.md:311-314"
+      ],
+      "note": "Agents keep full open-web access and some tasks depend on live sites behind a residential proxy; the README says tasks may fail and lower the score when the proxy is missing, and no availability or rate-limit handling is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:306-349",
+        "paper:Appendix C.2"
+      ],
+      "note": "A used VM is reverted to its snapshot before each task, and self-hosted website state and uploads are scoped per user cookie and removed on reset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:243-249",
+        "repo:README.md:271-282",
+        "paper:Section 2.1.4"
+      ],
+      "note": "Task classes and ground-truth assets sit in gated Hugging Face datasets resolved on the host, not in the agent VM, and reward-hacking audits checked files, APIs and browser storage for loopholes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.1",
+        "paper:Section 2.1.4"
+      ],
+      "note": "Every task was peer cross-checked by a second annotator, and two independent annotators then re-solved each task and checked the rubric and checkpoint weights.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.4"
+      ],
+      "note": "Two independent annotators completed each task end to end and checked solvability from the provided environment; infeasible or ambiguous tasks were removed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "repo:benchmark_releases/osworld-v2.1.json:64-77"
+      ],
+      "note": "No reference solver run scoring 1.0 on every task is reported, and the v2.1 manifest notes Task029 setup still times out with no full 108-task evaluation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1.4",
+        "paper:Section 4.3"
+      ],
+      "note": "Rollout audits target reward hacking and false negatives in general, but no inspection of tasks that every model failed or passed is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.1.3"
+      ],
+      "note": "Every task is a workflow whose target is a changed final state across about 27 checkpoints, so no task has an empty or constant correct answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1.1",
+        "paper:Section 6"
+      ],
+      "note": "About 90% of tasks were proposed by internal annotators from brainstorming and filtered for complexity, with no sampling frame over the target capability; the limitations note some domains are underrepresented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.1.1",
+        "paper:Appendix G.4"
+      ],
+      "note": "Step budget, tool batching and reasoning effort are varied, exposure attribution separates phenomenon failures from unrelated ones, and screenshot latency and strategy-capability confounding are discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:594-639",
+        "repo:README.md:368-370"
+      ],
+      "note": "The evaluator code and the multi-turn agent runners for Claude, GPT and other models are open source in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Table 3 and the figures report point estimates only, with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:243-249"
+      ],
+      "note": "Task classes and assets are distributed only through gated Hugging Face datasets to reduce leakage, though access is approved automatically.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:benchmark_releases/osworld-v2.1.json:31-40",
+        "paper:Section 1"
+      ],
+      "note": "All 108 tasks are released, and no private held-out split is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:139-144"
+      ],
+      "note": "Releases since launch fix existing tasks; no new dated tasks have been added.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 6"
+      ],
+      "note": "The paper does not measure contamination for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Appendix G.1"
+      ],
+      "note": "The paper compares agent difficulty with human time estimates and maps tasks to economic value, but shows no link between scores and real-world deployment outcomes or human ratings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1.4"
+      ],
+      "note": "Reward-hacking audits look for loopholes in files, APIs and browser storage, but no check of task instructions for leaked expected values is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Appendix G.2",
+        "paper:Section 3.2"
+      ],
+      "note": "The headline is the pooled share of the 108 tasks where every checkpoint passes; checkpoint weights only affect the secondary partial score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2.1",
+        "paper:Appendix G.2"
+      ],
+      "note": "Each task carries an expected completion time for a skilled human from two annotators, and results are binned by it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1.2"
+      ],
+      "note": "Each task has its own workspace, artifacts and website state, so items do not share source material.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 6"
+      ],
+      "note": "The paper reports 150 and 300 step budgets as points on a curve, but no smaller subset or cheaper mode with reported agreement against full-run rankings is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Table 3 reports a checkpoint-based partial score beside binary completion for every model on the 108 tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:20-23",
+        "repo:README.md:243-249"
+      ],
+      "note": "Tasks are gated on Hugging Face with automatic approval, but the project is released under Apache 2.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/PUBLIC_EVALUATION_GUIDELINE_v2.1.md:355-359"
+      ],
+      "note": "The leaderboard accepts self-reported and verified submissions, but no rules require disclosure of all runs, limit resubmissions or forbid withdrawing scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.1"
+      ],
+      "note": "Judge decisions on 60 states from 20 tasks were compared with human labels, with 93% to 98.5% agreement reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.4",
+        "paper:Appendix G.3",
+        "paper:Appendix E.2"
+      ],
+      "note": "Rollouts were inspected for reward hacking, and the paper reports cases such as a GPT-5.5 run passing the Dino task with an injected script and agents bypassing UIs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.1",
+        "paper:Appendix C.7"
+      ],
+      "note": "Tasks and artifacts were newly authored for OSWorld 2.0; only platform code and infrastructure are reused from OSWorld 1.0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-5",
+        "https://openai.com/index/introducing-gpt-6-sol-and-luna/"
+      ],
+      "note": "Anthropic and OpenAI both report OSWorld 2.0 results in model release posts from the past 12 months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/osworld-2-1/review"
+      ],
+      "note": "Epoch AI published an independent review of OSWorld 2.1 tasks and grading on 2026-09-28 and rated it Flawed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:benchmark_releases/osworld-v2.1.json:41-63",
+        "paper:Appendix C.6"
+      ],
+      "note": "The desktop software runs inside a pinned Ubuntu image, fixed by AMI ID on AWS and by archive SHA256 and runtime image digest on Docker, and website code is pinned by tag and commit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:mm_agents/anthropic/main.py:713-830",
+        "repo:lib_run_single.py:1530-1558"
+      ],
+      "note": "Model calls are retried and a crashed task is rerun on resume, but when retries are exhausted predict returns no action and the runner treats it as an ASK_USER step, so the task continues and is scored as normal.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix F",
+        "paper:Section 4.1"
+      ],
+      "note": "All 108 trajectories per model were annotated with named failure labels such as final-state exactness failure, premature stop and step exhaustion, with human-verified per-model counts in Tables 19 and 20.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/PUBLIC_EVALUATION_GUIDELINE_v2.1.md:198-326",
+        "repo:benchmark_releases/README.md:11-17"
+      ],
+      "note": "The guideline gives the commands to download tasks and assets, set up the environment, run the agents and aggregate scores, and the release used in the paper remains pinned and active.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1.4"
+      ],
+      "note": "Every task was cross-checked by annotators and revised or removed on disagreement, but no random re-review sample or rate of wrong or ambiguous references is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Table 3 gives average cost and output tokens per task over the 108 tasks for each named model, such as about $72.4 per task for Claude Opus 4.8.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.3",
+        "paper:Appendix G.2",
+        "repo:lib_run_single.py:844-848"
+      ],
+      "note": "The final state is scored against weighted task-specific checkpoints for a partial score, and binary completion is defined as a partial score of 1.00.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/python/run_multienv_claude.py:920-952",
+        "paper:Appendix F"
+      ],
+      "note": "The paper does not state how crashes or timeouts are scored, and the aggregator averages only tasks with a result file; Table 15 drops Opus 4.7's missing task 048 to a 107-task denominator.",
       "flaw_shown": null
     }
   ],

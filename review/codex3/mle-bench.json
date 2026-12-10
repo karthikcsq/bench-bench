@@ -1,0 +1,90 @@
+{
+  "slug": "mle-bench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:environment/Dockerfile:1-17",
+        "repo:environment/Dockerfile:28-57"
+      ],
+      "note": "The released container pins some ML packages. It installs system packages without version constraints and downloads a floating Miniconda installer."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:run_agent.py:62-88",
+        "repo:experiments/make_submission.py:24-42",
+        "paper:Section 3.1"
+      ],
+      "note": "The released outer runner records exceptions as failed attempts without a retry. The submission builder keeps those attempts as missing outputs for grading."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section A.3"
+      ],
+      "note": "The authors identified causes such as early termination and resource exhaustion in transcripts without counting failures by cause. The quantified run analysis concerns rule-violation flags on medal-winning submissions."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:agents/README.md:31-51",
+        "paper:Section A.6"
+      ],
+      "note": "The release documents running an agent over a competition split, building the submission file and grading it. The paper supplies the named scaffolds and experimental settings."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 6",
+        "paper:Section A.1"
+      ],
+      "note": "The authors tested competition graders with sample and gold submissions and compared them with Kaggle scores. The process does not report a defect rate from a random re-review of the references."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6"
+      ],
+      "note": "One 75-competition o1-preview run with AIDE averaged 127.5 million input tokens and 15.0 million output tokens. The setup requires 1,800 GPU-hours for a complete run."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "The grader compares the submission metric with the private Kaggle leaderboard and assigns a medal tier. The headline score is the share of attempts that earn any medal."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section A.6.1",
+        "repo:run_agent.py:77-88",
+        "repo:experiments/make_submission.py:24-42",
+        "repo:mlebench/grade_helpers.py:36-53"
+      ],
+      "note": "The paper defines missing or invalid submissions as failed attempts and averages medal wins over attempts. The runner preserves failed attempts in metadata, and the submission builder includes entries even when there is no output file."
+    },
+    {
+      "id": "O.x.7",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section A.3"
+      ],
+      "note": "The benchmark score uses fixed Kaggle competition metrics and medal thresholds. An LLM reviews possible rule violations separately from the score."
+    }
+  ]
+}

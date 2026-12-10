@@ -5,53 +5,6 @@
   "created_at": "2026-12-10T05:02:43.499267Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "na",
-      "evidence": [],
-      "note": "The model under test uses no tools. It only emits text actions chosen from a list in the prompt, so there are no agent tools to pin.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "pass",
-      "evidence": [
-        "repo:balrog/client.py:70-93",
-        "repo:balrog/config/config.yaml:36-38"
-      ],
-      "note": "API calls go through a retry loop with exponential backoff, plus a configurable timeout, retry count and delay.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:balrog/client.py:506-516",
-        "repo:balrog/evaluator.py:140-147",
-        "paper:Appendix C.4"
-      ],
-      "note": "When a Gemini call fails, the client returns an empty completion and the episode continues on the default action. In the paper, Gemini TextWorld runs that the API refused were scored as 0%. For other clients, episodes that crash are silently left out of the average.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:balrog/evaluator.py:257-265"
-      ],
-      "note": "Each episode creates a new environment, resets the agent's history and reseeds the environment.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:balrog/evaluator.py:308-317",
-        "repo:balrog/environments/babaisai/base.py:165-182"
-      ],
-      "note": "The model only sees text or image observations from the simulator. Internal state such as the Baba Is AI target plan is written to logs and never put in the prompt.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -60,43 +13,6 @@
         "repo:balrog/scripts/post_install.py:7-31"
       ],
       "note": "Most dependencies are unpinned, and the forked environments are installed from git branches with no commit pinned. The Dockerfile pulls the latest Miniconda, and the TextWorld games and Boxoban levels are downloaded from moving URLs at install time.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "na",
-      "evidence": [],
-      "note": "There are no human annotations to verify. Outcomes come from simulator reward and achievement functions.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "repo:balrog/environments/textworld/base.py:110-127",
-        "repo:balrog/environments/textworld/__init__.py:14-31",
-        "https://github.com/balrog-ai/BALROG/issues/69"
-      ],
-      "note": "In Treasure Hunter the wrapper strips the objective text from every observation, including the reply to the goal command, and the prompt never names the target object, so the task is missing the information needed to know what to find. Solvability of Boxoban and Quest instances, which no model solved, is also not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "No oracle or scripted solver is run over the configured tasks to show they can be completed under the BALROG wrappers and step limits.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Section 4.1"
-      ],
-      "note": "Boxoban and the MiniHack Quest tasks were never solved by any model. The paper puts this down to weak model planning without checking the configuration or step budgets.",
       "flaw_shown": null
     },
     {
@@ -109,13 +25,6 @@
       ],
       "note": "NetHack progress is the best dungeon or experience level reached, mapped to human win rates, so diving down stairs raises the score without better play. TextWorld progress is only recorded when the episode ends with done set.",
       "flaw_shown": true
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "No task has an empty or not-applicable answer. Doing nothing earns no reward or achievements.",
-      "flaw_shown": null
     },
     {
       "id": "C.1",
@@ -138,15 +47,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1"
-      ],
-      "note": "The environments and subtasks were picked by hand to cover a range of difficulty. The paper does not describe a sampling procedure that would make them represent the stated capability.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "pass",
       "evidence": [
@@ -158,26 +58,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "A qualitative failure analysis covers spatial reasoning, exploration, long-term planning and the knowing-doing gap.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1",
-        "paper:Section 3.2",
-        "paper:Appendix B.3"
-      ],
-      "note": "The paper discusses and partly controls for invalid action formatting, the input modality, and rendering style (the 3D Crafter ablation), and uses one general prompt for all models.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
@@ -185,16 +65,6 @@
         "repo:balrog/scripts/post_install.py:23-31"
       ],
       "note": "All environments are open source and procedurally generated. The TextWorld game files can be downloaded publicly.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:eval.py:28-62",
-        "repo:LICENSE"
-      ],
-      "note": "The full evaluation harness is MIT-licensed on GitHub.",
       "flaw_shown": null
     },
     {
@@ -213,16 +83,6 @@
         "paper:Appendix C.4"
       ],
       "note": "The effect of known problems, such as Gemini's 0% TextWorld score coming from API refusals, is never quantified against the overall ranking.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Table 2",
-        "repo:balrog/utils.py:68-128"
-      ],
-      "note": "Standard errors over seeds are reported for every environment and for the overall average.",
       "flaw_shown": null
     },
     {
@@ -247,16 +107,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:66-90",
-        "repo:eval.py:28-62"
-      ],
-      "note": "A single eval.py command with Hydra overrides runs all six environments and prints the summary table.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -273,44 +123,6 @@
         "repo:setup.py:13"
       ],
       "note": "The package has been at version 0.1.0 throughout, and there is no changelog or benchmark versioning to record changes that affect scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 1",
-        "paper:Section 7"
-      ],
-      "note": "Procedural generation with fresh seeds is presented as the defense against memorization and test-set leakage.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:balrog/scripts/post_install.py:23-31"
-      ],
-      "note": "No private split exists. The fixed TextWorld game files and Boxoban levels are public.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "pass",
-      "evidence": [
-        "repo:balrog/evaluator.py:260-265",
-        "repo:balrog/utils.py:163-170"
-      ],
-      "note": "Each episode gets a new random seed, so most environments produce new instances on every run.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "Contamination was not measured. The paper only shows that models know NetHack facts from pretraining.",
       "flaw_shown": null
     },
     {
@@ -332,15 +144,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "The paper reports no human scores or validation against real tasks, and web searches for follow-up studies, leaderboards and citing work found nothing that links BALROG scores to real-world agent performance or human judgments. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
@@ -350,48 +153,12 @@
       "flaw_shown": null
     },
     {
-      "id": "T.11",
-      "status": "na",
-      "evidence": [],
-      "note": "There are no answer keys. Outcomes come from simulator rewards.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix C.1",
-        "paper:Appendix C.3",
-        "paper:Appendix D.1"
-      ],
-      "note": "Solution descriptions are removed from the TextWorld prompts, and the Baba Is AI wrapper does not reveal the solution.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.13",
       "status": "fail",
       "evidence": [
         "paper:Section 4"
       ],
       "note": "There is no analysis of item difficulty or discrimination. Tasks that no model solves are reported but never reviewed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "repo:balrog/utils.py:122-128"
-      ],
-      "note": "The overall score is the unweighted mean of the six environment means. Ranking stability under any other weighting is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 1"
-      ],
-      "note": "Tasks carry no human success rate or completion time. Only a coarse time-to-master per environment is given.",
       "flaw_shown": null
     },
     {
@@ -433,15 +200,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "repo:balrog/utils.py:68-76"
-      ],
-      "note": "The environment-level standard error treats all episodes as independent across tasks, with no correction for clustering by task.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
@@ -452,70 +210,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 6"
-      ],
-      "note": "Token counts are logged but the cost of a full run is not reported. The paper only gives a 700k-token figure for one NetHack demonstration.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:balrog/config/config.yaml:14-20"
-      ],
-      "note": "There is no validated subset or cheaper mode with reported agreement against the full benchmark.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1",
-        "repo:balrog/environments/crafter/env.py:345-350"
-      ],
-      "note": "Crafter, TextWorld and NetHack report partial progression rather than only binary success.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md"
       ],
       "note": "There is no datasheet covering sources, generation settings, license, intended use and maintenance.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:balrog/scripts/post_install.py:23-31",
-        "repo:LICENSE"
-      ],
-      "note": "Fixed game files are distributed as plain downloads under MIT, and no terms forbid training on them.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "The leaderboard submission rules list the accepted submission types but say nothing about disclosing all runs or limiting repeated submissions.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1",
-        "repo:balrog/environments/env_wrapper.py:82-89",
-        "repo:balrog/utils.py:60-76"
-      ],
-      "note": "The paper gives the 0 to 100 score for each environment, with binary success for BabyAI, MiniHack and Baba Is AI and partial progress for Crafter, TextWorld and NetHack. Invalid action strings are replaced by a default action and play continues.",
       "flaw_shown": null
     },
     {
@@ -537,53 +237,6 @@
         "paper:Table 2"
       ],
       "note": "The repo has a dummy agent that always outputs wait, but no score for it or for a random agent is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:balrog/evaluator.py:140-147",
-        "repo:balrog/utils.py:46-69",
-        "paper:Appendix C.4"
-      ],
-      "note": "In parallel runs an episode that raises an error is logged and left out of the average, which is taken over completed episodes only. Gemini refusals were set to 0% by hand, and no general rule for crashes is stated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.1",
-        "https://github.com/balrog-ai/BALROG/issues/68"
-      ],
-      "note": "Scores come from wrapper code that turns simulator state into progress, and a user reports that MiniHack wins can score 0. No check of computed scores against replayed episodes is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "na",
-      "evidence": [],
-      "note": "There is no model or human judge. Scores come from simulator state, so response length, formatting and tone cannot affect them.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "The trajectory analysis looks at failure modes such as poor spatial reasoning and planning. It does not look for strategies that inflate the score, such as descending NetHack stairs without playing well.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1",
-        "repo:balrog/scripts/post_install.py:23-31"
-      ],
-      "note": "All six environments are existing public games, and fixed content such as the Boxoban levels, the TextWorld game files and the Baba Is AI puzzles comes from earlier public work. Only the procedurally generated instances are new.",
       "flaw_shown": null
     },
     {
@@ -616,26 +269,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Web searches for OpenAI, Anthropic, Google DeepMind and xAI model cards and release posts from the past 12 months found none that report BALROG. Frontier model scores come from the maintainers' own leaderboard runs. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://www.mintlify.com/facebookresearch/HyperAgents/domains/balrog",
-        "https://mosaic-platform.readthedocs.io/en/latest/documents/architecture/workers/integrated_workers/BALROG_Worker/index.html",
-        "https://github.com/balrog-ai/BALROG/issues/69"
-      ],
-      "note": "Outside projects such as Meta's HyperAgents and the MOSAIC platform integrate BALROG as an evaluation domain. Outside users have also filed issues that examine its scoring and task setup.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -643,6 +276,371 @@
         "https://github.com/balrog-ai/experiments/tree/main/submissions/LLM"
       ],
       "note": "The main repository was last updated on 2026-04-09 and new leaderboard results were added in September 2026. The two issues opened in October 2026 have no maintainer reply yet.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The agent calls no external services during an episode. The only remote calls are to the model under test, which T.3 covers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [
+        "repo:balrog/evaluator.py:257-265"
+      ],
+      "note": "Episodes run in in-process game simulators that are created and reset for each episode. There is no persistent container, account or browser.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:balrog/evaluator.py:308-317",
+        "repo:balrog/environments/textworld/base.py:110-130",
+        "paper:Appendix C.1"
+      ],
+      "note": "The model only receives the rendered observation text and image, and progress is computed by the simulator outside the prompt. TextWorld solution descriptions are removed from the game text.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "na",
+      "evidence": [],
+      "note": "Success and progress come from the game simulators, not from human-written answer annotations.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix E"
+      ],
+      "note": "The paper does not report checking that each selected task or generated instance is solvable. Boxoban and Quest were never solved and are not shown to be solvable under the step limits used.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 2"
+      ],
+      "note": "BabyAI, MiniHack and Baba Is AI are scored pass or fail per episode, but no oracle or scripted solver is reported to pass them in this configuration.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix E"
+      ],
+      "note": "The paper notes that no model solved Boxoban or Quest, but attributes this to weak planning without inspecting these tasks for configuration errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every task requires reaching a goal or achievement in a game. No task has an empty or constant correct outcome.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix E"
+      ],
+      "note": "Environments and subtasks were picked by hand to span difficulty levels. No sampling procedure that represents the stated skills is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Appendix B.3"
+      ],
+      "note": "The paper names instruction following and invalid actions as confounds and handles them with a fallback action and feedback. It tests the visual format confound with language-only versus vision modes and 2D versus 3D rendering.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:balrog/evaluator.py:244-385",
+        "repo:balrog/agents/naive.py:15-43",
+        "repo:balrog/utils.py:13-145"
+      ],
+      "note": "The multi-turn agent loop, model clients and scoring code are all in the MIT-licensed repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Table 3",
+        "repo:balrog/utils.py:68-128"
+      ],
+      "note": "Standard errors over seeds are reported for every environment and for the overall average.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 7",
+        "repo:balrog/utils.py:163-170"
+      ],
+      "note": "Instances are procedurally generated from fresh random seeds at evaluation time, which the paper presents as its protection against test-set leakage. TextWorld uses a fixed downloaded set of games.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:balrog/config/config.yaml:86-155"
+      ],
+      "note": "All environments, tasks and TextWorld games are public. There is no unpublished split.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:balrog/config/config.yaml:86-155"
+      ],
+      "note": "The task list has not grown since release and items carry no creation dates.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix F.5"
+      ],
+      "note": "Contamination was not measured. The NetHack questionnaire tests game knowledge, not exposure to benchmark instances.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:balrog/scripts/post_install.py:8-31",
+        "repo:LICENSE"
+      ],
+      "note": "The fixed TextWorld games and Boxoban levels are plain public downloads, and the MIT license does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "https://balrogai.com"
+      ],
+      "note": "The leaderboard accepts outside submissions, but no rules on disclosing all runs, limiting repeat submissions or withdrawing scores were found in the paper, repo or site.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "All six environments come from earlier public work such as BabyAI, Crafter, TextWorld, Baba Is AI, MiniHack and NLE.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/balrog",
+        "https://balrogai.com"
+      ],
+      "note": "Searches of the paper, leaderboard, Epoch AI and the web found no study linking BALROG scores to real-world agent performance or human ratings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "Items have no reference answer or fix that could leak into the prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "repo:balrog/utils.py:122-128",
+        "paper:Table 2"
+      ],
+      "note": "The headline is an equal-weight mean of the six environment averages, not a pooled mean over episodes. The paper does not state this rule clearly or test ranking stability under other weights.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "Only a rough human time to master is given per environment. No human success rate or progress score is reported for the tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "repo:balrog/utils.py:68-76"
+      ],
+      "note": "Episodes of the same task, such as each Baba Is AI puzzle or BabyAI task type, share an environment, but the standard error treats all episodes in an environment as independent.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:76-97"
+      ],
+      "note": "Users can choose environments and episode counts, but no smaller official subset is provided and no agreement with the full benchmark is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix C.4",
+        "paper:Appendix F.2"
+      ],
+      "note": "Crafter, TextWorld and NetHack report partial progress, while BabyAI, MiniHack and Baba Is AI report binary success on the same task set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from fixed simulator metrics with no judge or human rating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The qualitative trajectory analysis looks at capability failures but does not check for agents gaming the progress metrics, such as descending stairs in NetHack to raise progress.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/balrog",
+        "https://www.datalearner.com/en/benchmarks/balrog"
+      ],
+      "note": "Frontier models appear on the maintainers' leaderboard, but web searches of model cards, release posts and technical reports from the past 12 months found no lab reporting BALROG.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/balrog",
+        "https://huggingface.co/papers/2411.13543"
+      ],
+      "note": "Web searches found no independent audit of BALROG's environments or scoring and no follow-up version by others. Epoch AI only republishes leaderboard scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "The agent acts only through game actions in simulators wrapped by the benchmark. It operates no shell, interpreter, browser or installed packages.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:balrog/client.py:70-93",
+        "repo:balrog/client.py:465-516",
+        "repo:balrog/evaluator.py:308-329",
+        "paper:Appendix C.4"
+      ],
+      "note": "Model calls are retried with exponential backoff, but the Gemini client turns a call that still fails into an empty completion, which is played as the default action. Gemini's refused TextWorld runs were scored as 0% rather than rerun or excluded.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The qualitative analysis names failure types such as spatial reasoning, exploration, planning and the knowing-doing gap, but gives no counts or shares of failed runs in each.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md",
+        "repo:docs/evaluation.md:38-46",
+        "repo:balrog/utils.py:13-145"
+      ],
+      "note": "The README and evaluation guide give install steps and a single eval.py command that runs all six environments and writes the summary score, using the paper's history length of 16.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "na",
+      "evidence": [],
+      "note": "Goals and progress are generated and checked by the game simulators, so there are no hand-written answer keys or labels to re-review.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "https://raw.githubusercontent.com/balrog-ai/experiments/main/submissions/LLM/20260918_naive_gpt-6-astra-max/summary.json"
+      ],
+      "note": "The official experiments repository reports 62,522,556 input and 7,004,346 output tokens for the full GPT-6 Astra Max run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix F.2"
+      ],
+      "note": "BabyAI, MiniHack and Baba Is AI episodes score 0 or 100, while TextWorld, Crafter and NetHack score the share of achievements or progression reached. Invalid actions are replaced by a default action.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:balrog/evaluator.py:140-147",
+        "repo:balrog/utils.py:24-69",
+        "paper:Section 3.1"
+      ],
+      "note": "The paper covers invalid actions but not crashes. Episodes that raise an error write no result file, and the summary averages only the files present, so crashed episodes drop out of the denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from fixed simulator metrics with no LLM judge or human raters.",
       "flaw_shown": null
     }
   ],

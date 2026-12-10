@@ -5,77 +5,6 @@
   "created_at": "2026-12-10T04:28:27.788148Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:baselines/utils.py:119-134",
-        "repo:baselines/utils.py:197-209"
-      ],
-      "note": "Prompts contain only the question and shuffled choices. The dataset ships in a password-protected zip and a gated Hugging Face repo, and the open-book baseline searches the web, where leaked copies could exist.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 3.1",
-        "paper:Table 4"
-      ],
-      "note": "Each question had two in-domain expert validators, and Diamond requires both to agree. Epoch's later review still finds 8.1% of Diamond questions flawed, including 1.5% where the key is not supported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 2.3",
-        "https://epoch.ai/benchmarks/gpqa-diamond/review"
-      ],
-      "note": "Expert validation with a revision round checks that questions are answerable. Residual flaws remain, with 2.0% of Diamond items having two equally defensible answers per Epoch.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Table 6"
-      ],
-      "note": "The paper inspected human expert disagreements (Table 4) but did not inspect items that all models pass or fail. That analysis came later from Epoch, not the authors.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.2",
-      "status": "pass",
-      "evidence": [
-        "repo:baselines/run_baseline.py:98-105"
-      ],
-      "note": "The parser returns the first parenthesized A-D letter it finds, so listing all options yields one fixed letter. Unparsed answers are scored wrong rather than guessed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.3",
-      "status": "fail",
-      "evidence": [
-        "repo:baselines/utils.py:197-209",
-        "repo:baselines/run_baseline.py:21-23",
-        "repo:baselines/run_baseline.py:162-165"
-      ],
-      "note": "The reference harness shuffles choices with one fixed seed (default 0), which puts the Diamond answer at B 30.3% of the time, so always answering B scores 30.3% against a stated 25%. The harness also hard-codes question 69 as wrong for every model.",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [
-        "repo:baselines/run_baseline.py:191-196"
-      ],
-      "note": "Every question has a non-empty correct option. An empty or refused answer is scored as wrong.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -97,43 +26,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 2.2",
-        "paper:Section 6"
-      ],
-      "note": "Writer recruitment, domains, and subset filters are described. The paper states the set is not a representative sample of scientific questions, and Diamond is adversarially filtered on non-expert failure.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [
         "paper:Section 2.1"
       ],
       "note": "Questions were newly written by contracted experts, not reused from existing datasets.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Table 7"
-      ],
-      "note": "Only per-domain accuracy and abstention rates are reported for models; no categorization of model errors is given.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A.2",
-        "paper:Table 6"
-      ],
-      "note": "Answer-only T5 and CBOW classifiers tested for surface cues, and several prompting methods were compared. Choice-order effects in the fixed-seed harness are not discussed.",
       "flaw_shown": null
     },
     {
@@ -144,16 +42,6 @@
         "https://huggingface.co/datasets/idavidrein/gpqa"
       ],
       "note": "All three subsets are public in a password-protected zip and on Hugging Face under CC BY 4.0.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:baselines/run_baseline.py:1-212",
-        "repo:baselines/utils.py:1-289"
-      ],
-      "note": "Baseline code is public, though it supports only gpt-3.5-turbo-16k, gpt-4, and claude-2 through old APIs.",
       "flaw_shown": null
     },
     {
@@ -173,17 +61,6 @@
         "paper:Table 2"
       ],
       "note": "The power limitation is quantified (about 10-point effects needed for 80% power), and selection effects are shown by comparing extended, main, and Diamond accuracies.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1",
-        "paper:Section 3.2",
-        "paper:Section 6"
-      ],
-      "note": "Expert and non-expert accuracies carry 95% confidence intervals and a power analysis is given. Model baseline accuracies in Tables 5 and 6 have no intervals.",
       "flaw_shown": null
     },
     {
@@ -207,15 +84,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:16-38"
-      ],
-      "note": "A documented loop over run_baseline.py reproduces the paper baselines given API keys. The example commands target the main set, and Diamond needs a different data_filename.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -233,43 +101,6 @@
         "https://huggingface.co/datasets/idavidrein/gpqa"
       ],
       "note": "There is no version numbering or changelog for the dataset, and corrections submitted through the form are not documented anywhere I found.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 1",
-        "repo:README.md:4-7"
-      ],
-      "note": "A canary string is embedded, users are asked not to post examples, and the files are distributed in a password-protected zip.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3"
-      ],
-      "note": "18 questions were held back as an unreleased set. It is tiny, not part of Diamond, and no procedure for evaluating on it is documented.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.3"
-      ],
-      "note": "The set was collected once in 2023 and is static; items are not dated or refreshed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "No contamination measurement is reported for any model.",
       "flaw_shown": null
     },
     {
@@ -293,43 +124,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "I searched the paper, Epoch AI's review and analysis posts, Vals AI, and the web for validity studies and found none linking GPQA Diamond scores to real scientific work or human judgments. Epoch's review only checks question validity and notes the scorer ignores reasoning quality. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "I searched frontier safety frameworks, CBRN threshold documents, Brookings and procurement guidance, and model cards, and found GPQA Diamond reported but never named as the basis of a deployment, safety, or procurement decision. The only stated decision I found is Vals AI dropping it from new-model runs because it is saturated. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
       "status": "pass",
       "evidence": [
-        "paper:Section 3.1",
-        "paper:Table 4",
-        "paper:Section 2.3"
+        "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=10"
       ],
-      "note": "Every question was re-answered by two experts, the objectivity rate is estimated at about 74% on the extended set, and Diamond keeps only items both experts confirmed. Later flaws found by Epoch were not fixed in a new release.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 3.2",
-        "paper:Appendix A.2"
-      ],
-      "note": "Three non-expert validators with web access tried each question, and Diamond requires most of them to fail. Answer-only classifiers also score at chance, so the question and options do not give away the key.",
+      "note": "OpenAI's GPT-6.2 card says GPQA Diamond (no tools) is one of two evaluations used to inform its finding that the models meet the High Biological and Chemical threshold, with an indicative threshold of 83%. That is a stated safety decision. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -343,16 +143,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.b.4",
-      "status": "fail",
-      "evidence": [
-        "repo:baselines/utils.py:197-209",
-        "repo:baselines/run_baseline.py:21-31"
-      ],
-      "note": "Options are shuffled once with a fixed seed, which leaves position B overrepresented on Diamond. The effect of option order on scores was never measured.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.7",
       "status": "pass",
       "evidence": [
@@ -363,33 +153,13 @@
       "flaw_shown": null
     },
     {
-      "id": "C.8",
+      "id": "R.13",
       "status": "fail",
       "evidence": [
-        "paper:Table 3",
-        "paper:Section 4"
+        "paper:Section 6",
+        "paper:Section 2.3"
       ],
-      "note": "The score is plain accuracy pooled over biology, chemistry, and physics questions of unequal counts. Rankings under per-domain reweighting are not shown, even though GPT-4 accuracy differs widely by domain.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1",
-        "paper:Section 3.2",
-        "paper:Table 5"
-      ],
-      "note": "Every item has expert and non-expert validator answers, and the paper reports expert accuracy (81.2% on Diamond), non-expert accuracy, and time spent per question.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.13",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 6"
-      ],
-      "note": "The paper states that the 448-question main set needs about a 10-point effect for 80% power. Diamond is smaller at 198 questions, so its minimum detectable difference is larger and not stated separately.",
+      "note": "Section 6 gives a detectable-difference example for the 448-item main set and presents it as a limitation, not a justification. Nothing states a power calculation or minimum detectable difference for the 198-item Diamond set being audited. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -418,16 +188,10 @@
       "id": "R.16",
       "status": "fail",
       "evidence": [
+        "paper:Section 4",
         "paper:Table 6"
       ],
-      "note": "Each model and prompt is run once with one shuffle seed. No variance across repeated runs or seeds is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.17",
-      "status": "na",
-      "evidence": [],
-      "note": "Questions are standalone and do not share passages, repositories, or environments, so there is no item clustering to correct for.",
+      "note": "Each model and prompt was run once with one shuffle seed, and no run-to-run variance is reported by the authors. The studies auditor_2 cites are independent. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -441,25 +205,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "repo:README.md:23"
-      ],
-      "note": "No token, dollar, or time cost of an evaluation run is reported. The README only mentions limiting examples to save API costs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "na",
-      "evidence": [
-        "paper:Table 5"
-      ],
-      "note": "Diamond is already the reduced 198-question subset of GPQA, and the paper shows model accuracies on it track the main and extended sets. A smaller mode would not meaningfully cut cost.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
@@ -467,35 +212,6 @@
         "https://huggingface.co/datasets/idavidrein/gpqa"
       ],
       "note": "The paper documents sourcing, annotation, and intended use, and Hugging Face gives the license. No maintenance plan is documented anywhere.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:4-9",
-        "repo:baseline_results/zero_shot_gpt-4_2023-10-15_11-29-56.csv:1-2",
-        "https://huggingface.co/datasets/idavidrein/gpqa"
-      ],
-      "note": "The dataset ships in a password-protected zip and a gated Hugging Face repo, but the baseline result CSVs in the public GitHub repo contain full question text and correct answers in plain text. The CC BY 4.0 license does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "na",
-      "evidence": [],
-      "note": "The authors run no official leaderboard. Scores are self-reported by labs or measured by third parties such as Epoch AI.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Table 7",
-        "repo:baselines/run_baseline.py:191-205"
-      ],
-      "note": "The paper reports accuracy and abstention rates separately but never states how abstentions or unparseable answers are scored. Only the code shows they count as wrong, and the search baseline in Table 5 replaces abstentions with a CoT answer instead.",
       "flaw_shown": null
     },
     {
@@ -516,46 +232,6 @@
         "paper:Appendix A.2"
       ],
       "note": "No empty, constant, or refusal submission was run through the grader. The answer-only classifiers are trained models, not trivial submissions, and a constant B answer scores 30.3% on Diamond under the reference seed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "repo:baselines/run_baseline.py:191-196",
-        "repo:baselines/run_baseline.py:205-206",
-        "paper:Table 7"
-      ],
-      "note": "Unparseable answers are logged as refusals and scored wrong, and accuracy divides by all examples. The rule is stated only in code, and question 69 is always scored wrong.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "repo:baselines/run_baseline.py:98-105"
-      ],
-      "note": "No sample of graded responses was re-checked by people. The regex takes the first parenthesized letter, which can misread responses that discuss several options, and its error rate was never reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "The paper reports abstention rates but does not describe reviewing transcripts for answers that exploit the format, such as listing several lettered options.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Appendix A.5.1"
-      ],
-      "note": "Contracted domain experts wrote new questions under instructions to make them search-resistant and without AI tools. Writers were encouraged to draw on their own research, which may be online, but items were not collected from existing banks.",
       "flaw_shown": null
     },
     {
@@ -587,14 +263,275 @@
       "flaw_shown": null
     },
     {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/api/datasets/Idavidrein/gpqa",
+        "https://github.com/idavidrein/gpqa/issues/35"
+      ],
+      "note": "The GitHub repo's last commit is from September 2024 and issue 35 (June 2026) has no reply, but the Hugging Face dataset repo reports lastModified 2026-09-21 and now carries a benchmark leaderboard. The check is an or, so a dataset update within 12 months suffices. (Settled by a third reviewer after two independent audits disagreed.)",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:prompts/chain_of_thought_examples.json:26-47",
+        "repo:baselines/utils.py:64-69",
+        "repo:baselines/utils.py:119-151"
+      ],
+      "note": "Two of the five fixed few-shot examples (the 3D harmonic oscillator and the chemists' 'on top of each other' question) are GPQA Diamond items, and the few-shot and few-shot CoT prompts include their correct answers. The code does not drop those items from the evaluated set, so the model sees their answers in its prompt.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.3",
+        "paper:Section 3.1"
+      ],
+      "note": "Every question was answered independently by two expert validators in the same domain before seeing the writer's answer, and Diamond keeps only items where both agree.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Figure 1"
+      ],
+      "note": "Each question was attempted by two experts other than its writer, who also flagged ambiguity or missing assumptions, and the writer revised the question after the first validation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 6"
+      ],
+      "note": "Model results are reported only as aggregate accuracies. Nothing says items every baseline failed or passed were inspected for errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Appendix A.5.1"
+      ],
+      "note": "Every item has four substantive written options and the correct one is never an empty, none or not-applicable answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "paper:Section 2.2",
+        "paper:Section 2.3"
+      ],
+      "note": "Subdomains depended on which Upwork contractors were available, and Diamond is filtered for difficulty and expert agreement. The paper states it makes no claim that GPQA is a representative sample of scientific questions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2",
+        "paper:Table 6",
+        "paper:Table 7",
+        "paper:Section 4"
+      ],
+      "note": "Answer-option artifacts are tested with answer-only classifiers, prompt sensitivity is shown across four prompting methods, and abstention and tool-use effects are discussed for the search baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:baselines/run_baseline.py:98-105",
+        "repo:baselines/run_baseline.py:182-208",
+        "repo:baselines/open_book.py"
+      ],
+      "note": "The answer extraction and accuracy code are public, as is the open-book search scaffold.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 5",
+        "paper:Table 6",
+        "paper:Section 3.1"
+      ],
+      "note": "Confidence intervals are given for human validator accuracy on the extended set, but model accuracies are reported as point estimates with no intervals or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:4-9",
+        "paper:Section 1"
+      ],
+      "note": "The data carries a canary string, is distributed in a password-protected zip, and an 18-question held-out set is kept unreleased.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "18 of the 564 collected questions were removed to form a small unreleased held-out set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "https://huggingface.co/datasets/idavidrein/gpqa"
+      ],
+      "note": "The dataset is a fixed release with no item creation dates and no new items added since 2023.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/gpqa-diamond",
+        "https://artificialanalysis.ai/evaluations/gpqa-diamond"
+      ],
+      "note": "I searched Epoch AI, Artificial Analysis, Vals AI and the web and found no study linking GPQA Diamond scores to real-world scientific performance or human preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.5.1",
+        "paper:Appendix A.2",
+        "paper:Section 3.2"
+      ],
+      "note": "Writers were told to search the web as a non-expert to check their questions, answer-only classifiers score at chance, and three non-experts with web access per item tested whether the answer could be found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "repo:baselines/utils.py:197-209",
+        "paper:Section 4"
+      ],
+      "note": "Options are shuffled with a seed, but all reported runs use one shuffle and the effect of option order on scores was never measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:baselines/run_baseline.py:205"
+      ],
+      "note": "The headline score is a pooled accuracy over all items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/idavidrein/gpqa",
+        "paper:Table 2",
+        "paper:Table 5"
+      ],
+      "note": "Each released item carries expert and non-expert validator accuracy and self-reported validator time, and aggregate expert and non-expert accuracies are reported beside model scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Each question is a standalone item with no shared passage or source material.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "Diamond has 198 single-turn questions, so a full run is not expensive.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:baseline_results/zero_shot_gpt-4_2023-10-15_11-29-56.csv:1-2",
+        "https://huggingface.co/datasets/idavidrein/gpqa"
+      ],
+      "note": "The main data is zipped and gated, but the GitHub repo's baseline CSVs show questions and correct answers in plain text. The CC BY 4.0 license does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/docs/hub/eval-results",
+        "https://huggingface.co/datasets/Idavidrein/gpqa/discussions/9"
+      ],
+      "note": "The Hugging Face dataset page now hosts a benchmark leaderboard that anyone can add results to via model-repo pull requests. No rules on disclosing all runs or withdrawing scores are published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "repo:baselines/run_baseline.py:98-105"
+      ],
+      "note": "Scores come from a fixed regex letter extraction compared against the answer key, with no judge or human rating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 7"
+      ],
+      "note": "Abstention rates are reported, but no review of model outputs for answer-format exploits such as naming several letters is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix A.5.1"
+      ],
+      "note": "Questions were written new by contracted domain experts for this dataset and released with the paper.",
+      "flaw_shown": null
+    },
+    {
       "id": "U.8",
       "status": "pass",
       "evidence": [
-        "https://openai.com/index/introducing-gpt-5-5/",
-        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
-        "https://www-cdn.anthropic.com/0b4915911bb0d19eca5b5ee635c80fef830a37ea/Claude%20Opus%204.8%20System%20Card.pdf"
+        "https://www-cdn.anthropic.com/0b4915911bb0d19eca5b5ee635c80fef830a37ea/Claude%20Opus%204.8%20System%20Card.pdf",
+        "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=10"
       ],
-      "note": "OpenAI's GPT-5.5 post (April 2026) reports 93.6% and Google's Gemini 3.1 Pro model card (February 2026) reports 94.3%. Anthropic's Claude Opus 4.8 system card (May 2026) also has a GPQA Diamond section.",
+      "note": "Anthropic's Claude Opus 4.8 system card (May 2026) and OpenAI's GPT-6.2 system card both report GPQA Diamond.",
       "flaw_shown": null
     },
     {
@@ -602,22 +539,96 @@
       "status": "pass",
       "evidence": [
         "https://epoch.ai/benchmarks/gpqa-diamond/review",
-        "https://epoch.ai/gradient-updates/gpqa-diamond-whats-left",
-        "https://epoch.ai/data-insights/self-reported-gpqa"
+        "https://epoch.ai/gradient-updates/gpqa-diamond-whats-left"
       ],
-      "note": "Epoch AI, outside the authors' organization, published an independent review of question flaws, an analysis of questions models still miss, and a check of self-reported scores.",
+      "note": "Epoch AI reviewed every Diamond question for flaws and estimated about 8% are flawed, and also analyzed the human baselines.",
       "flaw_shown": null
     },
     {
-      "id": "U.10",
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 4"
+      ],
+      "note": "All 191 wrong answers by second expert validators on the extended set were examined and sorted into eight named causes with counts, such as a clear validator mistake (48) or a wrong answer key (23). There is no matching error analysis of model failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
       "status": "fail",
       "evidence": [
-        "https://github.com/idavidrein/gpqa/commits/main",
-        "https://github.com/idavidrein/gpqa/issues/35",
-        "https://huggingface.co/datasets/Idavidrein/gpqa/discussions"
+        "repo:README.md:17-38",
+        "paper:Table 6"
       ],
-      "note": "The last repository commit is from September 30, 2024. Reported answer-key errors (issue 35, June 2026) and recent Hugging Face discussions have no maintainer replies.",
+      "note": "The README gives commands that generate and score GPT-4 and GPT-3.5 outputs, but it says only those OpenAI models are implemented, so the reported Llama-2-70B-chat results have no documented way to be reproduced.",
       "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.3",
+        "paper:Section 3.1",
+        "paper:Table 4"
+      ],
+      "note": "Every item's answer was re-checked by two independent experts, the paper reports an estimated 74% objectivity rate and counts of wrong, arguable or underspecified answers, and Diamond keeps only items both experts confirmed. Epoch AI later estimated about 8% of Diamond items are still flawed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:README.md:23"
+      ],
+      "note": "The paper gives a median question length of 146 tokens but no total token count, dollar cost or compute for a full run of any model. The README only mentions limiting examples to avoid API costs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.3.1",
+        "repo:baselines/run_baseline.py:98-105",
+        "repo:baselines/run_baseline.py:191-205"
+      ],
+      "note": "The paper says the answer letter is extracted with a regex matching phrases like 'answer is', and the score is accuracy over questions. Each item is binary with no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 7",
+        "repo:baselines/run_baseline.py:191-206",
+        "repo:baselines/utils.py:258-278"
+      ],
+      "note": "The paper reports abstention rates but never says whether abstentions count as wrong in the accuracy tables. The code does score unparseable answers as wrong within the denominator, but this is undocumented and API failures after retries crash the run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:baselines/run_baseline.py:98-105",
+        "repo:baselines/run_baseline.py:189-204"
+      ],
+      "note": "The grader extracts exactly one letter, the first regex match in priority order, and compares it to the key. A response listing every option is scored on its first extracted letter alone, which is chance under shuffled options.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "repo:baselines/utils.py:197-209",
+        "repo:baselines/run_baseline.py:23",
+        "repo:baselines/run_baseline.py:152"
+      ],
+      "note": "Options are shuffled once with the default seed 0, and under that fixed shuffle always answering B scores 30.3% on Diamond (as recorded for O.x.4), 5.3 points above the stated 25% chance. A fresh random shuffle would bring a constant answer back to 25% in expectation.",
+      "flaw_shown": true
     }
   ],
   "cost_estimate_usd": null,

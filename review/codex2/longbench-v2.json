@@ -1,0 +1,334 @@
+{
+  "slug": "longbench-v2",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:pred.py:80-111",
+        "repo:prompts/0shot.txt:1-14"
+      ],
+      "note": "The prompt is built from the context, question, and four options. The answer key is used only after the model returns its output."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3"
+      ],
+      "note": "Human experts attempt each question before seeing the submitted answer and evidence. The authors also checked correctness on a final sample of 70."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section C.3"
+      ],
+      "note": "A reviewer other than the author checks the item against the source material and verifies the supporting evidence and correct option."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.4"
+      ],
+      "note": "Items solved by all three screening models were returned for revision. The authors do not report checking errors in both that group and the group solved by none."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 4.1",
+        "repo:pred.py:58-68",
+        "repo:pred.py:93-110",
+        "https://huggingface.co/datasets/zai-org/LongBench-v2/resolve/main/data.json"
+      ],
+      "note": "Always choosing C gets 148 of 503 public items correct, or 29.4%, above the stated 25% random baseline.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:pred.py:58-68",
+        "repo:pred.py:93-110",
+        "https://huggingface.co/datasets/zai-org/LongBench-v2/resolve/main/data.json"
+      ],
+      "note": "One correct option reads None of the above. The default scorer requires the option letter in the specified format, so an empty output or the bare text gets no credit."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Section 3.4"
+      ],
+      "note": "The authors define six realistic long-context task areas and collect documents and new questions across those areas under stated length, diversity, and review rules."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2",
+        "paper:Section 4.3"
+      ],
+      "note": "The paper compares accuracy by task, length, and context condition. It does not report a sample of wrong model outputs sorted by cause."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.1",
+        "paper:Section 4.2",
+        "paper:Section 4.3",
+        "paper:Section 6"
+      ],
+      "note": "The authors filter for low external-knowledge requirements, compare prompting and retrieval settings, and test context-free accuracy. They discuss how uneven task mixes complicate comparisons across context lengths."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:59-89",
+        "repo:pred.py:80-112",
+        "repo:result.py:13-37"
+      ],
+      "note": "The public code runs both direct and two-call chain-of-thought inference, extracts and compares answers, and aggregates the scores."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2",
+        "paper:Section 6"
+      ],
+      "note": "The main results report point accuracies. The limitations discuss sampling variability without quantifying uncertainty."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:59-89",
+        "repo:pred.py:80-112",
+        "repo:result.py:13-37"
+      ],
+      "note": "The documented workflow runs model inference and exact-match scoring in pred.py, then exports the reported accuracy breakdowns with result.py."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.3",
+        "repo:README.md:31-55"
+      ],
+      "note": "Search screening and entity anonymization discourage solving from prior knowledge. The answer key is openly distributed and the release describes no protection against training on it."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:31-55",
+        "https://huggingface.co/datasets/zai-org/LongBench-v2"
+      ],
+      "note": "The full benchmark has one public split containing the answer key."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:26-55",
+        "paper:Section 3.4"
+      ],
+      "note": "The dataset schema omits creation dates and the documented updates add evaluation results, with no dated new question cohorts."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "The authors compare five models with and without the context and use the difference to assess memorization, reporting higher context-free scores for some task categories."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "https://longbench2.github.io/",
+        "https://arxiv.org/abs/2606.09046"
+      ],
+      "note": "I searched the official site, independent papers, and the web for a link to deployment or external user ratings. The sources report benchmark accuracy and failure analyses without that comparison."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3",
+        "paper:Section 3.4"
+      ],
+      "note": "The final 70-item check estimated a 3% error rate. The paper documents revisions during initial review and does not say whether the errors found in the final check were fixed or removed."
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 3.2",
+        "paper:Section 3.3",
+        "paper:Section C.3"
+      ],
+      "note": "Review screens out direct retrieval questions and questions answerable without the provided materials. A final 70-item check also searches for published answers."
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "repo:pred.py:80-104"
+      ],
+      "note": "Correct option positions occur at roughly 19%, 25%, 30%, and 26%. The script preserves source order and the paper reports no order-perturbation experiment."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:result.py:13-37"
+      ],
+      "note": "Overall accuracy is a pooled item mean. Category and length accuracies are reported separately."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.1"
+      ],
+      "note": "Human experts attempt every item under a time limit, with accuracy and time reported by task."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://huggingface.co/datasets/zai-org/LongBench-v2/resolve/main/data.json"
+      ],
+      "note": "The public data reuse exact contexts, including one Kalamang grammar shared by seven questions. The evaluation reports no cluster-adjusted uncertainty."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "paper:Section C.4",
+        "paper:Section D.2",
+        "repo:README.md:59-89"
+      ],
+      "note": "The authors report collection costs and generation settings. They do not report the token, dollar, or compute cost of a complete evaluation."
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 6"
+      ],
+      "note": "The full benchmark has 503 static multiple-choice items."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:31-55",
+        "https://huggingface.co/datasets/zai-org/LongBench-v2"
+      ],
+      "note": "The dataset publicly exposes correct option letters in plaintext under Apache 2.0, which has no training-use restriction."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://longbench2.github.io/#leaderboard"
+      ],
+      "note": "The official site welcomes submissions. It does not state all-run disclosure, repeat limits, or a selective-withdrawal rule."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section E",
+        "repo:pred.py:58-68",
+        "repo:pred.py:93-112"
+      ],
+      "note": "The paper explains the 25% credit in a compensated analysis for invalid choices. It does not document that the released runner drops empty completions entirely."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:pred.py:39-56",
+        "repo:pred.py:93-110",
+        "repo:result.py:13-18"
+      ],
+      "note": "The runner skips empty responses after exhausting API retries. The paper also reports an alternate score that gives invalid choices chance credit."
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "repo:pred.py:58-68",
+        "repo:pred.py:107-110"
+      ],
+      "note": "The grader compares an extracted letter exactly with the fixed answer key."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.3",
+        "paper:Section D.3"
+      ],
+      "note": "The paper tests memorization and provides answer formatting instructions. It reports no inspection of responses for answer-parser or other grader exploits."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Section B"
+      ],
+      "note": "Many questions were written for LongBench v2. Some items use existing labeled examples or questions from public datasets, including the many-shot classification tasks."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2602.02276",
+        "https://reflection.ai/documents/beam-model-tech-report.pdf#page=80"
+      ],
+      "note": "Moonshot AI's Kimi K2.5 and Reflection's Beam technical reports both include LongBench v2 in 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2606.09046"
+      ],
+      "note": "An independent audit applies decoy-calibrated failure analysis to LongBench v2 and tests whether proposed failure subgroups persist."
+    }
+  ]
+}

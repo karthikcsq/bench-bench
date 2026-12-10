@@ -5,51 +5,6 @@
   "created_at": "2026-12-10T04:25:18.547766Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "na",
-      "evidence": [
-        "paper:Section 2"
-      ],
-      "note": "GAIA prescribes no tools or environment; submitters bring their own agent and tools.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.4",
-        "paper:Section 5"
-      ],
-      "note": "Questions depend on the live open web, and the benchmark does nothing to manage site availability, rate limits, or bot blocking beyond a robots.txt check at creation time.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "na",
-      "evidence": [
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L146-L224"
-      ],
-      "note": "The leaderboard only scores an uploaded answer file; the agent harness and its interruption handling belong to the submitter.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "na",
-      "evidence": [],
-      "note": "GAIA ships no execution environment, so there is no shared state to clean between tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L66-L68",
-        "paper:Section 1"
-      ],
-      "note": "Test answers are loaded from a private internal dataset on the server and never published. Validation answers are public, so validation-split scores from web-browsing agents are exposed to leaked copies.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -60,64 +15,6 @@
       "flaw_shown": null
     },
     {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.4",
-        "paper:Appendix C Table 3"
-      ],
-      "note": "Two new annotators independently answered every question; questions with disagreement were repaired or removed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.4",
-        "paper:Appendix D"
-      ],
-      "note": "The validation phase checked each question for ambiguity and solvability, though Section 6 concedes some ambiguities remain.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix C Table 3"
-      ],
-      "note": "A question counts as valid only if at least one independent annotator reproduced the gold answer, which serves as a human reference solve for every kept item.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Appendix D.1 Table 4"
-      ],
-      "note": "Every model tested scored 0% on Level 3, and the paper attributes this to difficulty without reporting any inspection of those items or of items every system solved.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.2",
-      "status": "pass",
-      "evidence": [
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py#L43-L81"
-      ],
-      "note": "Scoring is normalized exact match, and list answers must match the gold list length element by element, so enumerating candidates fails.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 4"
-      ],
-      "note": "The paper states no random baseline and reports no guessing or constant-answer run, so the property is not shown even though open-ended exact match makes guessing unlikely.",
-      "flaw_shown": false
-    },
-    {
       "id": "O.h.1",
       "status": "pass",
       "evidence": [
@@ -125,15 +22,6 @@
         "paper:Figure 2"
       ],
       "note": "The system prompt states the answer format rules (no commas or units in numbers, no articles in strings, comma separated lists) that the scorer's normalization assumes.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.1",
-      "status": "unverifiable",
-      "evidence": [
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py#L40-L41"
-      ],
-      "note": "The scorer maps a missing answer to the string 'None', so it passes only if a gold answer normalizes to 'none'. Test answers are private and the validation split is gated, and neither the paper, the scorer code nor the dataset discussions say whether such answers exist.",
       "flaw_shown": null
     },
     {
@@ -157,44 +45,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.4",
-        "paper:Appendix D"
-      ],
-      "note": "Questions were hand-crafted by annotators from seed examples; the creation process is described, but there is no sampling from a defined population of assistant tasks or argument for representativeness.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [
         "paper:Section 3.4"
       ],
       "note": "All questions were newly written; no existing dataset is reused.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Figure 5",
-        "paper:Appendix D.1"
-      ],
-      "note": "Scores are broken down by capability and level, with example failure traces.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Section 4",
-        "paper:Section 6"
-      ],
-      "note": "Memorization versus retrieval, plugin selection, answer format, and English-only bias are discussed.",
       "flaw_shown": null
     },
     {
@@ -205,15 +61,6 @@
         "paper:Section 1"
       ],
       "note": "Questions are on a gated Hugging Face dataset; 300 test answers are withheld for the leaderboard and this is documented.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py"
-      ],
-      "note": "The scoring function and leaderboard code are public; there is no reference agent harness.",
       "flaw_shown": null
     },
     {
@@ -237,15 +84,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix D.1 Table 4"
-      ],
-      "note": "GPT-4 and GPT-4 Turbo scores carry \u00b1 over three runs; AutoGPT and plugin results have none.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "pass",
       "evidence": [
@@ -263,15 +101,6 @@
         "paper:Appendix D.1 Table 4"
       ],
       "note": "Human annotators (92%) and a search-engine baseline are reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "No script reproduces the paper's results, and the GPT-4 plus plugins numbers came from manual ChatGPT sessions the authors say cannot be reproduced.",
       "flaw_shown": null
     },
     {
@@ -295,45 +124,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "https://huggingface.co/api/datasets/gaia-benchmark/GAIA",
-        "paper:Section 3.1"
-      ],
-      "note": "The dataset is gated with an agreement not to reshare, and test answers are private.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L66-L68"
-      ],
-      "note": "Answers to the 300 test questions are held privately and only used server side.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5",
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L30"
-      ],
-      "note": "The paper proposes yearly refreshes, but only the 2023 set is scored and items carry no dates for pre and post cutoff comparison.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Figure 5"
-      ],
-      "note": "The paper notes some memorization by tool-less GPT-4 but never measures contamination.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "fail",
       "evidence": [
@@ -353,41 +143,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Searches of the paper, HAL, the Hugging Face leaderboard and the web found no study linking GAIA scores to real assistant usefulness or human judgments. The only human comparison is the 92% annotator score in the paper. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "Searches of lab model cards, system cards, vendor blogs and HAL found GAIA used for marketing claims and leaderboards, but no organization stating a deployment, safety or procurement decision based on it. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.4",
-        "paper:Appendix C Table 3"
-      ],
-      "note": "All 623 drafted questions were re-answered by two new annotators, 68% were valid as written, and the rest were repaired or removed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.4",
-        "paper:Section 4"
-      ],
-      "note": "No check for answers appearing in or linked from the question text is reported. The search engine baseline only tests whether the answer is easy to find on the web.",
       "flaw_shown": null
     },
     {
@@ -408,26 +169,6 @@
         "paper:Figure 5"
       ],
       "note": "No deliberate partial-input baseline is run. Tool-less GPT-4 scores above zero on file and multimodal questions without seeing the file, which the paper explains but does not measure as a baseline.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Appendix D.1 Table 4"
-      ],
-      "note": "Scores are given per level and as a pooled share of questions, but no alternative weighting of levels or capabilities is tested for ranking stability.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix D.1 Table 4",
-        "paper:Appendix C"
-      ],
-      "note": "Human annotator success rate and average completion time are reported per level, and each question carries annotator time and step metadata.",
       "flaw_shown": null
     },
     {
@@ -470,15 +211,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "na",
-      "evidence": [
-        "paper:Section 3.4"
-      ],
-      "note": "Each question is written as a standalone item with its own source of truth, so there are no shared-passage or shared-environment clusters to correct for.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -489,34 +221,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix D.1 Table 4"
-      ],
-      "note": "Average wall-clock time per question is reported for each method, measured on 20 questions for API models. Token and dollar costs are not.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/gaia-benchmark/GAIA"
-      ],
-      "note": "The 165 question validation split and per-level configs are smaller, but their agreement with the full test set is not reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 6"
-      ],
-      "note": "Questions are multi-step and annotators recorded their steps, yet only the final answer is scored and trace evaluation is left for future work.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
@@ -524,36 +228,6 @@
         "https://huggingface.co/datasets/gaia-benchmark/GAIA"
       ],
       "note": "The paper datacard covers curation and annotator demographics, but no license, intended uses, or maintenance plan is documented there or on the dataset card.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/gaia-benchmark/GAIA",
-        "https://huggingface.co/api/datasets/gaia-benchmark/GAIA"
-      ],
-      "note": "The dataset is gated with a request not to reshare it in crawlable form, but no license is stated and nothing forbids training on it.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py"
-      ],
-      "note": "The leaderboard limits each user to one test submission per day and has no withdrawal function, but no rule requires disclosing all runs and daily resubmission is allowed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py#L40-L81",
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L218"
-      ],
-      "note": "The public scorer defines the full rule: type-dependent normalized exact match, no partial credit on lists, a missing answer becomes the string 'None', and unparseable numbers become infinity and score zero. The score divides by all 301 test questions.",
       "flaw_shown": null
     },
     {
@@ -574,46 +248,6 @@
         "paper:Appendix D.1 Table 4"
       ],
       "note": "The baselines are GPT-4 variants, a search engine and humans. No empty, constant or refusal submission is reported as scored by the grader.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L183-L225",
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py#L14-L18"
-      ],
-      "note": "The leaderboard rejects any submission that does not answer all 301 test questions and divides by the full count, so failed items cannot be dropped and score zero. The rule lives in the public code and is not stated in the paper.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 3.4"
-      ],
-      "note": "Human validation checked the questions and gold answers, but no sample of scorer verdicts was re-checked by people and no grader disagreement rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L227-L228"
-      ],
-      "note": "The paper discusses memorization but reports no review of outputs for answers that game the scorer. The leaderboard only rejects submissions that score 100% on every level.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.4",
-        "paper:Appendix C Table 3"
-      ],
-      "note": "All questions were newly crafted by the authors and annotators, combining information from web sources of truth rather than copying existing datasets or exam banks.",
       "flaw_shown": null
     },
     {
@@ -646,26 +280,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://benchlm.ai/benchmarks/gaia",
-        "https://hal.cs.princeton.edu/gaia"
-      ],
-      "note": "Searches of model cards, release posts and aggregators found no frontier lab reporting GAIA since December 2025.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://huggingface.co/datasets/anivenu/gaia-verified",
-        "https://www.atla-ai.com/post/gaia"
-      ],
-      "note": "GAIA-Verified is an outside audit that flags 27 of 165 validation tasks as defective, and Atla published an independent failure analysis of agents on GAIA.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -673,6 +287,404 @@
         "https://huggingface.co/api/datasets/gaia-benchmark/results_public"
       ],
       "note": "The leaderboard Space was updated on 2026-05-03 and its results dataset on 2026-12-10. Error reports on the dataset discussion board get few maintainer replies.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 4"
+      ],
+      "note": "Agents rely on live web search and websites, but the only management described is a robots.txt check at question creation. Search availability and rate limits during evaluation are not handled.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "GAIA provides questions and files only. It runs no persistent environment between tasks; each submitter uses their own setup.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py"
+      ],
+      "note": "Leaderboard scoring uses only the 300 test questions, whose answers sit in a private dataset (GAIA_internal) that agents cannot reach from the web.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix D Table 3"
+      ],
+      "note": "Every question was answered independently by two new annotators, and questions were kept only when their answers matched the creator's answer, or after a fix.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix D Table 3"
+      ],
+      "note": "Two annotators other than the creator solved each of the 623 drafted questions. Questions they could not agree on were repaired or removed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D Table 3",
+        "paper:Appendix D.1 Table 4"
+      ],
+      "note": "No reference solver or gold submission is reported to pass every task through the scorer. The human validators reach 92%, not 100%.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix D.1 Table 4"
+      ],
+      "note": "Every model scored 0 on Level 3, but the paper reports no inspection of tasks that all models failed or all passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py",
+        "https://huggingface.co/datasets/gaia-benchmark/GAIA"
+      ],
+      "note": "The scorer turns a missing answer into the string None, so a gold answer of None or 0 could be matched trivially. Test answers are private, and the validation answers are gated, so we could not check whether such answers exist; the paper and dataset card do not say.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix D"
+      ],
+      "note": "Annotators wrote questions freely from seed examples and instructions. Capability coverage is reported only after the fact, with no sampling frame over the stated sub-areas.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4",
+        "paper:Section 5"
+      ],
+      "note": "The paper discusses format following, memorization of intermediate facts, scaffold and plugin choice, and web drift as confounds, and controls format with a fixed system prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py",
+        "paper:Section 4"
+      ],
+      "note": "The scorer is public, but no code is released for running agents. The authors' plugin runs were manual ChatGPT sessions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D.1 Table 4",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/content.py"
+      ],
+      "note": "Table 4 gives an unlabeled spread over three runs for two models only, and the leaderboard reports single best-run scores with no confidence intervals or standard errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://huggingface.co/datasets/gaia-benchmark/GAIA"
+      ],
+      "note": "Test answers are kept private, and the public dataset is gated to stop bots from scraping it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://huggingface.co/datasets/gaia-benchmark/GAIA"
+      ],
+      "note": "Answers to the 300 test questions are withheld and used only by the leaderboard.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py"
+      ],
+      "note": "Items carry no creation dates and no new questions have been added. The paper only hopes for yearly updates, and the leaderboard still uses the 2023 set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4"
+      ],
+      "note": "The paper argues that contamination is unlikely but measures it for no model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://hal.cs.princeton.edu/gaia",
+        "https://benchlm.ai/benchmarks/gaia"
+      ],
+      "note": "Searches of the paper, HAL, aggregators and the web found no study linking GAIA scores to real-world assistant outcomes or human preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D",
+        "paper:Section 4"
+      ],
+      "note": "Annotators were told to keep answers off the web in plain text, and a search baseline was run, but no check of the question text itself for answer leakage is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py"
+      ],
+      "note": "The headline score is the share of all test questions answered correctly, with per-level scores shown alongside, not a weighted combination.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C Table 1",
+        "paper:Appendix D Table 3",
+        "paper:Appendix D.1 Table 4"
+      ],
+      "note": "Each question records the annotator's steps and time to answer, and human success rates are reported per level.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "Each question is written separately with its own sources and files, so items do not share material.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "https://huggingface.co/datasets/gaia-benchmark/GAIA"
+      ],
+      "note": "GAIA is agentic and the 165-question validation set could serve as a cheaper subset, but its agreement with test scores or rankings is not reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Each task has a single short final answer with no defined subgoals, so there is no partial progress to score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/gaia-benchmark/GAIA",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/content.py"
+      ],
+      "note": "The validation set is gated with a no-reshare condition, but no license forbidding training was found. The leaderboard only asks users not to train on the data.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/content.py"
+      ],
+      "note": "Submissions are limited to one per user per day, but test submissions stay private, only the best run is shown, and no rule requires disclosing all runs or forbids withdrawal.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py"
+      ],
+      "note": "Scoring is a fixed normalized exact match against private gold answers, with no judge or human rating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/discussions/10"
+      ],
+      "note": "The paper does not evaluate traces, and no review of outputs for grader exploits is reported. A user report of the scorer accepting a garbled answer was dismissed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix D"
+      ],
+      "note": "All 466 questions were newly written by the authors and Surge AI annotators for GAIA.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://benchlm.ai/benchmarks/gaia",
+        "https://hal.cs.princeton.edu/gaia"
+      ],
+      "note": "Searches of lab model cards, release posts and aggregators found no GAIA results from frontier labs in the past 12 months. Meta's recent cards report Gaia2, a different benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/anivenu/gaia-verified",
+        "https://hal.cs.princeton.edu/reliability/benchmark/gaia/analysis"
+      ],
+      "note": "GAIA-Verified is an outside audit of the validation items that removes or corrects 27 defective tasks, and HAL publishes a reliability analysis of GAIA.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix D.1 Table 4"
+      ],
+      "note": "Agents use real browsers, code interpreters and plugins, but no environment or tool versions are released. Only the AutoGPT git hash is given, and the authors say the ChatGPT plugins changed and could not be pinned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix D.1 Table 4"
+      ],
+      "note": "The paper and leaderboard documentation say nothing about retrying failed model or tool calls or about excluding or rerunning runs that fail for infrastructure reasons.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Figure 5",
+        "paper:Appendix D.1"
+      ],
+      "note": "Results are broken down by level and capability, and a few example traces are shown, but no set of wrong answers is sorted into named failure causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py"
+      ],
+      "note": "Only the scorer is public. No code or commands for running agents are given, and the plugin results came from manual ChatGPT sessions the authors say cannot be reproduced exactly.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix D Table 3"
+      ],
+      "note": "All 623 drafted questions were re-answered by two new annotators, the share of valid questions (68%) is reported, and the rest were repaired or removed. An outside audit (GAIA-Verified) still found some defective validation items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D.1 Table 4"
+      ],
+      "note": "Average time to answer is reported per method, but no token, dollar or GPU-hour cost of a full run is given in the paper or on the leaderboard.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py"
+      ],
+      "note": "Each answer is scored correct or incorrect by quasi exact match after type-dependent normalization, with no partial credit, and the scoring function is published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py"
+      ],
+      "note": "The paper does not say how missing, unparseable or timed-out answers are scored. The scorer converts a missing answer to the string None, which happens to count as wrong, but this is not documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/raw/main/scorer.py",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/raw/main/app.py",
+        "paper:Section 3.2"
+      ],
+      "note": "Each task takes one model_answer that must equal the gold answer after normalization, and list answers fail when the element count differs, so a response giving several candidates is marked wrong.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/raw/main/scorer.py"
+      ],
+      "note": "Answers are free-form strings, numbers or lists with one correct answer per question, checked by quasi exact match, so a constant answer, refusal or empty response can match only a handful of the 466 questions, well under 5 points.",
       "flaw_shown": null
     }
   ],

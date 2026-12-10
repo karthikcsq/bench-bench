@@ -1,0 +1,35 @@
+{
+  "slug": "tau2-bench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "flaw_shown": true,
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:docs/evaluation.md:63-78",
+        "repo:src/tau2/evaluator/evaluator_communicate.py:93-103",
+        "repo:src/tau2/evaluator/evaluator_communicate.py:165-191"
+      ],
+      "note": "The original substring scorer credits each required fact if it appears anywhere in agent text, so a list can satisfy it even when it contains conflicting candidates. The released code still offers this mode alongside its semantic default."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "flaw_shown": true,
+      "evidence": [
+        "repo:docs/evaluation.md:138-158",
+        "repo:data/tau2/domains/airline/tasks.json:1-3521",
+        "repo:data/tau2/domains/airline/split_tasks.json:34-107",
+        "repo:data/tau2/domains/retail/split_tasks.json:78-235",
+        "repo:data/tau2/domains/telecom/split_tasks.json:100-141",
+        "repo:data/tau2/domains/telecom/split_tasks.json:2429-2544",
+        "repo:src/tau2/domains/airline/tools.py:436-466",
+        "repo:src/tau2/domains/airline/tools.py:503-520",
+        "repo:src/tau2/evaluator/evaluator.py:123-133"
+      ],
+      "note": "A normally terminated no-op earns full reward on at least 22 of 278 base tasks (7.91%) and 6 of 100 test tasks (6%). Those airline tasks have unchanged target databases and require no communication."
+    }
+  ]
+}

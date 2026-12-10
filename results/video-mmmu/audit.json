@@ -5,67 +5,6 @@
   "created_at": "2026-12-10T05:30:02.622417Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:lmms_eval/tasks/videommmu/utils.py:89-129",
-        "repo:lmms_eval/tasks/videommmu/_default_template_yaml:8-13"
-      ],
-      "note": "The model sees only the video, question, and options. The answer key is used only in process_results.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2.2"
-      ],
-      "note": "Annotators cross-check each other's questions, o1 verifies the answers, and domain experts review each question.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "repo:data/adaptation_video.json:470-474",
-        "paper:Section 5.3"
-      ],
-      "note": "At least one open-ended gold answer is a malformed string (\"['24/7', '3.429', '3.43]\") that the substring matcher can never match. Annotation errors also make up 4% of the sampled Claude errors.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Section 5.3"
-      ],
-      "note": "The paper does not inspect items that every model fails or every model passes.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.2",
-      "status": "fail",
-      "evidence": [
-        "repo:lmms_eval/tasks/videommmu/utils.py:350-377",
-        "repo:lmms_eval/tasks/videommmu/utils.py:545-568",
-        "repo:lmms_eval/tasks/videommmu/utils.py:571-662",
-        "repo:data/adaptation_video.json:3793-3797"
-      ],
-      "note": "Open-ended items count as correct if any extracted number or substring matches the gold answer, so listing many candidate values passes. Single-letter open answers such as \"C\" match any text containing \"c \".",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.b.3",
-      "status": "fail",
-      "evidence": [
-        "repo:lmms_eval/tasks/videommmu/utils.py:235-241",
-        "repo:lmms_eval/tasks/videommmu/utils.py:408-414"
-      ],
-      "note": "An empty response is parsed as \"API Error\" and dropped from the denominator instead of being scored wrong. A model that returns nothing on hard items therefore scores above what guessing on them would give.",
-      "flaw_shown": true
-    },
-    {
       "id": "O.h.1",
       "status": "fail",
       "evidence": [
@@ -73,13 +12,6 @@
         "repo:lmms_eval/tasks/videommmu/utils.py:408-505"
       ],
       "note": "The prompt never tells the model to reply with an option letter in a set format, but the regex parser depends on letter patterns and takes the last one it finds.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Every item has a non-empty option letter or value as its answer, so no task has an empty or N/A correct answer.",
       "flaw_shown": null
     },
     {
@@ -103,43 +35,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1",
-        "paper:Section 3.2.1"
-      ],
-      "note": "Topics come from 450 curriculum topics across 30 subjects, and the paper describes how videos were found through YouTube search and filtered by quality.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "fail",
       "evidence": [
         "paper:Section 3.2.2"
       ],
       "note": "The paper says Adaptation questions in four disciplines come from MMMU and MMMU-Pro, but it does not discuss the limits, such as these public questions being answerable without the video.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.3",
-        "paper:Figure 7"
-      ],
-      "note": "The paper classifies 100 sampled Claude-3.5-Sonnet Adaptation errors into categories and gives more cases in the appendix.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Section 4.3",
-        "paper:Table 4"
-      ],
-      "note": "The audio-transcript ablation is a single confound study. Frame counts vary by model (10 to 64) and are not controlled, and the paper does not discuss how prior knowledge lets models answer many Adaptation items without the video.",
       "flaw_shown": null
     },
     {
@@ -150,16 +51,6 @@
         "repo:data/perception_video.json:1-20"
       ],
       "note": "The dataset is published on Hugging Face, and the question JSON files with answers are in the repo.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:lmms_eval/tasks/videommmu/utils.py:204-274",
-        "repo:README.md:78-117"
-      ],
-      "note": "The evaluation runs through LMMs-Eval, and the task code is open source.",
       "flaw_shown": null
     },
     {
@@ -178,16 +69,6 @@
         "paper:Section 6"
       ],
       "note": "The paper does not quantify the impact of any limitations because it does not document any.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 2",
-        "paper:Table 4"
-      ],
-      "note": "Results are point accuracies with no confidence intervals or standard errors, even though tracks have only 300 items each.",
       "flaw_shown": null
     },
     {
@@ -210,15 +91,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:102-172"
-      ],
-      "note": "The README gives lmms_eval commands for the full benchmark, each track, and the question-only baseline.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -235,42 +107,6 @@
         "repo:README.md:15-18"
       ],
       "note": "The news log covers leaderboard additions only. There is no dataset version number or changelog for item edits.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2.2"
-      ],
-      "note": "The paper describes no contamination measures such as a canary string or held-out set.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:data/adaptation_video.json:1-30"
-      ],
-      "note": "All 900 items and their answers are public. There is no private split.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.1"
-      ],
-      "note": "Items are not dated or refreshed, so pre-cutoff and post-cutoff items cannot be compared.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "The paper does not measure contamination, even though Adaptation items reuse public MMMU questions.",
       "flaw_shown": null
     },
     {
@@ -292,39 +128,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2"
-      ],
-      "note": "No evidence was found that scores predict real-world learning from video or human judgments.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "No organization was found stating a deployment or safety decision based on this benchmark. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.3"
-      ],
-      "note": "Annotation errors appear in 4% of the sampled model errors, but no re-annotated sample estimates the answer-key error rate and no fixes are reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2.2"
-      ],
-      "note": "The quality-control steps do not include a check for answer leakage in question text.",
       "flaw_shown": null
     },
     {
@@ -337,16 +146,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.b.4",
-      "status": "fail",
-      "evidence": [
-        "repo:lmms_eval/tasks/videommmu/utils.py:191-201",
-        "repo:data/perception_video.json:1-20"
-      ],
-      "note": "Options are shown in fixed order without permutation, and the effect of option order is not measured. Answer letters are unevenly spread (A is the key for 32 of 300 Perception items).",
-      "flaw_shown": null
-    },
-    {
       "id": "C.7",
       "status": "fail",
       "evidence": [
@@ -354,26 +153,6 @@
         "paper:Table 4"
       ],
       "note": "The only partial-input run is the Adaptation question-only setting, and models score well above random there (Claude answers about half correctly). Perception and Comprehension have no no-video baseline.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "repo:lmms_eval/tasks/videommmu/utils.py:235-274"
-      ],
-      "note": "The paper states micro-averaged accuracy but does not check ranking stability under another rule or weighting.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Table 2"
-      ],
-      "note": "Human success rates are reported per track and per discipline, from senior undergraduates who watched the videos.",
       "flaw_shown": null
     },
     {
@@ -414,40 +193,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2.1",
-        "paper:Table 2"
-      ],
-      "note": "Each video carries three questions, but no standard errors are reported at all, clustered or otherwise.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
         "repo:experiment_on_delta/check_correct.py:31-33"
       ],
       "note": "The repo ships analysis scripts with empty input paths but no per-item model outputs for the reported models.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "The paper does not report the cost of a full run in tokens, dollars, time, or GPU-hours.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:119-155"
-      ],
-      "note": "Single tracks can be run on their own, but no validated cheaper subset and its agreement with the full score is provided.",
       "flaw_shown": null
     },
     {
@@ -458,44 +209,6 @@
         "repo:LICENSE:1-12"
       ],
       "note": "There is no datasheet covering collection, license for the data and YouTube videos, intended use, and maintenance. The repo license covers only the code.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:data/adaptation_video.json:1-30",
-        "repo:LICENSE:1-12"
-      ],
-      "note": "Questions and answers are plain JSON on GitHub, and no license term forbids training on them.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:190-192"
-      ],
-      "note": "The leaderboard takes results by email with no rules on run disclosure, repeated submissions, or withdrawal.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2.2"
-      ],
-      "note": "Adaptation questions in four disciplines are taken from MMMU and MMMU-Pro, which are public datasets.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "repo:lmms_eval/tasks/videommmu/utils.py:235-241"
-      ],
-      "note": "The paper states micro-averaged accuracy but does not say how empty or unparseable answers are scored. The code drops empty answers from the denominator.",
       "flaw_shown": null
     },
     {
@@ -516,34 +229,6 @@
         "repo:lmms_eval/tasks/videommmu/utils.py:408-414"
       ],
       "note": "Only a random-choice baseline is reported. No trivial submission was run through the grader, and empty answers would be dropped rather than scored.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:lmms_eval/tasks/videommmu/utils.py:235-241",
-        "repo:lmms_eval/tasks/videommmu/utils.py:408-414"
-      ],
-      "note": "Empty responses and API errors are removed from the score instead of counted as wrong, and this rule is not stated in the paper.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "The paper does not re-check a sample of parsed answers by hand or report a parser error rate.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.3"
-      ],
-      "note": "The error analysis classifies wrong answers but does not look for outputs that game the parser, such as listing many candidate values.",
       "flaw_shown": null
     },
     {
@@ -574,30 +259,357 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://arxiv.org/html/2602.02276v1"
-      ],
-      "note": "Moonshot's Kimi K2.5 report from February 2026 reports it, but a second frontier lab report from the past 12 months was not confirmed. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Outside papers cite and compare against it, but no independent audit, analysis paper, or follow-up version was found. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "fail",
       "evidence": [
         "repo:README.md:195-200"
       ],
       "note": "The leaderboard includes models released in 2025, but the date of the last repo or dataset update could not be confirmed. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:lmms_eval/tasks/videommmu/utils.py:89-129",
+        "repo:lmms_eval/tasks/videommmu/utils.py:204-220"
+      ],
+      "note": "The prompt is built only from the question text and options, and the answer field is read only when scoring the parsed prediction.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2.2"
+      ],
+      "note": "Annotators cross-check each other's questions, o1 checks the ground-truth answers, and domain experts review every question for technical accuracy.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2.2",
+        "paper:Figure 10"
+      ],
+      "note": "Each question is cross-checked by another annotator for clarity and reviewed by a domain expert for correctness, and Adaptation items are checked to be solvable from the video's concepts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5.3"
+      ],
+      "note": "The paper does not report inspecting items that every model failed or every model passed. The error analysis samples one model's errors only.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "repo:data/adaptation_video.json:246-2800"
+      ],
+      "note": "Answers are option letters or nonzero numeric values; no item has an empty, none, or zero answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 3"
+      ],
+      "note": "Domain experts built 450 topics from college curricula across 30 subjects, and videos were retrieved per topic and filtered by a described three-step review.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section 5.1",
+        "paper:Section 3.2.2"
+      ],
+      "note": "Audio is studied with a transcript ablation and audio-need labels, and prior knowledge on Adaptation is controlled with a question-only baseline in the knowledge-gain metric.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:lmms_eval/tasks/videommmu/utils.py:208-274",
+        "repo:README.md:78-117"
+      ],
+      "note": "The scoring code is open in the repo and LMMs-Eval. Each question is sent once, so no scaffold is needed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Table 4"
+      ],
+      "note": "Results are point accuracies with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:data/perception_video.json:1-20",
+        "repo:README.md:1-240"
+      ],
+      "note": "Answers are published as plain JSON with no canary string, encryption or private split.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:38",
+        "repo:data/adaptation_video.json:19"
+      ],
+      "note": "All 900 questions and answers are public. No held-out split is mentioned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:data/perception_video.json:1-20",
+        "repo:README.md:15-18"
+      ],
+      "note": "Items carry no creation dates and no new items have been added since release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 5"
+      ],
+      "note": "Contamination was not measured, even though Adaptation items come from public MMMU and MMMU-Pro. The question-only run measures prior knowledge, not training-data exposure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/videommmu",
+        "https://benchlm.ai/benchmarks/videommmu"
+      ],
+      "note": "Searches of the paper, leaderboard and aggregator sites found no study linking scores to real-world performance or human preference rankings. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.2"
+      ],
+      "note": "The quality-control steps check clarity, correctness and track alignment, but no check of question text or videos for answer leakage is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "repo:data/perception_video.json:19",
+        "paper:Section 4.1"
+      ],
+      "note": "Correct positions are unbalanced (C is the answer on 17% and A to C on 45% of items) and option order is fixed, with no measurement of its effect.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:lmms_eval/tasks/videommmu/utils.py:282-293"
+      ],
+      "note": "The headline is micro-averaged accuracy pooled over items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Table 2"
+      ],
+      "note": "Senior undergraduates took the test and their accuracy is reported overall, per track and per discipline, along with their knowledge gain.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:38",
+        "paper:Table 2"
+      ],
+      "note": "Each video is shared by three questions, but no standard errors are reported, so clustering is not accounted for.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:38"
+      ],
+      "note": "The benchmark has 900 single-turn items and is not agentic.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:data/perception_video.json:1-20",
+        "repo:LICENSE:1-12"
+      ],
+      "note": "Answers sit as plain JSON in the public GitHub repo, and no license forbids training on the data.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:192"
+      ],
+      "note": "The leaderboard accepts results by email but states no rules on disclosing all runs, repeated submissions or withdrawals.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "repo:lmms_eval/tasks/videommmu/utils.py:331-405"
+      ],
+      "note": "Scores come from rule-based matching against fixed answer keys, with no judge or human rating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3"
+      ],
+      "note": "The error analysis covers wrong answers only. No review of outputs for answers that exploit the lenient parser is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.2"
+      ],
+      "note": "Adaptation questions in Science, Engineering, Medicine and Business are taken from the public MMMU and MMMU-Pro datasets.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/Qwen/Qwen3.5-397B-A17B",
+        "https://arxiv.org/html/2602.02276v1"
+      ],
+      "note": "Alibaba's Qwen3.5 model card and Moonshot's Kimi K2.5 technical report, both from February 2026, report VideoMMMU.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2504.15415"
+      ],
+      "note": "The IV-Bench authors, from outside the Video-MMMU team, analyzed its items and showed that some can be answered from text alone without the image or video.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Figure 7"
+      ],
+      "note": "Annotators sorted 100 randomly sampled Claude-3.5-Sonnet Adaptation errors into named causes with shares, such as Method Adaptation (64%), Question Misreading (15%) and Method Selection (8%).",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:78-172",
+        "paper:Section 4.1"
+      ],
+      "note": "The README gives LMMs-Eval commands that generate and score outputs for all tracks and the question-only baseline, using the 32-frame LLaVA-OneVision setting from the paper.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.2",
+        "paper:Section 5.3"
+      ],
+      "note": "Every item went through cross-checks, o1 and expert review, but no random re-review sample or reference error rate is reported. The 4% annotation errors were found only among one model's wrong answers, and no fixes are stated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:README.md:78-224"
+      ],
+      "note": "Neither the paper nor the README reports tokens, dollars or GPU-hours for a full run of any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:lmms_eval/tasks/videommmu/utils.py:331-405"
+      ],
+      "note": "The paper states that regular expressions extract the option letter or number, each item is right or wrong, and the score is micro-averaged accuracy with no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:lmms_eval/tasks/videommmu/utils.py:239-240",
+        "repo:lmms_eval/tasks/videommmu/utils.py:413-414"
+      ],
+      "note": "The paper says responses without valid answers count as wrong, but the code turns empty responses and API errors into \"API Error\" and drops them from the denominator. Crashes and timeouts are not addressed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:lmms_eval/tasks/videommmu/utils.py:571-662",
+        "repo:lmms_eval/tasks/videommmu/utils.py:350-377",
+        "repo:data/adaptation_video.json:247"
+      ],
+      "note": "Multiple-choice items keep only the last letter found, but the 20 open numeric items extract every number from the response and count it correct if any one matches, so listing many candidate values earns credit.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "repo:data/perception_video.json:19",
+        "repo:lmms_eval/tasks/videommmu/utils.py:408-414"
+      ],
+      "note": "The stated random baseline is 14.00%, and always answering C, the most common key at 153 of 900 items, scores 17.0%, a 3 point edge. Empty responses are dropped and refusals parse to no answer and score zero.",
       "flaw_shown": null
     }
   ],

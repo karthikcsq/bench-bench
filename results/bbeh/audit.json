@@ -45,25 +45,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.b.2",
-      "status": "pass",
-      "evidence": [
-        "repo:bbeh/evaluate.py:48-86"
-      ],
-      "note": "The grader keeps only the first line after the answer prefix and requires an exact or near-exact match, so a list of every option does not match a single-letter or single-value target.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.3",
-      "status": "pass",
-      "evidence": [
-        "repo:bbeh/evaluate.py:48-78",
-        "paper:Table 2"
-      ],
-      "note": "Matching is strict, with no partial credit or loose substring matching, and per-task random baselines are stated. Nothing in the grader inflates guess rates above those baselines.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.h.1",
       "status": "pass",
       "evidence": [
@@ -119,16 +100,6 @@
         "paper:Appendix A.23"
       ],
       "note": "Reused sources (BoardgameQA, MoCa, BIG-Bench Mistake, Linguini, SportQA, LiveBench, SpatialLLMEval) are credited, along with how they were modified. Limits such as ambiguous causal labels and possible prior exposure to clean zebra puzzles are discussed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A",
-        "paper:Section 5.3"
-      ],
-      "note": "Appendix A reports task-level failure modes, such as over-predicting unknown, miscounting, and reverting to standard English adjective order.",
       "flaw_shown": null
     },
     {
@@ -292,15 +263,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix C"
-      ],
-      "note": "No token, dollar or time cost of a full run is reported, though output lengths are shown in Figure 4.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.20",
       "status": "fail",
       "evidence": [
@@ -318,15 +280,6 @@
         "repo:bbeh/benchmark_tasks/bbeh_causal_understanding/README.md:1-9"
       ],
       "note": "There is a license and per-task source notes, but no datasheet covering intended uses, the annotation process across tasks, or a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:16-18"
-      ],
-      "note": "Only a scoring function is provided. No script runs models and reproduces the reported tables.",
       "flaw_shown": null
     },
     {
@@ -441,16 +394,6 @@
       "flaw_shown": null
     },
     {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A.5",
-        "paper:Appendix A.4"
-      ],
-      "note": "Error rates were found and fixed during construction for two tasks (25 of 120 DisambiguationQA items, 6 of 58 causal items). No re-annotated sample estimates the answer-key error rate for the released benchmark.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.12",
       "status": "fail",
       "evidence": [
@@ -466,17 +409,6 @@
         "paper:Table 2"
       ],
       "note": "The analysis is at the task level only. There is no item-level difficulty or discrimination analysis.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix C",
-        "paper:Section 5.2",
-        "repo:bbeh/evaluate.py:31-98"
-      ],
-      "note": "Appendix C and the grader give the full rule: extract the text after the answer prefix, clean it, and score 1 or 0 by fuzzy match with no partial credit. Section 5.2 states that degenerate outputs with no extractable answer are scored as wrong.",
       "flaw_shown": null
     },
     {
@@ -497,16 +429,6 @@
         "paper:Section 5.2"
       ],
       "note": "Only a random-guess baseline is reported. No empty, constant or refusal submission was run through the grader.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.2",
-        "repo:bbeh/evaluate.py:95-98"
-      ],
-      "note": "The paper says below-random scores come from outputs with no extractable final answer, so these count as wrong rather than being dropped. A footnoted sub-analysis clamps such tasks to random chance, but the headline numbers do not.",
       "flaw_shown": null
     },
     {
@@ -599,6 +521,89 @@
       ],
       "note": "The last commit is from May 2025 and the repository was archived on July 10, 2026. Five issues remain open, including a May 2026 issue with no reply.",
       "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.14",
+        "paper:Appendix A.13",
+        "paper:Appendix A.16"
+      ],
+      "note": "Table 8 sorts wrong Object Counting answers into over-counts and under-counts with shares per model, and other tasks report named failure shares such as models declaring Object Properties items unsolvable (8% to 96.5%) and Gemini 2.0 Flash running out of tokens on 25% of Shuffled Objects. The analysis is per task, not across the whole benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:16-18",
+        "paper:Appendix C"
+      ],
+      "note": "The repository ships only the answer-matching functions in evaluate.py, with no script or commands to query models over the task files and aggregate scores. The paper only says results came from vendor APIs and local GPUs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.5",
+        "paper:Appendix A.4"
+      ],
+      "note": "Only DisambiguationQA (all 120 items second-checked, 25 modified) and the necessary and sufficient cause items (6 of 58 labels changed) had their references re-reviewed. No random sample across all 23 tasks was checked and no benchmark-wide reference error rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C",
+        "paper:Table 2"
+      ],
+      "note": "The paper names the APIs and GPUs used but reports no token counts, dollar cost or GPU-hours for any model's full run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C",
+        "paper:Section 5.2",
+        "repo:bbeh/evaluate.py:81-98"
+      ],
+      "note": "Each response is extracted after the answer prefix, normalized and scored correct or incorrect by listed matching rules, with no partial credit. Task accuracies are combined by an adjusted harmonic mean.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "repo:bbeh/evaluate.py:31-45"
+      ],
+      "note": "The paper reports that outputs which degenerated with no extractable final answer pushed some accuracies below random, so they stay in the denominator as wrong. In the code a response with no answer prefix is compared whole against the target and fails, though API errors and timeouts are not discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:bbeh/evaluate.py:31-45",
+        "repo:bbeh/evaluate.py:48-98"
+      ],
+      "note": "The grader keeps only the text after the last answer prefix, takes its first line and requires it to equal the target up to small normalizations, so a list such as \"(A), (B), (C)\" cannot match a single-option target.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Appendix A.8",
+        "repo:bbeh/benchmark_tasks/bbeh_hyperbaton/task.json:1"
+      ],
+      "note": "Hyperbaton asks the model to select all correct options from A to K, and Table 2 states a 0.0% random baseline, but every one of the 200 targets is a single letter. Always answering \"F\" matches 26 of 200 items (13%), 13 points above the stated baseline; the other closed-answer tasks I counted (BoardgameQA, Boolean Expressions, Causal Understanding) have near-balanced keys.",
+      "flaw_shown": true
     }
   ],
   "cost_estimate_usd": null,

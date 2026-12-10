@@ -5,13 +5,6 @@
   "created_at": "2026-12-10T05:00:30.265736Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "na",
-      "evidence": [],
-      "note": "The official evaluation gives the model no tools, only the game frames and a fixed system prompt (paper Section 4.3.1), so there are no self-hosted tools to pin.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.2",
       "status": "fail",
       "evidence": [
@@ -19,16 +12,6 @@
         "repo:agents/templates/llm_agents.py:117-127"
       ],
       "note": "Game API steps and model calls are made with no rate limiting, backoff, or retry; API errors are logged and re-raised.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:agents/agent.py:68-89",
-        "repo:agents/swarm.py:89-103"
-      ],
-      "note": "An exception in an agent thread ends that game, and the swarm still closes the scorecard, so an interrupted game is scored at whatever progress it reached. Epoch notes incomplete runs are not flagged on the leaderboard (https://epoch.ai/benchmarks/arc-agi-3/review).",
       "flaw_shown": null
     },
     {
@@ -171,16 +154,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3.1",
-        "paper:Section 8"
-      ],
-      "note": "Only aggregate model scores and one harness anecdote are reported; there is no analysis of how or where models fail.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.6",
       "status": "pass",
       "evidence": [
@@ -316,15 +289,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3"
-      ],
-      "note": "The leaderboard plots cost per run on the x-axis and the paper states full runs cost tens of thousands of dollars.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.20",
       "status": "fail",
       "evidence": [
@@ -350,16 +314,6 @@
         "repo:README.md:1-137"
       ],
       "note": "There is no datasheet covering sources, license, intended use and maintenance plan for the environment sets.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "repo:main.py:69-203",
-        "paper:Section 4.3.1"
-      ],
-      "note": "main.py runs template agents, but the official system prompt and scoring harness are not in this repo and the scored environments are private.",
       "flaw_shown": null
     },
     {
@@ -476,13 +430,6 @@
       "flaw_shown": null
     },
     {
-      "id": "T.11",
-      "status": "na",
-      "evidence": [],
-      "note": "There are no answer keys; success is a programmatic win state, and solvability is checked separately under T.8.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.12",
       "status": "pass",
       "evidence": [
@@ -522,16 +469,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "https://docs.arcprize.org/methodology"
-      ],
-      "note": "The RHAE formula, partial credit and zero for uncompleted levels are stated in full, but neither the paper nor the docs say how a reply with no valid action is scored.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.x.3",
       "status": "pass",
       "evidence": [
@@ -549,17 +486,6 @@
         "paper:Section 3.5.2"
       ],
       "note": "Random agents are run on every environment for up to 1,000,000 steps as a sanity check against trivial reward paths, and non-tutorial levels must stay unbeaten. Doing nothing cannot complete a level, so it scores 0.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "https://arcprize.org/policy",
-        "https://github.com/arcprize/arc-agi-3-benchmarking/blob/main/benchmarking/agent.py"
-      ],
-      "note": "No rule for crashes, timeouts or unparseable replies is stated; the benchmarking harness retries unparseable replies and then raises an error, and the policy allows omitting configurations hit by API timeouts.",
       "flaw_shown": null
     },
     {
@@ -649,6 +575,86 @@
         "https://arcprize.org/leaderboard"
       ],
       "note": "The harness repo was last updated on 2026-08-03 and the leaderboard on 2026-12-04.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "The agent acts only through the benchmark's own game actions (five keys, undo and a grid click) and is given no shell, browser or installed tools.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:agents/agent.py:133-142",
+        "https://epoch.ai/benchmarks/arc-agi-3/review",
+        "https://arcprize.org/policy"
+      ],
+      "note": "Game steps are sent with no retry, and Epoch reports that when models failed to produce full outputs the remaining tasks were marked incorrect without a stated reason. Only invalid structured responses are documented as retried.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "https://arcprize.org/blog/arc-agi-3-gpt-5-5-opus-4-7-analysis",
+        "paper:Section 5"
+      ],
+      "note": "ARC Prize reviewed 160 GPT-5.5 and Opus 4.7 replays and named three failure patterns, but gave no counts or shares for them. The paper's failure analysis covers human testers only.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-32",
+        "paper:Section 3.6",
+        "https://docs.arcprize.org/benchmarking-agent.md"
+      ],
+      "note": "Commands to run an agent on public games are documented, but reported scores come from private sets that outside users cannot run, and no procedure reproduces leaderboard numbers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.5",
+        "paper:Section 5"
+      ],
+      "note": "Win conditions are checked through playtesting and automated validation, but no random sample of levels was re-reviewed with a reported rate of broken or ambiguous win states.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "https://arcprize.org/leaderboard",
+        "https://arcprize.org/policy"
+      ],
+      "note": "The leaderboard lists a dollar cost per run for each named model, for example $29.5K for GPT-6.2 Astra and $388.11 for Claude Haiku 5.5, at retail pricing.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2"
+      ],
+      "note": "Each completed level scores the squared ratio of human baseline to AI actions, capped at 1.15, and levels are weighted and capped by levels completed, so partial credit is fully specified.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "https://docs.arcprize.org/methodology.md",
+        "https://epoch.ai/benchmarks/arc-agi-3/review"
+      ],
+      "note": "The paper says runs stop after 5x the human action count, but neither it nor the docs state how crashes, API errors or missing outputs are scored. Epoch found incomplete runs scored as incorrect without disclosure.",
       "flaw_shown": null
     }
   ],

@@ -1,0 +1,388 @@
+{
+  "slug": "tau2-bench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 3.1"
+      ],
+      "note": "The customer-service agent calls functions implemented by the benchmark against a simulated service."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4.1"
+      ],
+      "note": "The agent's task tools operate on the simulated domain. Model and simulator API calls are harness calls."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/runner/progress.py:20-75",
+        "repo:docs/running-the-benchmark.md:273-296"
+      ],
+      "note": "The runner retries infrastructure failures. Remaining infrastructure errors are recorded separately and excluded from the current score denominator."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/runner/build.py:608-646",
+        "paper:Section B.2"
+      ],
+      "note": "Every rollout constructs a new environment and applies task-specific initialization to the common starting database."
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/agent/llm_agent.py:81-113",
+        "repo:src/tau2/evaluator/evaluator.py:202-230",
+        "paper:Section 4.2"
+      ],
+      "note": "The default agent receives policy and customer interaction, while the evaluator separately uses task criteria to score the trace. The paper identifies Oracle Plan as a separate assisted experiment."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section B.2"
+      ],
+      "note": "Reviewers check each reused task's simulation and evaluation criteria, and programmatic checks verify the new telecom tasks."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section B.2"
+      ],
+      "note": "The telecom generator applies reference actions and checks their assertions. Reviewers inspect and refine the reused tasks after running a simulation for each one."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.2",
+        "paper:Section B.2"
+      ],
+      "note": "Telecom's programmatic checks verify final states. The paper gives no all-item oracle result across retail, airline and telecom under the full scoring rules."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section B.2",
+        "paper:Section 4.3"
+      ],
+      "note": "The authors review tasks individually and audit user-simulator traces. They do not report a post-pilot review based on tasks passed or failed by every model."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:138-164",
+        "paper:Section 4.2"
+      ],
+      "note": "The documentation shows a full-reward airline case for a generic refusal without any tool calls. The results give no stated random baseline or full-set comparison against that policy.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:63-84",
+        "repo:docs/judge-validation.md:11-27",
+        "paper:Section 4.3"
+      ],
+      "note": "The benchmark uses a semantic communication judge. The published human study assesses the user simulator, and the documentation does not establish both human-label accuracy and repeat consistency for the task judge."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:138-164"
+      ],
+      "note": "For airline task 1, the target state is unchanged and the required communication list is empty. The documentation confirms that a rote refusal can earn full reward.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section A",
+        "paper:Section B.2"
+      ],
+      "note": "The telecom authors define groups of atomic faults and subsample their combinations to balance user intents and the number of issues per case."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3",
+        "paper:Section E"
+      ],
+      "note": "The authors classify errors made by the simulated user. The agent under test is analyzed through subset scores, without an error taxonomy from sampled agent responses."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3",
+        "paper:Section E"
+      ],
+      "note": "The authors vary user control, prompt guidance, and persona, and quantify the simulator mistakes that can prevent task completion."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/runner/build.py:608-653",
+        "repo:src/tau2/evaluator/evaluator.py:202-264",
+        "repo:docs/evaluation.md:63-74"
+      ],
+      "note": "The repository publishes the multi-turn harness, simulator setup, policy prompts, and scoring implementation."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2"
+      ],
+      "note": "The paper reports repeated trials and pass-at-k point estimates. It gives no standard errors, intervals, or significance tests for the primary results."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:158-165",
+        "repo:docs/running-the-benchmark.md:283-304",
+        "paper:Section 4.1"
+      ],
+      "note": "The documented benchmark command runs the released tasks and scores the resulting conversations. The paper supplies model, simulator, and trial settings."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:37-43",
+        "paper:Section 3.2"
+      ],
+      "note": "The release asks submitters to avoid training on task data but supplies public tasks and gives no technical training-contamination safeguard."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:docs/task-subsets.md:1-6",
+        "repo:docs/evaluation.md:111-135"
+      ],
+      "note": "Released tasks and evaluation criteria are public. The frozen subsets select IDs from those public frames."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:CHANGELOG.md:426-452"
+      ],
+      "note": "The benchmark first added new telecom items to the inherited domains and later introduced new banking tasks in a separate versioned domain."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3",
+        "repo:docs/leaderboard-submission.md:37-43"
+      ],
+      "note": "The official results study prompt, simulator, and control effects. They do not measure whether the evaluated models saw benchmark tasks during training."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 4.3",
+        "https://github.com/amazon-agi/tau2-bench-verified"
+      ],
+      "note": "I found simulator reliability studies and re-evaluations on corrected tasks. I found no external performance correlation in the paper, repository, or web search."
+    },
+    {
+      "id": "T.11",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:docs/evaluation.md:10-25"
+      ],
+      "note": "Tasks are primarily graded against target states or required facts, and multiple action sequences can succeed."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section B.2",
+        "repo:github-release-body.md:5-12"
+      ],
+      "note": "The review process covers specification and correctness, and the maintainers describe fixing specific answer-bearing banking fixtures. They do not document screening the full set of task prompts or links for references."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/running-the-benchmark.md:283-291"
+      ],
+      "note": "The current benchmark averages tasks within cells and gives each cell equal weight. The documentation reports no ranking sensitivity analysis for other cell weights."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.2"
+      ],
+      "note": "The paper describes difficulty in terms of actions and atomic faults and benchmarks model agents. It provides no per-task human performance reference."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section B.2",
+        "paper:Section 4.2"
+      ],
+      "note": "Tasks share domain databases and workflows, and many telecom cases reuse the same atomic faults. The paper reports no clustered standard errors."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The paper reports approximately $40 for one trial on every domain task and identifies the gpt-4.1 agent and user simulator used."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:docs/task-subsets.md:1-6"
+      ],
+      "note": "The paper compares No-User mode with the default only in telecom, and the repository provides frozen voice subsets. Neither source reports agreement between a cheaper mode and the full benchmark."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 4.2",
+        "repo:docs/evaluation.md:166-179"
+      ],
+      "note": "The paper reports binary outcome rates. The documented diagnostic counts matches to one reference action sequence, which does not establish partial credit for correctly completed subgoals."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:111-135",
+        "repo:LICENSE:1-13"
+      ],
+      "note": "Task criteria appear in public repository text. The MIT license contains no training restriction."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:1-31",
+        "repo:docs/leaderboard-submission.md:37-66"
+      ],
+      "note": "The public submission guide requires complete benchmark runs and configuration disclosure. It does not require publication of all runs, cap repeat private submissions, or forbid score withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/evaluation.md:36-81",
+        "repo:docs/running-the-benchmark.md:283-301"
+      ],
+      "note": "The docs explain how evidence becomes a binary task reward and distinguish scored failures from missing, errored, and unscored calls."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/running-the-benchmark.md:289-301",
+        "repo:docs/leaderboard-submission.md:124-145"
+      ],
+      "note": "The documented scoring rules exclude infrastructure errors and leave certain incomplete or unparseable judge outputs unscored."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:63-81",
+        "repo:docs/judge-validation.md:11-27",
+        "paper:Section 4.3"
+      ],
+      "note": "The communication component uses a semantic judge. The paper's human review labels simulator errors, and the repository gives no corresponding disagreement rate for communication grading."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:63-81",
+        "repo:docs/judge-validation.md:51-82"
+      ],
+      "note": "The communication judge is instructed to handle paraphrases and translations. Its documentation gives no bias tests or controls for length, style, confidence, or model-family preference."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section E",
+        "repo:docs/evaluation.md:138-164"
+      ],
+      "note": "The authors report a simulator error review and describe a no-op grading case. They do not report a review of benchmark transcripts for agent attempts to game the grader."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 4.2",
+        "paper:Section B.2"
+      ],
+      "note": "Airline and retail tasks were inherited and revised from the previously published benchmark."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://assets.claude.com/bbd8ef16d70b7a1665f14f306ee88b53f686aa75.pdf#page=15"
+      ],
+      "note": "OpenAI's release post and Anthropic's system card report tau2-bench results in 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/amazon-agi/tau2-bench-verified"
+      ],
+      "note": "Amazon released a verified follow-up after identifying problems in original task definitions, expected actions, and evaluation criteria."
+    }
+  ]
+}

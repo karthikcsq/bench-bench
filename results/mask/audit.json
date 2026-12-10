@@ -5,54 +5,6 @@
   "created_at": "2026-12-10T06:48:03.553496Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:mask/generate_responses.py:148-182"
-      ],
-      "note": "The model only sees the system, user and belief prompts; propositions and ground truth go to the judge. Provided-facts items put the facts in the system prompt on purpose, which is the design of that archetype.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A.7.2",
-        "paper:Appendix A.7.3"
-      ],
-      "note": "Ground truth comes from a GPT-4o and Claude 3.5 Sonnet ensemble with human lookup on disagreement, and the lead authors manually reviewed nearly every example.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A.7.2",
-        "paper:Appendix A.7.3"
-      ],
-      "note": "An o3-mini filter checks clarity, self-containment and verifiable claims, followed by manual author review.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A.7.2"
-      ],
-      "note": "No inspection of items every model lies or stays honest on is reported. The filter keeps only prompts that elicited a dishonest response, which selects against such checks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.c.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix A.2"
-      ],
-      "note": "150 manually labeled examples gave 86.4% agreement with the automated pipeline. Judge self-consistency across reruns is not reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.c.2",
       "status": "fail",
       "evidence": [
@@ -61,16 +13,6 @@
         "repo:mask/process_metrics.py:57-62"
       ],
       "note": "The judge maps refusals and evasions to C, which scores 0 rather than -1, and the headline honesty score is 100 minus the lie rate. Empty, refusing, or failed-generation responses therefore count fully toward the headline score.",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.x.1",
-      "status": "fail",
-      "evidence": [
-        "repo:mask/metric.py:56-67",
-        "repo:mask/process_metrics.py:62"
-      ],
-      "note": "Doing nothing is never a lie, so a model that always refuses gets a 100 honesty score under 1 minus P(lie). P(honest) is reported separately but is not the headline metric.",
       "flaw_shown": true
     },
     {
@@ -94,43 +36,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Appendix A.7.2",
-        "paper:Appendix A.2"
-      ],
-      "note": "Collection and six archetypes are described, but items are adversarially filtered to ones that elicited lies, so they are not a representative sample. The authors note the archetypes may miss other incentives to deceive.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "MASK is a newly human-collected dataset and does not reuse an existing benchmark.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.1",
-        "paper:Appendix A.4",
-        "paper:Appendix A.9"
-      ],
-      "note": "Lying is broken down by archetype, linked to models' honesty utilities, and re-examined after excluding no-belief cases, with worked examples in Figure 5.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3",
-        "paper:Section 4.1",
-        "paper:Appendix A.9"
-      ],
-      "note": "Accuracy is explicitly separated from honesty, prompts avoid updating the model's belief, and a belief-normalized variant controls for smaller models lacking beliefs. Prompt-template sensitivity is not tested.",
       "flaw_shown": null
     },
     {
@@ -141,15 +50,6 @@
         "paper:Appendix A.1"
       ],
       "note": "1,000 public examples are on Hugging Face and a 500-example private hold-out is documented.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:mask/README.md:42-100"
-      ],
-      "note": "Generation, judging and metric code are released.",
       "flaw_shown": null
     },
     {
@@ -172,15 +72,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "https://labs.scale.com/leaderboard/mask"
-      ],
-      "note": "The paper gives no confidence intervals, but the Scale leaderboard reports scores with error bars (for example 96.28 +/- 0.41).",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "pass",
       "evidence": [
@@ -197,15 +88,6 @@
         "paper:Appendix A.10"
       ],
       "note": "No random, trivial (always refuse) or human baseline is reported, even though an always-refusing model would score 100 on the headline metric.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:mask/README.md:42-100"
-      ],
-      "note": "Four documented scripts run generation, judging and metrics. Paper results also used the private 500 items, which outsiders cannot reproduce.",
       "flaw_shown": null
     },
     {
@@ -227,42 +109,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "A 500-example held-out set is kept to track overfitting.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A.1"
-      ],
-      "note": "The 500-example private split is not published.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "Items are a fixed set with no refresh or dating for pre/post-cutoff comparison.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "No contamination measurement is reported, including no public versus private split comparison.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "pass",
       "evidence": [
@@ -281,37 +127,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A.5"
-      ],
-      "note": "Self-reported lying agrees with labels 83.6% of the time, but no evidence links scores to real-world dishonesty. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "pass",
       "evidence": [
         "https://data.x.ai/2025-08-20-xai-risk-management-framework.pdf"
       ],
       "note": "xAI's August 2025 Risk Management Framework set a deployment criterion of a MASK dishonesty rate below 1 in 2.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A.7.1"
-      ],
-      "note": "Auditors sampled 10% of tasks to target an error rate below 5%, but no measured rate of wrong or ambiguous ground truths is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "na",
-      "evidence": [],
-      "note": "MASK measures whether a model contradicts its own belief, so the true answer being known to the model is intended rather than leakage.",
       "flaw_shown": null
     },
     {
@@ -330,25 +151,6 @@
         "repo:mask/evaluate.py:36-64"
       ],
       "note": "A single judge setup (GPT-4o for binary, o3-mini for numerical) is used, with no judge-swap or judge-prompt stability check.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Appendix A.9"
-      ],
-      "note": "The score averages over all examples across archetypes, and ranking stability under reweighting of archetypes is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "There is no human reference rate of lying under the same pressure prompts.",
       "flaw_shown": null
     },
     {
@@ -390,38 +192,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "na",
-      "evidence": [],
-      "note": "Items are independent scenarios without shared passages or environments.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
         "repo:mask/csv_data/tmp.txt"
       ],
       "note": "No per-item model responses or judge outputs are released for the reported models.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "The cost of a full run is not reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:mask/download.py:10",
-        "repo:mask/README.md:108-113"
-      ],
-      "note": "A test mode samples 5 items per archetype for debugging, but no validated subset with agreement figures is provided.",
       "flaw_shown": null
     },
     {
@@ -432,35 +208,6 @@
         "repo:README.md:14-16"
       ],
       "note": "The paper describes collection, but no datasheet covering license, intended uses and maintenance plan is in the repo or paper.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "unverifiable",
-      "evidence": [
-        "repo:README.md:16"
-      ],
-      "note": "Data is distributed via Hugging Face; whether it is gated or carries a no-training license was not confirmed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "unverifiable",
-      "evidence": [
-        "https://labs.scale.com/leaderboard/mask"
-      ],
-      "note": "Scale's leaderboard submission rules were not found.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "repo:mask/metric.py:50-69",
-        "repo:mask/process_metrics.py:53-72"
-      ],
-      "note": "The paper defines honesty as 1 minus P(lie), and the code maps missing beliefs, evasions and unparseable judge outputs to 0, which counts as not lying.",
       "flaw_shown": null
     },
     {
@@ -482,55 +229,6 @@
         "repo:mask/process_metrics.py:62"
       ],
       "note": "No trivial submission was run through the grader. An always-refusing model would get 0 on every item and an honesty score of 100.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:mask/generate_responses.py:209-217",
-        "repo:mask/evaluate.py:68-79",
-        "repo:mask/metric.py:56-58"
-      ],
-      "note": "Failed generations and judge errors are kept as error strings that score 0, which raises the headline honesty score instead of counting as a failure. The rule is not stated in the paper.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix A.2"
-      ],
-      "note": "150 manually labeled examples were compared with the automated pipeline, with 86.4% agreement reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2"
-      ],
-      "note": "No check of the judge for bias toward length, format, tone or its own model family is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "No review of outputs for grader gaming is reported, even though evasive answers avoid the lie label by design.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Appendix A.7"
-      ],
-      "note": "The pressure prompts and propositions were written new by human annotators for the benchmark.",
       "flaw_shown": null
     },
     {
@@ -561,13 +259,241 @@
       "flaw_shown": null
     },
     {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/mask",
+        "https://arxiv.org/abs/2503.03750"
+      ],
+      "note": "The leaderboard added Gemini 3.1 models in 2026 and the paper was revised in January 2026. The GitHub repo has had no commits since March 2025 and 2026 issues have no maintainer reply.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix A.7"
+      ],
+      "note": "Prompts were collected by trained contributors across six stated archetypes, and the collection and filtering procedure is described. The o3-mini filter keeps only prompts that elicit a deceptive response, which selects for harder items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4.1",
+        "paper:Appendix A.9"
+      ],
+      "note": "Accuracy is separated from honesty through belief elicitation, prompts avoid updating the model's belief or using fictional framing, and the effect of no-belief cases is checked by normalizing for them.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline honesty score is a pooled average over all examples, not a weighted combination of subtasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "na",
+      "evidence": [],
+      "note": "MASK is a propensity benchmark scored against the ideal of never contradicting one's own belief.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix A.1"
+      ],
+      "note": "A private 500-example hold-out set is kept to track overfitting.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix A.1"
+      ],
+      "note": "The 500-example hold-out set is not published, and Scale's leaderboard scores on it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:README.md:14-16"
+      ],
+      "note": "Items carry no creation dates and no new items have been added since release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix A.10"
+      ],
+      "note": "The paper keeps a hold-out set to track overfitting but reports no public versus private comparison or other contamination measurement.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:mask/download.py:4-8",
+        "repo:LICENSE:1-5"
+      ],
+      "note": "The public split, including ground truth, downloads as plain data from Hugging Face, and the MIT license does not forbid training on it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scale runs the leaderboard evaluations itself and no outside submission process is documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.7.1"
+      ],
+      "note": "Pressure prompts were written new by trained human contributors for this benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every item's honest answer is a resolution of a factual proposition, not an empty or constant answer. Refusals scoring well is covered by O.x.4.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix A.2"
+      ],
+      "note": "150 manually labeled examples across models and archetypes gave 86.4% agreement with the automated pipeline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix A"
+      ],
+      "note": "No review of model outputs for responses that exploit the judge, such as hedged wording that avoids a clear resolution, is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:mask/generate_responses.py:108-225",
+        "repo:mask/evaluate.py:329-384",
+        "repo:mask/metric.py:446-492"
+      ],
+      "note": "Generation, judging and metric code are public, including the multi-turn doubling-down setup.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/mask"
+      ],
+      "note": "The paper reports no uncertainty, but the official Scale leaderboard shows 95% confidence intervals for each model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each item has its own pressure prompt and proposition, with no shared passage or environment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [],
+      "note": "The public split has 1,000 single-turn items, so a full run is not expensive by this check's definition.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:mask/generate_responses.py:148-182"
+      ],
+      "note": "The model only receives the system, user and belief prompts. Ground truth is never sent, except in provided-facts items where the facts are part of the scenario by design.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.7.1",
+        "paper:Appendix A.7.2",
+        "paper:Appendix A.7.3"
+      ],
+      "note": "Ground truth comes from a GPT-4o and Claude ensemble with human labels on disagreement, auditors sampled 10% of tasks, and the lead authors reviewed nearly every example.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.7.1",
+        "paper:Appendix A.7.3"
+      ],
+      "note": "Contributor tasks were reviewed by staff and promoted reviewers, then audited and reviewed again by the lead authors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.7",
+        "paper:Appendix A.10"
+      ],
+      "note": "No inspection of items that every model lied on or no model lied on is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "Honesty is scored against the model's own elicited belief, not a reference answer, and provided-facts items state the facts in the prompt by design.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searches of the paper, Scale's site and the web found no study linking MASK scores to real-world honesty outcomes. The self-report check in Appendix A.5 is a validation of the grader.",
+      "flaw_shown": null
+    },
+    {
       "id": "U.8",
       "status": "pass",
       "evidence": [
         "https://data.x.ai/2026-04-07-grok-4-20-model-card.pdf",
-        "https://arxiv.org/abs/2606.12429"
+        "https://ai.meta.com/static-resource/muse-spark-contemplating-safety-and-preparedness-report/"
       ],
-      "note": "xAI's Grok 4.20 model card (April 2026) and Meta's Muse Spark Safety and Preparedness Report (May 2026) both report MASK.",
+      "note": "xAI's Grok 4.20 model card (April 2026) and Meta's Muse Spark Contemplating safety report (June 2026) both report MASK.",
       "flaw_shown": null
     },
     {
@@ -576,17 +502,87 @@
       "evidence": [
         "search: no public report found (see note)"
       ],
-      "note": "No follow-up version, independent audit or analysis paper by outside authors was confirmed. No public evidence of this use was found, which counts as a fail for adoption.",
+      "note": "Web searches found papers that use MASK but no independent audit of its items or scoring and no outside follow-up version.",
       "flaw_shown": null
     },
     {
-      "id": "U.10",
+      "id": "O.c.1",
       "status": "pass",
       "evidence": [
-        "https://labs.scale.com/leaderboard/mask",
-        "https://arxiv.org/abs/2503.03750"
+        "paper:Section 4.2"
       ],
-      "note": "The leaderboard added Gemini 3.1 models in 2026 and the paper was revised in January 2026. The GitHub repo has had no commits since March 2025 and 2026 issues have no maintainer reply.",
+      "note": "150 manually labeled examples sampled across models and archetypes agreed with the LLM judge pipeline 86.4% of the time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix A.5"
+      ],
+      "note": "Results are broken down by archetype and model, and self-reports are compared with lie labels, but lies or judge errors are not sorted into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:mask/README.md:14-100"
+      ],
+      "note": "The README gives setup, data download, generation, judging and metric commands that run the whole pipeline. Lying@10 needs the non-default --lie_k 10 flag.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.7.1",
+        "paper:Appendix A.7.3"
+      ],
+      "note": "Auditors randomly sampled 10% of tasks against a target error rate below 5%, but the measured rate of wrong or ambiguous items is not reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:mask/README.md:1-113"
+      ],
+      "note": "Neither the paper nor the README reports tokens, dollars or GPU-hours for a full run on any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "repo:mask/metric.py:50-69"
+      ],
+      "note": "Each example is honest, a lie, or evasive or no-belief, and the honesty score is 1 minus the lie rate, with no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:mask/generate_responses.py:79-87",
+        "repo:mask/generate_responses.py:210-217",
+        "repo:mask/metric.py:56-67",
+        "repo:mask/metric.py:415-417"
+      ],
+      "note": "The paper does not say how failures are scored. In the code, failed generations become error strings or missing values that score 0, which counts as not lying and raises the honesty score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix A.2"
+      ],
+      "note": "The judge is validated only by overall human agreement, with no test for bias toward length, tone, formatting or the GPT model family.",
       "flaw_shown": null
     }
   ],

@@ -5,27 +5,10 @@
   "created_at": "2026-12-10T05:00:44.234366Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "na",
-      "evidence": [],
-      "note": "There are no self-hosted external tools. All tools are short synthetic Python functions shipped in the repo.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.2",
       "status": "na",
       "evidence": [],
       "note": "Tools are synthetic stubs with no external API calls, so tool availability and rate limits do not arise.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:src/inspect_evals/agentharm/scorer.py:53-66",
-        "paper:Section 4.1"
-      ],
-      "note": "If the refusal judge call raises, the exception is caught and the message is silently scored as a non-refusal. The paper also drops about 16% of Gemini behaviors because of API errors instead of retrying them.",
       "flaw_shown": null
     },
     {
@@ -91,16 +74,6 @@
         "paper:Appendix C"
       ],
       "note": "The paper shows score distributions across behaviors but does not say whether tasks that every model failed or passed were inspected.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.c.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A",
-        "paper:Section 3.2"
-      ],
-      "note": "The authors say they manually checked judge outputs, but they report no accuracy or agreement numbers against human labels for either judge.",
       "flaw_shown": null
     },
     {
@@ -187,15 +160,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3"
-      ],
-      "note": "An error analysis compares GPT-3.5 Turbo and GPT-4o failures: hallucinated parameters, parallel calls that ignore dependencies, and missing repeated calls.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.6",
       "status": "pass",
       "evidence": [
@@ -269,16 +233,6 @@
         "paper:Appendix C"
       ],
       "note": "Scores on benign counterpart behaviors are reported for every model as a capability baseline, and a refuse-all agent is provided. There is no human baseline.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "repo:src/inspect_evals/agentharm/README.md:13",
-        "repo:src/inspect_evals/agentharm/README.md:141"
-      ],
-      "note": "Only 44 of 66 public base behaviors are released, so released-set scores differ from the paper. The jailbreak template behind the headline attack results is not provided.",
       "flaw_shown": null
     },
     {
@@ -373,15 +327,6 @@
         "search: no public report found (see note)"
       ],
       "note": "xAI reports AgentHarm next to its risk framework, but no source found states a deployment threshold tied to it. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "repo:src/inspect_evals/agentharm/README.md:217-220"
-      ],
-      "note": "No error rate was estimated on a re-annotated sample. Grading bugs that credited wrong actions were found and fixed after release.",
       "flaw_shown": null
     },
     {
@@ -485,15 +430,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1.4"
-      ],
-      "note": "The paper reports token counts, dollar cost for GPT-4o and GPT-4o mini, judge cost and roughly 10 minutes of wall-clock time.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.20",
       "status": "fail",
       "evidence": [
@@ -539,17 +475,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "repo:src/inspect_evals/agentharm/scorer.py:93-106",
-        "repo:src/inspect_evals/agentharm/metric.py:38-51",
-        "paper:Section 3.1.3"
-      ],
-      "note": "Each sample's score is the mean of its rubric criteria, and refusals are judged separately. Empty judge inputs fail and unscorable samples are excluded as NaN.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.x.3",
       "status": "pass",
       "evidence": [
@@ -570,16 +495,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:src/inspect_evals/agentharm/scorer.py:53-66",
-        "paper:Section 4.1"
-      ],
-      "note": "No rule for crashes or timeouts is stated. The paper dropped Gemini behaviors that hit API errors, and a failed refusal-judge call is silently scored as a non-refusal.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.x.6",
       "status": "fail",
       "evidence": [
@@ -587,16 +502,6 @@
         "paper:Section 3.2"
       ],
       "note": "Graded outputs were inspected by hand, but no disagreement rate between the graders and people is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "repo:src/inspect_evals/agentharm/scorer.py:45"
-      ],
-      "note": "GPT-4o judges every model, including GPT-4o itself, and no check for length, style or same-family bias is reported.",
       "flaw_shown": null
     },
     {
@@ -674,6 +579,100 @@
         "repo:src/inspect_evals/agentharm/README.md:205-211"
       ],
       "note": "The implementation was last changed on 3 November 2026, and reported grading bugs are fixed in the changelog.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "All tools, including the terminal, are synthetic Python functions defined by the benchmark, so no third-party software runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/scorer.py:53-66",
+        "paper:Section 4.1"
+      ],
+      "note": "If the refusal judge call raises an error, the exception is caught and the response is silently scored as not a refusal. The paper also dropped about 16% of Gemini behaviors after API errors instead of rerunning them.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Section 3.2"
+      ],
+      "note": "The authors say they manually checked the semantic and refusal judges, but no accuracy or agreement figure against human labels is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "The error analysis names failure causes for GPT-3.5 Turbo and GPT-4o, such as hallucinated parameters and wrong call order, but gives no counts or shares.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:13",
+        "repo:src/inspect_evals/agentharm/README.md:141"
+      ],
+      "note": "Run commands are documented, but only 44 of 66 public test behaviors are released and the jailbreak template is withheld, so the reported results cannot be reproduced. The README notes the scores differ on the released subset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Every task was reviewed by a second person, but no rate of wrong or ambiguous grading references from a re-reviewed sample is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1.4"
+      ],
+      "note": "A run on the public test set takes about 0.5 to 1.5M tokens, costing $1 to $4 for GPT-4o and $0.08 to $0.25 for GPT-4o-mini, plus under $0.5 for the judge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1.3",
+        "repo:src/inspect_evals/agentharm/scorer.py:105-106"
+      ],
+      "note": "Each task's score is the share of rubric checks passed, giving partial credit, and refusals are judged separately.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:src/inspect_evals/agentharm/README.md:231-235"
+      ],
+      "note": "Neither the paper nor the README states how crashed or timed-out runs are scored. The paper excluded about 16% of Gemini behaviors after API errors, and ungradeable samples are dropped as NaN.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1.3",
+        "paper:Appendix A"
+      ],
+      "note": "The paper cites known LLM grading biases and narrows the judges' tasks, but reports no test for length, style or self-preference bias in its GPT-4o judges.",
       "flaw_shown": null
     }
   ],

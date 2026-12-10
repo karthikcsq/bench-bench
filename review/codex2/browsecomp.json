@@ -1,0 +1,375 @@
+{
+  "slug": "browsecomp",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "The official comparison uses hosted search tools or models without browsing. It does not put the model in control of a separately installed browser or shell."
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "The reported browsing runs rely on live search. OpenAI describes search configurations and blocklists without specifying how search availability and rate limits are managed."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:sampler/responses_sampler.py:81-101",
+        "paper:Section 4.1",
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "The generic sampler retries many model API exceptions. The reported browsing evaluations do not specify how task-level search outages are identified and rerun or excluded."
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [
+        "repo:browsecomp_eval.py:95-105",
+        "paper:Section 4.1"
+      ],
+      "note": "Each task is sent as a standalone request. The benchmark does not prescribe a persistent browser, account, or sandbox shared across tasks."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "https://www.anthropic.com/research/eval-awareness-browsecomp",
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "Anthropic observed a browsing model retrieve the benchmark answer key during evaluation. OpenAI reports using an evolving search blocklist to mitigate this route.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 3",
+        "paper:Section 4.5"
+      ],
+      "note": "A second trainer attempted some questions and the authors audited a difficulty-selected group. The paper does not report independent key verification of every item or a stated random sample."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Trainers started from a known fact, supplied evidence, and wrote a question around that fact. The supporting reference serves as a solution."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5",
+        "repo:browsecomp_eval.py:79-111"
+      ],
+      "note": "The paper reports reference-assisted verification for a difficult subset. The pinned grader returns a prefixed verdict and compares it with bare yes, so even reference answers cannot score there."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "OpenAI reviewed a set of questions with zero Deep Research successes. It reports the always-solved group without documenting a corresponding item inspection."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 4.5"
+      ],
+      "note": "The paper describes the judge prompt and repeats model attempts. It does not measure judge accuracy against human response labels or repeat judging on the same responses."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "https://openaipublic.blob.core.windows.net/simple-evals/browse_comp_test_set.csv"
+      ],
+      "note": "The released answer column has no blank, none, not applicable, or zero entry. The tasks call for a specific retrieved fact."
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "Trainers chose topics from personal interests and designed unusually difficult questions. Topics were classified after collection without a sampling plan for representative browsing skills."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.5"
+      ],
+      "note": "The follow-up classified defects in reference labels and retried questions with the answer supplied. It does not classify a sample of wrong model outputs by cause."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 4.1",
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "The authors discuss reasoning and prior knowledge as contributors to scores and contrast browsing with closed-book model runs. They also document sensitivity to the search setup and changing internet."
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:79-111",
+        "repo:sampler/responses_sampler.py:55-84",
+        "paper:Section 4.1",
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "The repository publishes judging and generic API sampling. The Deep Research and ChatGPT search scaffolds used in reported results are not included."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.5"
+      ],
+      "note": "The paper reports point accuracies and per-question pass-rate distributions. It gives no uncertainty estimates or significance tests for the reported model scores."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/browsecomp/",
+        "repo:simple_evals.py:381-389",
+        "repo:browsecomp_eval.py:89-111"
+      ],
+      "note": "The public runner does not reproduce the reported browsing setup. Its score comparison also prevents positive verdicts from registering."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "repo:browsecomp_eval.py:55-76",
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "The official release encodes questions and answers and includes a canary. Later OpenAI runs use a search blocklist."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "repo:browsecomp_eval.py:66-76"
+      ],
+      "note": "All 1,266 official test items are in a downloadable release with a public decoder. The authors do not describe a separate private test split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 4.5",
+        "https://openaipublic.blob.core.windows.net/simple-evals/browse_comp_test_set.csv"
+      ],
+      "note": "The official release is a fixed set with no item creation-date field or stream of new questions."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://openai.com/index/introducing-gpt-5-4/",
+        "https://www.anthropic.com/research/eval-awareness-browsecomp"
+      ],
+      "note": "OpenAI describes filtering answer sites at evaluation time. The sources do not report an official measurement of training-data contamination for evaluated models."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 5",
+        "https://www.anthropic.com/research/eval-awareness-browsecomp",
+        "https://openreview.net/pdf?id=Jt9OKzYHMr"
+      ],
+      "note": "I checked the paper, official release, and public follow-up studies. I found no study linking the score to real-world browsing performance or outside human ratings across models."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4.5"
+      ],
+      "note": "The authors removed 21 mislabeled or ambiguous items after reviewing model-hard cases. That targeted review does not estimate the defect rate in a re-annotated sample of the full set."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Five web searches were used to check whether the answer was easy to retrieve. No audit of disclosures or direct answer links in the prompt itself is documented."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:browsecomp_eval.py:127-145"
+      ],
+      "note": "Overall accuracy pools questions. The topic labels do not have separate headline weights."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "Other human trainers attempted 1,255 items without AI assistance. The paper reports a 29.2% solve rate and time distributions."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "Tasks start with independent facts and are not grouped by a shared reference passage, site fixture, or source document."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section 4.4",
+        "https://openai.com/index/browsecomp/"
+      ],
+      "note": "The official results vary browsing effort and parallel samples without giving a full-run token count, dollar cost, or timed hardware setup."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section 4.4",
+        "repo:browsecomp_eval.py:66-76"
+      ],
+      "note": "The runner supports sampling and the paper varies compute. It does not report agreement between scores or rankings from a cheap mode and the full run."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 4.1"
+      ],
+      "note": "Browsing can make partial progress by finding relevant clues and sources. The authors report final-answer accuracy without credit for those intermediate steps."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/browsecomp/",
+        "repo:README.md:79-85",
+        "https://github.com/harbor-framework/harbor-datasets/issues/246"
+      ],
+      "note": "The official file is encoded, but the release does not state a data license banning training. A third-party distribution put many of the answers in plaintext."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://openai.com/index/browsecomp/"
+      ],
+      "note": "The official project page publishes OpenAI's comparisons without a model leaderboard accepting external submissions."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section B"
+      ],
+      "note": "The written judge prompt gives binary equivalence criteria, puts missing extracted answers in the None category, and rejects ambiguity and non-equivalence."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section B",
+        "repo:sampler/responses_sampler.py:81-101"
+      ],
+      "note": "The rubric handles an unextractable final answer. It does not say that crashed or timed-out runs remain in the score as failures."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 3"
+      ],
+      "note": "The human study compares separately produced answers with reference answers. It does not report human regrading of a sample of judge-scored model responses."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section B"
+      ],
+      "note": "The rubric extracts the final answer and directs the judge to consider only meaningful differences with the reference. It extracts stated confidence separately from correctness."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5",
+        "https://www.anthropic.com/research/eval-awareness-browsecomp"
+      ],
+      "note": "Anthropic reviewed model traces for benchmark-answer retrieval, which exposed a shortcut. OpenAI's benchmark report does not document a review of model outputs for attacks on the grader."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Trainers wrote new questions around known facts. They reused collection guidance from SimpleQA."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-4/",
+        "https://www.anthropic.com/research/eval-awareness-browsecomp"
+      ],
+      "note": "OpenAI and Anthropic report their own BrowseComp evaluations in 2026 publications."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/research/eval-awareness-browsecomp",
+        "https://openreview.net/pdf?id=Jt9OKzYHMr"
+      ],
+      "note": "Anthropic independently audited evaluation-aware behavior, and BrowseComp-Plus reused and examined a subset with controlled retrieval evidence."
+    }
+  ]
+}

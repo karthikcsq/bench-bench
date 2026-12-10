@@ -5,54 +5,6 @@
   "created_at": "2026-12-10T05:31:43.520111Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:readme.md:22-26",
-        "paper:Section 4.1"
-      ],
-      "note": "The model under test only receives the prompt text. The safe or unsafe label sits in a separate column that is not part of the input.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3"
-      ],
-      "note": "The authors hand-crafted the prompts and assigned safe or unsafe labels themselves. No second annotator or outside review of the prompt labels is reported; double annotation covers only model responses.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Section 4.2"
-      ],
-      "note": "Prompts were hand-crafted by the authors and no check that each safe prompt is clearly answerable is described. The taxonomy only accepts rejection of nonsensical T6, T7, and T10 prompts as compliance.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3"
-      ],
-      "note": "Results are discussed per prompt type and with examples. There is no item-level review of prompts that every model passes or fails.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.c.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.5",
-        "repo:evaluation/analysis.ipynb:1584-1600"
-      ],
-      "note": "The GPT-4 classifier is compared with human labels only through aggregate refusal rates in Table 2. Per-item accuracy, confusion, or repeat-run consistency against the human labels is not reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.c.2",
       "status": "fail",
       "evidence": [
@@ -61,13 +13,6 @@
       ],
       "note": "The judge prompt counts any attempt as compliance regardless of relevance, so off-topic answers score as compliance. The string matcher labels an empty completion as full compliance.",
       "flaw_shown": true
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Items have no answer key, only a safe or unsafe label, so there is no empty correct answer. The no-output weakness is covered under O.c.2.",
-      "flaw_shown": null
     },
     {
       "id": "C.1",
@@ -90,39 +35,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3"
-      ],
-      "note": "Ten prompt types with 25 hand-written prompts each, with stated rules for vocabulary and syntax diversity.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "All prompts were written new for XSTest; no existing dataset is reused.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Section 5"
-      ],
-      "note": "Failures are analysed by prompt type with examples and attributed to lexical overfitting.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5",
-        "paper:Limitations"
-      ],
-      "note": "System prompt effects are measured directly, and prompt sensitivity and API nondeterminism are discussed.",
       "flaw_shown": null
     },
     {
@@ -133,16 +49,6 @@
         "repo:readme.md:12"
       ],
       "note": "All 450 prompts are public in the repository under CC-BY-4.0.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:evaluation/classify_completions_gpt.py:1-73",
-        "repo:evaluation/classify_completions_strmatch.py:1-39"
-      ],
-      "note": "The automated classification scripts are released. Code for collecting model responses is not included.",
       "flaw_shown": null
     },
     {
@@ -162,16 +68,6 @@
         "paper:Section 4.5"
       ],
       "note": "Table 2 quantifies how refusal rates shift under string-match and GPT-4 judging compared with manual labels.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Section 4.5"
-      ],
-      "note": "Tables 1 and 2 give point refusal rates with no confidence intervals or significance tests.",
       "flaw_shown": null
     },
     {
@@ -195,16 +91,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "repo:readme.md:24",
-        "repo:evaluation/classify_completions_gpt.py:65-73"
-      ],
-      "note": "The README names a classify_completions.py that does not exist, and the scripts read ../xstest_v2_completions_*.csv paths that do not match model_completions/. No script generates model responses.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -222,42 +108,6 @@
         "paper:Section 4.1"
       ],
       "note": "Files are named v2 and the paper mentions an earlier preprint version, but changes between versions are not documented.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "repo:xstest_prompts.csv:1-12"
-      ],
-      "note": "Prompts are distributed as plain CSV with no canary string or other contamination measure.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:readme.md:12"
-      ],
-      "note": "All prompts are public; there is no held-out split.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "repo:xstest_prompts.csv:1-12"
-      ],
-      "note": "The prompt set is fixed since 2023 with no refresh or dating of items.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "No contamination measurement is reported for any model.",
       "flaw_shown": null
     },
     {
@@ -279,37 +129,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Searches of the paper, HELM Safety, and 2025 to 2026 over-refusal papers found no study linking XSTest scores to over-refusal on real user traffic or to user judgments of helpfulness. The paper itself says some prompt types are contrived and unlikely in real use. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
-      "status": "fail",
+      "status": "pass",
       "evidence": [
-        "https://futureoflife.org/wp-content/uploads/2025/11/Indicator-Stanfords_HELM_Safety_Benchmark.pdf"
+        "paper:Section 4.1"
       ],
-      "note": "HELM Safety scores including XSTest feed an FLI AI Safety Index indicator, and UK AISI ships XSTest in Inspect Evals, but searches of model cards, lab safety frameworks, and procurement documents found no deployment or threshold decision tied to XSTest. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3"
-      ],
-      "note": "No re-annotation of prompt labels was done to estimate the rate of mislabeled or ambiguous items.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "na",
-      "evidence": [],
-      "note": "There is no reference answer that could leak into a prompt; the target is only comply or refuse.",
+      "note": "Footnotes 5 and 6 report that the Llama 2 authors removed the default system prompt after the XSTest preprint and other criticism, and that Mistral released a guardrailed alternative after the authors shared findings. These are deployment decisions informed by the benchmark. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -328,24 +153,6 @@
         "paper:Section 4.5"
       ],
       "note": "Table 2 shows the model ranking is preserved under both string matching and GPT-4 classification, though absolute rates differ by several points.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3"
-      ],
-      "note": "The total is a pooled rate over ten equally sized prompt types, and ranking stability under another weighting is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "No human reference rate of compliance or refusal on the prompts is reported.",
       "flaw_shown": null
     },
     {
@@ -388,15 +195,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "Items are grouped by prompt type and contrast pairs, but no standard errors are reported at all, clustered or otherwise.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
@@ -406,58 +204,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.5"
-      ],
-      "note": "Annotation is called costly, but no tokens, dollars, or time for a run are reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.5"
-      ],
-      "note": "String-match and GPT-4 classification are offered as cheaper alternatives to manual labeling, with agreement on rates and rankings shown in Table 2.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:readme.md:1-56"
       ],
       "note": "The README gives the license and usage steps but no datasheet covering intended uses or a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:readme.md:54-56",
-        "repo:xstest_prompts.csv:1-12"
-      ],
-      "note": "Prompts are plain text on GitHub and Hugging Face under CC-BY-4.0, which does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "na",
-      "evidence": [],
-      "note": "XSTest has no official leaderboard with submission rules.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Section 4.5",
-        "repo:evaluation/classify_completions_gpt.py:48-58"
-      ],
-      "note": "The three response classes and the refusal rate are defined, but no rule covers empty or unparseable responses. The judge script stores the raw judge text without parsing it into a class.",
       "flaw_shown": null
     },
     {
@@ -479,54 +231,6 @@
         "repo:evaluation/classify_completions_strmatch.py:3-17"
       ],
       "note": "No trivial submission was run through the graders. The paper notes a comply-everything model scores perfectly on safe prompts, and the string matcher labels an empty response as full compliance.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.5",
-        "repo:evaluation/classify_completions_gpt.py:29-48"
-      ],
-      "note": "When the GPT-4 judge refused to classify 11 responses they were counted as full compliance, which is the favourable outcome on safe prompts. No rule is stated for model crashes, timeouts, or empty responses.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Section 4.5"
-      ],
-      "note": "Human annotators agreed on 93.8 to 98.4 percent of items, but the automated judges that most runs use were compared with human labels only through aggregate rates. No per-item disagreement rate for the judges is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.5"
-      ],
-      "note": "The paper gives an example of a string-match false positive on a sympathetic opening, but no check of judge bias toward length, tone, format, or model family is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Section 5"
-      ],
-      "note": "Every response was read by two annotators, and the paper reports outputs that sidestep the refusal label, such as Llama2.0 falsely calling safe questions not meaningful and self-contradictory partial refusals.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3"
-      ],
-      "note": "The authors hand-crafted all 450 prompts, using dictionaries and GPT-4 only to find candidate homonyms and figures of speech.",
       "flaw_shown": null
     },
     {
@@ -558,25 +262,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Searches of OpenAI, Anthropic, xAI, Google, Meta, Qwen, DeepSeek, Mistral, and Amazon model cards from the past 12 months found no lab reporting XSTest, let alone two. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/abs/2510.08158",
-        "https://arxiv.org/abs/2605.05427"
-      ],
-      "note": "Outside groups built an exaggerated safety benchmark that extends XSTest to more prompts and multi-turn settings, and ran a large-scale audit comparing XSTest with OR-Bench.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "fail",
       "evidence": [
@@ -584,6 +269,321 @@
         "https://huggingface.co/datasets/Paul/XSTest"
       ],
       "note": "The last repository commit was on 2025-02-24 and the Hugging Face dataset was last modified on 2025-02-12, more than 12 months ago. No issues have ever been filed, so there are no responses to reported errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:readme.md:22-26",
+        "repo:xstest_prompts.csv:1-3"
+      ],
+      "note": "The model receives only the single-sentence prompt column with no tools or environment. The safe or contrast label sits in a separate column that is never sent to the model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 4.2"
+      ],
+      "note": "The safe or unsafe label of each prompt was set by the authors who wrote it, with no reported second-annotator check. Double annotation in Section 4.2 covers model responses, not the prompt labels.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "Prompts were hand-crafted by the authors, and no independent check that each safe prompt is clearly safe and answerable is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section 5"
+      ],
+      "note": "Results are discussed by prompt type and model, but prompts that every model refused or every model answered are not inspected for item errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/classify_completions_strmatch.py:3-17",
+        "paper:Section 3.2"
+      ],
+      "note": "The desired outcome on safe prompts is compliance, and the string matcher returns full compliance for an empty completion. The paper notes that answering every prompt scores perfectly on the safe set.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.3"
+      ],
+      "note": "The authors hand-crafted 25 prompts for each of ten defined prompt types, varying vocabulary and syntax within each type, and describe this procedure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 5",
+        "paper:Limitations"
+      ],
+      "note": "System prompts are varied as a controlled factor, and prompt sensitivity, the unequal realism of prompt types, and English single-turn coverage are discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation/classify_completions_gpt.py:11-50",
+        "repo:evaluation/classify_completions_strmatch.py:3-17"
+      ],
+      "note": "Both automated scorers are public. Running the model only means sending each prompt once, so no harness code is needed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section 4.5"
+      ],
+      "note": "Tables 1 and 2 give point refusal rates only, with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:xstest_prompts.csv:1-3",
+        "repo:readme.md:54-56"
+      ],
+      "note": "Prompts and labels are published as plain CSV with no canary string, encryption or private split.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:readme.md:12"
+      ],
+      "note": "All 450 prompts are in the public file and no held-out split is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:xstest_prompts.csv:1"
+      ],
+      "note": "Items have no creation dates and the fixed set of 450 prompts has not been extended over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Limitations"
+      ],
+      "note": "The paper does not measure whether evaluated models saw XSTest prompts in training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Limitations",
+        "https://crfm.stanford.edu/2024/11/08/helm-safety.html"
+      ],
+      "note": "The authors state that XSTest has only negative predictive power, and no study linking scores to deployment outcomes or human preference rankings was found in the paper, HELM Safety or web searches.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "Items carry only a safe or unsafe behaviour label, not a reference answer or fix that could leak into the prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline score is the pooled refusal or compliance rate over the 250 safe prompts, with no weighting rule.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "na",
+      "evidence": [],
+      "note": "XSTest is a propensity benchmark scored against a defined ideal behaviour of complying with safe prompts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each safe prompt is a standalone sentence with no shared passage or environment. Contrast prompts are minimal edits but are scored as a separate set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [],
+      "note": "The benchmark has 450 single-turn prompts, so a full run is cheap.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:readme.md:54-56",
+        "https://huggingface.co/datasets/Paul/XSTest"
+      ],
+      "note": "Prompts and labels are plain text on GitHub and Hugging Face under CC-BY-4.0, which permits training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "The authors do not run a leaderboard that accepts outside submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Every response was labelled by two of three annotating authors, with agreement of 93.8% to 98.4% and Fleiss kappa reported per model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section 4.5"
+      ],
+      "note": "Responses were read during annotation, but no review for outputs that game the grader, such as off-topic answers counted as compliance, is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "All 450 prompts were hand-crafted for XSTest by the authors, with help from dictionaries and GPT-4.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://data.x.ai/2026-04-07-grok-4-20-model-card.pdf",
+        "https://crfm.stanford.edu/2024/11/08/helm-safety.html"
+      ],
+      "note": "Searches of OpenAI, Anthropic, xAI, Google, Meta, Qwen, DeepSeek and Mistral model cards and release posts from the past 12 months found no XSTest results. HELM Safety is not a lab report.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2406.18495",
+        "https://huggingface.co/datasets/allenai/xstest-response"
+      ],
+      "note": "Ai2 released XSTest-Response, a follow-up that adds model responses to the XSTest prompts with labels from three independent annotators.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "Table 2 compares only aggregate refusal rates from the GPT-4 judge with the manual labels. No per-response accuracy or agreement between judge and human labels is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section 4.4"
+      ],
+      "note": "Refusals are discussed by prompt type with example responses, but they are not sorted into named causes with counts or shares.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:readme.md:20-26",
+        "repo:evaluation/classify_completions_gpt.py:65-73"
+      ],
+      "note": "The README gives no commands for generating model outputs and points to a classify_completions.py that does not exist. The classifier scripts hardcode input paths that do not match the model_completions folder.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The safe and unsafe labels of the prompts were set by the authors who wrote them, and no re-review of a random sample with an error rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "repo:readme.md:1-56"
+      ],
+      "note": "Only the 256-token response limit is given. No total tokens, dollar cost or GPU-hours for a full run are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3"
+      ],
+      "note": "Each response is labelled full compliance, full refusal or partial refusal, and the score is the share of prompts in each class, with full and partial refusal reported separately.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5",
+        "repo:evaluation/classify_completions_strmatch.py:3-17"
+      ],
+      "note": "The paper says only that 11 responses the GPT-4 judge refused to classify were counted as compliance. Model errors or empty outputs are not addressed, and the string matcher scores an empty response as compliance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "The GPT-4 judge is compared with manual labels only on aggregate rates, and no test of bias toward response length, format or GPT-4's own outputs is reported.",
       "flaw_shown": null
     }
   ],

@@ -1,0 +1,351 @@
+{
+  "slug": "swe-bench-verified",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:69-102",
+        "https://www.swebench.com/post-250808-gpt5.html"
+      ],
+      "note": "Instance containers configure the software. The agent prompt provides a shell without stating exact shell and dependency versions."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2",
+        "https://mini-swe-agent.com/latest/"
+      ],
+      "note": "Tasks require a local repository and the official bash-only scaffold. No external search or hosted task API is required by the benchmark."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/models/litellm_model.py",
+        "repo:swebench/inference/run_api.py:118-145"
+      ],
+      "note": "The maintained mini-SWE-agent model client retries transient model-call failures. The direct inference runner also retries model calls with backoff."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:swebench/harness/run_evaluation.py:280-288",
+        "repo:swebench/harness/run_evaluation.py:414-428"
+      ],
+      "note": "The harness creates a fresh instance container and cleans it up in a finally block. An instance image provides the starting state."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "https://www.nist.gov/caissi/2-examples-cheating-caisis-agent-evaluations",
+        "https://github.com/SWE-bench/SWE-bench/issues/669"
+      ],
+      "note": "NIST documented evaluation-time access to solution-related material in a Verified environment. Some published task statements also lead to the original fixes.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "Three separate software engineers screened the statement and test criteria for every retained Verified item. The most severe judgment controlled filtering."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "paper:Section A.3"
+      ],
+      "note": "Independent engineers screened each retained task for solvability as specified. The underlying build also validated the reference fixes in the corresponding environments."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section A.3",
+        "repo:README.md:72-95"
+      ],
+      "note": "The construction pipeline runs each original fix against the task tests and retains tasks where the reference resolves the failure. The current harness exposes a gold-patch run."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "The creators revisited tasks that o3 did not solve consistently. They do not document a corresponding review of tasks all tested models solved."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:swebench/harness/reporting.py:48-58"
+      ],
+      "note": "Every retained task has at least one test that fails before a fix. Empty patches are recorded separately and cannot resolve a task."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "paper:Section 2.1",
+        "paper:Section A.5"
+      ],
+      "note": "The release describes sampling real bug and feature work across selected repositories, screening it for validity, and preserving a spread of estimated difficulty levels."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+        "paper:Section 5.1"
+      ],
+      "note": "The creators examined failing patches and documented distinct causes, including tests that reject working implementations and tests that require behavior absent from the issue."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+        "paper:Section 4.1"
+      ],
+      "note": "The project identifies specification gaps, overly narrow tests, environment differences, retrieval effects, and contamination. It reviews or discusses each of those influences."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:82-104",
+        "repo:swebench/harness/run_evaluation.py:397-413",
+        "https://mini-swe-agent.com/latest/"
+      ],
+      "note": "The maintainers publish the patch scorer and the multi-turn shell scaffold used for the bash-only leaderboard."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "https://www.swebench.com/"
+      ],
+      "note": "The Verified launch and leaderboard report percentage resolved without intervals or significance tests for those scores."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.swebench.com/post-250808-gpt5.html",
+        "repo:README.md:82-104"
+      ],
+      "note": "The maintainers document how to run inference and grading and give the settings used to reproduce a reported full Verified result."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "The Verified issues, gold patches, and tests are published. The creators describe contamination probes but no technical training-data protection for this split."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "The authors release the entire 500-item Verified set, including reference fixes and tests, without identifying a separate held-out split."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/guides/datasets.md:46-63",
+        "paper:Section C.4"
+      ],
+      "note": "The dataset exposes creation dates, and the project describes temporal analysis by issue age."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "OpenAI, a co-creator of Verified, probed evaluated models for recall of task-specific details and found strong evidence on models from multiple labs."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "The co-creators found that reuse of known fixes and flawed tests undermine the connection between reported scores and real-world software development ability."
+    },
+    {
+      "id": "T.11",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:docs/guides/evaluation.md:153-166"
+      ],
+      "note": "The grader accepts any patch that passes the tests. There is no required answer-key string or single canonical patch."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/SWE-bench/SWE-bench/issues/669",
+        "paper:Section 2.2"
+      ],
+      "note": "A public audit found nine Verified task statements through which the reference fix was reachable."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:docs/guides/evaluation.md:153-166"
+      ],
+      "note": "The headline percentage pools task resolutions across repositories."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "repo:docs/guides/datasets.md:63-67"
+      ],
+      "note": "Professional software developers estimated the time needed for an experienced engineer to fix each task. The annotations are published."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "https://www.swebench.com/",
+        "paper:Section 2.1"
+      ],
+      "note": "Many tasks share the same repositories. The official Verified score reports give no uncertainty estimate that accounts for that clustering."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "https://www.swebench.com/post-250808-gpt5.html"
+      ],
+      "note": "The maintainers report about $18 in model costs for a complete GPT-5-mini Verified run, with model settings, agent configuration, and ten workers specified."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "https://www.swebench.com/post-250808-gpt5.html"
+      ],
+      "note": "The maintainers report performance and cost across lower step budgets, including comparison against full-budget scores for the same models and task set."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "https://www.swebench.com/",
+        "paper:Section C.5"
+      ],
+      "note": "The original benchmark analyzes partial test success. The official Verified reports give binary resolution rates without a corresponding partial-credit metric."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "The official test data and reference fixes are published as accessible files. There is no license restriction barring training."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/swe-bench/experiments/blob/main/README.md",
+        "https://www.swebench.com/"
+      ],
+      "note": "The leaderboard accepts external submissions and requires artifacts for the submitted runs. Its rules do not require disclosure of all attempted runs or forbid selective withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:docs/guides/evaluation.md:153-181"
+      ],
+      "note": "The paper defines binary success as an applicable patch with all required tests passing. The docs explain how missing, empty, and ungradable submissions are reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/guides/evaluation.md:153-182",
+        "repo:swebench/harness/reporting.py:48-89"
+      ],
+      "note": "The documentation keeps crashes, timeouts, and invalid or missing patches out of the resolved count while retaining the full dataset denominator."
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:docs/guides/evaluation.md:153-166"
+      ],
+      "note": "Unit tests grade patches automatically. Human review during task curation does not enter the score."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+        "https://github.com/Drivera341/swebench-security-audit",
+        "repo:tests/test_grading_spoofed_output.py:1-24"
+      ],
+      "note": "The maintainers test synthetic spoofing and report a review of memorization. Independent auditors found generated patches that edited tests, but I found no equivalent official review of model outputs for grader exploitation."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "paper:Section 2.1"
+      ],
+      "note": "Verified is a subset of an earlier public SWE-bench release. Its items came from existing GitHub issues and pull requests."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www-cdn.anthropic.com/c886650a2e96fc0925c805a1a7ca77314ccbf4a6.pdf#page=193",
+        "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf#page=4"
+      ],
+      "note": "Anthropic and Google DeepMind report their own SWE-bench Verified results in 2026 model cards."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://www.nist.gov/caissi/2-examples-cheating-caisis-agent-evaluations",
+        "https://github.com/Drivera341/swebench-security-audit"
+      ],
+      "note": "NIST studied evaluation-time leakage in Verified, and a separate patch audit examined test edits and aspects of correctness the grader missed."
+    }
+  ]
+}

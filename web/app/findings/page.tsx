@@ -79,6 +79,7 @@ export default function FindingsPage() {
   const byId = Object.fromEntries(stats.map((s) => [s.id, s]));
   const total = data.benchmarks.length;
   const shortcut = withShortcut(data);
+  const q = data.checklist_quality;
   const headline = [
     { value: shortcut.length / total, label: "have a shown shortcut: a way to score without solving the task" },
     { value: byId["R.10"]?.share ?? 0, label: "report error bars or confidence intervals" },
@@ -131,6 +132,60 @@ export default function FindingsPage() {
             </section>
           );
         })}
+
+      {q && q.score !== null && (
+        <section id="checklist-quality" className="card mt-5 scroll-mt-8 px-6 py-6 sm:px-8">
+          <h2 className="font-serif text-[24px]">Checking the checklist</h2>
+          <div className="mt-4 grid grid-cols-2 gap-y-4 sm:grid-cols-4">
+            {[
+              [pct(q.score), `of ${q.judged} scored checks meet every test below`],
+              [q.agreement !== null ? pct(q.agreement) : "–", `agreement between two independent auditors on ${q.agreement_benchmarks} benchmarks`],
+              [String(q.too_few), "checks apply to too few benchmarks to judge yet"],
+              [String(q.tracked), "checks shown above but not scored, since almost every benchmark passes or fails them"],
+            ].map(([v, l]) => (
+              <div key={l} className="pr-4">
+                <div className="num font-serif text-[32px] leading-none">{v}</div>
+                <div className="mt-2 text-[13px] leading-snug text-fg-2">{l}</div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 max-w-2xl text-[14px] text-fg-2">
+            A check meets the tests when it applies to at least ten benchmarks, between 5% and 95% of them pass it, at most
+            20% are Not shown, it does not run against the other checks in its rubric part, and a second auditor working
+            blind gives the same verdict at least 80% of the time. The second auditor was Codex (GPT-6.2) on{" "}
+            {q.agreement_benchmarks} benchmarks; a third reviewer settled each disagreement, and checks whose wording caused
+            disagreement were rewritten and audited again by both.
+          </p>
+          {q.checks.some((c) => c.scored && c.status === "weak") && (
+            <div className="mt-4 text-[13px] text-fg-2">
+              <p className="font-medium text-fg">Checks that miss a test</p>
+              <ul className="mt-1 space-y-1">
+                {q.checks
+                  .filter((c) => c.scored && c.status === "weak")
+                  .map((c) => (
+                    <li key={c.id}>
+                      <span className="font-mono text-[12px] text-faint">{c.id}</span>{" "}
+                      {Object.entries(c.tests)
+                        .filter(([, ok]) => !ok)
+                        .map(([k]) =>
+                          k === "agreement"
+                            ? `auditors agree ${pct(c.agreement ?? 0)} of ${c.agreement_n}`
+                            : k === "separates"
+                              ? `${pct(c.pass_share)} pass`
+                              : k === "settled"
+                                ? `${pct(c.unshown_share)} Not shown`
+                                : k === "consistent"
+                                  ? "runs against its rubric part"
+                                  : "applies to few",
+                        )
+                        .join(", ")}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
 
       <p className="mt-6 max-w-2xl text-[13px] text-muted">
         Not shown means no public evidence settled the check either way; it scores the same as a fail. Headroom, Reliable

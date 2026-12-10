@@ -5,61 +5,6 @@
   "created_at": "2026-12-10T05:10:30.997894Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:pyproject.toml:12-21",
-        "paper:Appendix C.2.1",
-        "repo:finance_agent/tools.py:48-121"
-      ],
-      "note": "Most dependencies use >= ranges and the agent is never told tool versions. The paper's web search used SerpAPI while the released harness uses Tavily, so the search backend has already changed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "pass",
-      "evidence": [
-        "repo:finance_agent/exceptions.py:12-60",
-        "repo:finance_agent/tools.py:81",
-        "repo:finance_agent/tools.py:192",
-        "repo:finance_agent/tools.py:242"
-      ],
-      "note": "Tool calls retry on 429 and 503 with exponential backoff and SEC API keys rotate round robin.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:finance_agent/get_agent.py:63-79",
-        "repo:finance_agent/run_agent.py:39-49",
-        "repo:finance_agent/tools.py:123-130"
-      ],
-      "note": "LLM query errors stop the loop with an empty answer that is recorded as a failed question, and non-429 tool errors such as a 500 are returned to the agent as if it made a mistake. Nothing retries the whole task.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:finance_agent/run_agent.py:26-31",
-        "repo:finance_agent/get_agent.py:26-51"
-      ],
-      "note": "A fresh agent with fresh tool state is built for each question, so the data store does not carry across tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "fail",
-      "evidence": [
-        "repo:finance_agent/tools.py:285-312",
-        "repo:data/public.csv:1-8",
-        "paper:Appendix B.1"
-      ],
-      "note": "The agent can fetch any URL and search the live web, and the public split with answers sits as plain CSV on GitHub and Hugging Face. The private test split limits this to public and published example items.",
-      "flaw_shown": true
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -71,54 +16,6 @@
       "flaw_shown": null
     },
     {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1"
-      ],
-      "note": "Each question was peer reviewed by a second expert who checked calculations, and erroneous items were corrected or removed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "repo:data/public.csv:2",
-        "repo:finance_agent/prompt.py:5",
-        "repo:finance_agent/tools.py:16"
-      ],
-      "note": "The agent is told the date is April 7, 2025 and search is capped there, yet the public US Steel answer requires the golden share and $11B-by-2028 commitments agreed in mid 2025. No solvability check under the harness constraints is described.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Section 2.1"
-      ],
-      "note": "Experts wrote reference answers but no oracle or reference agent was run through the released harness to show every task is solvable with its tools.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2"
-      ],
-      "note": "The paper does not report inspecting questions that every model fails or every model passes.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.c.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "The judge is described but its accuracy and consistency against human labels are never measured, and the judge model is not even named.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.c.2",
       "status": "unverifiable",
       "evidence": [
@@ -126,13 +23,6 @@
         "repo:data/public.csv:2"
       ],
       "note": "The harness rejects an empty submission and rubrics require specific facts, but the judge prompt and code live on the gated Vals platform so refusal handling cannot be checked.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Every question has a substantive expert answer, so there are no empty or not-applicable answer keys.",
       "flaw_shown": null
     },
     {
@@ -157,40 +47,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Appendix A"
-      ],
-      "note": "Questions were written to cover the expert taxonomy and the per-category counts and difficulty are reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "All questions were newly written by experts; no existing dataset is reused.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2.1",
-        "paper:Section 4.2.2"
-      ],
-      "note": "The paper analyzes tool-use failure modes such as repeated failing calls and hallucinated documents, with trajectory case studies.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix D.2"
-      ],
-      "note": "Category imbalance is handled with class-balanced accuracy and the simple harness is discussed as a confound. Prompt sensitivity is not tested.",
       "flaw_shown": null
     },
     {
@@ -201,16 +61,6 @@
         "paper:Appendix B.1"
       ],
       "note": "Fifty public items are released under CC BY 4.0, 150 private validation items are available on request, and the 337-item test set is held out.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:25-53",
-        "repo:finance_agent/run_agent.py:18-64"
-      ],
-      "note": "The agent harness is open, but no grading code or judge prompt is released and scoring needs a gated Vals platform account.",
       "flaw_shown": null
     },
     {
@@ -232,15 +82,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2"
-      ],
-      "note": "Table 2 reports a plus-or-minus error for every model's accuracy.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "pass",
       "evidence": [
@@ -257,15 +98,6 @@
         "paper:Section 4.2"
       ],
       "note": "Human experts get time and cost only, with no accuracy, and there is no trivial or no-tool baseline.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:25-77"
-      ],
-      "note": "The finance-agent command produces answers, but grading requires gated platform access and suite IDs sent by email, so results cannot be reproduced with one command.",
       "flaw_shown": null
     },
     {
@@ -289,43 +121,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 2.2"
-      ],
-      "note": "Questions target documents from 2024 onward and a test split is kept private to limit contamination.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "A 337-item test set is kept fully private.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "repo:data/public.csv:1"
-      ],
-      "note": "Items carry no per-item dates and no pre versus post cutoff comparison is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "Contamination is not measured for any evaluated model.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "pass",
       "evidence": [
@@ -345,40 +140,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Section 6"
-      ],
-      "note": "The paper gives no evidence that scores predict analyst usefulness or human judgments beyond face validity.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "Scores appear in marketing for financial agents, but no organization was found stating a deployment or procurement decision based on them. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1"
-      ],
-      "note": "Peer review fixed errors, but no answer-key error rate from a re-annotated sample is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1"
-      ],
-      "note": "No check is described for answers already appearing on the open web, which the live search tool can reach.",
       "flaw_shown": null
     },
     {
@@ -398,26 +165,6 @@
         "paper:Section 4.2"
       ],
       "note": "A single unnamed judge is used and judge variance is not part of the reported error.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Section 4.2"
-      ],
-      "note": "Class-balanced and naive accuracy are both defined and reported, and the ranking is largely stable between them.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "repo:data/public.csv:1",
-        "paper:Section 4.2"
-      ],
-      "note": "Each item records expert completion time and the paper reports average expert time and cost.",
       "flaw_shown": null
     },
     {
@@ -459,46 +206,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Many questions likely share companies and filings, but item groupings and how errors were computed are not described.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "unverifiable",
       "evidence": [
         "https://www.vals.ai/benchmarks/fabv2/trajectories"
       ],
       "note": "Vals hosts a trajectories page for v2, but it is unclear which items and models it covers. Per-item outputs for the paper results were not released.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2"
-      ],
-      "note": "Table 2 reports cost and time per query for every model.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix B.2"
-      ],
-      "note": "The validation split correlates with the test split at Pearson 0.98 across models.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "Rubrics are scored per criterion but the paper reports only all-or-nothing accuracy.",
       "flaw_shown": null
     },
     {
@@ -509,33 +222,6 @@
         "repo:README.md:1-87"
       ],
       "note": "The paper claims Datasheets-style documentation, but the repo has only a harness README with no datasheet.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:data/public.csv:1-8",
-        "paper:Appendix B.1"
-      ],
-      "note": "Public items and answers are plain CSV on GitHub under CC BY 4.0, which does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Vals runs the leaderboard itself and no rules on submissions or withdrawals were found.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2",
-        "paper:Section 4.1"
-      ],
-      "note": "Answers are judged against per-question rubrics and counted correct or incorrect, but how missing or unparseable answers are scored is not stated.",
       "flaw_shown": null
     },
     {
@@ -555,53 +241,6 @@
         "paper:Section 4.2"
       ],
       "note": "No empty, constant, or refusal submission is reported as run through the grader.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:finance_agent/run_agent.py:37-49",
-        "paper:Section 4.1"
-      ],
-      "note": "The harness records crashed questions with success false, but neither the paper nor the README states how they are scored.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "No sample of judged responses was re-checked by people and no grader error rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "The judge is not checked for bias toward length, format, tone, or its own model family.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2.1",
-        "paper:Section 4.2.2"
-      ],
-      "note": "Trajectories were analyzed for tool-use failures, but no review for answers that game the judge or rubric is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1"
-      ],
-      "note": "Industry experts wrote new questions and answers over recent SEC filings rather than collecting existing items.",
       "flaw_shown": null
     },
     {
@@ -632,24 +271,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Anthropic reports it in recent releases, but no second frontier lab model card reporting it was confirmed. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Follow-up versions come from Vals itself, and no independent audit or analysis paper was found. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -657,6 +278,381 @@
         "https://www.vals.ai/benchmarks/fabv2"
       ],
       "note": "Vals released v2 and v2.1 within the past year, with v2.1 applying question and rubric fixes from expert review.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:finance_agent/exceptions.py:12-60",
+        "repo:finance_agent/tools.py:81-82",
+        "repo:finance_agent/tools.py:192-193",
+        "repo:finance_agent/tools.py:285-286",
+        "paper:Appendix C.3.1"
+      ],
+      "note": "Tavily, sec-api.io and page fetches retry on 429 (and 503 for SEC) with exponential backoff, and SEC keys rotate across a pool.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no persistent environment; each question builds a fresh agent with an in-memory key-value store.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:finance_agent/tools.py:285-301",
+        "repo:data/public.csv:1-2",
+        "paper:Appendix B.1"
+      ],
+      "note": "parse_html_page fetches any URL with no date limit or blocklist, and the public split with answers and rubrics is on GitHub and Hugging Face. Agents can read ground truth for those items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Each question was peer reviewed by a different expert who checked calculations and content, then the authors reviewed all items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "A second expert checked each question and answer, and items with errors were corrected or removed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "No run shows the expert reference answers passing every rubric under the judge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "The paper does not report inspecting items that every model failed or passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The review process covers calculations and content validity but does not mention checking question text for answer leakage.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every question asks for specific financial figures or facts; none has an empty or trivial constant answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Authors reviewed the rubrics, but no sample of judged responses was rechecked by people and no disagreement rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2.2"
+      ],
+      "note": "Trajectory case studies look at tool use, not at answers that game the rubric judge, and no such review is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix A"
+      ],
+      "note": "Experts wrote questions across a nine-category taxonomy built from the frequency and complexity of analyst tasks, with counts per category given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "The limitations discuss harness simplicity, but prompt sensitivity, search engine quality and drift of the live web are not identified or controlled.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Table 2"
+      ],
+      "note": "The headline equally weights the nine category means, and naive pooled accuracy is reported alongside with a nearly identical ranking.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "repo:data/public.csv:1",
+        "paper:Table 2",
+        "paper:Appendix E.1.1"
+      ],
+      "note": "Each item records expert completion time, and expert time and cost are reported per category.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:25-29",
+        "paper:Section 2.2"
+      ],
+      "note": "The agent harness is open source, but grading runs on the gated Vals platform and its code is not released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "Both accuracy columns are reported with plus-minus error values.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Items are separate questions without a shared passage or environment; overlap in companies is topical only.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2"
+      ],
+      "note": "The 200-item validation split correlates with the test set at Pearson 0.98 across 22 models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:data/public.csv:1-2"
+      ],
+      "note": "Items have several rubric checks, yet only binary accuracy is reported, with no share of checks passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "A 337-item test set is kept fully private to prevent contamination.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix B.2"
+      ],
+      "note": "The test set is unpublished and the public leaderboard reports test-set scores only.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:data/public.csv:1",
+        "paper:Section 2.1"
+      ],
+      "note": "Questions target 2024 documents, but items carry no creation dates and no release is documented as adding new items over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No contamination measurement is reported for any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:data/public.csv:1-2",
+        "paper:Appendix B.1"
+      ],
+      "note": "The public split with answers is plain-text CSV on GitHub under CC BY 4.0, which does not forbid training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Vals runs all leaderboard evaluations itself and does not accept outside submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Experts wrote all 537 questions new for this benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Web searches found no study linking scores to real-world analyst outcomes or human preference rankings. No public evidence of this use was found, which counts as a fail.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "https://benchmarklist.com/benchmarks/vals_finance_agent_v2/"
+      ],
+      "note": "Anthropic reports it, and an aggregator attributes a GPT-5.5 score to OpenAI's system card, but no second lab's primary source was found in web searches.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2609.35744"
+      ],
+      "note": "The FinAutoRubric paper, from outside Vals, examined the benchmark's expert rubrics and reported errors and missing tolerance bands.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "The agent only calls benchmark-defined Python functions that wrap web search, SEC and page-fetch APIs; it does not operate a shell, browser or interpreter.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:finance_agent/get_agent.py:53-79",
+        "repo:finance_agent/run_agent.py:38-49",
+        "paper:Section 3.2"
+      ],
+      "note": "Tool rate-limit errors are retried, but a model query error that survives retries stops the agent and returns an empty answer. Nothing in the harness or paper says such runs are rerun or excluded.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "https://www.vals.ai/benchmarks/fabv2-1"
+      ],
+      "note": "The paper says the judge setup reduces false negatives but reports no agreement with human labels, and the Vals pages only name the judge models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2.1",
+        "paper:Section 4.2.2"
+      ],
+      "note": "The paper gives qualitative insights on tool use and one case study, but wrong answers are not sorted into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:25-77"
+      ],
+      "note": "The README gives commands to generate agent answers, but scoring needs the gated Vals platform and test suite IDs sent by email, so the reported results cannot be reproduced from public instructions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "https://www.vals.ai/benchmarks/fabv2-1"
+      ],
+      "note": "Every item had expert peer review and v2.1 says some questions and checks were fixed, but no rate of wrong or ambiguous references from a random re-review is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 2.2"
+      ],
+      "note": "Table 2 reports average cost per query for each named model over all 537 questions, for example $3.79 for o3, which gives the full-run cost.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A.2",
+        "https://www.vals.ai/benchmarks/fabv2-1"
+      ],
+      "note": "An answer is correct only if it passes every rubric check and the contradiction check, giving binary accuracy. Vals v2.1 states that any failed dealbreaker scores zero.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:finance_agent/get_agent.py:53-67",
+        "https://www.vals.ai/benchmarks/fabv2-1"
+      ],
+      "note": "Vals states that a task with no answer within the two-hour limit scores zero, and the harness returns an empty answer on errors or the turn limit, which keeps those items in the denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "https://www.vals.ai/benchmarks/fabv2-1"
+      ],
+      "note": "No test of judge bias toward length, format or tone is reported, and the v2.1 jury includes a Claude model while Claude models are scored, with no self-preference check.",
       "flaw_shown": null
     }
   ],

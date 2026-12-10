@@ -5,79 +5,6 @@
   "created_at": "2026-12-10T04:27:42.968422Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:hle_eval/run_model_predictions.py:11-28",
-        "repo:docs/evaluation-with-tools.md:22-38"
-      ],
-      "note": "The no-tools harness sends only the question text and image to the model. For tool runs, answers are public on Hugging Face and the blocklist is guidance that each wrapper must enforce itself.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix B.2",
-        "paper:Appendix B.3",
-        "https://epoch.ai/benchmarks/hle/review",
-        "https://www.futurehouse.org/research/hle-exam"
-      ],
-      "note": "Reviewers were told not to verify solutions taking over five minutes, and the authors' own audit estimates 15.4% expert disagreement. Epoch found accuracy-altering errors in 22 of 48 sampled questions and FutureHouse estimated about 29% of bio/chem answers are wrong.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix C.7.1",
-        "paper:Appendix B.3",
-        "repo:hle-rolling-changes.txt:167-193"
-      ],
-      "note": "Solvability was checked only on audited samples of 200 questions, and reviewers could skip checking the answer. Dozens of questions were later removed for problems, which shows unsolvable or flawed items shipped.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix B.1"
-      ],
-      "note": "Items all models passed were discarded by design, but items all models fail, which is most of the set, were not inspected as a signal of label error. The paper treats residual correct answers as guessing noise without item-level review.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.2",
-      "status": "unverifiable",
-      "evidence": [
-        "repo:hle_eval/run_judge_results.py:24-30"
-      ],
-      "note": "The judge prompt marks any ambiguity or inconsistency as incorrect, which should reject a list of candidates, but no test of hedged or multi-answer responses exists. The paper, the repo, the Epoch AI review, the HLE-Verified paper and a web search turned up no evidence either way.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.1",
-        "paper:Section 4.2"
-      ],
-      "note": "24% of questions are multiple choice with five or more options, so guessing yields a nonzero floor, and the paper says guessed MC answers were left in. No random baseline is stated in the paper.",
-      "flaw_shown": false
-    },
-    {
-      "id": "O.c.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Appendix C.1.1",
-        "repo:hle_eval/run_judge_results.py:198"
-      ],
-      "note": "The o3-mini judge is used without any reported agreement with human graders. The judge was switched from GPT-4o (Appendix B.1) to o3-mini with no comparison of the two.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.c.2",
       "status": "pass",
       "evidence": [
@@ -95,13 +22,6 @@
         "paper:Appendix C.1.1"
       ],
       "note": "The system prompt tells the model to give Explanation, Answer and Confidence fields. The judge extracts the answer from free text, so format is lenient.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.1",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The Hugging Face dataset is gated and could not be inspected, and the paper, the repo change log, the Epoch AI review and HLE-Verified do not say whether any reference answer is empty or None. If one were, an empty response that the judge extracts as None could match it.",
       "flaw_shown": null
     },
     {
@@ -125,42 +45,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Appendix B.4",
-        "paper:Appendix B.1"
-      ],
-      "note": "Questions are crowdsourced, subject-labeled by their authors, and kept only if they stumped specific 2024 models. That selection is adversarial, not a sample of a defined domain.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "HLE questions are newly written by contributors rather than drawn from an existing dataset.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix C.3"
-      ],
-      "note": "Results cover accuracy, calibration, token counts and per-category accuracy only. There is no analysis of why or how models fail.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix B.1",
-        "repo:hle_eval/run_model_predictions.py:36",
-        "repo:README.md:34"
-      ],
-      "note": "Filtering against GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro and o1 biases comparisons against those models and is not discussed as a confound. The README says temperature 0 but the harness never passes temperature, and prompt sensitivity is not examined.",
       "flaw_shown": null
     },
     {
@@ -171,16 +59,6 @@
         "paper:Section 3"
       ],
       "note": "The public 2,500 questions are on Hugging Face and a private held-out set is described.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:hle_eval/run_model_predictions.py:1-114",
-        "repo:hle_eval/run_judge_results.py:1-200"
-      ],
-      "note": "Prediction and judging scripts are open source.",
       "flaw_shown": null
     },
     {
@@ -200,16 +78,6 @@
         "paper:Appendix B.3"
       ],
       "note": "Expert disagreement is quantified at 15.4% overall and about 18% for the bio/chem/health subset. The effect on model scores is not quantified.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "repo:hle_eval/run_judge_results.py:149-150"
-      ],
-      "note": "The harness prints a Wald 95% interval, but the paper's Table 1 and Appendix C tables report point accuracies with no uncertainty.",
       "flaw_shown": null
     },
     {
@@ -233,15 +101,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:36-47"
-      ],
-      "note": "Two documented commands run predictions and judging. The README sample output shows n = 2700, which does not match the 2,500-question set.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -258,47 +117,6 @@
         "paper:Appendix B.3"
       ],
       "note": "Added, removed and updated question IDs are logged by date. Reasons for each change are not given.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:29",
-        "repo:README.md:65",
-        "paper:Appendix B.2"
-      ],
-      "note": "A canary string, a private held-out set, and a search-based audit for retrievable questions are described.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3",
-        "paper:Appendix B.2"
-      ],
-      "note": "A private held-out set and a second private set from late contributions are kept unpublished.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "pass",
-      "evidence": [
-        "repo:hle-rolling-changes.txt:202-280",
-        "paper:Appendix B.3"
-      ],
-      "note": "HLE-Rolling adds new questions with dated change records, so newer items can be separated from the original set.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Appendix B.2"
-      ],
-      "note": "No public-versus-private comparison or other contamination measurement is reported for any evaluated model. The search audit addresses retrievability, not training contamination.",
       "flaw_shown": null
     },
     {
@@ -320,43 +138,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Searches of the paper, Epoch AI, Artificial Analysis and the wider web found no study linking HLE scores to real-world expert task performance or to human judgments. Commentary pieces discuss the gap but measure nothing. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "The paper claims policy relevance, and safety reports cite HLE as a sign of progress. Searches of lab safety frameworks, UK AISI reports and the web found no organization tying a deployment, safety or procurement decision to HLE. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix B.3",
-        "paper:Appendix B.2",
-        "repo:hle-rolling-changes.txt:167-193"
-      ],
-      "note": "Two audits of 200 sampled questions each estimated a 15.4% expert disagreement rate, and flagged question types were removed or revised between rounds. Later reports were fixed or removed through the bug bounty and HLE-Rolling, though the residual error rate stays high.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Appendix C.7.1",
-        "paper:Appendix B.2"
-      ],
-      "note": "Reviewers checked whether answers were searchable on the web, but neither the review rubrics nor the audits describe a check for the answer appearing in the question text. The rule that questions must stump frontier models makes obvious leakage unlikely but is not a documented check.",
       "flaw_shown": null
     },
     {
@@ -367,16 +154,6 @@
         "paper:Appendix B.1"
       ],
       "note": "Difficulty was used only as a pass or fail filter against 2024 models. No item discrimination analysis was done, and items no model solves were not reviewed as possible label errors.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.4",
-      "status": "fail",
-      "evidence": [
-        "repo:hle_eval/run_model_predictions.py:13-21",
-        "paper:Section 3.1"
-      ],
-      "note": "Multiple-choice options are written by contributors and passed to the model as fixed text with no permutation. Option-order effects are not measured.",
       "flaw_shown": null
     },
     {
@@ -400,26 +177,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "repo:hle_eval/run_judge_results.py:148",
-        "paper:Appendix C.3"
-      ],
-      "note": "The headline score pools all questions, so large categories such as math dominate. Per-category results are given, but ranking stability under a category-balanced average is not checked.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 4.2"
-      ],
-      "note": "Questions carry no expert success rate or completion time. Reviewers were not asked to solve items, so scores cannot be read against human performance.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.13",
       "status": "fail",
       "evidence": [
@@ -436,7 +193,7 @@
         "paper:Appendix C.1.1",
         "repo:hle_eval/run_model_predictions.py:11"
       ],
-      "note": "All results use one system prompt and one answer format. No spread across prompts or scaffolds is reported.",
+      "note": "All official results use one system prompt and answer format with no spread reported. With and without tools scores from Google and Anthropic are lab reports, not the benchmark's own. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -463,40 +220,13 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "na",
-      "evidence": [],
-      "note": "Each question is a standalone item with no shared passage, environment or source document, so clustered standard errors do not apply.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
         "repo:README.md:1-66",
         "paper:Section 4.2"
       ],
-      "note": "Only aggregate accuracies are reported. Neither the repo nor the paper releases per-question model responses or judge outputs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix C.4"
-      ],
-      "note": "Average completion tokens per model and category are reported for reasoning and non-reasoning models. Dollar cost and wall-clock time are not given.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:docs/evaluation-with-tools.md:1",
-        "paper:Appendix C.2"
-      ],
-      "note": "An HLE-Diamond subset and a text-only subset are used, but agreement of either with the full benchmark ranking is not reported as a validated cheaper mode.",
+      "note": "No per-question responses or judge outputs are released for the paper's reported models. The Scale logs cover a separate contamination study, not the benchmark's reported results. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -508,39 +238,6 @@
         "repo:LICENSE:1-5"
       ],
       "note": "The paper describes sources, collection, review and the HLE-Rolling maintenance plan, but there is no datasheet. The only license in the repo is MIT for the code, and the data license and intended uses are not stated there.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/datasets/cais/hle",
-        "repo:README.md:65",
-        "repo:LICENSE:1-14"
-      ],
-      "note": "The public set is behind a Hugging Face access gate with a canary string. No license term forbids training use, and the repo's MIT license grants broad rights.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://lastexam.ai",
-        "https://labs.scale.com/leaderboard/humanitys_last_exam",
-        "repo:README.md:1-66"
-      ],
-      "note": "Official leaderboards on lastexam.ai and Scale Labs list organizer-run results, but neither page nor the repo states rules on disclosing all runs, limiting private-set evaluations, or withdrawing scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Appendix C.1.1",
-        "repo:hle_eval/run_judge_results.py:129-148"
-      ],
-      "note": "The paper gives the binary judge prompt, which scores a response with no extractable answer as incorrect. It does not state that missing predictions or failed judge calls count as wrong, which is only implied by the code dividing by the full question count.",
       "flaw_shown": null
     },
     {
@@ -561,59 +258,6 @@
         "repo:README.md:31-54"
       ],
       "note": "No empty, constant or refusal submission is reported as having been run through the judge.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:hle_eval/run_model_predictions.py:42-48",
-        "repo:hle_eval/run_model_predictions.py:90-92",
-        "repo:hle_eval/run_judge_results.py:143-148",
-        "paper:Section 4.1"
-      ],
-      "note": "Failed API calls are left out of the predictions file and the code then counts them as wrong by dividing by the full question count, but the script suggests rerunning failures instead. Neither the paper nor the README states the rule.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Appendix C.1.1"
-      ],
-      "note": "The o3-mini judge is used without any reported human re-check of a sample of its verdicts or a measured disagreement rate.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Appendix C.1.1"
-      ],
-      "note": "No check of the judge for bias toward length, formatting, stated confidence or OpenAI models is reported. The OpenAI judge also grades OpenAI models with no control for this.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix C.7.1"
-      ],
-      "note": "Reviewers checked that models answered wrong during collection, but no review of evaluated model outputs for responses that game the judge is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1",
-        "paper:Appendix C.7.1",
-        "paper:Appendix B.2"
-      ],
-      "note": "Contributors had to submit original work or non-trivial syntheses, and reviewers discarded questions derived from textbooks or found by web search. A later search audit removed questions easily found online.",
       "flaw_shown": null
     },
     {
@@ -646,28 +290,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://openai.com/index/introducing-gpt-5-2/",
-        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
-        "https://www.anthropic.com/news/claude-opus-4-6"
-      ],
-      "note": "OpenAI (GPT-5.2, December 2025), Google DeepMind (Gemini 3.1 Pro, February 2026) and Anthropic (Claude Opus 4.6, February 2026) report HLE scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/abs/2602.13964",
-        "https://epoch.ai/benchmarks/hle/review",
-        "https://www.futurehouse.org/research/hle-exam"
-      ],
-      "note": "HLE-Verified is an outside revision of the dataset, and Epoch AI and FutureHouse published independent audits of its answer keys.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -675,6 +297,378 @@
         "repo:hle-rolling-changes.txt:202-224"
       ],
       "note": "The repository was last committed to on September 23, 2026, and the HLE-Rolling change log adds questions dated July 27, 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:hle_eval/run_model_predictions.py:13-28",
+        "repo:hle_eval/run_judge_results.py:66-76",
+        "repo:docs/evaluation-with-tools.md:5-38"
+      ],
+      "note": "The model receives only the system prompt, question text and image, and the answer goes only to the judge. The tool setting blocks sandbox internet access and filters web tools against a blocklist of dataset hosts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.3",
+        "paper:Appendix B.2"
+      ],
+      "note": "Two audits of 200 sampled questions each were done by expert reviewers with author rebuttal, plus a targeted bio, chemistry and health review. The paper does not say how the samples were drawn.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.2",
+        "paper:Appendix C.7.1"
+      ],
+      "note": "Reviewers were told not to verify a solution if it took more than five minutes, so most questions were never checked for solvability by someone other than the author. Only audited samples were fully solved.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix B.1"
+      ],
+      "note": "Questions every model failed make up nearly the whole set by design, and no inspection of that group after evaluation is reported. Questions models answered were dropped at submission rather than inspected for errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:hle_eval/run_judge_results.py:16-33"
+      ],
+      "note": "The answer key sits behind a Hugging Face gate, and the paper does not say whether any exact-match answers are 0, none or a similar constant. Searched the paper, the repo and the web and found no evidence either way.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Appendix B.4"
+      ],
+      "note": "Questions were crowdsourced and kept when they stumped models, with subjects chosen by contributors. No sampling plan across subject areas is described, and math makes up about 41% of the set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2",
+        "paper:Appendix C.7.1",
+        "paper:Appendix C.7.2",
+        "paper:Appendix C.2"
+      ],
+      "note": "The paper addresses web searchability, artificial difficulty from calculator or code needs, LaTeX and image-to-text formatting, and modality through text-only results. Prompt sensitivity is not studied.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:16-64",
+        "repo:docs/evaluation-with-tools.md:22-52"
+      ],
+      "note": "The single-prompt runner and the judge are open source. The tool setting depends on a web-tool wrapper that enforces the blocklist, and only its rules are released, not its code.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:148-154",
+        "repo:README.md:49-54"
+      ],
+      "note": "The scoring script reports a 95% Wald confidence interval with accuracy. The paper's Table 1 has no intervals.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:29",
+        "repo:README.md:65",
+        "paper:Section 3"
+      ],
+      "note": "A canary string is included and a private held-out question set is kept to assess overfitting.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Appendix B.2"
+      ],
+      "note": "A private held-out set is kept alongside the public questions, and late contributions formed a second private set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "repo:hle-rolling-changes.txt:202-280",
+        "paper:Appendix B.3"
+      ],
+      "note": "HLE-Rolling adds new questions over time with dated entries, such as 79 questions added on July 27, 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/papers/stc"
+      ],
+      "note": "Scale, a co-creator, measured search-time contamination and found that search agents retrieve the ground truth for about 3% of HLE questions. No training-data contamination results on the private set are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searches of the paper, Epoch AI, Scale Labs and the web found no study linking HLE scores to real-world expert performance or human preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.7.1",
+        "paper:Appendix C.7.2"
+      ],
+      "note": "The review rubrics check difficulty, precision and searchability but not whether the question text gives away the answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:hle_eval/run_model_predictions.py:13-28"
+      ],
+      "note": "Options are shown in the author's order without permutation, and the effect of option order was not measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline score is a pooled accuracy over all questions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 3.2"
+      ],
+      "note": "Questions carry no expert success rate or completion time, so scores cannot be read against human performance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each question is self-contained, and items do not share passages or source material.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.2",
+        "repo:docs/evaluation-with-tools.md:1"
+      ],
+      "note": "The benchmark has 2,500 questions and a tool-using mode. The text-only and Diamond subsets are not offered as a cheaper mode with reported agreement to the full score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/cais/hle",
+        "https://huggingface.co/api/datasets/cais/hle"
+      ],
+      "note": "The dataset is gated with automatic approval, but its MIT license does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "The leaderboard lists models the maintainers evaluate themselves and does not accept outside submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C.1.1"
+      ],
+      "note": "No sample of judge verdicts was re-checked by people, and no disagreement rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:README.md:1-66"
+      ],
+      "note": "No review of model outputs for answers that game the judge, such as hedged or multi-answer responses, is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix C.7.1"
+      ],
+      "note": "Submissions had to be original work or non-trivial syntheses, and reviewers discarded questions found on the web or in textbooks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-4-6",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/"
+      ],
+      "note": "Anthropic reports HLE for Claude Opus 4.6 (February 2026), and Google reports it in the Gemini 3.1 Pro model card (2026).",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://www.futurehouse.org/research/hle-exam",
+        "https://arxiv.org/abs/2602.13964",
+        "https://epoch.ai/benchmarks/hle/review"
+      ],
+      "note": "FutureHouse audited the biology and chemistry answers, HLE-Verified re-verified and revised the items, and Epoch AI published a review of the benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C.1.1",
+        "repo:README.md:31-54"
+      ],
+      "note": "The o3-mini judge is described and its prompt published, but its verdicts were never compared with human labels on a sample of responses. No judge accuracy figure appears in the paper or the repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.3"
+      ],
+      "note": "Results are given as accuracy, calibration error, token counts and per-category scores. No sample of wrong answers was examined and sorted into named failure causes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:31-54",
+        "repo:hle_eval/run_model_predictions.py:34-40",
+        "paper:Appendix C.5"
+      ],
+      "note": "The README gives commands to generate predictions and run the judge, but the script never passes the stated temperature and per-model token settings for Table 1 are not given. The README's own sample output uses n = 2700 while the dataset has 2,500 questions, so the documented steps do not reproduce the reported numbers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.3",
+        "paper:Appendix B.2"
+      ],
+      "note": "Two audits of 200 questions each led to removals and revisions and a 15.4% expert disagreement rate is reported, but the paper does not say the samples were drawn at random. The rate is a disagreement rate that remains in the released set rather than a rate of wrong references that were then fixed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.4"
+      ],
+      "note": "Average completion tokens per question are reported by subject category for each named model in Figures 5 and 6. Input tokens and dollar costs are not given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C.1.1",
+        "repo:hle_eval/run_judge_results.py:30",
+        "repo:hle_eval/run_judge_results.py:148"
+      ],
+      "note": "The judge marks each response correct or incorrect against the reference, allowing equivalent formats and a small numerical margin, and accuracy is the share correct. There is no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:143-148",
+        "repo:hle_eval/run_model_predictions.py:42-48",
+        "repo:README.md:31-34"
+      ],
+      "note": "The code drops failed API calls but divides by the full question count, so they count as wrong, and the judge prompt marks responses with no final answer as incorrect. The paper and README do not state how crashes, timeouts or collapsed outputs are scored.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C.1.1"
+      ],
+      "note": "Scores come from an o3-mini judge, and o3-mini is also an evaluated model. No test of judge bias toward length, format, confident tone or its own model family is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:24-30"
+      ],
+      "note": "The judge extracts a single final exact answer and must answer no on any inconsistency or ambiguity, so a response listing several options is marked wrong. This rests on the judge prompt, and no test with multi-answer responses is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4.2",
+        "https://kendell.dev/milliblog/hlebaseline"
+      ],
+      "note": "No random baseline is stated and no constant-letter or refusal strategy was scored; the answer key is gated, so the letter distribution of the 24% multiple-choice items cannot be checked. Searched the paper, the repo and the web, and found only an informal blog estimate of about 4.65% for uniform random guessing, with no constant-letter result.",
       "flaw_shown": null
     }
   ],

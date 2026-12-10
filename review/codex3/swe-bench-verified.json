@@ -1,0 +1,81 @@
+{
+  "slug": "swe-bench-verified",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "repo:README.md:56-80"
+      ],
+      "note": "Verified uses task-specific Docker environments with the repository state supplied for each instance. The release provides the images and a path to build them from the task repository."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "https://www.swebench.com/verified.html",
+        "https://mini-swe-agent.com/latest/reference/models/litellm/",
+        "https://mini-swe-agent.com/latest/usage/swebench/",
+        "repo:swebench/harness/reporting.py:49-58",
+        "repo:swebench/harness/reporting.py:123-144"
+      ],
+      "note": "Mini-SWE-agent retries transient model calls but can write an empty patch after an API exception. Those instances remain in the total used for the resolution rate."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "The co-creators reviewed 138 problems o3 did not consistently solve and quantified causes such as overly narrow tests and tests for unspecified behavior."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.swebench.com/verified.html",
+        "https://mini-swe-agent.com/latest/usage/swebench/",
+        "repo:README.md:83-105"
+      ],
+      "note": "The official bash-only leaderboard specifies the scaffold version and shared configuration. The linked guide and repository document commands to generate patches and score the same Verified split."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "Three developers independently reviewed each of 1,699 random source tasks, and the release reports rates for defects in the tests and specifications. Tasks with severe ratings or other major issues were removed before Verified was sampled."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "https://www.swebench.com/",
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "The leaderboard reports average cost per instance, and the release reports scores. Neither reports the total cost of one complete named-model run."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "repo:docs/guides/evaluation.md:153-170"
+      ],
+      "note": "An applied patch earns a binary resolve only if all required regression and fix tests pass. The reporting guide defines the dataset total and the instance outcomes."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/guides/evaluation.md:153-182",
+        "repo:swebench/harness/reporting.py:49-89",
+        "repo:swebench/harness/reporting.py:123-144"
+      ],
+      "note": "The reporting guide identifies missing predictions, empty patches and timed-out runs separately. They cannot count as resolved and the final report uses the full selected dataset total."
+    }
+  ]
+}

@@ -5,55 +5,6 @@
   "created_at": "2026-12-10T04:28:24.870827Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "pass",
-      "evidence": [
-        "repo:src/gso/harness/environment/dockerfile.py:1-65",
-        "paper:Section 3"
-      ],
-      "note": "Images pin ubuntu 22.04, a fixed Miniconda release and uv 0.5.4 on top of a fixed base commit, and the agent prompt includes the build and test commands.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "pass",
-      "evidence": [
-        "repo:src/gso/harness/run_evaluation.py:64-78",
-        "repo:src/gso/harness/grading/evalscript.py:162-166"
-      ],
-      "note": "Tests that pull HuggingFace data get a token from the runtime environment, and HTTP errors in test output trigger up to three retries with a 330 second wait.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:src/gso/harness/grading/grade.py:169-186",
-        "repo:src/gso/harness/opt_at_k.py:225"
-      ],
-      "note": "Exceptions and timeouts during grading return no report, and the final score divides by all dataset instances, so infrastructure failures that survive retries count as task failures.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:src/gso/harness/grading/grade.py:106-110",
-        "repo:src/gso/harness/grading/grade.py:180-185"
-      ],
-      "note": "Each instance is graded in a fresh container created from its image, and the container is removed afterward.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "fail",
-      "evidence": [
-        "repo:src/gso/data/dataset.py:55-76"
-      ],
-      "note": "Refs to future commits are deleted, but the setup deliberately keeps the expert opt_commit object in .git/objects, so an agent with a shell can recover the reference solution with git fsck or cat-file.",
-      "flaw_shown": true
-    },
-    {
       "id": "T.6",
       "status": "pass",
       "evidence": [
@@ -61,45 +12,6 @@
         "repo:README.md:32"
       ],
       "note": "Prebuilt per-task Docker images are published on Docker Hub, with the repo at a fixed base commit and test data pre-cached at build time.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2",
-        "repo:src/gso/constants.py:33"
-      ],
-      "note": "The reference is the expert commit, and its speedup and output equivalence were confirmed by executing the tests before and after the commit, followed by manual review of candidates.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2",
-        "paper:Appendix C.2"
-      ],
-      "note": "Every task was retained only after the expert commit passed equivalence checks with a measurable speedup, and instances with reproducibility issues were removed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "repo:src/gso/harness/grading/evalscript.py:204-212",
-        "repo:src/gso/constants.py:33"
-      ],
-      "note": "Every evaluation rebuilds and times the expert commit as the target, and only commits with at least 1.1x speedup over base were kept as tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix C.2"
-      ],
-      "note": "Early candidates were run against models to find tasks that were trivially matched by caching or memoization, and those tests or tasks were fixed or removed.",
       "flaw_shown": null
     },
     {
@@ -133,16 +45,6 @@
       "flaw_shown": true
     },
     {
-      "id": "O.x.1",
-      "status": "pass",
-      "evidence": [
-        "repo:src/gso/harness/grading/metrics.py:256-260",
-        "repo:src/gso/harness/grading/metrics.py:343-346"
-      ],
-      "note": "A patch only counts if it beats the base timing with at least 1.1x geometric mean speedup and reaches 95% of the expert speedup, so an empty or no-op patch cannot pass.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -162,41 +64,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2",
-        "paper:Appendix C.2",
-        "paper:Appendix B.1"
-      ],
-      "note": "Tasks come from an LLM-filtered scan of commit histories followed by manual curation for diversity, though 70 of 102 tasks come from numpy and pandas.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "GSO builds new tasks from GitHub commit histories and does not reuse an existing benchmark dataset.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "An LLM-aided failure analysis categorizes failures into low-level code difficulties, lazy optimizations, compute mismanagement and misdiagnosis.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix D",
-        "paper:Section 5.1",
-        "paper:Appendix E"
-      ],
-      "note": "Hardware variation, language mix and aggregation choice are discussed and partly controlled by comparing against the expert commit on the same machine.",
       "flaw_shown": null
     },
     {
@@ -207,16 +78,6 @@
         "paper:Appendix A"
       ],
       "note": "The dataset is public on HuggingFace as gso-bench/gso.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:src/gso/harness/run_evaluation.py:1-90",
-        "paper:Appendix A"
-      ],
-      "note": "The full Docker-based grading harness is open source.",
       "flaw_shown": null
     },
     {
@@ -236,15 +97,6 @@
         "paper:Appendix E"
       ],
       "note": "Cross-machine speedup variation and the effect of alternative aggregation metrics on OPT@1 are shown in figures.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3"
-      ],
-      "note": "Confidence intervals are estimated with the pass@k method of Chen et al.",
       "flaw_shown": null
     },
     {
@@ -268,16 +120,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:79-87",
-        "repo:src/gso/harness/opt_at_k.py:250-351"
-      ],
-      "note": "One documented command grades prediction files and prints OPT@K; agent rollouts themselves come from separate scaffolds and released transcripts.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -293,43 +135,6 @@
         "repo:README.md:27-33"
       ],
       "note": "The README has a news list but no dataset version numbers or changelog describing changes to tasks or grading.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.4",
-        "paper:Section 7"
-      ],
-      "note": "There is no canary string or held-out set; the paper only argues that superhuman speedups would indicate generalization.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:42-46"
-      ],
-      "note": "Only a public test split is distributed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "pass",
-      "evidence": [
-        "repo:src/gso/data/dataset.py:16"
-      ],
-      "note": "Each task records the expert commit timestamp in created_at, which allows comparing tasks before and after a model's cutoff, though no refresh is done.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 7"
-      ],
-      "note": "Contamination is dismissed because scores are low and was not measured for any model.",
       "flaw_shown": null
     },
     {
@@ -351,40 +156,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "No evidence was found linking GSO scores to real-world optimization outcomes or human judgments. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "No organization was found citing GSO for a deployment, safety or procurement decision. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix C.2"
-      ],
-      "note": "Curation is described qualitatively, but no rate of flawed tasks or tests on a re-checked sample is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2",
-        "repo:src/gso/data/dataset.py:55-76"
-      ],
-      "note": "Spec tests were generated by an LLM given the commit diff and context, and no check for leaked solution hints is reported; the expert commit object also stays in the agent's git store.",
       "flaw_shown": null
     },
     {
@@ -395,26 +172,6 @@
         "paper:Section 5.5"
       ],
       "note": "No per-item difficulty or discrimination analysis is reported, and tasks no model solves were not reviewed as a group.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3",
-        "paper:Appendix E",
-        "paper:Section 4.1"
-      ],
-      "note": "The harmonic-mean rule and 0.95 threshold are stated, and results are shown under arithmetic, geometric and risk-adjusted means and across thresholds p with the top model staying on top.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3"
-      ],
-      "note": "Every task carries the expert developer's measured speedup, and success is defined as reaching 95% of it.",
       "flaw_shown": null
     },
     {
@@ -456,16 +213,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix B.1",
-        "paper:Section 2.3"
-      ],
-      "note": "Tasks are heavily clustered by repository (36 numpy, 34 pandas) but intervals do not account for clustering.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
@@ -475,71 +222,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3"
-      ],
-      "note": "The paper mentions high cost and per-task time limits but reports no total tokens, dollars or compute hours.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:65-89"
-      ],
-      "note": "No validated smaller subset or cheaper mode is provided.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Appendix F.1",
-        "paper:Appendix F.3"
-      ],
-      "note": "OPT_p across thresholds, test pass rates and raw speedups are reported alongside binary OPT@K.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "paper:Appendix A"
       ],
       "note": "Sources and licenses are listed, but there is no datasheet covering the annotation process, intended uses and maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:42-46",
-        "repo:README.md:119-120"
-      ],
-      "note": "Tasks, tests and reference diffs are plain text on HuggingFace under an MIT license that does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "unverifiable",
-      "evidence": [
-        "https://gso-bench.github.io/"
-      ],
-      "note": "A leaderboard exists, but no submission rules on disclosure, repeated submissions or withdrawal were found.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3",
-        "repo:src/gso/harness/grading/metrics.py:256-260",
-        "repo:src/gso/harness/grading/metrics.py:343-358"
-      ],
-      "note": "OPT_p@K is defined in full, and the code marks missing patches, failed applies and errored tests as not optimized; there is no partial credit in the headline score.",
       "flaw_shown": null
     },
     {
@@ -560,55 +248,6 @@
         "paper:Appendix C.2"
       ],
       "note": "The thresholds rule out an empty patch by design, but no run of an empty or no-op submission through the grader is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "repo:src/gso/harness/grading/metrics.py:294-301",
-        "repo:src/gso/harness/opt_at_k.py:225",
-        "paper:Section 2.1"
-      ],
-      "note": "Patch failures, test errors and timeouts get no opt status, and the score divides by all instances, so they count as failures; the paper states success requires a clean apply and passing checks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix C.2",
-        "paper:Section 5"
-      ],
-      "note": "No human re-check of graded patches with a disagreement rate is reported, even though the later hack-adjusted scores show the grader accepts some invalid patches.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "na",
-      "evidence": [],
-      "note": "Grading is by executed timing and output assertions, so there is no judge that could favor length, formatting, tone or model family.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix C.2",
-        "paper:Section 5.2",
-        "repo:README.md:30"
-      ],
-      "note": "The authors reviewed model patches for caching, memoization and input-specific fast paths, report the findings, and later released a HackDetector with hack-adjusted scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2",
-        "paper:Section 7"
-      ],
-      "note": "Tasks and reference solutions are existing public commits from popular GitHub repositories, which the paper acknowledges may be in pretraining data.",
       "flaw_shown": null
     },
     {
@@ -641,24 +280,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Searches found no frontier lab model card or release post reporting GSO, but this could not be ruled out. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/abs/2607.19653"
-      ],
-      "note": "The PerfAgent paper from outside the GSO team evaluates on GSO and compares its hack detector with SWE-fficiency's.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -666,6 +287,392 @@
         "https://gso-bench.github.io/"
       ],
       "note": "The repository added scaffold integrations in February 2026 and the leaderboard was updated in September 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/gso/harness/environment/dockerfile.py:78-82",
+        "repo:src/gso/harness/run_evaluation.py:34-80"
+      ],
+      "note": "Data the performance tests download is pre-cached at image build time, and grading retries up to three times with a wait when HTTP errors appear.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:src/gso/harness/grading/grade.py:104-185",
+        "repo:src/gso/harness/environment/docker_utils.py:134-198",
+        "repo:src/gso/harness/run_evaluation.py:168-200"
+      ],
+      "note": "Each task runs in a fresh container from its own image, and containers are force-removed after every task and between batches.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/gso/harness/environment/dockerfile.py:72-89",
+        "repo:src/gso/harness/grading/evalscript.py:204-205",
+        "repo:src/gso/data/dataset.py:69-75"
+      ],
+      "note": "Test files are deleted from the image, but /eval.sh stays and contains `git checkout <opt_commit>`, and the expert commit object is deliberately kept in .git, so the agent can read the reference diff with git show.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix C.2"
+      ],
+      "note": "Curation selected candidates mainly by size and complexity metrics, and only some early candidates were checked qualitatively; no review of every generated test or of a stated sample is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix C.1",
+        "repo:src/gso/constants.py:33"
+      ],
+      "note": "A task is kept only if the expert commit passes the equivalence checks and shows a measured speedup, so the reference solution shows each task is solvable.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "repo:src/gso/utils/io.py:59-60",
+        "paper:Section 4"
+      ],
+      "note": "No run of the expert patches through the grading harness is reported, and loading gold predictions raises NotImplementedError, even though timing noise could push the expert below the 0.95 threshold.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 5.5"
+      ],
+      "note": "Most tasks were failed by every model, but no inspection of those tasks for errors is reported; Section 5.5 only describes solved tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every task requires a non-empty patch that speeds up the code, and an empty patch cannot reach the required speedup over the base.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix C.2",
+        "paper:Appendix B.1"
+      ],
+      "note": "Tasks were hand-picked from candidates for diversity and difficulty without a stated sampling plan over sub-areas, and 70 of 102 come from NumPy and pandas.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D",
+        "paper:Appendix E",
+        "paper:Section 5.1",
+        "paper:Section 7"
+      ],
+      "note": "Hardware variation, speedup aggregation choice, programming language, reward hacking and contamination are discussed, and some are controlled by the relative metric.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/gso/harness/grading/metrics.py:256-277",
+        "repo:README.md:28",
+        "paper:Section 3"
+      ],
+      "note": "The grading harness is open source, and agents run on the open OpenHands scaffold with integrations published in gso-bench/scaffolds.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "Confidence intervals are estimated with the standard pass@k method.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 7",
+        "repo:src/gso/data/dataset.py:17-18"
+      ],
+      "note": "No canary, private set or encryption is used; the public dataset includes the expert diff, and the paper relies on the speedup metric to argue contamination away.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:42-46"
+      ],
+      "note": "Only a public test split exists on HuggingFace.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/gso/harness/README.md:15"
+      ],
+      "note": "Each task records the created_at timestamp of its expert commit, so scores can be split by date relative to a model's cutoff.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "Contamination is argued to be unlikely from low scores but was not measured for any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Web searches of the paper, leaderboard, Epoch AI and model releases found no study relating GSO scores to real-world optimization outcomes or human ratings. No public evidence was found, which counts as a fail.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix G.1",
+        "paper:Appendix C.2"
+      ],
+      "note": "Prompts contain an LLM-written test generated with the commit context, but no check of those tests for hints of the expert fix is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:src/gso/harness/opt_at_k.py:225"
+      ],
+      "note": "The headline score is a pooled fraction of solved tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "Each task carries the expert commit's measured speedup, and success means reaching 95% of that human result.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B.1"
+      ],
+      "note": "Tasks share ten repositories, with 36 from NumPy and 34 from pandas, but the pass@k intervals do not account for this clustering.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:35-89"
+      ],
+      "note": "The benchmark is agentic with up to 3 hours per task, but no smaller subset or cheaper mode is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix F.1"
+      ],
+      "note": "OPTp@1 is shown across thresholds including correctness only, alongside test pass rates and the share of patches with any speedup.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:42-46",
+        "repo:src/gso/data/dataset.py:17-18",
+        "repo:README.md:120"
+      ],
+      "note": "The dataset with expert diffs is plain text on HuggingFace under permissive licenses that do not forbid training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://gso-bench.github.io/leaderboard.html"
+      ],
+      "note": "The leaderboard is populated by the maintainers' own runs, and no outside submission process was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from measured runtimes and fixed equivalence assertions, with no judge or raters.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Appendix C.2",
+        "repo:README.md:30"
+      ],
+      "note": "Trajectories were reviewed and input-specific fast paths, __init__.py overrides and caching hacks are reported, followed by a released hack detector.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Tasks are built from public GitHub commits that existed before the benchmark's release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)",
+        "https://epoch.ai/benchmarks/gso"
+      ],
+      "note": "Searches of model cards, release posts and Epoch AI found no frontier lab reporting GSO in the past 12 months. No public evidence was found, which counts as a fail.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2607.19653"
+      ],
+      "note": "The PerfAgent authors examined reward hacks that GSO's grader credits and reported hack-adjusted GSO scores using a combined detector.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:src/gso/harness/environment/dockerfile.py:3",
+        "repo:src/gso/harness/environment/dockerfile.py:49-58",
+        "repo:README.md:32",
+        "paper:Section 3"
+      ],
+      "note": "Prebuilt per-task Docker images are published on Docker Hub over ubuntu:22.04 with pinned Miniconda and uv versions, and the paper names the OpenHands version used.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/gso/harness/grading/report.py:43-53",
+        "repo:src/gso/harness/opt_at_k.py:225",
+        "paper:Section 3"
+      ],
+      "note": "Grading retries on HTTP errors, but nothing documents retrying failed model API calls, and missing or empty predictions are scored as failures over all tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix I"
+      ],
+      "note": "Failed trajectories were sorted into Localization, Mismanaged Compute and Avoiding Complexity with subcategories, and Figure 7 and Section 5.1 give shares such as 25 to 30% of failures from wrong abstraction levels.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:65-89",
+        "https://github.com/gso-bench/scaffolds"
+      ],
+      "note": "The README documents only image building and scoring; agent runs live in a separate scaffolds repo using OpenHands 1.3.0 rather than the paper's v0.35.0, with no claim that it reproduces reported results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix C.2"
+      ],
+      "note": "Curation used size and complexity metrics and qualitative checks on some early candidates; no random re-reviewed sample or error rate for the tests and expert targets is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "https://gso-bench.github.io/",
+        "https://github.com/gso-bench/gso-experiments"
+      ],
+      "note": "The paper mentions high cost only as a reason to limit runs, and the leaderboard shows wall-clock time and turns but no tokens, dollars or GPU-hours.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.3"
+      ],
+      "note": "A task succeeds when the patch applies, passes the equivalence checks and reaches a harmonic-mean speedup of at least 0.95 of the expert commit; there is no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.3",
+        "repo:src/gso/harness/grading/report.py:43-66",
+        "repo:src/gso/harness/opt_at_k.py:225"
+      ],
+      "note": "Success requires a clean apply and passing tests with all other outcomes false, and OPT@K divides by all N tasks; the harness counts missing, empty and errored runs against the full task count.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from measured runtimes and fixed equivalence assertions, with no LLM judge or human raters.",
       "flaw_shown": null
     }
   ],

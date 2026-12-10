@@ -5,56 +5,6 @@
   "created_at": "2026-12-10T04:35:03.164715Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:setup.py:12-21",
-        "repo:README.md:82"
-      ],
-      "note": "Dependencies use open lower bounds (litellm>=1.41.0 etc.) and the default user simulator is the floating alias gpt-4o, while the paper used gpt-4-0613.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "fail",
-      "evidence": [
-        "repo:tau_bench/envs/user.py:46-53",
-        "repo:README.md:70"
-      ],
-      "note": "The LLM user simulator is called with no retry or rate limiting; the README only tells users to set concurrency to their API limits.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:tau_bench/run.py:77-96"
-      ],
-      "note": "Any exception during a task, including an API error from the agent or user model, is recorded as reward 0.0 and counted in the average.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:tau_bench/envs/base.py:78-88",
-        "repo:tau_bench/envs/airline/data/__init__.py:10-21",
-        "repo:tau_bench/run.py:66-74"
-      ],
-      "note": "Each task builds a fresh env and reset reloads the database from the JSON files.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:tau_bench/agents/tool_calling_agent.py:35-38",
-        "paper:Section 3 (Figure 2 caption)"
-      ],
-      "note": "The agent sees only the policy wiki, tool schemas, and user messages; task actions and outputs are used only by the grader and user simulator.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -66,71 +16,12 @@
       "flaw_shown": null
     },
     {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4 (Stage III)",
-        "paper:Appendix A (Figure 7)"
-      ],
-      "note": "Instructions and annotations were iterated against gpt-4-turbo trials and low-success tasks were re-examined, though only one annotation pass per task is described.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:3-5",
-        "paper:Section 5.2 (Failure breakdown)"
-      ],
-      "note": "The README states the tasks in this repo are outdated and were fixed in tau3-bench, and the paper found instruction typos or ambiguity in 4 of 40 sampled failures.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4 (Stage III)",
-        "repo:tau_bench/envs/base.py:124-143"
-      ],
-      "note": "No oracle agent run through the user simulator is reported; ground truth actions are only replayed to compute the target hash.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A (Figure 7)"
-      ],
-      "note": "Per-task success rates over 40+ gpt-4-turbo trials were used to find zero-success tasks and examine their annotations.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.b.1",
       "status": "fail",
       "evidence": [
         "repo:tau_bench/envs/base.py:144-161"
       ],
       "note": "Outputs are checked with lowercase substring containment, so 'not 327' satisfies the required output '327'.",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.b.2",
-      "status": "fail",
-      "evidence": [
-        "repo:tau_bench/envs/base.py:148-161",
-        "repo:tau_bench/envs/airline/tasks_test.py:318"
-      ],
-      "note": "Any respond message containing the substring passes, and the check scans every agent message, so listing many candidate numbers satisfies output tasks such as outputs ['327','1000','1786'].",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.b.3",
-      "status": "fail",
-      "evidence": [
-        "repo:tau_bench/envs/base.py:124-143",
-        "repo:tau_bench/envs/airline/tasks_test.py:488-493"
-      ],
-      "note": "No random or trivial baseline is stated, and 19 of 50 airline test tasks (38%) and 5 of 115 retail test tasks have no database writes and no outputs, so doing nothing scores on them.",
       "flaw_shown": true
     },
     {
@@ -165,16 +56,6 @@
       "flaw_shown": true
     },
     {
-      "id": "O.x.1",
-      "status": "fail",
-      "evidence": [
-        "repo:tau_bench/envs/base.py:124-164",
-        "repo:tau_bench/envs/airline/tasks_test.py:488-493"
-      ],
-      "note": "Confirms the ABC finding: tasks whose correct outcome is no action (actions=[], outputs=[]) give reward 1 to an agent that does nothing, 38% of airline test tasks.",
-      "flaw_shown": true
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -195,40 +76,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4 (Stage III)",
-        "paper:Section 4.1"
-      ],
-      "note": "Tasks were hand-written by the authors in two synthetic domains with no described sampling scheme relative to real customer-service requests.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "Domains, databases, and tasks were built for this benchmark and do not reuse an existing dataset.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.2 (Figure 5)"
-      ],
-      "note": "36 failed gpt-4o retail trajectories were manually categorized into wrong argument, wrong info, wrong decision, and partial resolution.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.1 (Figure 3)",
-        "paper:Section 5.2 (Table 3)",
-        "paper:Section 6"
-      ],
-      "note": "Agent format (FC vs ReAct vs Act), removal of the policy, and user-simulator limitations are tested or discussed.",
       "flaw_shown": null
     },
     {
@@ -239,16 +90,6 @@
         "repo:tau_bench/envs/retail/tasks_test.py:1"
       ],
       "note": "All tasks and databases are in the public repo.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:tau_bench/run.py:20-121",
-        "repo:README.md:62-68"
-      ],
-      "note": "The full harness and grader are open source.",
       "flaw_shown": null
     },
     {
@@ -267,16 +108,6 @@
         "paper:Section 5.2 (Failure breakdown)"
       ],
       "note": "The paper reports that 4 of 40 sampled failures were caused by instruction typos or ambiguity.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.1 (Table 2)",
-        "paper:Checklist 3(c)"
-      ],
-      "note": "Table 2 reports point estimates with no standard errors or intervals, even though the checklist claims error bars.",
       "flaw_shown": null
     },
     {
@@ -299,15 +130,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:64-68"
-      ],
-      "note": "One run.py command per domain and model reproduces the reported runs, given API keys.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -324,45 +146,6 @@
         "repo:setup.py:7"
       ],
       "note": "This repo is left at version 0.1.0 with outdated tasks and only points to tau3-bench; it has no changelog describing which tasks changed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "repo:tau_bench/envs/airline/tasks_test.py:1"
-      ],
-      "note": "No canary string or other contamination measure is described; tasks and answers are public Python files.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:tau_bench/envs/retail/tasks_test.py:1",
-        "repo:tau_bench/envs/retail/tasks_train.py:1",
-        "repo:tau_bench/envs/airline/env.py:21-25"
-      ],
-      "note": "All splits, including test, are published in the repo.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:3-5"
-      ],
-      "note": "Items are not dated or refreshed in this version; later versions fixed tasks but not for contamination comparison.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "No contamination measurement is reported for any model.",
       "flaw_shown": null
     },
     {
@@ -384,16 +167,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5",
-        "paper:Section 4.2 (Faithful rule-based evaluation)"
-      ],
-      "note": "The paper reports no comparison of scores with human ratings or deployed customer-service outcomes, and web searches found no such study for the original tau-bench.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
@@ -403,52 +176,12 @@
       "flaw_shown": null
     },
     {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.2 (Failure breakdown)",
-        "repo:README.md:3-5"
-      ],
-      "note": "Only 40 failed gpt-4o retail trajectories were inspected, so no benchmark-wide error rate was estimated on a random re-annotated sample. Airline tasks were not covered, and the repo still ships tasks the authors call outdated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3 (Figure 2 caption)",
-        "repo:tau_bench/agents/tool_calling_agent.py:35-38",
-        "repo:tau_bench/envs/user.py:55-68"
-      ],
-      "note": "The ground-truth write actions and outputs are never shown to the agent or the user simulator. The user simulator only sees the natural-language instruction, which states intent and preferences, not the resulting actions.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.13",
       "status": "fail",
       "evidence": [
         "paper:Appendix A (Figure 7)"
       ],
       "note": "Per-task success rates across four models were plotted and zero-success tasks were reviewed. Item discrimination was not analyzed, and tasks with negative discrimination were not looked for.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.1 (Table 2)"
-      ],
-      "note": "The average is stated as weighted by domain rather than by task, but the paper does not check whether the model ranking holds under task weighting or another rule.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.1 (Table 2)",
-        "paper:Section 5"
-      ],
-      "note": "No human agent success rate or completion time is reported, so scores cannot be compared with human customer-service performance.",
       "flaw_shown": null
     },
     {
@@ -493,15 +226,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.1 (Table 2)"
-      ],
-      "note": "Multiple trials of each task share a task, and tasks share a domain database, but no standard errors are reported at all, clustered or not.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -512,35 +236,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.1 (Cost analysis)"
-      ],
-      "note": "The paper reports about $0.38 per task for the agent and $0.23 per task for the user simulator, or about $200 per retail trial with gpt-4o.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:72-78",
-        "repo:README.md:141-143"
-      ],
-      "note": "Users can run chosen task IDs, and the README says full runs are expensive, but no validated subset with reported agreement with the full benchmark is provided.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3 (Reward)",
-        "paper:Section 5.2 (Figure 6)"
-      ],
-      "note": "Many tasks need several database writes, and partial resolution is a named failure mode, yet only the binary reward is reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
@@ -548,35 +243,6 @@
         "repo:LICENSE:1-21"
       ],
       "note": "There is a short note on mock data generation and an MIT license, but no datasheet covering intended uses, the annotation process for tasks, or a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:tau_bench/envs/airline/tasks_test.py:1",
-        "repo:LICENSE:5-13"
-      ],
-      "note": "Test tasks and answers are plain-text Python files in a public GitHub repo, and the MIT license allows any use, including training.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:11-37"
-      ],
-      "note": "The official README leaderboard has no stated submission rules on disclosing all runs, limiting repeated submissions, or withdrawing scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3 (Reward)",
-        "repo:tau_bench/envs/base.py:124-164"
-      ],
-      "note": "Reward is the product of an exact database-hash match and a substring check for each required output, so it is binary with no partial credit. A missing answer simply fails the substring check and scores 0.",
       "flaw_shown": null
     },
     {
@@ -597,46 +263,6 @@
         "https://arxiv.org/abs/2507.02825"
       ],
       "note": "The authors never ran a trivial agent through the grader. An outside audit found that an agent returning empty responses passes 38% of airline tasks, well above zero.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:tau_bench/run.py:77-96",
-        "repo:tau_bench/agents/tool_calling_agent.py:27-80",
-        "paper:Section 5 (Methods)"
-      ],
-      "note": "In the code, exceptions and episodes that hit the 30-step cap get reward 0 and stay in the average. Neither the paper nor the README states this rule.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.2 (Failure breakdown)"
-      ],
-      "note": "People re-checked only 40 failed retail trajectories, and no successful episodes. No grader error rate covering false positives was reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.2",
-        "paper:Section 3 (Reward)"
-      ],
-      "note": "The failure analysis looks only at failed episodes. Transcripts were not reviewed for gaming the grader, such as listing many numbers to satisfy the substring check or doing nothing on no-write tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4 (Stage III)",
-        "paper:Section 4 (Stage II)"
-      ],
-      "note": "The authors wrote the task instructions and annotations by hand against synthetic databases generated for the benchmark.",
       "flaw_shown": null
     },
     {
@@ -669,27 +295,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://www.anthropic.com/system-cards",
-        "https://llm-stats.com/benchmarks/tau-bench-retail"
-      ],
-      "note": "The newest lab-reported scores for the original tau-bench are from September 2025 (Claude Sonnet 4.5, Qwen3-Next). Labs since then report tau2-bench or tau3-bench instead.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/abs/2512.07850",
-        "https://arxiv.org/abs/2507.02825",
-        "https://hal.cs.princeton.edu/reliability/benchmark/taubench_airline_original/"
-      ],
-      "note": "Outside groups audited it: SABER released a corrected tau-bench Verified, the Agentic Benchmark Checklist paper found the do-nothing flaw, and Princeton HAL flagged 24 problematic airline tasks.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -698,6 +303,389 @@
       ],
       "note": "This repo's README was updated in 2026 to point to tau3-bench, released February to March 2026. The maintainers fix airline and retail tasks there.",
       "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3 (Databases and APIs)"
+      ],
+      "note": "The agent's tools act on local JSON data and call no external services. The user simulator API is part of the harness.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:tau_bench/run.py:66-74",
+        "repo:tau_bench/envs/base.py:78-88"
+      ],
+      "note": "Each task gets a newly built environment, and reset reloads the database from the JSON files, so no state carries over between tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Figure 2",
+        "repo:tau_bench/agents/tool_calling_agent.py:35-38"
+      ],
+      "note": "The agent receives only the policy, tool results and user messages. The task annotation is used only by the user simulator and the grader.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4 (Stage III)"
+      ],
+      "note": "Ground-truth actions were written by the authors and refined against gpt-4-turbo runs. No second annotator or expert review of the annotations is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4 (Stage III)",
+        "paper:Appendix A (Figure 7)"
+      ],
+      "note": "Each instruction was run with a gpt-4-turbo agent and revised until unambiguous, and retail tasks with zero or low success over 40 or more trials were checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4 (Stage III)",
+        "repo:tau_bench/envs/base.py:124-164"
+      ],
+      "note": "The grader replays the reference actions to build the goal state, but no oracle agent run that passes every task, including the output checks, is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A (Figure 7)"
+      ],
+      "note": "Retail tasks with zero success were examined, but there is no review of tasks every model passed and no comparable review for airline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3 (Task instances)",
+        "paper:Section 4 (Stage III)"
+      ],
+      "note": "The annotation is hidden from the agent by design, but the paper and repo do not document checking user instructions for leaked reference actions or outputs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:tau_bench/envs/airline/tasks_test.py:487-493",
+        "repo:tau_bench/envs/airline/env.py:37"
+      ],
+      "note": "Tasks with empty actions and outputs, such as a refused cancellation, are passed by transferring to a human immediately or making no change.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "repo:tau_bench/envs/base.py:124-164"
+      ],
+      "note": "Grading is a fixed database hash comparison and substring check with no LLM judge or human rating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2 (Failure breakdown)"
+      ],
+      "note": "The authors reviewed failed trajectories only. No review of successful transcripts for grader exploits, such as no-op passes or listing many numbers, is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4 (Stage III)",
+        "paper:Section 4.1"
+      ],
+      "note": "Tasks were written by hand and the domains were chosen for ease of data synthesis. No sampling procedure across the stated request types is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2 (Table 3)",
+        "paper:Section 6 (Directions for improvement)",
+        "paper:Section 5.1 (Figure 3)"
+      ],
+      "note": "The paper ablates the policy document, compares scaffolds, and discusses user simulator errors and curation bias from gpt-4-turbo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1 (Table 2)"
+      ],
+      "note": "The average is stated as weighted by domain rather than by task, but ranking stability under other weights is not shown.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1 (Table 2)"
+      ],
+      "note": "No human agent success rate or completion time is reported for any task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:tau_bench/run.py:20-121",
+        "repo:tau_bench/envs/base.py:124-164"
+      ],
+      "note": "The agent scaffolds, user simulator, environment and reward code are all public in the repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1 (Table 2)",
+        "paper:Section 5.1 (Figure 4)"
+      ],
+      "note": "Results are point estimates with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Section 5.1 (Table 2)"
+      ],
+      "note": "All tasks in a domain share one database and policy, and no clustered standard errors are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:141-145"
+      ],
+      "note": "Runs are agentic and costly. The repo offers historical trajectories but no cheaper subset or mode with reported agreement to full scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3 (Reward)",
+        "paper:Figure 6"
+      ],
+      "note": "Many tasks need several write actions, but only binary success is reported, with no partial-credit metric.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:tau_bench/envs/airline/tasks_test.py:1",
+        "repo:tau_bench/envs/retail/tasks_test.py:1"
+      ],
+      "note": "Tasks and ground-truth actions are plain Python files in the public repo, with no canary string, encryption or private set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:tau_bench/envs/retail/env.py:22-27",
+        "repo:tau_bench/envs/airline/env.py:21-25"
+      ],
+      "note": "All splits, including test, are published. There is no private held-out split.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:3-5"
+      ],
+      "note": "Tasks carry no creation dates and this repo added no new tasks over time. New domains went into the separate tau2 and tau3 benchmarks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Contamination was not measured for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:tau_bench/envs/retail/tasks_test.py:1",
+        "repo:LICENSE:1-21"
+      ],
+      "note": "Tasks with answers are plain text on GitHub under the MIT license, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:11-37"
+      ],
+      "note": "The README table lists the maintainers' own runs. The maintainers run no leaderboard that accepts outside submissions for this version.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4 (Benchmark Construction)"
+      ],
+      "note": "Databases were generated and tasks were written by hand for this benchmark, not taken from an earlier public dataset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "I searched the paper, the repo, Sierra's blog and the web for evidence that tau-bench scores predict deployed customer-service performance or human ratings and found none.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://www.anthropic.com/system-cards"
+      ],
+      "note": "Frontier labs now report tau2-bench, and I found no two labs reporting the original tau-bench in the past 12 months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2507.02825",
+        "https://arxiv.org/abs/2512.07850"
+      ],
+      "note": "The Agentic Benchmark Checklist paper audited tau-bench's grading and found the no-op exploit, and the SABER paper re-audited and corrected both domains.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3 (Databases and APIs)"
+      ],
+      "note": "The agent's tools are Python functions defined by the benchmark over local JSON databases, not third-party software.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:tau_bench/agents/tool_calling_agent.py:40-46",
+        "repo:tau_bench/envs/user.py:47-49",
+        "repo:tau_bench/run.py:89-96"
+      ],
+      "note": "Agent and user-simulator API calls are made once with no retry, and any exception is recorded as reward 0.0 alongside genuine task failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2 (Failure breakdown)",
+        "paper:Figure 5"
+      ],
+      "note": "The authors manually examined 40 failed gpt-4o retail trajectories and sorted the 36 agent failures into wrong argument, wrong info, wrong decision and partial resolution with shares.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:39-78",
+        "repo:tau_bench/run.py:20-121"
+      ],
+      "note": "The README gives install steps and a run.py command that runs the agent and user simulator, scores every task and prints pass^k.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4 (Stage III)",
+        "paper:Section 5.2 (Failure breakdown)"
+      ],
+      "note": "Annotations were checked only by examining failed or low-success runs, where 4 of 40 failures came from instruction errors. No random sample of references was re-reviewed with a reported error rate.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1 (Cost analysis)"
+      ],
+      "note": "For gpt-4o with a gpt-4 user simulator on retail, the paper reports $0.38 agent and $0.23 user cost per task and says one trial per task costs around 200 dollars.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3 (Reward)"
+      ],
+      "note": "Reward is the product of an exact database match and a substring check on required outputs, giving 0 or 1 with no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:tau_bench/run.py:89-96",
+        "repo:README.md:62-78"
+      ],
+      "note": "The code scores crashed episodes as 0 and keeps them in the denominator, but neither the paper nor the README states how crashes, timeouts or step-limit endings are scored.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:tau_bench/envs/base.py:144-161"
+      ],
+      "note": "A required output counts as found if it appears as a substring in any agent message, so a reply listing many candidate values passes. Nothing rejects responses that give several answers.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "repo:tau_bench/envs/base.py:124-143",
+        "repo:tau_bench/envs/airline/tasks_test.py:487-493",
+        "https://arxiv.org/abs/2507.02825"
+      ],
+      "note": "The implied random baseline is near zero, but tasks whose goal state is the unchanged database pass when the agent does nothing. An outside audit found an empty-response agent scores 38% on airline.",
+      "flaw_shown": true
     }
   ],
   "cost_estimate_usd": null,

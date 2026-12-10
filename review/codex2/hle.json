@@ -1,0 +1,356 @@
+{
+  "slug": "hle",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:hle_eval/run_model_predictions.py:11-28",
+        "repo:hle_eval/run_judge_results.py:66-76"
+      ],
+      "note": "The official closed-book runner only sends the question and any image to the model. The reference answer goes to a separate grader call."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section B.3"
+      ],
+      "note": "Field experts reviewed submissions, and the final items were separately approved. Two additional expert audit rounds each covered 200 questions."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section C.7.1"
+      ],
+      "note": "Each question had to include a detailed reference solution. Reviewers checked whether the question was solvable and whether the provided answer made sense."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.2",
+        "paper:Section B.2"
+      ],
+      "note": "The intake process tested whether models could answer submitted questions. The authors do not report inspecting both all-model successes and all-model failures after pilot runs."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.2",
+        "paper:Section B.1"
+      ],
+      "note": "The paper discusses chance performance for multiple-choice intake screening. It does not report a constant-policy comparison with a stated random baseline across the scored benchmark.",
+      "flaw_shown": false
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section C.1.1",
+        "paper:Section B.3"
+      ],
+      "note": "The paper specifies the judge and measures expert disagreement about questions. It does not report judge accuracy against human response labels or repeat-judge consistency."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/OpenResearcher/web-bench#1-hle-humanitys-last-exam",
+        "repo:hle_eval/run_judge_results.py:16-33"
+      ],
+      "note": "Some public questions have a reference answer of zero. The judge awards credit for a matching final answer without requiring a valid derivation, so a constant zero can pass those items.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Section C.7.1"
+      ],
+      "note": "The authors solicited contributions across many subjects. Their acceptance procedure emphasizes difficulty and review quality without a sampling plan to represent the stated capability."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section C.3",
+        "paper:Section B.3"
+      ],
+      "note": "The paper reports model accuracy and calibration by group and categorizes defects in questions. It does not classify a sample of wrong model responses by cause."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4.1",
+        "paper:Section 4.2",
+        "paper:Section 5"
+      ],
+      "note": "The authors discuss lucky guesses and difficulty selection, standardize the answer format, and use equivalence grading to reduce sensitivity to equivalent formats."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:31-46",
+        "repo:hle_eval/run_model_predictions.py:31-50",
+        "repo:hle_eval/run_judge_results.py:129-155"
+      ],
+      "note": "The repository publishes the closed-book prediction runner and the judge and metric code."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:49-54",
+        "repo:hle_eval/run_judge_results.py:143-155"
+      ],
+      "note": "The official evaluation instructions show a reported accuracy with an uncertainty interval. The grader identifies it as a 95% Wald interval."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:31-54",
+        "paper:Section C.1.1",
+        "paper:Section C.5"
+      ],
+      "note": "The authors document prediction and judging commands for a full closed-book run and provide the paper's prompts and model versions."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section B.2",
+        "repo:README.md:15-29"
+      ],
+      "note": "The benchmark retains a private test set and tags the public release with a training-data canary."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section B.2",
+        "https://lastexam.ai/"
+      ],
+      "note": "The authors describe an unreleased holdout and a second private set from late contributions."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section B.3",
+        "https://huggingface.co/datasets/cais/hle",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "The original HLE release is a static set without item creation dates. New items appear in the separate HLE-Rolling fork."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section B.2",
+        "paper:Section B.3",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "The authors describe searchable-question checks and a holdout intended to detect overfitting. They do not report measured training contamination for scored models."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 5",
+        "https://epoch.ai/benchmarks/hle/review"
+      ],
+      "note": "I checked the paper, official site, and public analyses including Epoch's review. I found no evidence connecting HLE scores with outside academic performance or independent human ratings across models."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section B.2",
+        "paper:Section B.3"
+      ],
+      "note": "Two audit rounds independently re-reviewed 200 items each. The organizers report 15.4% estimated expert disagreement and removed or revised flagged items."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section B.2",
+        "paper:Section C.7.1"
+      ],
+      "note": "The authors check originality and remove questions whose answers are easily searchable. They do not document a systematic check for answers disclosed or linked by the prompts themselves."
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section C.1.1",
+        "repo:hle_eval/run_model_predictions.py:13-27"
+      ],
+      "note": "The runner passes the supplied option order through in the question text. The authors report no permutation, position balancing, or order-sensitivity measurement."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:129-151",
+        "paper:Section C.3"
+      ],
+      "note": "The accuracy calculation pools all items. Category scores are reported separately."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section B.2",
+        "paper:Section B.3",
+        "https://lastexam.ai/"
+      ],
+      "note": "Experts reviewed the answer keys and a sample was independently solved for auditing. The authors do not report a human completion rate, completion time, or professional grade as a reference."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section B.4"
+      ],
+      "note": "HLE tasks are standalone questions. Topic categories do not imply a shared passage or source fixture."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section C.4",
+        "paper:Section C.5",
+        "repo:README.md:31-46"
+      ],
+      "note": "The paper gives average completion tokens for non-reasoning models by category. It gives no complete-run usage or cost for generation and judging."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section C.2",
+        "https://www.lastexam.ai/blog/hle-diamond",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "The authors report on text-only HLE and a smaller Diamond release. They do not report a score- or rank-agreement analysis against full HLE."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/cais/hle",
+        "repo:README.md:15-29",
+        "https://huggingface.co/datasets/OpenResearcher/web-bench#1-hle-humanitys-last-exam"
+      ],
+      "note": "The official dataset is gated but listed under MIT, which does not prohibit training. An external dataset republishes the text-only portion with answers."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/cais/hle",
+        "https://huggingface.co/docs/hub/en/eval-results",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "The official dataset leaderboard includes outside results through the Hub. Its rules do not require all-run disclosure, limit repeated private-test submissions, or forbid score withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section C.1.1",
+        "repo:hle_eval/run_judge_results.py:24-33"
+      ],
+      "note": "The published rubric specifies final-answer extraction, a binary equivalence verdict, and how to handle a response without an extractable answer."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:31-54",
+        "repo:hle_eval/run_judge_results.py:129-155",
+        "repo:hle_eval/run_judge_results.py:166-191"
+      ],
+      "note": "The code uses the full dataset denominator for accuracy even when a prediction or verdict is missing. The publication and README do not write out the crash and timeout scoring rule."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section B.3",
+        "paper:Section 4.1",
+        "paper:Section C.1.1"
+      ],
+      "note": "The reported expert disagreement rate concerns the content and answer keys. The authors do not report a human re-check of a sample of judge-scored model responses."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section C.1.1",
+        "repo:hle_eval/run_judge_results.py:24-33"
+      ],
+      "note": "The rubric constrains correctness to the extracted answer's equivalence to the reference. It treats stated confidence as a separate field."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section B.2",
+        "paper:Section 4.1",
+        "paper:Section C.1.1"
+      ],
+      "note": "The authors audit searchable questions and explain the judge prompt. They do not report a review of model responses for attempts to exploit that judge."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section C.7.1"
+      ],
+      "note": "The benchmark required original items or new syntheses and instructed reviewers to reject recycled or searchable questions."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-4/",
+        "https://www-cdn.anthropic.com/c886650a2e96fc0925c805a1a7ca77314ccbf4a6.pdf#page=193"
+      ],
+      "note": "OpenAI and Anthropic report their own HLE scores in 2026 model releases."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/hle/review",
+        "https://arxiv.org/abs/2602.13964"
+      ],
+      "note": "Epoch audited item validity and answer keys. The independent HLE-Verified project systematically checked and revised the original items."
+    }
+  ]
+}

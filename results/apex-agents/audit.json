@@ -5,56 +5,6 @@
   "created_at": "2026-12-10T04:23:01.174360Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:environment/Dockerfile:1-8",
-        "paper:Appendix D.2"
-      ],
-      "note": "The environment builds from a floating debian:trixie-slim tag with unpinned apt packages such as LibreOffice and Chromium. The agent system prompt does not state tool or package versions.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "pass",
-      "evidence": [
-        "repo:agents/runner/utils/llm.py:2011-2026"
-      ],
-      "note": "Model calls retry up to five times with backoff and jitter on rate limit, timeout, connection and server errors.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "pass",
-      "evidence": [
-        "repo:agents/runner/utils/llm.py:2011-2026",
-        "repo:agents/runner/agents/models.py:148-156",
-        "repo:examples/hugging_face_task/main.py:336-338"
-      ],
-      "note": "API errors are retried and a run that ends in error gets a distinct status, and the reference script skips grading unless the agent completed. The paper does not say how errored runs were counted in the reported scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:examples/hugging_face_task/main.py:100-130"
-      ],
-      "note": "Each task run tears down the environment container with its volumes and starts a fresh one before populating the world.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:examples/hugging_face_task/main.py:200-225",
-        "repo:examples/hugging_face_task/main.py:342-360",
-        "paper:Section 3.1"
-      ],
-      "note": "Only world files and task input files are loaded into the sandbox, and rubrics are passed only to the grader. Web search is turned off.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -62,56 +12,6 @@
         "repo:examples/hugging_face_task/main.py:116-119"
       ],
       "note": "World files are frozen on Hugging Face, but the environment image is rebuilt locally from an unpinned base and package index rather than released as a fixed image.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Section 3.4",
-        "paper:Section 3.5"
-      ],
-      "note": "Experts graded gold outputs against rubrics, worked as reviewers, and independent experts re-executed a 20% sample to check rubric fairness.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Section 3.5"
-      ],
-      "note": "Every task has an expert-made gold output, and 96 tasks were executed from scratch by experts who had not created them, with fixes cascaded.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2"
-      ],
-      "note": "The judge was run over all 480 gold outputs and graded every associated criterion as met.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5",
-        "paper:Section 5.2"
-      ],
-      "note": "At least 60% of tasks are never passed in eight runs by the best agent, yet the paper reports no inspection of tasks that every model fails.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.c.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Table 2"
-      ],
-      "note": "The judge reached 98.5% accuracy on 747 expert labels blind to judge grades. Repeat-run self-consistency of the judge was not measured.",
       "flaw_shown": null
     },
     {
@@ -125,13 +25,6 @@
       ],
       "note": "The guard that fails hedged answers listing several candidates is opt-in and off in the released config. Mercor later found models inflating scores by hedging and had to withhold scores and revise the benchmark.",
       "flaw_shown": true
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Every task asks for a concrete message or file deliverable with specific values, so there are no empty or not-applicable answer keys.",
-      "flaw_shown": null
     },
     {
       "id": "C.1",
@@ -155,41 +48,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2",
-        "paper:Section 3.2",
-        "paper:Appendix C"
-      ],
-      "note": "Tasks are split evenly across three jobs and informed by survey activity categories, with the workflow distribution reported in Table 6.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "Worlds, tasks and rubrics were built from scratch by experts, so no existing dataset is reused.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.2",
-        "paper:Table 5"
-      ],
-      "note": "The paper breaks failures into timeouts, zero scores and partial credit, and analyzes file-output tasks, deletions and tool use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Section 4.2"
-      ],
-      "note": "Judge self-preference is discussed, but sensitivity to the lightly optimized system prompt, the single ReAct scaffold, and the 250-step limit is not examined.",
       "flaw_shown": null
     },
     {
@@ -200,16 +62,6 @@
         "https://www.mercor.com/apex/apex-agents-leaderboard/"
       ],
       "note": "The open tasks are on Hugging Face behind a gated access agreement, and the leaderboard states the full set stays private.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:8-16",
-        "paper:Appendix A"
-      ],
-      "note": "Archipelago, the environment, agent runner and grader, is open source.",
       "flaw_shown": null
     },
     {
@@ -229,17 +81,6 @@
         "paper:Section 3.5"
       ],
       "note": "Judge false positive and negative rates, the self-preference false positive rate, and the 33% time over-estimate are quantified.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Table 3",
-        "paper:Appendix F"
-      ],
-      "note": "Bootstrap 95% confidence intervals and McNemar tests with Benjamini-Hochberg correction are reported.",
       "flaw_shown": null
     },
     {
@@ -263,17 +104,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "repo:examples/hugging_face_task/main.py:239-270",
-        "repo:examples/hugging_face_task/agent_config.json:1-8",
-        "repo:examples/hugging_face_task/grading_settings.json:1-4"
-      ],
-      "note": "The provided script runs one task once with a 50-step limit, a different system prompt and a gemini-2.5-flash judge, unlike the paper's 250 steps and Gemini 3 Flash judge. No script runs all tasks eight times and aggregates scores.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -290,43 +120,6 @@
         "https://mercor.com/blog/introducing-apex-agents-1-1/"
       ],
       "note": "Version 1.1 is documented with the changes to tasks, tooling and scoring and a warning that scores are not comparable with the original.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:503-505",
-        "https://huggingface.co/datasets/mercor/apex-agents"
-      ],
-      "note": "The dataset is gated and its terms forbid training and scraping, and the leaderboard keeps the full set private. No canary string is used.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "https://www.mercor.com/apex/apex-agents-leaderboard/"
-      ],
-      "note": "The leaderboard FAQ says the full task set stays private with an open subset on Hugging Face. The paper itself describes all 480 tasks as released, which conflicts with this.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3"
-      ],
-      "note": "Tasks are not dated or refreshed in a way that allows pre- and post-cutoff comparison.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "No contamination measurement is reported for any evaluated model.",
       "flaw_shown": null
     },
     {
@@ -348,37 +141,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "No study links APEX-Agents scores to real-world professional performance or human judgments of agent usefulness. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "No organization was found stating a deployment, safety or procurement decision based on this benchmark. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.5"
-      ],
-      "note": "Independent experts re-executed a 20% sample, found a minor prompt, rubric or metadata problem in 10% of tasks, and cascaded fixes across the dataset.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The paper does not report a check that reference answers are absent from prompts or from world files that directly state them.",
       "flaw_shown": null
     },
     {
@@ -398,27 +166,6 @@
         "paper:Section 4.3"
       ],
       "note": "A single judge model and prompt are used, and the bootstrap intervals do not include judge variance.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Section 5",
-        "paper:Table 3"
-      ],
-      "note": "The task-uniform Pass@1 rule is stated, and rankings are shown under Pass@8, Pass^k and mean criteria score, with Pass^k rank order unchanged.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Table 1",
-        "paper:Section 3.5"
-      ],
-      "note": "Each task carries an expert time estimate, and a baselining study measured actual expert completion times.",
       "flaw_shown": null
     },
     {
@@ -463,15 +210,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3"
-      ],
-      "note": "Tasks are grouped in 33 shared worlds, but the bootstrap resamples individual tasks and ignores this clustering.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -482,35 +220,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Table 4",
-        "paper:Section 5.1"
-      ],
-      "note": "Mean steps, tool calls and tokens per run are reported for every agent. Dollar cost and wall-clock time are not given.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "No smaller validated subset or cheaper mode is provided with its agreement to the full benchmark.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Table 3"
-      ],
-      "note": "The mean share of criteria passed per task is reported alongside Pass@1.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
@@ -518,38 +227,6 @@
         "repo:README.md:495-505"
       ],
       "note": "Sources, collection and license are described in the paper, but there is no datasheet covering annotation process, intended uses and a maintenance plan together.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 1",
-        "repo:README.md:503-505",
-        "https://huggingface.co/datasets/mercor/apex-agents"
-      ],
-      "note": "The data is gated on Hugging Face, but it is released under CC-BY, which permits training, and only the README adds a training ban.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://www.mercor.com/apex/apex-agents-leaderboard/",
-        "https://mercor.com/blog/introducing-apex-agents-1-1/"
-      ],
-      "note": "The leaderboard is run by Mercor with no published submission rules, and scores were removed or withheld after the fact for some models.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Section 4.3",
-        "repo:grading/runner/evals/output_llm/main.py:444-483"
-      ],
-      "note": "Each criterion is graded Met or Not met, a run passes only if all criteria are met, and runs over 250 steps are failures. The mean share of criteria met is reported as partial credit.",
       "flaw_shown": null
     },
     {
@@ -571,56 +248,6 @@
         "paper:Section 5"
       ],
       "note": "No empty, refusal or do-nothing submission was run through the grader. The judge was checked only on gold outputs and sampled model outputs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Table 5"
-      ],
-      "note": "Runs that exceed 250 steps are marked as failures, and Table 5 accounts for all 3,840 runs per model as pass, timeout, zero or partial. How API-error runs were handled is not stated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Table 2"
-      ],
-      "note": "Experts blind to judge grades labeled 747 criterion outputs, and the judge's 1.3% false positive and 1.9% false negative rates are reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Section 5.1"
-      ],
-      "note": "Self-preference of the Gemini 3 Flash judge was checked, with a 1.2% false positive rate on its own outputs. Final answer lengths are reported as similar across agents, but length bias was not tested directly.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "pass",
-      "evidence": [
-        "https://mercor.com/blog/introducing-apex-agents-1-1/"
-      ],
-      "note": "Mercor reported that models inflated scores by hedging across several candidate answers, and revised the benchmark in version 1.1 so such answers no longer score. The original paper reports no such review.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 3.3",
-        "paper:Section 3.4"
-      ],
-      "note": "Worlds, tasks, rubrics and gold outputs were written new by 256 domain experts rather than collected from online material.",
       "flaw_shown": null
     },
     {
@@ -651,30 +278,413 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Google DeepMind reports an APEX-Agents score on its Gemini model page, but no second frontier lab's model card or release post citing it was found. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://epoch.ai/benchmarks"
-      ],
-      "note": "Epoch AI, an independent evaluator, tracks and publishes APEX-Agents results for models from many labs.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
         "https://mercor.com/blog/introducing-apex-agents-1-1/"
       ],
       "note": "Version 1.1 was released in September 2026 with fixes to tasks, tooling and scoring after reported problems.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:mcp_servers/edgar_sec/mcp_servers/edgar_sec/repositories/online.py:35-47",
+        "repo:mcp_servers/fmp/mcp_servers/fmp_server/main.py:135"
+      ],
+      "note": "Web search is off, and the only external services are the EDGAR and market data apps in two banking worlds, which are rate limited to SEC guidance and wrapped in retry middleware.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:examples/hugging_face_task/main.py:100-130",
+        "repo:examples/hugging_face_task/main.py:208-225"
+      ],
+      "note": "Each task run tears down the environment container and its volumes and starts a fresh one before loading the world snapshot.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:examples/hugging_face_task/main.py:208-225",
+        "repo:examples/hugging_face_task/main.py:342-392",
+        "paper:Section 4.2"
+      ],
+      "note": "Only world files and task input files are loaded into the sandbox; rubrics and gold outputs stay outside it and are used by a separate grading process after the run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.4",
+        "paper:Section 3.5"
+      ],
+      "note": "Tasks went through multiple review rounds with experts acting as reviewers of gold outputs and rubrics, and a 20% random sample was independently re-executed by experts who had not created or reviewed them.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 3.5"
+      ],
+      "note": "Every task has an expert gold output graded against its rubric, and 96 tasks were completed from scratch by experts other than the authors to check solvability.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "The judge was run over all 480 gold outputs after the benchmark was finalized and graded every criterion as met.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper does not report inspecting tasks that every agent failed or every agent passed for errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3"
+      ],
+      "note": "Tasks ask for specific values, analyses or files, so no task's correct answer is empty or a trivial constant.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 3.2",
+        "paper:Table 6"
+      ],
+      "note": "Tasks were informed by the survey and balanced across the three jobs, but experts wrote them freely and iterated them adversarially against frontier agents, with no stated procedure for matching the survey's activity mix.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 5.2"
+      ],
+      "note": "File output format and judge self-preference are discussed, but the effects of the lightly optimized system prompt, the single toolbelt scaffold and its tool discovery step are not controlled or discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:grading/runner/evals/output_llm/main.py:444-483",
+        "repo:agents/runner/agents/react_toolbelt_agent/main.py:1545",
+        "paper:Appendix A"
+      ],
+      "note": "Archipelago, including the ReAct toolbelt agent runner and the LLM judge grader, is open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Table 3",
+        "paper:Appendix F"
+      ],
+      "note": "Bootstrap 95% confidence intervals are given for Pass@1 and Pass@8, with pairwise McNemar tests under Benjamini-Hochberg correction.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/mercor/apex-agents",
+        "https://www.mercor.com/apex/apex-agents-leaderboard/"
+      ],
+      "note": "The open tasks sit behind a Hugging Face access gate and the full leaderboard task set is kept private. No canary string was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "https://www.mercor.com/apex/apex-agents-leaderboard/"
+      ],
+      "note": "The leaderboard FAQ states the full task set stays private while only a subset is on Hugging Face.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "https://mercor.com/blog/introducing-apex-agents-1-1/"
+      ],
+      "note": "Tasks carry no creation dates and no new items are added over time; version 1.1 revised existing tasks and scoring.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://www.mercor.com/apex/apex-agents-leaderboard/",
+        "https://mercor.com/blog/introducing-apex-agents-1-1/"
+      ],
+      "note": "Searches of the paper, Mercor's leaderboard and blog, and the web found no evidence that scores track real-world professional performance or human ratings across models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.5"
+      ],
+      "note": "No check that task prompts or input files do not reveal the gold answer is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Pass@1 is a task-uniform mean over all 480 tasks, not a weighted combination of subscores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 3.5",
+        "paper:Table 1"
+      ],
+      "note": "Every task is tagged with an expert time estimate, and a baselining study measured actual expert completion time on 96 tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4.3"
+      ],
+      "note": "Tasks share 33 worlds of files, about 14.5 tasks each, but the bootstrap resamples individual tasks and ignores this clustering.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "https://www.mercor.com/apex/apex-agents-leaderboard/"
+      ],
+      "note": "Full runs are agentic and expensive, but no smaller subset or cheaper mode with reported agreement to the full scores is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Table 3"
+      ],
+      "note": "The mean share of rubric criteria met per task is reported alongside Pass@1 for every agent.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/mercor/apex-agents",
+        "repo:README.md:503-505"
+      ],
+      "note": "The data is gated on Hugging Face, and the dataset terms forbid training, fine-tuning and scraping, although the stated license is CC-BY 4.0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://www.mercor.com/apex/apex-agents-leaderboard/"
+      ],
+      "note": "Mercor runs the leaderboard on models it evaluates itself, and no process for outside submissions was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Table 2"
+      ],
+      "note": "Experts independently labeled 747 criterion grades on sampled outputs, and the judge disagreed on 11 of them (1.5%).",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://mercor.com/blog/introducing-apex-agents-1-1/"
+      ],
+      "note": "Mercor reviewed outputs, found models hedging with many candidate answers to satisfy inclusion-based rubric items, and withheld or removed those scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2"
+      ],
+      "note": "Experts built the worlds, files, tasks and rubrics from scratch for this benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/gemini/pro/",
+        "https://www.datalearner.com/en/benchmarks/apex-agents"
+      ],
+      "note": "Google DeepMind reports APEX-Agents for Gemini 3.1 Pro, and Moonshot AI's Kimi K3 technical blog table includes it, both in 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://www.alphaxiv.org/overview/2601.14242",
+        "https://benchmarklist.com/benchmarks/apex_agents_aa/"
+      ],
+      "note": "Web searches found no independent audit of the items or scoring; outside groups such as Artificial Analysis only run the tasks to report scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:environment/Dockerfile:1-8",
+        "repo:environment/Dockerfile:20-23"
+      ],
+      "note": "Python packages are pinned by uv.lock, but the base image has no digest and the interpreter, LibreOffice and Chromium the agent's tools run on are installed from apt without versions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:agents/runner/utils/llm.py:2011-2026",
+        "repo:agents/runner/agents/react_toolbelt_agent/main.py:1534-1537",
+        "repo:examples/hugging_face_task/main.py:337-338"
+      ],
+      "note": "Model calls are retried up to five times with backoff, and system errors end the run with an ERROR status that is not sent to grading.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Table 2"
+      ],
+      "note": "Expert labels on 747 criterion grades from 60 tasks were compared with the judge, giving 98.5% accuracy.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Table 5"
+      ],
+      "note": "Failed runs are split only into timeout, zero and partial outcomes, and no sample of failures is examined and sorted into named causes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:examples/hugging_face_task/README.md:18-51",
+        "repo:examples/hugging_face_task/README.md:129-137"
+      ],
+      "note": "The documented script runs and grades one task at a time with a 50-step default, and no commands cover the eight runs over all tasks at 250 steps and the Pass@1 aggregation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.5"
+      ],
+      "note": "Experts re-executed 96 tasks (20%) chosen independently of model results, found problems in 10% of them, and cascaded the fixes to the dataset. The paper does not say how the sample was drawn.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Table 4"
+      ],
+      "note": "Mean tokens per run are given for every model over 3,840 runs, for example 467,000 for Claude Opus 4.5, which gives the token total of a full run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 4.3"
+      ],
+      "note": "Each criterion is graded met or not met, a run passes only if all criteria are met, and the mean share of criteria met is reported separately as partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Table 5",
+        "repo:examples/hugging_face_task/main.py:337-338"
+      ],
+      "note": "Runs over 250 steps are stated to count as failures, but the paper does not say how crashes or missing outputs are scored, and the released code skips grading for runs that end with an error.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Self-preference was tested by checking the judge's false positive rate on its own model's outputs, 1 of 84 criteria, in line with other agents. Length and formatting bias were not tested.",
       "flaw_shown": null
     }
   ],

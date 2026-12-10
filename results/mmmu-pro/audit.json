@@ -5,70 +5,6 @@
   "created_at": "2026-12-10T05:22:24.572155Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:mmmu-pro/infer/infer_gpt.py:48-52",
-        "repo:mmmu-pro/infer/infer_gpt.py:162-170"
-      ],
-      "note": "The model receives only the question, options, and images; answers are compared offline after inference.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix C",
-        "paper:Section 2.2"
-      ],
-      "note": "Augmented options went through two rounds of human review, the second cross-checked by two additional experts, and experts re-reviewed the original questions.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "Experts removed 70 questions that lacked a clear connection to their images or were incoherent, leaving 1,730.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.5"
-      ],
-      "note": "The qualitative analysis looks at items that flip between settings, but items that every model fails or passes are not inspected.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.2",
-      "status": "pass",
-      "evidence": [
-        "repo:mmmu-pro/evaluate.py:221-291"
-      ],
-      "note": "When several letters match, the parser keeps only the last-mentioned one, so listing every option yields a single prediction.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Table 1",
-        "repo:mmmu-pro/evaluate.py:268-269"
-      ],
-      "note": "Random and most-frequent-choice baselines score 12.1 to 12.8% on the 10-option settings, near the 10% chance rate. Unparseable responses get a random letter, which credits them at chance level.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Every item is multiple choice with one lettered correct option, so there is no empty or not-applicable answer.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -88,15 +24,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "After text-only filtering, 1,800 questions were sampled evenly across 30 subjects (60 each), then 70 were removed in expert review.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "pass",
       "evidence": [
@@ -106,41 +33,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.6",
-        "paper:Figure 7"
-      ],
-      "note": "60 GPT-4o errors in the vision setting are categorized into perception, reasoning, knowledge, and annotation errors.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Section 3.4"
-      ],
-      "note": "Prompt format (direct vs CoT) and OCR ability are studied as confounds, with scores shown for each variant.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
         "repo:README.md:37-40"
       ],
       "note": "The dataset is public on Hugging Face as MMMU/MMMU_Pro.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:mmmu-pro/README.md:1-51"
-      ],
-      "note": "Inference and evaluation scripts are in the repo.",
       "flaw_shown": null
     },
     {
@@ -162,15 +60,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 1"
-      ],
-      "note": "Scores are point estimates with no confidence intervals or standard errors.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "pass",
       "evidence": [
@@ -186,17 +75,6 @@
         "paper:Table 1"
       ],
       "note": "Random choice, frequent choice, and low/medium/high human expert estimates are reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "repo:mmmu-pro/infer/infer_gpt.py:17-26",
-        "repo:mmmu-pro/infer/infer_gpt.py:163-169",
-        "repo:mmmu-pro/evaluate.py:446-490"
-      ],
-      "note": "The GPT script checks for 3 argv entries but reads argv[3], and it matches 'standard (10 options)' while the README uses 'standard(10 options)'. evaluate.py does not compute the overall average of the two settings.",
       "flaw_shown": null
     },
     {
@@ -219,42 +97,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "The text-only filter targets shortcuts, not training contamination. No canary string or held-out set is described.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:mmmu-pro/infer/infer_gpt.py:181"
-      ],
-      "note": "The only split is the public test split loaded from Hugging Face.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "Items are a fixed sample from MMMU with no refresh or dating.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3"
-      ],
-      "note": "No contamination measurement is reported for any evaluated model.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "pass",
       "evidence": [
@@ -273,39 +115,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Searched the paper, the MMMU-Pro leaderboard, the VisionArena paper and web results for correlations with arena rankings or user studies. None relate MMMU-Pro scores to real-world multimodal performance or human judgments. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "Searched model cards, Vals.ai, Artificial Analysis and web results. The only related decision found is Vals.ai archiving the benchmark as saturated, and no deployment, procurement or safety decision cites MMMU-Pro results. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.6"
-      ],
-      "note": "Only 2% of 60 analyzed GPT-4o errors were annotation errors; no re-annotated sample estimates the answer-key error rate.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2"
-      ],
-      "note": "Questions answerable from text alone by four LLMs over ten trials were removed, which checks for answers recoverable from the question and options.",
       "flaw_shown": null
     },
     {
@@ -318,40 +133,12 @@
       "flaw_shown": null
     },
     {
-      "id": "O.b.4",
-      "status": "fail",
-      "evidence": [
-        "repo:mmmu-pro/README.md:58-62"
-      ],
-      "note": "Options in the 10-option setting are shuffled, but the effect of option order on scores is not measured.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.7",
       "status": "unverifiable",
       "evidence": [
         "paper:Figure 3"
       ],
       "note": "Text-only LLMs were run on the final set, but the paper, Hugging Face card and leaderboard give no exact accuracies. Closeness to the 10% chance rate cannot be confirmed from the unlabeled Figure 3 bars.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.1"
-      ],
-      "note": "The overall score is the mean of two settings, but ranking stability under another weighting is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix B",
-        "paper:Table 4"
-      ],
-      "note": "Human expert accuracy is estimated from original MMMU expert data, overall and per discipline.",
       "flaw_shown": null
     },
     {
@@ -393,13 +180,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "na",
-      "evidence": [],
-      "note": "Items do not share passages or source documents beyond subject labels, so clustered standard errors do not apply.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -409,59 +189,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.1"
-      ],
-      "note": "No token, dollar, or time cost for a full run is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:mmmu-pro/README.md:26-29"
-      ],
-      "note": "The settings are alternative formats of the full set, not a validated smaller subset.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "https://huggingface.co/datasets/MMMU/MMMU_Pro/raw/main/README.md"
       ],
       "note": "The Hugging Face card gives the license, the MMMU source, the filtering steps and a changelog, but not annotator details, intended and out-of-scope uses, or a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:mmmu-pro/infer/infer_gpt.py:181"
-      ],
-      "note": "Test data with answers is served in plain form from a public Hugging Face dataset, with no stated ban on training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:3"
-      ],
-      "note": "An official leaderboard exists, but no rules on run disclosure, submission limits, or withdrawal are documented.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.1",
-        "repo:mmmu-pro/README.md:39-51",
-        "repo:mmmu-pro/evaluate.py:268-269"
-      ],
-      "note": "The paper and README say only that accuracy is reported. The rule that unparseable responses get a random letter exists only in code and is not documented.",
       "flaw_shown": null
     },
     {
@@ -481,47 +214,6 @@
         "paper:Table 1"
       ],
       "note": "A frequent-choice baseline that always outputs the same option scores 12.1% on the 10-option and vision settings, below the 12.4 to 12.8% random-choice baseline.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:mmmu-pro/infer/infer_gpt.py:156-157",
-        "repo:mmmu-pro/evaluate.py:17-19",
-        "repo:mmmu-pro/evaluate.py:268-269"
-      ],
-      "note": "API errors are saved as an error dict, turned into an empty response and then given a random letter, so crashes and unparseable outputs earn chance-level credit instead of counting as wrong. The rule is not stated in the paper or README.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3",
-        "repo:mmmu-pro/README.md:39-51"
-      ],
-      "note": "No sample of parsed answers was re-checked by people, and no parser error rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.5",
-        "paper:Section 3.6"
-      ],
-      "note": "The qualitative and error analyses look at reasoning and perception failures, not at outputs that exploit the answer parser or format.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 2.2"
-      ],
-      "note": "Questions are taken from MMMU, which was collected from college exams, quizzes and textbooks. Only the added distractor options and the screenshots are new.",
       "flaw_shown": null
     },
     {
@@ -553,27 +245,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://deepmind.google/models/model-cards/gemini-3-5-flash/",
-        "https://openai.com/index/introducing-gpt-5-4/"
-      ],
-      "note": "Google's Gemini 3.5 Flash model card (May 2026) and OpenAI's GPT-5.4 release post (March 2026) both report MMMU-Pro.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/abs/2512.14620",
-        "https://arxiv.org/abs/2509.03986",
-        "https://arxiv.org/abs/2412.08687"
-      ],
-      "note": "Outside groups built JMMMU-Pro, a Japanese follow-up, studied MMMU-Pro prompt sensitivity, and measured its overlap with VisionArena chat data.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -581,6 +252,329 @@
         "https://huggingface.co/datasets/MMMU/MMMU_Pro"
       ],
       "note": "The repo was last updated on 2026-11-13 and the dataset on 2026-10-05, including a changelog entry that fixes incorrect answer labels.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "After filtering, 1,800 questions were randomly sampled with 60 per subject across all 30 subjects, and the procedure is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 3.4"
+      ],
+      "note": "Text-only shortcuts, prompt style (direct vs CoT) and OCR ability are identified as confounds and controlled or measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "The overall score is the mean of the 10-option and vision settings, but ranking stability under other weights is not shown.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 1"
+      ],
+      "note": "Human expert accuracy (low, medium, high), approximated from MMMU expert data, is reported for each setting.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/MMMU/MMMU_Pro/raw/main/README.md"
+      ],
+      "note": "The data is published openly with answers, and no canary string, private set or encryption is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:mmmu-pro/infer/infer_gpt.py:181"
+      ],
+      "note": "The only split is the public test split loaded from Hugging Face with answers included.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "The item set is fixed at 1,730 questions with no creation dates and no new items added over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/MMMU/MMMU_Pro/raw/main/README.md"
+      ],
+      "note": "Questions and answers are distributed ungated in plain form on Hugging Face, and the license does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "The maintainers' leaderboard does not accept outside MMMU-Pro submissions; the old EvalAI submission route is struck out in the README.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "All questions are taken from the earlier public MMMU dataset, with only options augmented and screenshots added.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "repo:mmmu-pro/README.md:58-62"
+      ],
+      "note": "Options in the 10-option setting are shuffled, but the effect of option order on scores was not measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every item is a multiple-choice question whose answer is an option letter, so no task has an empty or constant answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from matching a parsed option letter against the answer key, with no judge or human raters.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.5"
+      ],
+      "note": "The qualitative analysis covers reasoning failures, but outputs were not reviewed for answers that exploit the parser.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:mmmu-pro/evaluate.py:16-33",
+        "repo:mmmu-pro/infer/infer_gpt.py:162-208"
+      ],
+      "note": "The scoring code and the inference scripts are public in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "Results are point accuracies with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Table 1"
+      ],
+      "note": "The same 1,730 questions appear in both the standard and vision settings that make up the overall score, and no clustered standard errors are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "The full run has 3,460 items, and no smaller subset with measured agreement is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:mmmu-pro/infer/infer_gpt.py:48-52",
+        "repo:mmmu-pro/infer/infer_gpt.py:162-170"
+      ],
+      "note": "Only the question, options and images are sent to the model; the answer field is not part of the prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Augmented options went through two rounds of human review, and experts re-reviewed the original annotated questions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Experts reviewed each question for coherence and connection to its images and removed 70 that failed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "No inspection of items that every model failed or every model passed is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Questions answerable from the text alone by text-only LLMs were filtered out, and options were augmented to remove remaining hints.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searched the web, the paper and evaluator sites for studies linking MMMU-Pro scores to real-world performance or human preference rankings and found none.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.llmreference.com/benchmark/mmmu-pro",
+        "https://llm-stats.com/benchmarks/mmmu-pro"
+      ],
+      "note": "Google's Gemini 3.1 Pro and Anthropic model cards report MMMU-Pro, as do OpenAI release posts, within the past 12 months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searched the web for independent audits of MMMU-Pro items or scoring and found only paper summaries and score leaderboards.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.6",
+        "paper:Figure 7"
+      ],
+      "note": "Sixty GPT-4o errors in the vision setting were sorted into reasoning (46%), perceptual (27%), lack of knowledge (25%), annotation (2%) and OCR (0%) errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:mmmu-pro/README.md:15-51",
+        "repo:mmmu-pro/infer/infer_gpt.py:17-25"
+      ],
+      "note": "The README gives inference and evaluation commands, but the script only reads arguments when given two and then indexes a third, so the documented three-argument command silently falls back to gpt-4o direct vision. No command computes the reported overall score, and outputs are published only for GPT-4o.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix C"
+      ],
+      "note": "Experts reviewed options and questions for coherence, but no random-sample check of answer keys and no rate of wrong or ambiguous references is reported. The 2% annotation-error share comes only from GPT-4o's failed items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "repo:mmmu-pro/README.md:1-69"
+      ],
+      "note": "Neither the paper nor the repository reports tokens, dollars or GPU-hours for a full run of any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:mmmu-pro/README.md:39-51"
+      ],
+      "note": "The paper reports per-setting accuracy and averages two settings, but never says how an option letter is extracted from a response. The rule that unparsed responses get a random option appears only in evaluate.py.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:mmmu-pro/evaluate.py:16-19",
+        "repo:mmmu-pro/evaluate.py:268-269",
+        "repo:mmmu-pro/evaluate.py:461-463"
+      ],
+      "note": "API errors and unparseable responses are assigned a random option, so they earn chance credit instead of counting as wrong, and a result file with missing items is skipped entirely. None of this is documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:mmmu-pro/evaluate.py:221-291",
+        "repo:mmmu-pro/evaluate.py:139-154"
+      ],
+      "note": "The parser reduces every response to one option letter, taking the last-mentioned candidate when several appear, and exact-matches it against the key. Listing all options yields a single guess, not extra credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "Random choice scores 12.8 and frequent choice 12.1 on the 10-option set, and 12.4 and 12.1 in the vision setting, all within 5 points of the 10 percent random baseline.",
       "flaw_shown": null
     }
   ],

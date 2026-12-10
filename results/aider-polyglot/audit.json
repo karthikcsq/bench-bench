@@ -5,50 +5,6 @@
   "created_at": "2026-12-10T04:25:06.843220Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/Dockerfile"
-      ],
-      "note": "Go 1.21.5 and some npm packages are pinned, but Rust comes from an unpinned rustup install and Python, Java, Node and C++ toolchains are pinned only to major or minor versions. Versions are not stated to the model.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "na",
-      "evidence": [],
-      "note": "The model under test uses no external API-based tools; it only edits files in a chat loop.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
-      ],
-      "note": "Aider retries API calls for up to 24 hours, but a task that raises an exception gets a results file with no test outcomes and still counts as a completed, failed test in the pass rate.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
-      ],
-      "note": "Each exercise runs in its own copied directory, solution files are restored from the original stubs, and build directories are deleted after the tries.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py",
-        "repo:python/exercises/practice/affine-cipher/.meta/config.json:11-21"
-      ],
-      "note": "Only solution files are added to the chat; test and .meta example files are in ignore_files and file mentions are disabled, and aider has no shell to read them. Test failure output is shown on the second try by design.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -56,44 +12,6 @@
         "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md"
       ],
       "note": "A Dockerfile is provided but no frozen image is published, apt and rustup installs are unpinned, and the README clones the exercise repo without pinning a commit.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/polyglot-benchmark/pull/26",
-        "https://github.com/Aider-AI/polyglot-benchmark/issues/14"
-      ],
-      "note": "The tests are inherited from Exercism with no verification by the benchmark authors, and open reports show tests with hidden requirements and a Go exercise that passes with zero tests run.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/polyglot-benchmark/pull/26",
-        "https://github.com/Aider-AI/polyglot-benchmark/pull/10"
-      ],
-      "note": "No solvability check is described, and contributors report stubs the tests cannot compile against (Go octal, several C++ tasks) and requirements absent from the instructions.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
-      ],
-      "note": "The harness has no mode that runs the .meta example solutions through the tests; --no-aider only tests the restored stubs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "The 66 problems that none of the seven pilot models solved were kept in the 225 without any reported inspection.",
       "flaw_shown": null
     },
     {
@@ -116,16 +34,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.1",
-      "status": "pass",
-      "evidence": [
-        "repo:python/exercises/practice/affine-cipher/affine_cipher.py:1-6",
-        "repo:python/exercises/practice/affine-cipher/affine_cipher_test.py:14-15"
-      ],
-      "note": "Stubs return nothing and tests assert concrete outputs, so doing nothing fails; the harness also un-skips xtest, ignored Rust and disabled Java tests.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -144,15 +52,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "Selection is described, but problems were chosen because three or fewer of seven 2024 models solved them, which samples for difficulty rather than representativeness.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "fail",
       "evidence": [
@@ -163,39 +62,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "No error analysis of model failures is reported beyond counts of malformed responses.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/docs/leaderboards/"
-      ],
-      "note": "Edit-format compliance is reported but folded into the score, and prompt sensitivity and other confounds are not discussed or controlled.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
         "repo:README.md:1-10"
       ],
       "note": "All 225 exercises are public in the polyglot-benchmark repository.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
-      ],
-      "note": "The harness is open source in the aider repository.",
       "flaw_shown": null
     },
     {
@@ -218,16 +90,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/docs/leaderboards/",
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
-      ],
-      "note": "Scores are single percentages with no confidence intervals or standard errors.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "fail",
       "evidence": [
@@ -243,15 +105,6 @@
         "https://aider.chat/2024/12/21/polyglot.html"
       ],
       "note": "No random, trivial, or human baseline is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md"
-      ],
-      "note": "The README gives the docker build, launch, and benchmark.py commands, and each leaderboard entry lists the command used.",
       "flaw_shown": null
     },
     {
@@ -273,43 +126,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html",
-        "repo:README.md:1-27"
-      ],
-      "note": "No canary string, held-out set, or other contamination measure is described, although Exercism solutions are widely published.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:1-10"
-      ],
-      "note": "All problems are public; there is no private split.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/polyglot-benchmark"
-      ],
-      "note": "The item set is fixed since December 2024 and items are not dated or refreshed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "Contamination was not measured; a contributor notes a task likely solvable only through memorization.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "pass",
       "evidence": [
@@ -328,15 +144,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "https://arxiv.org/html/2511.04486v2"
-      ],
-      "note": "EDIT-Bench found Aider Polyglot scores only weakly correlated (r=0.24) with performance on real in-IDE edit requests.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
@@ -346,48 +153,12 @@
       "flaw_shown": null
     },
     {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "No re-annotation or error-rate estimate was done, and reported flawed tests remain unfixed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "repo:python/exercises/practice/beer-song/.docs/instructions.md:7-12"
-      ],
-      "note": "No leakage check is reported, and some instructions such as beer-song contain the expected output verbatim.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.13",
       "status": "fail",
       "evidence": [
         "https://aider.chat/2024/12/21/polyglot.html"
       ],
       "note": "Per-problem solve counts were used only to pick hard items; no discrimination analysis was done and unsolved items were not reviewed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "The score is the share of all 225 problems passed with uneven language counts, and ranking stability under per-language weighting is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "No human completion time or success rate is attached to the tasks.",
       "flaw_shown": null
     },
     {
@@ -427,15 +198,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "The same Exercism problem often appears in several languages, but no clustered standard errors are reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -445,67 +207,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "https://aider.chat/docs/leaderboards/"
-      ],
-      "note": "Each leaderboard entry reports total cost, tokens, and seconds per case.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md"
-      ],
-      "note": "No validated smaller subset is provided.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
-      ],
-      "note": "Each exercise has many test cases, but only binary all-tests-pass success is reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md:1-27"
       ],
       "note": "There is no datasheet; the README only credits Exercism and has no license, intended use, or maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:python/exercises/practice/affine-cipher/affine_cipher_test.py:1-20"
-      ],
-      "note": "Tests and example solutions are plain text on GitHub with no license term forbidding training.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md"
-      ],
-      "note": "Results are submitted by pull request with no rules on disclosing all runs or preventing selective reporting.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md",
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "The README says pass_rate is the percent of tasks with all tests passing, but neither it nor the announcement states the default of two tries or how crashed, missing or malformed responses are scored.",
       "flaw_shown": null
     },
     {
@@ -526,45 +233,6 @@
         "https://aider.chat/2024/12/21/polyglot.html"
       ],
       "note": "The harness has a --no-aider flag that tests the untouched stubs, but no result from it or any other trivial submission is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py",
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md"
-      ],
-      "note": "In the code, test timeouts after 180 seconds and exceptions count as failed cases, but the pass rate divides by completed cases only and the README does not state either rule.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md",
-        "https://aider.chat/2024/12/21/polyglot.html"
-      ],
-      "note": "Grading is by unit test exit code only, and no human re-check of graded results or grader error rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "https://aider.chat/2024/12/21/polyglot.html",
-        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
-      ],
-      "note": "The harness copies original test files back before each run, but no review of outputs for special-cased or test-gaming solutions is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:12-27"
-      ],
-      "note": "All exercises were taken from Exercism's public language track repositories.",
       "flaw_shown": null
     },
     {
@@ -595,25 +263,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://arxiv.org/html/2603.00729v1"
-      ],
-      "note": "Only the Qwen3-Coder-Next report (Alibaba, February 2026) was found reporting it in the past 12 months; other labs' reports with Aider Polyglot date from 2025 or earlier.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/html/2511.04486v2",
-        "https://github.com/Aider-AI/polyglot-benchmark/issues/14"
-      ],
-      "note": "EDIT-Bench analyzed how well Aider Polyglot scores predict real edit performance, and outside contributors filed audits of flawed tests in the benchmark repo.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "fail",
       "evidence": [
@@ -621,6 +270,360 @@
         "https://github.com/Aider-AI/aider/commits/main/aider/website/_data/polyglot_leaderboard.yml"
       ],
       "note": "The exercise repo was last changed in December 2024 and the leaderboard data in October 2025, and reported test errors from 2025 and 2026 remain open without responses.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The model only edits files and sees test output; it calls no web search or other external service.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
+      ],
+      "note": "Each exercise runs in its own copied directory, the solution files are restored from the original at the start and the test files before each test run, so no state carries between tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py",
+        "repo:python/exercises/practice/affine-cipher/.meta/config.json:11-21"
+      ],
+      "note": "Test and example files stay on disk, but the harness gives the model only the solution files, disables loading of mentioned files, and shows only test error output on the second try.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html",
+        "https://github.com/Aider-AI/polyglot-benchmark/issues/17"
+      ],
+      "note": "No second review of the Exercism tests is reported, and outside reports show several JavaScript tests that accept wrong solutions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "repo:python/exercises/practice/affine-cipher/.meta/config.json:18-20",
+        "https://aider.chat/2024/12/21/polyglot.html"
+      ],
+      "note": "Exercism example solutions ship in .meta, but the announcement and README do not report running them to confirm each task is solvable as configured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py",
+        "https://github.com/Aider-AI/polyglot-benchmark/issues/4"
+      ],
+      "note": "The harness has no mode that runs the example solutions, and no result showing they pass all 225 tasks in the Docker setup is published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html"
+      ],
+      "note": "Tasks all seven pilot models solved were dropped and the 66 that none solved were kept as hard problems, with no inspection of either group reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Aider-AI/polyglot-benchmark/issues/14"
+      ],
+      "note": "An outside report shows the Go counter exercise passes with zero tests executed, so an unchanged stub earns credit.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html"
+      ],
+      "note": "The 225 tasks are those solved by three or fewer of seven pilot models, a difficulty filter with no stratification by language or skill.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html",
+        "https://aider.chat/docs/leaderboards/"
+      ],
+      "note": "Edit format and well-formed rate are recorded per run, but confounds such as edit-format compliance, prompt wording and language toolchain are not discussed or controlled.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
+      ],
+      "note": "The harness that runs aider over two tries and scores the unit tests is open source in the aider repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/docs/leaderboards/",
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
+      ],
+      "note": "Only pass rates and counts are reported, with no confidence intervals or standard errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-27"
+      ],
+      "note": "No canary string, private split or encryption is used; the exercises, tests and example solutions are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html"
+      ],
+      "note": "All 225 exercises are public and no held-out split exists.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Aider-AI/polyglot-benchmark/commits/main"
+      ],
+      "note": "Items carry no creation dates and the set has not changed since December 2024.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/docs/leaderboards/"
+      ],
+      "note": "Searched the aider leaderboard, blog and the web; no study links scores to real-world coding outcomes or user preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "repo:python/exercises/practice/affine-cipher/.meta/config.json:18-20",
+        "https://aider.chat/2024/12/21/polyglot.html"
+      ],
+      "note": "Each exercise has a reference example solution, but no check of the instructions for answer leakage is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline is a pooled pass rate over all 225 exercises.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html"
+      ],
+      "note": "No human completion time or human success rate is given for the exercises.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "repo:python/exercises/practice/poker/.docs/instructions.md:1-7",
+        "repo:go/exercises/practice/poker/.docs/instructions.md"
+      ],
+      "note": "The same Exercism problem specification appears in several languages, but no standard errors are reported, clustered or otherwise.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
+      ],
+      "note": "The harness can run a random subset or single languages, but no agreement between subset and full scores is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/docs/leaderboards/"
+      ],
+      "note": "Each exercise has many unit tests, but only all-tests-pass rates are reported, with no share of tests passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:21-27"
+      ],
+      "note": "Tests and example solutions are plain text on public GitHub under Exercism's open licenses, which do not forbid training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/docs/leaderboards/contrib.html"
+      ],
+      "note": "The leaderboard accepts outside results by pull request, but states no rules on disclosing all runs, repeated submissions or withdrawals.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from unit test exit codes with no judgment involved.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html",
+        "https://aider.chat/docs/leaderboards/"
+      ],
+      "note": "No review of model outputs for grader exploits is reported, and no transcripts are published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:10-19"
+      ],
+      "note": "All exercises are collected from Exercism's public language tracks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/html/2603.00729v1",
+        "https://huggingface.co/zai-org/GLM-4.7",
+        "https://huggingface.co/MiniMaxAI/MiniMax-M2.1"
+      ],
+      "note": "Only the Qwen3-Coder-Next report (February 2026) was found reporting it; recent DeepSeek, GLM, MiniMax and Devstral model cards and the aider leaderboard showed no other lab doing so.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/Aider-AI/polyglot-benchmark/issues/14",
+        "https://github.com/Aider-AI/polyglot-benchmark/issues/24"
+      ],
+      "note": "Outside contributors have examined individual exercises and filed reports of Go and JavaScript tests that accept empty or wrong solutions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/Dockerfile"
+      ],
+      "note": "The model's code runs on compilers and interpreters whose output it sees, and the Dockerfile pins Go 1.21.5 and some npm packages but leaves apt packages, rustup, jest and the base image digest unpinned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/aider/coders/base_coder.py",
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
+      ],
+      "note": "Retryable API errors are retried with backoff, but non-retryable or exhausted errors are swallowed and the harness then runs the tests on the unchanged files, scoring the task as a failure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html",
+        "https://aider.chat/docs/leaderboards/"
+      ],
+      "note": "Runs log automatic counters such as malformed responses, syntax errors and test timeouts, but no set of failed exercises was examined and sorted into causes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md"
+      ],
+      "note": "The README gives the commands to clone the exercises, build and enter the Docker container, run benchmark.py with a model and edit format, and print stats for the run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html",
+        "repo:README.md:1-27"
+      ],
+      "note": "No review of a random sample of the Exercism test suites is reported, and reported test errors remain unfixed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/aider/website/_data/polyglot_leaderboard.yml",
+        "https://aider.chat/docs/leaderboards/"
+      ],
+      "note": "The leaderboard reports the total dollar cost of each named model's full run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "https://aider.chat/2024/12/21/polyglot.html",
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md"
+      ],
+      "note": "An exercise counts as solved only if all its unit tests pass within two tries, with the test errors shown before the second try and no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py",
+        "https://github.com/Aider-AI/aider/blob/main/benchmark/README.md"
+      ],
+      "note": "The documentation does not say how crashes or timeouts are scored; in the code timeouts and exceptions count as failures, but exercises with no results file are dropped because the pass rate divides by completed tests.",
       "flaw_shown": null
     }
   ],

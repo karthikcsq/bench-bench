@@ -46,13 +46,14 @@
     },
     {
       "id": "O.i.1",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "paper:Section 2",
-        "repo:src/leaderboard/main.py:2408-2419"
+        "paper:Section 3.3",
+        "paper:Section 5.2",
+        "https://blog.mantic.com/p/why-were-sitting-out-forecastbench"
       ],
-      "note": "Scoring uses the strictly proper Brier score against real outcomes, so hedging or misreporting probabilities cannot raise expected score. Market questions expose the crowd forecast as a freeze value, so copying the market already scores well there.",
-      "flaw_shown": null
+      "note": "The Brier score is proper, but unresolved market questions are scored against the crowd forecast and models may receive that forecast as a freeze value, so copying public market prices earns a strong score without forecasting skill. Mantic shows copied forecasts would rank in the top 20% of the market leaderboard and that multiple shifted entries raise this further. (Settled by a third reviewer after two independent audits disagreed.)",
+      "flaw_shown": true
     },
     {
       "id": "O.x.1",
@@ -102,15 +103,6 @@
         "paper:Appendix C.1"
       ],
       "note": "Market and dataset sources are listed with licensing, and the paper notes limits such as datasets being revised and unresolved markets being scored against the crowd forecast.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.2"
-      ],
-      "note": "The paper reports combination questions as a specific failure mode for LLMs and breaks scores down by dataset and market questions. The analysis is brief.",
       "flaw_shown": null
     },
     {
@@ -176,11 +168,12 @@
     },
     {
       "id": "R.8",
-      "status": "fail",
+      "status": "pass",
       "evidence": [
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf#page=12",
         "paper:Appendix G"
       ],
-      "note": "The impact of correlated questions on inference is discussed but not quantified.",
+      "note": "The paper only discusses question correlation qualitatively, but the updated methodology report quantifies its own limitations: the market-based difficulty weight costs 0.01 to 0.04 Spearman points in simulation, and early rankings are measured against final rankings to justify the 50-day wait. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -213,16 +206,6 @@
         "repo:src/leaderboard/main.py:236-250"
       ],
       "note": "Always 0.5, naive and imputed forecasters, the public median and the superforecaster median are all on the leaderboard.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix K",
-        "repo:Makefile:15-44"
-      ],
-      "note": "Reproducing the leaderboard needs the private GCP resolution files, which the authors say they cannot redistribute, plus a cloud deployment; there is no single local command.",
       "flaw_shown": null
     },
     {
@@ -310,18 +293,10 @@
       "id": "U.4",
       "status": "fail",
       "evidence": [
-        "search: no public report found (see note)"
+        "https://blog.mantic.com/p/why-were-sitting-out-forecastbench",
+        "https://epoch.ai/benchmarks/forecastbench"
       ],
-      "note": "No organization was found that ties a deployment or safety decision to ForecastBench scores. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3"
-      ],
-      "note": "No re-annotated sample estimating the rate of wrong or ambiguous resolutions is reported.",
+      "note": "Mantic's choice to stop participating is a decision about the benchmark, not a deployment, safety or procurement decision informed by its scores. No organization was found that ties such a decision to ForecastBench results. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -406,15 +381,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "The paper says the question cap limits cost but reports no tokens, dollars or time per run.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.20",
       "status": "fail",
       "evidence": [
@@ -454,18 +420,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2",
-        "paper:Section 3.3",
-        "repo:src/leaderboard/main.py:2408-2419",
-        "repo:src/resolve/_impute.py:15-44"
-      ],
-      "note": "Each forecast is scored by the Brier score against the outcome or the market crowd forecast, and the paper states how missing forecasts are imputed. The current code imputes 0.5 for all missing forecasts, which differs from the paper's market rule.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.x.3",
       "status": "pass",
       "evidence": [
@@ -487,34 +441,12 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3",
-        "repo:src/llm_forecaster/runner.py:344-350",
-        "repo:src/resolve/_impute.py:36-37",
-        "repo:src/leaderboard/main.py:783-794"
-      ],
-      "note": "Questions whose output fails to parse produce no forecast, and missing forecasts are imputed as 0.5 and scored. Submissions with more than 5 percent imputed forecasts are removed, and the paper states the imputation rule.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.x.6",
       "status": "fail",
       "evidence": [
         "paper:Section 3.3"
       ],
       "note": "The score is computed from automatically fetched resolutions, and no human re-check of a sample of resolved and scored questions is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "pass",
-      "evidence": [
-        "repo:src/leaderboard/main.py:2408-2419",
-        "repo:src/llm_forecaster/parsing.py:14-26"
-      ],
-      "note": "Only the extracted probability is scored against the outcome, so response length, formatting and tone cannot affect the score.",
       "flaw_shown": null
     },
     {
@@ -592,6 +524,77 @@
         "repo:src/www.forecastbench.org/docs/index.md:21-34"
       ],
       "note": "The repository has an October 2026 note on nullified Kalshi markets and a changelog, and the leaderboard is updated nightly.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Section 5.1"
+      ],
+      "note": "The paper names combination questions as a failure mode, but that is a score breakdown by subset. No sample of wrong forecasts or rationales is examined and sorted into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:31-43",
+        "repo:Makefile:120-146",
+        "repo:src/llm_forecaster/AGENTS.md:1-18"
+      ],
+      "note": "The README covers only local environment setup and running single cloud functions, and the Makefile targets deploy to Google Cloud. No documented commands generate forecasts and score them end to end, and live questions mean the reported leaderboards cannot be regenerated by rerunning.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1.2",
+        "paper:Section 3.3"
+      ],
+      "note": "Questions are filtered by a gpt-4o-mini screen and resolved automatically from sources, and no random sample of resolutions or question texts was re-reviewed with an error rate reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix J.1"
+      ],
+      "note": "The paper says limiting sets to 1,000 questions caps cost, but gives no tokens, dollars or GPU-hours for a full run of any named model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 3.3",
+        "repo:src/llm_forecaster/parsing.py:81-128"
+      ],
+      "note": "Each forecast is a probability scored with the Brier score against the outcome, or against the prior day's crowd forecast for unresolved markets, and the overall score averages the dataset and market means.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:src/resolve/_impute.py:15-44",
+        "repo:src/llm_forecaster/parsing.py:81-128",
+        "repo:src/leaderboard/main.py:768-794"
+      ],
+      "note": "Missing or unparseable forecasts are treated as model errors and kept in the denominator with an imputed 0.5 for dataset questions and the crowd forecast for market questions, and submissions with over 5 percent imputed are dropped. The market imputation is generous, as the paper admits.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores are Brier scores computed from forecast probabilities and resolution values, with no LLM judge or human raters.",
       "flaw_shown": null
     }
   ],

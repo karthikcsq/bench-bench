@@ -5,59 +5,6 @@
   "created_at": "2026-12-10T05:28:33.957190Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:scripts/run_single_containerized.sh:24",
-        "repo:UpdateLogs_CommonIssues.md:125"
-      ],
-      "note": "Dependencies are pinned through uv.lock, package-lock.json, a tagged task image and a pinned Notion MCP v1.9.0, but the agent is never told tool or package versions; the system prompt only gives the workspace path (paper Appendix D).",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "pass",
-      "evidence": [
-        "repo:utils/evaluation/retry.py:1-33",
-        "repo:UpdateLogs_CommonIssues.md:187"
-      ],
-      "note": "Shared helpers retry transport errors, 5xx and 429 responses, and graders re-poll for propagation lag, with longer budgets for quota-limited services like Google Sheets.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:utils/api_model/model_provider.py:985-995",
-        "repo:scripts/run_single_containerized.sh:686-690",
-        "repo:scripts/generate_parallel_stats.py:169-172"
-      ],
-      "note": "After 10 model API retries the agent run fails, the evaluator runs anyway, and the success rate divides passes by all status files. API or infrastructure failures are therefore scored as task failures, not rerun.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "repo:scripts/run_single_containerized.sh:159-193"
-      ],
-      "note": "Each task runs in a fresh container that is removed afterward, and per-task preprocess scripts clear and re-fill app state. Shared remote accounts and local apps still require a manual redeploy before formal runs (README).",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "fail",
-      "evidence": [
-        "repo:scripts/containerized/task_artifact_guard.py:42-98",
-        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:72-75",
-        "repo:utils/aux_tools/python_interpretor.py:27-47",
-        "repo:scripts/run_single_containerized.sh:275-310"
-      ],
-      "note": "The Verified harness hides evaluation and groundtruth folders, but files/ is not protected. For example, canvas-homework-grader-python keeps expected grades in files/origin_from_implementor/emails.jsonl, which unrestricted python_execute can read. k8s tasks also get the host Docker socket, and the paper's original results ran before this guard existed.",
-      "flaw_shown": true
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -66,65 +13,6 @@
         "repo:UpdateLogs_CommonIssues.md:1-3"
       ],
       "note": "Many tasks run against live remote services such as Google Workspace, Notion, GitHub, Snowflake and Yahoo Finance, and some ground truths are fetched live. Environments change over time, and auth changes have already broken setups.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "repo:UpdateLogs_CommonIssues.md:12-86"
-      ],
-      "note": "5 to 6 authors reviewed every task for correctness, and the Verified release documents a per-task review of ground truths and evaluators.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "repo:UpdateLogs_CommonIssues.md:190"
-      ],
-      "note": "The quality check explicitly targets solvability and unambiguity, and the Verified review fixed prompt and grader mismatches.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "No reference solver or oracle run that passes all 108 tasks is reported or shipped.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 5.2",
-        "repo:UpdateLogs_CommonIssues.md:12-40"
-      ],
-      "note": "The quality check and the difficulty analysis never mention inspecting tasks that all models fail or all models pass. The Verified review log tracks fixes by PR and task, not by pilot outcome.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "repo:UpdateLogs_CommonIssues.md:12-240"
-      ],
-      "note": "Many answer keys were fixed for Verified, but no error rate from a re-annotated sample is reported, and several review rows remain pending.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "repo:scripts/containerized/task_artifact_guard.py:57-98",
-        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:72-75"
-      ],
-      "note": "A task-root file leak audit was done, but it missed answer files in reachable subfolders such as files/origin_from_implementor. No check of prompts for answer leakage is described.",
       "flaw_shown": null
     },
     {
@@ -169,13 +57,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Tasks require producing state changes. Negative checks, such as emails that must not be sent, are always combined with positive requirements.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -196,15 +77,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1"
-      ],
-      "note": "Sourcing principles and a two-stage process that targets underrepresented apps are described, along with the topic distribution.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "pass",
       "evidence": [
@@ -215,60 +87,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.1",
-        "paper:Appendix C.2"
-      ],
-      "note": "Tool call errors, overlong outputs and failure case studies such as premature termination are analyzed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.4",
-        "paper:Section 5.2"
-      ],
-      "note": "Confounds such as distractor tools, overlong tool outputs and context limits are discussed, and the scaffold adds handling for them.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "paper:Table 3"
-      ],
-      "note": "The score is an unweighted mean over tasks with category breakdowns. Ranking stability under reweighting is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "Only task implementation time is reported. There is no human completion time or human success rate per task.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
         "repo:README.md:17-18"
       ],
       "note": "All tasks, initial states and ground truths are in the public repository.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:246-261"
-      ],
-      "note": "The full evaluation harness and agent scaffold are open-sourced.",
       "flaw_shown": null
     },
     {
@@ -287,15 +111,6 @@
         "paper:Section 7"
       ],
       "note": "The impact of known limitations such as live data drift or grader false negatives is not quantified.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Table 3"
-      ],
-      "note": "Pass@1 is reported with the standard deviation over three runs.",
       "flaw_shown": null
     },
     {
@@ -358,15 +173,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 3"
-      ],
-      "note": "Tasks share apps and environments, but the reported uncertainty does not account for clustering.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
@@ -377,50 +183,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.3",
-        "paper:Section 2.4"
-      ],
-      "note": "Dollar cost per task, output tokens and wall-clock time for a full run are reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:40-46"
-      ],
-      "note": "No validated cheaper subset with agreement statistics is provided.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:294-305"
-      ],
-      "note": "Graders compute sub-checks, but only binary success is reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md:17-18"
       ],
       "note": "There is no datasheet covering sources, annotation, license, intended use and maintenance.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:252-261"
-      ],
-      "note": "One documented script runs all tasks in parallel and writes eval_stats.json, after substantial account and container setup.",
       "flaw_shown": null
     },
     {
@@ -443,61 +211,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3"
-      ],
-      "note": "No canary string, held-out set or other contamination measure is described.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:17-18"
-      ],
-      "note": "All tasks and ground truths are public. No private split exists.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.4"
-      ],
-      "note": "A few tasks use live data, but items are not dated or refreshed in a way that allows pre- and post-cutoff comparison.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "Contamination is not measured for any model.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:LICENSE:1-5"
-      ],
-      "note": "Tasks and answers are plain text on GitHub under an MIT license that does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:24-25",
-        "repo:README.md:47-49"
-      ],
-      "note": "Leaderboard scores at toolathlon.xyz and aggregators are largely self-reported. No rules on run disclosure, repeated submissions or withdrawal are documented.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "pass",
       "evidence": [
@@ -517,32 +230,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2"
-      ],
-      "note": "No evidence links scores to real-world agent performance or human judgments.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "https://llm-stats.com/benchmarks/toolathlon"
       ],
       "note": "No organization is documented using it for a deployment, safety or procurement decision.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.4",
-        "paper:Section 4.1",
-        "repo:scripts/generate_parallel_stats.py:78-82"
-      ],
-      "note": "The paper says each task's script decides success and reports mean pass@1, pass@3 and pass^3, but it does not state that there is no partial credit or how runs with missing output or agent errors are scored. The code treats a missing or false pass flag as a failure, but this is not documented.",
       "flaw_shown": null
     },
     {
@@ -563,47 +256,6 @@
         "paper:Section 4.1"
       ],
       "note": "No empty, do-nothing or refusal run is reported. Only real models are evaluated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:scripts/run_single_containerized.sh:686-690",
-        "repo:scripts/generate_parallel_stats.py:169-172",
-        "repo:EVAL_SERVICE_README.md:345-350"
-      ],
-      "note": "The harness evaluates failed agent runs anyway and divides passes by all tasks, so crashes and timeouts count as failures. This rule is not stated in the paper, README or eval service docs, which only list the status values.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.4",
-        "paper:Section 3.2"
-      ],
-      "note": "The paper argues deterministic scripts are reliable but reports no human re-check of graded trajectories and no grader disagreement rate.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5",
-        "https://github.com/hkust-nlp/Toolathlon/issues/100",
-        "repo:scripts/run_single_containerized.sh:701-716"
-      ],
-      "note": "The authors report no review of trajectories for grader gaming. An outside user later showed that an agent-written tasks/__init__.py makes the evaluator exit as a pass, which was patched in December 2026 without a report on whether released runs were affected.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.1"
-      ],
-      "note": "The paper says tasks are either directly sourced from real-world websites or crafted by the authors, and it does not say which tasks were taken from online material. Evaluation scripts are newly written, but some task content predates the benchmark.",
       "flaw_shown": null
     },
     {
@@ -635,26 +287,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://openai.com/index/introducing-gpt-5-5/",
-        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
-        "https://huggingface.co/moonshotai/Kimi-K2.6"
-      ],
-      "note": "OpenAI's GPT-5.5 release post (April 2026), DeepSeek's V4-Pro model card and Moonshot's Kimi K2.6 model card all report Toolathlon scores. These use the original Toolathlon, not Verified.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/hkust-nlp/Toolathlon/issues/100"
-      ],
-      "note": "An outside user examined the containerized grader and reproduced an exploit that makes tasks pass without checks. No outside follow-up version or analysis paper was found; the Berkeley RDI benchmark exploit audit does not cover Toolathlon.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -662,6 +294,363 @@
         "repo:UpdateLogs_CommonIssues.md:12-14"
       ],
       "note": "Toolathlon-Verified was released in June 2026, the README was updated in December 2026, and reported issues such as #100 were fixed within weeks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:utils/aux_tools/web_search.py:81-103",
+        "repo:UpdateLogs_CommonIssues.md:187"
+      ],
+      "note": "Web search retries with backoff, and graders retry remote reads to absorb propagation lag and Google Sheets rate limits.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts/run_single_containerized.sh:158-193",
+        "paper:Section 3.2",
+        "repo:README.md:259"
+      ],
+      "note": "Each task runs in a fresh container that is removed afterwards, and task scripts clear and refill the initial state of local and remote apps.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts/run_single_containerized.sh:664-674",
+        "repo:scripts/run_single_containerized.sh:694-719"
+      ],
+      "note": "In the default phased mode, evaluator and ground-truth files are moved out of the container before the agent runs and restored only for grading.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:README.md:29"
+      ],
+      "note": "Every task was reviewed and revised by five to six experienced authors, followed by a cross-check, and the Verified release re-reviewed ground truths and evaluators.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Reviewers other than the contributing implementers checked each task for correctness, solvability and unambiguity.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Table 3"
+      ],
+      "note": "No reference solver or oracle run that passes every task is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "No inspection of tasks that every model failed or every model passed is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Tasks have reference ground truths, but no check of prompts or initial workspaces for answer leakage is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every task requires writing specific state such as grades, emails or pages, so no task's correct outcome is a no-op or empty answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Grading uses deterministic scripts with no LLM judge or human raters.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts/run_single_containerized.sh:701-716",
+        "repo:scripts/run_single_containerized.sh:259-261"
+      ],
+      "note": "Grader exploits such as planted cached results and namespace-package hijacks (issue #100) and a container escape (#98) were found, reported in public issues and patched.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Figure 4"
+      ],
+      "note": "Tasks were sourced in two stages, with a second targeted round for important apps that were underrepresented, and the topic distribution is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Section 2.4"
+      ],
+      "note": "The paper discusses confounds such as overlong tool outputs, trajectory length and distracting unrelated tools, and measures the effect of overlong outputs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline score is a pooled mean over all 108 tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Only task implementation time is reported. There is no human completion time or success rate per task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:246-261",
+        "repo:scripts/generate_parallel_stats.py:32-80"
+      ],
+      "note": "The agent scaffold, per-task evaluation scripts and scoring aggregation are open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Only the standard deviation over three runs is shown. No confidence intervals or standard errors over tasks are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each task has its own initial state and materials, so items do not share source material.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:40-45"
+      ],
+      "note": "The benchmark is agentic and costly to run, but no smaller subset or cheaper mode with reported agreement is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Tasks have several subgoals, but only binary success is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:17-18"
+      ],
+      "note": "Tasks, evaluators and ground truths are public in plain text, with no canary string or other technical measure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:17-18"
+      ],
+      "note": "All tasks are public and no held-out split exists.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:24-35"
+      ],
+      "note": "The task set is fixed at 108 tasks. Releases revised existing tasks rather than adding dated new ones.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:tasks/finalpool/find-alita-paper/groundtruth_workspace/gt_alita_2505.20286v1.pdf"
+      ],
+      "note": "Ground-truth files sit unencrypted in the public GitHub repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://toolathlon.xyz/docs/submit.md",
+        "https://toolathlon.xyz/docs/leaderboard.md"
+      ],
+      "note": "The leaderboard accepts emailed results from outside groups, but states no rules on disclosing all runs, limiting resubmissions or withdrawing scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Abstract"
+      ],
+      "note": "The 108 tasks, their initial states and evaluators were written by the authors for this benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No evidence links scores to real-world agent performance or human preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://ai.meta.com/static-resource/muse-spark-1-1-evaluation-report/",
+        "https://www.benchlm.ai/benchmarks/toolathlonVerified"
+      ],
+      "note": "Meta reports Toolathlon-Verified for Muse Spark 1.1 in July 2026, and Anthropic's self-reported Claude Opus 5 score is listed in 2026. The Anthropic figure was confirmed only through an aggregator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "repo:UpdateLogs_CommonIssues.md:88-125"
+      ],
+      "note": "Task fixes come through GitHub pull requests whose authors' affiliations are unclear. A web search found no independent audit or outside follow-up version.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:Dockerfile:86-149",
+        "repo:global_preparation/pull_toolathlon_image.sh:4",
+        "repo:deployment/poste/scripts/setup.sh:72",
+        "repo:deployment/woocommerce/scripts/setup.sh:124-175"
+      ],
+      "note": "A tagged task image is released, Python and Node dependencies are locked, MCP servers are pinned to versions or commits, and local apps use tagged images. The Canvas image and kubectl are not pinned, and remote services like Google and Notion cannot be.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:utils/api_model/model_provider.py:985-995",
+        "repo:utils/roles/task_agent.py:1039-1050",
+        "repo:scripts/generate_parallel_stats.py:79-82"
+      ],
+      "note": "Model calls are retried up to 10 times, but a call that still fails marks the task as failed and it counts as unsuccessful in the success rate. No exclusion or automatic rerun is done.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix C.2"
+      ],
+      "note": "The paper counts tool-call errors across trajectories and gives case studies of typical failures, but it does not sort a set of failed runs into named causes with counts or shares.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:78-261"
+      ],
+      "note": "The README gives the commands to install, pull the image, configure accounts, deploy apps, run all tasks in parallel and write eval_stats.json with the success rate.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:UpdateLogs_CommonIssues.md:12-80"
+      ],
+      "note": "Tasks were fully reviewed and the Verified release logs per-task fixes, but no random sample re-review with a reported rate of wrong or ambiguous references is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Figure 8"
+      ],
+      "note": "Average dollar cost and output tokens per task are reported for each named model, which over 108 tasks gives the cost of a full run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 4.1"
+      ],
+      "note": "Each task's evaluation script checks the final environment state and returns pass or fail with no partial credit, and the score is the pass@1 success rate averaged over three runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:scripts/generate_parallel_stats.py:169-172"
+      ],
+      "note": "Neither the paper nor the README states how crashes, timeouts or max-turn runs are scored. The stats code divides by all tasks with a status file, so they count as failures in practice.",
       "flaw_shown": null
     }
   ],

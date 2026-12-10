@@ -5,74 +5,6 @@
   "created_at": "2026-12-10T05:27:47.168298Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:infer/data_loader.py:3-11",
-        "repo:eval/eval.py:179-197"
-      ],
-      "note": "The prompt is built only from the question and option texts. The answer letter is used only at scoring time.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3",
-        "paper:Appendix C.3"
-      ],
-      "note": "Suspicious questions flagged by LLM checks were re-annotated by PhD-level experts with web access, spending over 30 minutes per question. Only flagged questions got expert review.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix C.2.5",
-        "paper:Appendix C.3",
-        "paper:Appendix C.4"
-      ],
-      "note": "LLM completeness and solvability checks plus a manual condition-completeness review removed questions with missing diagrams or information, with examples of rejected items.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.3"
-      ],
-      "note": "Questions where several SOTA LLMs chose the same wrong option were treated as suspicious and sent to experts, and easy questions were reworked based on LLM accuracy.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.2",
-      "status": "pass",
-      "evidence": [
-        "repo:eval/eval.py:32-69",
-        "repo:eval/eval.py:130-136"
-      ],
-      "note": "The extractor returns a single letter from the first matching pattern and compares it to one answer letter, so listing all options yields at most the first letter.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3",
-        "paper:Table 5",
-        "repo:data/SuperGPQA-all.jsonl"
-      ],
-      "note": "No random baseline is stated and no constant-answer, option-only or length-cue run is reported, so there is no check that guessing stays at chance. Always answering A would score about 10.7% (2,846 of 26,529 keys) against roughly 10.3% chance.",
-      "flaw_shown": false
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Every item is multiple choice with a non-empty correct option, and empty responses are scored as misses.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -93,16 +25,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 3"
-      ],
-      "note": "Sources were collected per subfield with at least 50 questions each, and the resulting STEM-heavy distribution (77% Science, Engineering, Medicine) is described and explained.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "fail",
       "evidence": [
@@ -113,25 +35,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "Results are broken down by discipline and difficulty, but there is no analysis of why models fail. Appendix C.4 analyzes rejected questions, not model errors.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Appendix G"
-      ],
-      "note": "Prompt sensitivity was tested with 24 prompt templates and the effect of adding subfield information was measured.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
@@ -139,16 +42,6 @@
         "repo:README.md:8"
       ],
       "note": "The full dataset is in the repo and on Hugging Face.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:eval/eval.py:1-946",
-        "repo:infer/data_loader.py:1-57"
-      ],
-      "note": "Inference and scoring code are open source.",
       "flaw_shown": null
     },
     {
@@ -167,16 +60,6 @@
         "paper:Section 4.2"
       ],
       "note": "Possible leakage is speculated from o-series discipline gaps but never quantified, and no other limitation is measured.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 5",
-        "repo:eval/eval.py:200-218"
-      ],
-      "note": "Scores are point accuracies with no confidence intervals or standard errors.",
       "flaw_shown": null
     },
     {
@@ -199,16 +82,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:run_example.sh:1-28",
-        "repo:README.md:147-155"
-      ],
-      "note": "A shell script runs inference and scoring for example models, and the README gives the evaluation command.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "fail",
       "evidence": [
@@ -225,44 +98,6 @@
         "https://papers.nips.cc/paper_files/paper/2025/hash/a3c5af1f56fc73eef1ba0f442739f5ca-Abstract-Datasets_and_Benchmarks_Track.html"
       ],
       "note": "The paper has four arXiv versions and a NeurIPS version with different headline results, but there is no changelog or dataset versioning.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Appendix C.1"
-      ],
-      "note": "There is no canary string or held-out set. Plagiarism checks compare only against other candidate questions, and website leakage is noted as a risk without countermeasures.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:data/SuperGPQA-all.jsonl",
-        "paper:Table 1"
-      ],
-      "note": "All 26,529 questions are published, with no private split.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2"
-      ],
-      "note": "Items are not dated or refreshed, so pre- and post-cutoff performance cannot be compared.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2"
-      ],
-      "note": "Leakage is only conjectured from per-discipline score patterns. No contamination measurement was run.",
       "flaw_shown": null
     },
     {
@@ -284,41 +119,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Figure 5"
-      ],
-      "note": "The paper reports a 0.876 correlation with Chatbot Arena scores, though over a small, undescribed set of models.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "search: no public report found (see note)"
       ],
       "note": "Searched the Qwen3.7 and Seed 2.0 release posts and model cards, llm-stats.com, the Hugging Face dataset card and repo issues, and the web; SuperGPQA appears only as a reported score, never tied to a stated deployment, safety or procurement decision. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.3",
-        "paper:Appendix C.4"
-      ],
-      "note": "Flagged items were re-annotated, but no error rate for answer keys on a random re-annotated sample is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix C.1",
-        "paper:Appendix C.2"
-      ],
-      "note": "The listed rule-based and LLM checks do not include a check for answers leaking into question text.",
       "flaw_shown": null
     },
     {
@@ -332,41 +138,12 @@
       "flaw_shown": null
     },
     {
-      "id": "O.b.4",
-      "status": "fail",
-      "evidence": [
-        "repo:infer/data_loader.py:9",
-        "repo:data/SuperGPQA-all.jsonl"
-      ],
-      "note": "Options are presented in fixed order and the effect of order was never measured. Answer positions are only roughly balanced (2,846 A versus 2,368 J).",
-      "flaw_shown": null
-    },
-    {
       "id": "C.7",
       "status": "fail",
       "evidence": [
         "paper:Section 4.3"
       ],
       "note": "No options-only or question-only baseline was run, even though many distractors were LLM-generated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "pass",
-      "evidence": [
-        "repo:eval/eval.py:220-325",
-        "paper:Table 5"
-      ],
-      "note": "Sample-, subfield-, field- and discipline-wise averages are defined and all four are reported, showing mostly stable rankings.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.3"
-      ],
-      "note": "Expert solve time is mentioned in passing, but there is no human accuracy or per-item human reference.",
       "flaw_shown": null
     },
     {
@@ -410,13 +187,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "na",
-      "evidence": [],
-      "note": "Items are standalone questions without shared passages or environments.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
@@ -426,61 +196,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "No token, dollar, or time cost of a full run is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3"
-      ],
-      "note": "No validated smaller subset is provided.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md:157-191"
       ],
       "note": "Sources, annotation and license are described across the paper and README, but there is no datasheet covering intended uses or a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:data/SuperGPQA-all.jsonl",
-        "repo:README.md:157-165"
-      ],
-      "note": "Test data is plain-text JSONL on GitHub and Hugging Face under ODC-BY, which does not forbid training.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:10",
-        "https://huggingface.co/datasets/m-a-p/SuperGPQA"
-      ],
-      "note": "A Hugging Face leaderboard exists, but the dataset card says submission tutorials are coming soon and no rules on run disclosure, repeat submissions or withdrawal are published.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "repo:README.md:147-155",
-        "repo:eval/eval.py:181-206"
-      ],
-      "note": "The code scores accuracy over all items with misses and parse errors counted wrong, but the paper and README never state this rule or how unparseable answers are handled.",
       "flaw_shown": null
     },
     {
@@ -500,46 +221,6 @@
         "paper:Section 4"
       ],
       "note": "No empty, constant or refusal submission was run through the grader; the results report only real models.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:eval/eval.py:187-206",
-        "repo:README.md:134-136",
-        "paper:Section 4.1"
-      ],
-      "note": "The code keeps misses and errors in the denominator, but the README tells users to rerun failed inferences and neither it nor the paper states how remaining failures are scored.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "repo:eval/eval.py:32-69"
-      ],
-      "note": "The regex extractor's accuracy was never checked against human reading of responses, and no disagreement rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "Responses were released but no review for outputs that exploit the answer format or extractor is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1",
-        "repo:README.md:167-189"
-      ],
-      "note": "Questions were transcribed from textbooks and exercise websites and partly drawn from existing datasets such as MMLU-Pro and MedQA, rather than written new.",
       "flaw_shown": null
     },
     {
@@ -571,26 +252,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://www.alibabacloud.com/blog/qwen3-7-the-agent-frontier_603154",
-        "https://seed.bytedance.com/en/blog/seed-2-0-official-launch"
-      ],
-      "note": "Alibaba Qwen (Qwen3.7, May 2026) and ByteDance Seed (Seed 2.0, February 2026) report it in release posts. ByteDance Seed is the authors' own lab.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/abs/2512.22899",
-        "https://api.openalex.org/works/W7237348212"
-      ],
-      "note": "HiSciBench from the Chinese Academy of Sciences builds its L1 level by sampling SuperGPQA, and a November 2026 item-level content audit examines its philosophy items.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "fail",
       "evidence": [
@@ -598,6 +259,342 @@
         "https://github.com/SuperGPQA/SuperGPQA/issues"
       ],
       "note": "The last repo commit and dataset update were on April 30, 2025, and issues opened since then have no maintainer replies.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:infer/data_loader.py:3-11",
+        "repo:config/prompt/zero-shot.yaml:1-5"
+      ],
+      "note": "The prompt holds only the instruction, question and lettered options, and the model gets no tools or environment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix C.3"
+      ],
+      "note": "Experts re-annotate only the questions that LLM screening flagged as suspicious, not every item or a stated random sample.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix C.2.5"
+      ],
+      "note": "Every item gets an LLM completeness check, but people re-solve only the LLM-flagged subset, so most items were never checked for solvability by a second person.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "Items where several LLMs chose the same wrong option were sent to experts. The paper does not say that items every model answered correctly were inspected for errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/eval.py:130-197",
+        "repo:data/SuperGPQA-all.jsonl"
+      ],
+      "note": "About 48 items have answers like \"0\" or \"None of the above\", but credit requires the matching letter and an empty or unparseable reply is scored as wrong.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 2.1"
+      ],
+      "note": "Experts sourced questions per subfield, but filtering kept the hard and discriminating items, leaving Science, Engineering and Medicine at 77% of the set. No procedure for representing each field is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section 4.2",
+        "paper:Appendix G"
+      ],
+      "note": "Prompt wording is tested over 24 templates and subfield hints are tested separately. The paper also discusses that questions translated from Chinese textbooks may favor Chinese models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/eval.py:107-218",
+        "repo:infer/data_loader.py:3-38"
+      ],
+      "note": "Inference and scoring code are both public in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 5",
+        "paper:Table 6"
+      ],
+      "note": "Main results are point accuracies without confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:157-191"
+      ],
+      "note": "There is no canary string, encryption or held-out set, and the full answer key ships as plain JSONL.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:data/SuperGPQA-all.jsonl",
+        "repo:README.md:8"
+      ],
+      "note": "All 26,529 items with answers are public on GitHub and Hugging Face, and no private split is mentioned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:data/SuperGPQA-all.jsonl"
+      ],
+      "note": "Items carry no creation dates and no new items have been added since release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Leakage is guessed from o-series discipline gaps but no contamination test was run on any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Figure 5"
+      ],
+      "note": "The paper reports an 87.6% correlation between SuperGPQA and Chatbot Arena scores across models, which ties the score to human preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.1",
+        "paper:Appendix C.2"
+      ],
+      "note": "The rule-based and LLM checks cover format, validity and completeness but do not test whether the answer text appears in the question.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/eval.py:32-69",
+        "repo:eval/eval.py:179-197"
+      ],
+      "note": "The extractor returns only the first letter its patterns match, so a reply listing every option is scored on that one letter and does no better than chance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "repo:data/SuperGPQA-all.jsonl",
+        "paper:Appendix B.2.3"
+      ],
+      "note": "Most items have 10 options, so chance is about 10%. The most common letters among A to E each hold 10.2% to 10.7% of the 26,529 keys, so always picking one letter stays near chance, and an empty reply scores zero.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.2.3",
+        "paper:Section 4.3"
+      ],
+      "note": "Correct letters are roughly balanced, but the effect of option order on scores was never measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline score is the sample-wise pooled accuracy. Subfield, field and discipline averages are reported alongside it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Table 5"
+      ],
+      "note": "Experts spent over 30 minutes per flagged question during review, but no expert accuracy or time per item is reported as a reference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each item is a standalone multiple-choice question with no shared passage or source document.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:infer/data_loader.py:3-11",
+        "paper:Section 3"
+      ],
+      "note": "The full run is 26,529 items and only the whole set is supported. No validated smaller subset is offered.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:157-165",
+        "https://huggingface.co/datasets/m-a-p/SuperGPQA"
+      ],
+      "note": "Questions and answers are plain text on GitHub and Hugging Face under ODC-BY, which does not forbid training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:10",
+        "repo:README.md:32"
+      ],
+      "note": "The Hugging Face leaderboard lists maintainer-run results, and no process for outside submissions is documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from regex letter extraction compared to a fixed answer key, with no judgment involved.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Model outputs were not reported as reviewed for exploits of the answer format or extractor.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix H"
+      ],
+      "note": "Questions were transcribed from textbooks and exercise websites, and some come from public datasets such as MMLU-Pro and MedQA.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/Qwen/Qwen3.5-397B-A17B",
+        "https://arxiv.org/abs/2607.00248"
+      ],
+      "note": "Qwen's 2026 Qwen3.5 model cards and ByteDance Seed's June 2026 Seed2.0 model card both report SuperGPQA.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://ai.stanford.edu/blog/fantastic-bugs",
+        "https://epoch.ai/benchmarks/gpqa-diamond/review"
+      ],
+      "note": "Web searches for audits, error analyses or cleaned versions of SuperGPQA found none. Outside work only reports model scores on it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.4"
+      ],
+      "note": "Results are broken down by discipline and difficulty, and Appendix C.4 shows single examples of rejected questions, but no set of wrong model answers is sorted into causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:77-155"
+      ],
+      "note": "The README gives install, inference commands for local and API models with the configs used, and the eval.py command that scores all outputs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix C.4"
+      ],
+      "note": "Experts re-annotated only questions flagged by rule-based and LLM screening, and no error rate from a random re-reviewed sample of answer keys is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:README.md:1-205"
+      ],
+      "note": "Token limits per response are given, but no total token, dollar or GPU-hour cost of a full run is reported for any model. Table 1 counts dataset tokens only.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix F",
+        "repo:README.md:30"
+      ],
+      "note": "The model must end with the answer letter, which is extracted and compared to the key, and the score is accuracy with no partial credit, reported per sample, subfield, field and discipline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/eval.py:187-204",
+        "repo:README.md:134-136"
+      ],
+      "note": "The code keeps unparseable answers in the denominator as misses, but neither the paper nor the README states this, and the README only says to rerun inference on errored responses.",
       "flaw_shown": null
     }
   ],

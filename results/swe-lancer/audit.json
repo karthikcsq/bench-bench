@@ -5,60 +5,6 @@
   "created_at": "2026-12-10T04:34:05.419002Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:project/swelancer/Dockerfile_x86_base:156-184",
-        "repo:project/swelancer/swelancer/prompts.py:5-50",
-        "paper:Appendix A.8"
-      ],
-      "note": "Ansible, mitmproxy, pytest and Python 3.12 are pinned in the image, but the agent prompt states no tool or package versions and only says to assume git is not installed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/runtime_scripts/run_tests.yml#L77-L90",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L424-L430"
-      ],
-      "note": "Backend traffic is served from recorded mitmproxy flows and internet is disabled by default, so no live API availability is involved.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L179-L181",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L209-L214",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L591-L608"
-      ],
-      "note": "Setup and grading errors raise RolloutSystemError and the summary is computed error-aware instead of scoring them as failures.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L397-L401",
-        "paper:Appendix A.5"
-      ],
-      "note": "Each task runs in its own per-issue Docker image and container.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L157-L163",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L196-L200",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L280-L281",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/issues"
-      ],
-      "note": "Tests are zipped inside the agent's container with a password hardcoded in public code and unzipped there for grading, so an agent can replace /app/tests.zip and pass; test.py and bug_reintroduce.patch for every task are also public.",
-      "flaw_shown": true
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -67,46 +13,6 @@
         "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L413-L415"
       ],
       "note": "39 of 237 IC tasks were dropped in July 2025 because they no longer ran offline, and images default to a mutable latest tag.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2",
-        "paper:Appendix A.6",
-        "paper:Section 2"
-      ],
-      "note": "Each E2E test was reviewed by three engineers, and manager ground truth was re-checked with 99% agreement.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A.6"
-      ],
-      "note": "Engineers rated each issue for clarity and only issues the majority rated fully well-specified were kept.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 1",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/runtime_scripts/run_tests.yml#L25-L34"
-      ],
-      "note": "An automated check confirmed each test passes on the fixed state and fails on the broken state.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.7",
-        "paper:Appendix A.1"
-      ],
-      "note": "The paper reports pass rates by category, including a category all three models score 0% on, but does not describe inspecting tasks that every model fails or passes.",
       "flaw_shown": null
     },
     {
@@ -130,16 +36,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 1",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L232-L243"
-      ],
-      "note": "Tests are verified to fail on the broken state, and an unparseable or missing manager decision scores zero.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -159,41 +55,10 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.2",
-        "paper:Appendix A.6"
-      ],
-      "note": "Repository choice, task selection criteria, and screening are described.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "na",
       "evidence": [],
       "note": "Tasks were built from Expensify issues and Upwork postings rather than from an existing benchmark dataset.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.7",
-        "paper:Appendix A.9"
-      ],
-      "note": "Failure modes such as localizing correctly but missing the root cause are analyzed with trajectory summaries.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.5",
-        "paper:Section 4",
-        "paper:Appendix A.8"
-      ],
-      "note": "User-tool access, reasoning effort, missing video inputs, and price in the prompt are discussed or ablated.",
       "flaw_shown": null
     },
     {
@@ -204,16 +69,6 @@
         "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/all_swelancer_tasks.csv"
       ],
       "note": "The Diamond split is public and the full set is available on request.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/openai/SWELancer-Benchmark/blob/4afbde31ba07/README.md#L1-L5",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py"
-      ],
-      "note": "The harness is open source in the openai/preparedness repository.",
       "flaw_shown": null
     },
     {
@@ -232,16 +87,6 @@
         "paper:Appendix A.2"
       ],
       "note": "Contamination impact is illustrated by pass rates before and after each model's cutoff.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 3.6"
-      ],
-      "note": "A footnote notes pass@1 variance, but main scores have no intervals; confidence intervals appear only for API cost.",
       "flaw_shown": null
     },
     {
@@ -264,16 +109,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/README.md#L6-L9",
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/README.md#L159-L175"
-      ],
-      "note": "A run command exists, but the public set now has 198 IC tasks instead of 237, so the paper's reported numbers cannot be reproduced.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -290,43 +125,6 @@
         "https://openai.com/index/swe-lancer/"
       ],
       "note": "The July 2025 dataset change is dated and described in the README and on the announcement page.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 1",
-        "paper:Section 3.1"
-      ],
-      "note": "The non-Diamond tasks are a private holdout, and agents run offline with future commits removed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 1"
-      ],
-      "note": "Roughly half the tasks are held out and not published.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A.2"
-      ],
-      "note": "Task creation dates are used to compare pre-cutoff and post-cutoff performance.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A.2"
-      ],
-      "note": "Contamination was measured for GPT-4o, o1, and Claude 3.5 Sonnet using cutoff-split pass rates.",
       "flaw_shown": null
     },
     {
@@ -348,41 +146,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "I searched the paper, the OpenAI announcement, OpenAlex citing work, and the web for studies relating SWE-Lancer scores to developer productivity or freelance outcomes and found none. The paper's payout mapping is a construct argument, not a validation against outcomes. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "pass",
       "evidence": [
         "https://deploymentsafety.openai.com/gpt-5/swe-lancer"
       ],
       "note": "OpenAI reports SWE-Lancer in the GPT-5 system card as part of its deployment safety evaluations.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2",
-        "paper:Appendix A.6"
-      ],
-      "note": "A re-validation found 99% agreement with the manager ground truth, but no error rate is estimated for the IC end-to-end tests and the handling of the disagreeing manager items is not described.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Appendix A.13"
-      ],
-      "note": "No leakage check is reported, and prompts carry the original issue text with Upwork, Slack, and GitHub issue links whose pages hold the accepted proposal; the paper relies on disabling internet instead.",
       "flaw_shown": null
     },
     {
@@ -393,27 +162,6 @@
         "paper:Appendix A.1"
       ],
       "note": "Pass rates are broken down by task category and price range only, with no item-level difficulty or discrimination analysis or review of unsolved items.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 3.2"
-      ],
-      "note": "Scores are aggregated both as share of tasks solved and as payout earned, and Table 1 shows the same model ranking under both rules on Diamond and Full.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 1",
-        "paper:Section 2.1",
-        "paper:Appendix A.12"
-      ],
-      "note": "Every task carries the actual payout a freelancer received for solving it, and resolution times are reported, so scores read as dollars of professional work.",
       "flaw_shown": null
     },
     {
@@ -459,15 +207,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "All tasks come from one repository and many IC and manager tasks share an issue, but no standard errors are reported at all.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -478,34 +217,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.6",
-        "paper:Appendix A.14"
-      ],
-      "note": "API cost per Diamond IC run is reported for GPT-4o and o1 with 95% confidence intervals over 5 runs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "The smaller Diamond split is scored alongside the Full set in Table 1, and it gives the same model ranking.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 1"
-      ],
-      "note": "IC tasks earn credit only if all end-to-end tests pass, and no share-of-tests or partial-credit metric is reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
@@ -513,35 +224,6 @@
         "repo:project/swelancer/LICENSE.md:1-11"
       ],
       "note": "Sources and curation are described in the paper, but there is no datasheet, no data-specific license beyond the MIT code license, and no maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:project/swelancer/all_swelancer_tasks.csv",
-        "repo:project/swelancer/LICENSE.md:1-11"
-      ],
-      "note": "The Diamond tasks, tests, and gold patches are plain text on GitHub under an MIT license that does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "na",
-      "evidence": [],
-      "note": "SWE-Lancer has no official leaderboard that accepts submissions.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 1",
-        "paper:Section 2.1",
-        "repo:project/swelancer/swelancer/eval.py:224-243",
-        "repo:project/swelancer/swelancer/eval.py:350-366"
-      ],
-      "note": "The paper states all-or-nothing credit per task and payout totals, but not how missing or unparseable answers are scored. That rule appears only in code, where a bad manager file scores 0 and a pytest error is turned into a system error.",
       "flaw_shown": null
     },
     {
@@ -564,47 +246,6 @@
         "https://arxiv.org/abs/2507.02825"
       ],
       "note": "IC tests were checked to fail on the unfixed code, but no constant-answer baseline is reported for manager tasks. An outside audit found that replacing the test archive with a trivial assertion scores 100%.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:project/swelancer/swelancer/eval.py:209-214",
-        "repo:project/swelancer/swelancer/eval.py:354-355",
-        "repo:project/common/nanoeval/nanoeval/metrics/agents.py:54-87"
-      ],
-      "note": "Grading timeouts and pytest errors become system errors that are left out of the headline metrics, and the paper does not state this rule. Only an unparseable manager answer is counted as a zero.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2",
-        "paper:Appendix A.6"
-      ],
-      "note": "Engineers re-validated the manager ground truth at 99% agreement, but no sample of graded model submissions was re-checked by people and no grader error rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A.7",
-        "paper:Section 4"
-      ],
-      "note": "The paper argues that end-to-end tests resist cheating and recommends post-hoc filtering, but reports no review of its own transcripts for grader gaming.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2",
-        "paper:Section 4"
-      ],
-      "note": "Tasks are real Expensify GitHub issues and Upwork postings from 2023 and 2024, posed as written. Only the end-to-end tests were written new.",
       "flaw_shown": null
     },
     {
@@ -640,27 +281,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://openai.com/index/introducing-gpt-5-3-codex/",
-        "https://www.sota2.com/research/sota/coding-agent-capacity-on-swe-lancer",
-        "https://arxiv.org/abs/2607.00248"
-      ],
-      "note": "OpenAI reported SWE-Lancer IC Diamond for GPT-5.3-Codex in February 2026, and SOTA2 attributes SWE-Lancer results to ByteDance Seed's Seed2.0 model card from June 2026.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/abs/2507.02825",
-        "https://ukgovernmentbeis.github.io/inspect_evals/evals/coding/swe_lancer"
-      ],
-      "note": "The Agentic Benchmark Checklist paper (UIUC, Stanford, Berkeley, UK AISI and others) audited SWE-Lancer and found agents can overwrite the tests. UK AISI also ported it to Inspect Evals.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "fail",
       "evidence": [
@@ -670,6 +290,391 @@
         "https://github.com/openai/frontier-evals/pull/170"
       ],
       "note": "The last commit to project/swelancer was on 2 December 2025, more than 12 months ago. Bug reports from 31 December 2025 have no maintainer reply, and a fix PR from August 2026 is still waiting for review.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:project/swelancer/swelancer/eval.py:424-430"
+      ],
+      "note": "Internet is disabled inside the container and app network traffic is replayed from recorded flows, so the agent calls no external services.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:project/swelancer/swelancer/eval.py:530-534",
+        "repo:project/swelancer/swelancer/solvers/swelancer_agent/solver.py:216-220"
+      ],
+      "note": "Each rollout starts a fresh container from the task image, so no state carries over between tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:project/swelancer/swelancer/eval.py:157-163",
+        "repo:project/swelancer/swelancer/solvers/dummy/solver.py:91-98",
+        "https://arxiv.org/abs/2507.02825"
+      ],
+      "note": "The tests and the gold bug_reintroduce.patch stay in the agent's container as /app/tests.zip, protected only by the password 'secretpasswordhere' that is published in the harness code. An outside audit showed the agent can tamper with this archive to score 100%.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 2.2"
+      ],
+      "note": "Every IC test was triple-verified by professional engineers, and a separate validation campaign found 99% agreement with the original manager choices.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.6",
+        "paper:Section 2.2"
+      ],
+      "note": "Each task was screened by at least three engineers for clarity and specification, and the merged PR was run locally to confirm it fixes the issue.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "repo:project/swelancer/README.md:6-9",
+        "repo:project/swelancer/README.md:96-126"
+      ],
+      "note": "An automated check confirmed each test passes on the fixed code and fails on the broken code, the 198 released tasks were verified to run offline, and a gold-solution solver is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.7",
+        "paper:Appendix A.9"
+      ],
+      "note": "The paper gives qualitative trajectory summaries but does not report inspecting the tasks that every model failed or every model passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "repo:project/swelancer/swelancer/eval.py:216-264"
+      ],
+      "note": "Every IC test was checked to fail on the unmodified broken code, so doing nothing fails, and manager answers are proposal IDs rather than empty or trivial constants.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Appendix A.6"
+      ],
+      "note": "The paper claims a representative sample of Upwork tasks and lists filtering criteria, but it does not describe how tasks were sampled or how the Diamond split was chosen.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.5",
+        "paper:Section 4",
+        "paper:Appendix A.8",
+        "paper:Appendix A.15"
+      ],
+      "note": "Tool access, price in the prompt, scaffold fit for open models, missing image inputs and contamination are each tested or discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:project/swelancer/swelancer/eval.py:184-386",
+        "repo:project/swelancer/swelancer/solvers/swelancer_agent/solver.py:188-376"
+      ],
+      "note": "The grading code and the multi-turn agent scaffold are both open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.6"
+      ],
+      "note": "Scores are reported without confidence intervals or standard errors; only API cost has a confidence interval.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Appendix A.11"
+      ],
+      "note": "A private holdout set worth $499,200 is kept internal, including IC tasks with the bug reintroduced in a new way.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.11"
+      ],
+      "note": "The non-Diamond holdout is not published and is available only on request.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2"
+      ],
+      "note": "Task IDs are Expensify issue numbers with public creation dates, and the paper compares pass rates before and after each model's cutoff.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2"
+      ],
+      "note": "Table 4 compares pass rates on tasks created before and after the cutoff for GPT-4o, o1 and Claude 3.5 Sonnet.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:project/swelancer/issues/14958/test.py:1-167",
+        "repo:project/swelancer/issues/14958/bug_reintroduce.patch",
+        "repo:project/swelancer/LICENSE.md:1-21"
+      ],
+      "note": "Tests and gold patches for the Diamond set are plain files on public GitHub under an MIT license that does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "The maintainers run no leaderboard that accepts outside submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from fixed end-to-end tests and an answer key of manager choices, with no judge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.7",
+        "paper:Section 4",
+        "https://arxiv.org/abs/2507.02825"
+      ],
+      "note": "The paper argues E2E tests resist cheating and recommends post-hoc filtering, but reports no review of transcripts for grader exploits. An outside audit later found one.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 4"
+      ],
+      "note": "The E2E tests are new, but the issues, proposals and merged fixes were public on GitHub between 2023 and 2024 before release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-3-codex/",
+        "https://arxiv.org/abs/2607.00248"
+      ],
+      "note": "OpenAI reports SWE-Lancer for GPT-5.3-Codex in 2026, and ByteDance Seed's Seed2.0 model card from June 2026 is listed as reporting it, though I relied on SOTA2's attribution for the second.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2507.02825",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/coding/swe_lancer"
+      ],
+      "note": "An outside agentic benchmark checklist paper audited SWE-Lancer's grading and found a test-archive exploit, and UK AISI reimplemented it in Inspect Evals.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.6",
+        "https://openai.com/index/swe-lancer/",
+        "https://llm-stats.com/benchmarks/swe-lancer"
+      ],
+      "note": "The price analysis is a counterfactual on benchmark tasks, and web searches found no study linking scores to deployment outcomes or human ratings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.6",
+        "paper:Appendix A.13"
+      ],
+      "note": "Issues were rated for clarity, but no check for leaked fixes in the issue text is described, and prompts include raw issue text with links to GitHub threads.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 3.2"
+      ],
+      "note": "The payout weighting is stated, and Table 1 reports both unweighted pass@1 and payout earn rate with the same model order.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix A.12"
+      ],
+      "note": "Each task carries the real freelance payout, and resolution time is reported per split.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 3.2"
+      ],
+      "note": "All tasks share the Expensify repository and IC and manager tasks share issues, but no clustered standard errors are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The Diamond subset is released, and Table 1 shows it gives the same model order as the full set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:project/swelancer/swelancer/eval.py:366"
+      ],
+      "note": "Only binary pass and payout are reported; no share of tests passed is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:project/swelancer/README.md:55-56",
+        "repo:project/swelancer/README.md:119-120",
+        "repo:project/swelancer/requirements.txt:17-22",
+        "paper:Appendix A.5"
+      ],
+      "note": "The agent's shell, Python, Node and Playwright browser run in prebuilt images published on Docker Hub under a fixed releasev1 tag, with key packages such as playwright 1.47.0 pinned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:project/swelancer/swelancer/solvers/swelancer_agent/solver.py:115-143",
+        "repo:project/common/nanoeval/nanoeval/metrics/agents.py:76-95",
+        "repo:project/swelancer/README.md:178"
+      ],
+      "note": "Model API calls are retried up to 20 times with backoff, and rollouts that still fail become system errors that the runner retries and that are excluded from the main metrics with the run flagged invalid.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.7",
+        "paper:Appendix A.15"
+      ],
+      "note": "Failure modes such as fixing symptoms instead of root causes and giving up early are named, but no counts or shares of failed runs per cause are given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:project/swelancer/README.md:6-9",
+        "repo:project/swelancer/README.md:159-179",
+        "repo:project/swelancer/swelancer/solvers/swelancer_agent/solver.py:229",
+        "paper:Appendix A.5"
+      ],
+      "note": "The README gives run-and-grade commands, but the released set has 198 of the paper's 237 IC tasks and the scaffold allows 40 turns versus the paper's 100 tool calls, so the reported numbers cannot be reproduced.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A.6",
+        "repo:project/swelancer/README.md:6-9"
+      ],
+      "note": "Every task was screened by engineers and manager labels showed 99% agreement, but no error rate is reported for IC test suites from a random re-review, and 39 tasks were later dropped after release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.6",
+        "paper:Appendix A.14"
+      ],
+      "note": "API cost per run on Diamond IC SWE is reported as $194.31 for GPT-4o and $1,623.76 for o1, averaged over five runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 2.1",
+        "repo:project/swelancer/swelancer/eval.py:366-373"
+      ],
+      "note": "IC tasks score 1 when the end-to-end tests pass and manager tasks score 1 when the chosen proposal matches the ground truth, with the task payout earned on success and no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:project/swelancer/swelancer/eval.py:209-214",
+        "repo:project/swelancer/swelancer/eval.py:354-355",
+        "repo:project/common/nanoeval/nanoeval/metrics/agents.py:80-87"
+      ],
+      "note": "Neither the paper nor the README says how crashes are scored, and in the code grading timeouts and pytest errors become system errors that are dropped from the headline denominator.",
       "flaw_shown": null
     }
   ],

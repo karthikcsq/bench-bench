@@ -124,6 +124,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         "medians": cohort_medians(scorecards),
         "gate_threshold": GATE_THRESHOLD,
         "shortcut_checks": list(SHORTCUT_CHECKS),
+        "checklist_quality": _checklist_quality(),
         "checklist": [i.model_dump() for i in checklist()],
         "groups": categories()["groups"],
         "dropped": _dropped(),
@@ -149,6 +150,15 @@ def _dropped() -> list[dict]:
         slug = card.get("slug", d.parent.name)
         out.append({"slug": slug, "name": card.get("name", slug), **{k: (v.get(slug) or {}).get(k) for k in ("made_by", "reason")}})
     return out
+
+
+def _checklist_quality() -> dict | None:
+    from .checkcheck import analyze
+
+    try:
+        return analyze()
+    except Exception:  # noqa: BLE001 - the site works without it
+        return None
 
 
 def _vetting_of(slug: str) -> dict | None:

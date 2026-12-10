@@ -5,50 +5,6 @@
   "created_at": "2026-12-10T05:08:03.570516Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "na",
-      "evidence": [],
-      "note": "There are no reference answers or tests; open-ended stories are scored by an LLM judge against a rubric and against other models' outputs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "na",
-      "evidence": [],
-      "note": "The benchmark has no ground-truth annotations to verify; scoring is entirely judge-based.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:5-26",
-        "https://eqbench.com/about.html"
-      ],
-      "note": "Neither the README nor the about page describes any check that the 32 prompts and their seed modifiers are feasible and free of contradictions.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "https://eqbench.com/about.html",
-        "repo:core/elo_config_cw.py:14-21"
-      ],
-      "note": "The about page only says prompts were chosen by elimination to be discriminative, and seven prompts are dropped from Elo with no published inspection of pilot results or reason.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.c.1",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:145-148",
-        "https://eqbench.com/about.html"
-      ],
-      "note": "No agreement between the judge and human ratings is reported; the README only notes that the judge may differ from human preferences.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.c.2",
       "status": "fail",
       "evidence": [
@@ -61,39 +17,24 @@
       "flaw_shown": true
     },
     {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "No task has an empty or not-applicable correct answer.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "fail",
       "evidence": [
         "repo:README.md:3",
-        "repo:data/creative_writing_criteria.txt:1-22"
+        "repo:data/creative_writing_criteria.txt:1-21",
+        "https://eqbench.com/about.html"
       ],
-      "note": "The target is described only as creative writing capability; the 22 rubric criteria act as an implicit definition but no explicit construct definition is given.",
+      "note": "The README and about page call the target creative writing capability and list judging criteria, but never state what the ability is. A criteria list is an operationalization, not an explicit definition. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
       "id": "C.2",
       "status": "fail",
       "evidence": [
-        "repo:README.md:117-126"
-      ],
-      "note": "There is no paper and no argument that judge preferences on these prompts reflect writing quality beyond the claim that the judge is decent at literary assessment.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:24",
+        "repo:README.md:117-126",
         "https://eqbench.com/about.html"
       ],
-      "note": "Prompts were chosen to expose model weaknesses, not sampled to represent creative writing, and how the 32 were written or selected is not described.",
+      "note": "The write-up argues that hard prompts and pairwise comparison make scores more discriminative, which is about separating models. It gives no argument or evidence that judge preferences on these prompts track writing quality as people see it. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -104,41 +45,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:117-153"
-      ],
-      "note": "No analysis of model failure modes is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:135-143",
-        "repo:core/elo_config_cw.py:9"
-      ],
-      "note": "Length, position and verbosity biases are named and mitigated by truncation to 4000 characters and A/B order swapping, and uncontrolled biases such as self-preference are listed.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
         "repo:data/creative_writing_prompts_v3.json:1-30"
       ],
       "note": "All prompts and seed modifiers are public in the repository.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:creative_writing_bench.py",
-        "repo:core/benchmark.py:174-559"
-      ],
-      "note": "The generation, judging, rubric and Elo code is open source.",
       "flaw_shown": null
     },
     {
@@ -154,19 +66,10 @@
       "id": "R.8",
       "status": "fail",
       "evidence": [
-        "repo:README.md:135-153"
+        "repo:README.md:135-153",
+        "https://eqbench.com/about.html"
       ],
-      "note": "None of the listed biases or limitations is quantified or illustrated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "repo:core/scoring.py:97-135",
-        "repo:core/elo.py:899-923"
-      ],
-      "note": "The harness computes a bootstrap 95% CI for the rubric score and TrueSkill sigma-based 95% intervals for normalized Elo.",
+      "note": "Limitations and uncontrolled biases are listed and rubric versus Elo disagreement is explained in prose, but no example or number shows their effect on scores. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -189,16 +92,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:88-106",
-        "https://eqbench.com/about.html"
-      ],
-      "note": "The documented command uses Claude Sonnet 4.6 as judge, but the live leaderboard uses GLM 5.3 and Claude Opus 5, and the canonical result zips may not be current.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -212,47 +105,11 @@
       "id": "BB.3",
       "status": "fail",
       "evidence": [
-        "repo:README.md:16",
+        "repo:README.md:13-16",
         "repo:core/elo_config_cw.py:69-72",
         "https://eqbench.com/about.html"
       ],
-      "note": "There is no changelog for v3 judge or anchor changes, and the README anchor (ministral-3b) and rating method (Glicko-2) do not match the code (llama-3.2-1b anchor, TrueSkill).",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:1-168"
-      ],
-      "note": "No contamination measures such as a canary string or held-out prompts are described.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:data/creative_writing_prompts_v3.json:1-30"
-      ],
-      "note": "All prompts are public; no private split exists.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "repo:data/creative_writing_prompts_v3.json:1-30"
-      ],
-      "note": "Prompts are a fixed undated set with no refresh mechanism.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "https://eqbench.com/about.html"
-      ],
-      "note": "No contamination measurement is reported for any model.",
+      "note": "The site documents v2 versus v3 and the judge switch, but the move from Glicko-2 to TrueSkill and the anchor change to llama-3.2-1b appear only in code, while the README still describes the old method. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -268,18 +125,10 @@
       "id": "U.2",
       "status": "fail",
       "evidence": [
-        "search: no public report found (see note)"
+        "https://e-acc.ai/leaderboard/sources/eq-creative",
+        "https://aclanthology.org/2026.emnlp-main.627.pdf"
       ],
-      "note": "Epoch AI's benchmark list, Vals AI, Scale SEAL and Artificial Analysis do not list it and HELM did not render; only eqbench.com and community aggregator sites carry scores. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "https://www.digitalapplied.com/blog/which-ai-model-writes-best-leaderboards-disagree"
-      ],
-      "note": "A comparison with the human-vote arena.ai creative writing board found rankings close to inverted for several models, and no validation against human judgments is published.",
+      "note": "e/acc mirrors results published by EQ-Bench rather than running its own evaluations. POLARIS is a research paper that used the prompts once, not an evaluator that tracks the benchmark. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -289,20 +138,6 @@
         "search: no public report found (see note)"
       ],
       "note": "Searches of model cards, lab release posts, evaluator sites and news found no organization stating a deployment, safety or procurement decision based on this benchmark. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "na",
-      "evidence": [],
-      "note": "There are no answer keys to re-annotate.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "na",
-      "evidence": [],
-      "note": "There is no reference answer that could leak into the prompt.",
       "flaw_shown": null
     },
     {
@@ -318,29 +153,10 @@
       "id": "O.c.3",
       "status": "fail",
       "evidence": [
-        "repo:README.md:10",
+        "https://aclanthology.org/2026.emnlp-main.627.pdf",
         "https://eqbench.com/about.html"
       ],
-      "note": "Each stage uses a single judge and the judges have been swapped over time with no reported stability check or judge variance in the intervals.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "repo:core/scoring.py:47-75",
-        "repo:README.md:128-133"
-      ],
-      "note": "The rubric is an unweighted mean of up to 22 criteria with negatives inverted, and no ranking stability under reweighting is shown; the README itself notes rubric and Elo rankings can diverge.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:117-153"
-      ],
-      "note": "Tasks carry no human reference measure such as professional writer grades.",
+      "note": "POLARIS (Appendix E, Table 22) found Pearson 0.99 between GPT-5.4 and Sonnet 5 judges, but on its own five-model pool with its own Bradley-Terry Elo, not the benchmark's scoring or leaderboard judges. The benchmark itself reports no judge-stability check and no judge variance. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -367,9 +183,10 @@
       "evidence": [
         "repo:core/conversation.py:70",
         "repo:core/conversation.py:188-195",
+        "repo:core/elo.py:119",
         "https://eqbench.com/about.html"
       ],
-      "note": "Prompts, sampling and parsing are in the repo, but the leaderboard's actual judge models and reasoning settings (GLM 5.3, Claude Opus 5) are not reflected in the published configuration.",
+      "note": "Prompts, sampling settings and parsing are in the repo, but the leaderboard now uses two judges, GLM 5.3 with low reasoning effort and Claude Opus 5, and the repo neither supports that split nor gives the Opus settings. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -379,16 +196,6 @@
         "repo:core/scoring.py:97-135"
       ],
       "note": "Three iterations are generated per prompt, but run-to-run variance is not reported separately from the item bootstrap.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "repo:core/benchmark.py:38-51",
-        "repo:core/scoring.py:108-111"
-      ],
-      "note": "The bootstrap resamples each prompt-iteration as an independent unit, ignoring clustering of the three iterations within a prompt.",
       "flaw_shown": null
     },
     {
@@ -403,59 +210,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:151"
-      ],
-      "note": "Cost is stated as about $10 per model in judge API fees.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:core/benchmark.py:534-545"
-      ],
-      "note": "A rubric-only mode exists by skipping Elo, but no validated cheaper subset or agreement figure is reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md:1-168"
       ],
       "note": "There is no datasheet covering prompt sources, authoring process, license or maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:data/creative_writing_prompts_v3.json:1-30"
-      ],
-      "note": "Prompts are plain text in a public GitHub repo with no license term forbidding training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://eqbench.com/about.html"
-      ],
-      "note": "Submission is by email or Twitter with no rules on disclosing all runs, limiting resubmissions or withdrawing scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:5-16",
-        "repo:core/scoring.py:11-75",
-        "repo:core/elo_helpers_cw.py:18-59"
-      ],
-      "note": "The README gives only an outline of rubric and Elo scoring; that criteria are averaged with negatives inverted, scores above 20 are discarded, failed pieces are skipped and empty pairwise judgments count as ties appears only in code.",
       "flaw_shown": null
     },
     {
@@ -478,58 +238,6 @@
         "repo:core/conversation.py:72-88"
       ],
       "note": "No trivial or refusal submission is reported as run through the grader, and outputs under 500 characters are discarded rather than scored.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:core/conversation.py:72-105",
-        "repo:core/conversation.py:165-205",
-        "repo:core/scoring.py:59-60",
-        "repo:core/elo_helpers_cw.py:185-193"
-      ],
-      "note": "Generations that fail or stay under 500 characters and judge errors get empty scores and are skipped in the average, errored pairwise comparisons are filtered out, and none of this is stated in the docs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:145-148",
-        "https://eqbench.com/about.html"
-      ],
-      "note": "No sample of judge scores was re-checked by people and no disagreement rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:135-143",
-        "https://eqbench.com/about.html"
-      ],
-      "note": "Length bias is controlled by truncating to 4000 characters and position bias by judging both orders, though judge self-preference is stated as uncontrolled.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:117-153",
-        "https://eqbench.com/about.html"
-      ],
-      "note": "No review of model outputs for responses that game the judge is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "repo:data/creative_writing_prompts_v3.json:1-12",
-        "https://eqbench.com/about.html"
-      ],
-      "note": "The prompts are bespoke templated writing briefs with seed modifiers written for the EQ-Bench creative writing series, not drawn from an existing dataset or exam bank.",
       "flaw_shown": null
     },
     {
@@ -562,26 +270,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Qwen cards from mid 2025 reported it, but checks of 2026 Qwen, Kimi, GLM and MiniMax cards and searches for release posts found no frontier lab reporting it in the past 12 months. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/pdf/2606.04095",
-        "https://arxiv.org/pdf/2507.00769v1",
-        "https://github.com/EQ-bench/creative-writing-bench/pull/12"
-      ],
-      "note": "The POLARIS paper analyzes judge choice and bias on EQ-Bench Creative, LitBench discusses it, and an outside contributor filed a pull request reporting a pairwise tally bug.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -589,6 +277,319 @@
         "https://eqbench.com/about.html"
       ],
       "note": "The repository was last updated on 2026-06-24 and the leaderboard posted a judge update on 2026-10-25.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:core/conversation.py:53-70",
+        "repo:core/conversation.py:179-195"
+      ],
+      "note": "The model under test receives only the writing prompt with its seed modifier and makes a plain completion call with no tools. The rubric and judge prompt are applied in a separate judge call it never sees.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "na",
+      "evidence": [],
+      "note": "Items are open writing prompts with no ground-truth annotations or reference answers; quality is judged by an LLM rubric and pairwise comparison.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The README, prompt file and eqbench.com about page say prompts were chosen by a process of elimination but do not say whether anyone other than the author checked them for contradictory or missing requirements. Web searches found nothing further.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "na",
+      "evidence": [],
+      "note": "Responses get continuous rubric scores and pairwise margins, so there are no tasks that every model passed or failed outright.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every prompt asks for a story of about 1000 words, so no task has an empty or constant correct answer. Short outputs are dropped rather than credited, which O.c.2 covers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:24",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The about page says prompts were chosen by a process of elimination to be challenging for weaker models and highly discriminative. That is selection for difficulty, and no sampling across a defined set of writing areas is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:135-143",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "Length, position and verbosity confounds are named and controlled by truncation, both-order judging and rubric criteria. Self-bias, NSFW aversion, stylistic preference and slop bias are named as uncontrolled.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:core/benchmark.py:174-557",
+        "repo:core/scoring.py:11-135",
+        "repo:core/elo.py:860-925"
+      ],
+      "note": "Generation, rubric scoring, pairwise judging and the TrueSkill Elo solver are all in the public repository. The model is called once per prompt, so no scaffold is needed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "repo:core/scoring.py:97-135",
+        "repo:core/elo.py:899-924",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The code computes a bootstrap interval for the rubric score and TrueSkill intervals for Elo, but the README, the about page and the per-model result pages publish no intervals or standard errors for v3.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:data/creative_writing_prompts_v3.json:1-25"
+      ],
+      "note": "All prompts are plain text in the public repository with no canary string, private set or other contamination measure described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:data/creative_writing_prompts_v3.json:1-25",
+        "repo:README.md:9"
+      ],
+      "note": "The 32 prompts used for the leaderboard are all published, and no held-out split is mentioned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:data/creative_writing_prompts_v3.json:1-25"
+      ],
+      "note": "Prompts carry an id, category and title but no creation date, and the v3 set is fixed rather than refreshed over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:117-153",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "No contamination measurement for any evaluated model is reported in the repository or on the about page.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://surgehq.ai/blog/hemingway-bench-ai-writing-leaderboard",
+        "https://arxiv.org/abs/2605.13450"
+      ],
+      "note": "No study found showing that scores track human preference rankings; the Jagged Creativity paper correlates it only with MMLU-Pro. Surge AI reports its scoring agreed with expert writers as little as 43% of the time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "Items have no reference answer that could leak into the prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:core/scoring.py:47-75"
+      ],
+      "note": "The rubric score is a pooled mean over all criteria and pieces, and the headline Elo is fit from all pairwise matchups, not a weighted mix of separately scored subtasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "repo:core/elo_config_cw.py:67-72"
+      ],
+      "note": "No human writer completed the prompts or was graded, so scores cannot be read against a human reference. Elo is anchored only to two models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "repo:core/benchmark.py:302-355",
+        "repo:core/scoring.py:108-113"
+      ],
+      "note": "Each prompt is run three times with different seed modifiers, so items share the same base prompt. The bootstrap resamples prompt-iteration tasks independently and does not cluster by prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:9"
+      ],
+      "note": "A full run is 96 single-call generations, which is not agentic and well under 1,000 items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "na",
+      "evidence": [],
+      "note": "There are no known answers to protect; the public data is only writing prompts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The site accepts submissions of open-weight models, which the maintainers verify themselves, but states no rules on disclosing all runs, limiting resubmissions or withdrawing scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:145-153",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "No sample of judge verdicts was re-checked by people and no disagreement rate is reported; readers are only advised to read the samples themselves.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "https://eqbench.com/about.html",
+        "https://surgehq.ai/blog/hemingway-bench-ai-writing-leaderboard"
+      ],
+      "note": "The maintainers report no review of outputs for grader exploitation. Surge AI shows examples where the judge preferred overwritten text dense with literary devices.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The README, prompt file and about page do not say whether the v3 prompts were written new or carried over from the public v1 and v2 creative writing sets. Web searches did not settle it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "The last frontier-lab reports found are the Qwen3-2507 and Qwen3-Next cards from mid 2025, more than 12 months ago; searches of 2026 model cards and release posts found none. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://surgehq.ai/blog/hemingway-bench-ai-writing-leaderboard",
+        "https://arxiv.org/abs/2605.13450"
+      ],
+      "note": "Surge AI analysed the benchmark's judge against expert writers and worked through cases where it rewarded overwriting. Researchers at Stony Brook and UIUC analysed how its scores correlate with general capability.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:145-153",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "Neither the README nor the about page reports any comparison of judge scores with human ratings on a sample of responses. The README only warns that the judge may differ from human preferences.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:117-153",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The about page names a few judge biases and says RP-tuned models score poorly, but no set of low-scoring outputs is sorted into named failure causes with counts or shares.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:61-106",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The README gives one command that generates, judges and computes Elo, but it names Sonnet 4.6 as judge while the leaderboard now uses GLM 5.3 and Claude Opus 5, and it warns the canonical result zips may be out of date. Following it does not reproduce the published leaderboard.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "na",
+      "evidence": [],
+      "note": "Items are open writing prompts with no answer key, label or target; outputs are judged by rubric and pairwise comparison.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:151",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The README states a full run costs about $10 in API fees per model with Claude Sonnet 4.6 as judge, and the about page gives the same figure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:9-16",
+        "repo:core/scoring.py:36-94",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The documentation says only that rubric scores are aggregated and that Glicko Elo is weighted by win margin; the averaging of 0 to 20 criteria, inversion of negative criteria and the current TrueSkill solver appear only in code. The documented Elo method no longer matches the code.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:core/conversation.py:73-105",
+        "repo:core/scoring.py:58-70",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The documentation does not say how failed or unparseable outputs are scored. In code, outputs under 500 characters or with generation errors are marked failed and pieces without parsed judge scores are skipped, so they leave the denominator instead of counting as failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:135-143",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "Length is truncated and the about page asserts this has no impact without numbers, and self-bias is stated as not controlled. No test of the judge favoring length, formatting, tone or its own family is reported for this benchmark.",
       "flaw_shown": null
     }
   ],

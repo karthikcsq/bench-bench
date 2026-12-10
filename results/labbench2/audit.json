@@ -5,56 +5,6 @@
   "created_at": "2026-12-10T05:18:06.978909Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:evals/loader.py:111-128",
-        "repo:evals/evaluators.py:104-128"
-      ],
-      "note": "Model inputs are the question text plus question files only, while the ideal answer stays in expected_output and the cloning reference file is resolved from a separate validators directory not shown to the model.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.1",
-        "paper:Section 2.2.1"
-      ],
-      "note": "Literature and DbQA2 questions went through multiple rounds of review and revision by contracted and internal domain experts, with reviewers asked to confirm the answers were correct and present in the source.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.1",
-        "paper:Section 2.1"
-      ],
-      "note": "Reviewers checked that the information in each question was sufficient to find the source and answer it, and SourceQuality items were manually inspected for answerability by a domain expert.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1.1",
-        "paper:Section 3"
-      ],
-      "note": "The described review process covers answerability and answer correctness but no inspection of pilot-run outliers, and the results section reports no such check.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [
-        "repo:evals/evaluators.py:51-56",
-        "repo:evals/prompts.py:135-143"
-      ],
-      "note": "Every task family asks for a positive answer (a fact, a value, a designed sequence, or an identified protocol error), and an empty or non-answering output is scored zero by the judge and by the reward functions.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -75,17 +25,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.1",
-        "paper:Section 2.2.1",
-        "paper:Section 2.3.1"
-      ],
-      "note": "Sampling is described per family: expert-written items on provided or submitted papers, DbQA2 sources picked by an LLM analysis of 1,000 bioRxiv papers plus expert curation, and SeqQA2 expanded from 20 templates to 20 variants each.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "fail",
       "evidence": [
@@ -96,26 +35,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.4",
-        "paper:Section 4.1"
-      ],
-      "note": "The paper analyses failure modes across families, including the retrieval and localization gap, fragile exact-string handling in SeqQA2 and CloningQA, and a per-subcategory heatmap of SeqQA2 performance.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Figure 4 caption",
-        "paper:Section 2.4.1"
-      ],
-      "note": "Confounds are discussed: input modality is measured as its own variable, the ProtocolQA2 prompt suffix controls the tendency to list several errors, and the caption flags that GPT 5.2 Pro cannot accept the file types, deflating its file-mode score.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
@@ -123,16 +42,6 @@
         "https://huggingface.co/datasets/EdisonScientific/labbench2"
       ],
       "note": "The full task dataset is published on Hugging Face and the supporting data files are served from a public GCS bucket.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:evals/run_evals.py:100-210",
-        "repo:README.md:22-52"
-      ],
-      "note": "The evaluation harness, graders and sequence verifiers are open-sourced in this repository under CC BY-SA 4.0.",
       "flaw_shown": null
     },
     {
@@ -152,16 +61,6 @@
         "paper:Figure 4 caption"
       ],
       "note": "Limitations are stated qualitatively; apart from the note that GPT 5.2 Pro file-mode scores are artificially deflated, no limitation has its impact on scores quantified or illustrated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3",
-        "repo:evals/report.py:49-60"
-      ],
-      "note": "Neither the paper figures nor the published reports carry confidence intervals, standard errors or significance tests, and the report writer stores only mean scores.",
       "flaw_shown": null
     },
     {
@@ -185,16 +84,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:run_evals.sh:46-77",
-        "repo:README.md:213-227"
-      ],
-      "note": "run_evals.sh enumerates every tag and mode combination used in the paper and runs them for a given agent.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -212,46 +101,6 @@
         "repo:evals/models.py:43"
       ],
       "note": "The README keeps a dated changelog of harness and dataset changes, including a data fix that replaced all 150 SourceQuality tasks, and each dataset row carries a version field.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.2",
-        "repo:README.md:277-285"
-      ],
-      "note": "The only measure described is targeting esoteric database records so that training knowledge does not substitute for data access; there is no canary string, held-out split or other contamination control, and the authors state they do not intend to change the benchmark over time.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:18",
-        "repo:evals/loader.py:150"
-      ],
-      "note": "The harness loads the whole dataset from a public Hugging Face config; no private or held-out split is mentioned anywhere.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:279",
-        "paper:Section 4.3"
-      ],
-      "note": "The authors expect to update the dataset only to fix clear issues, and items carry no date or regeneration scheme that would let post-cutoff items be compared with pre-cutoff ones.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3",
-        "paper:Section 4.3"
-      ],
-      "note": "No contamination measurement is reported for any evaluated model, even though a subset of LitQA3 items is reworded from the public LitQA2.",
       "flaw_shown": null
     },
     {
@@ -274,41 +123,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Section 4.3"
-      ],
-      "note": "The paper argues the tasks resemble real research but reports no correlation with real-world research outcomes, expert ratings or human performance, and web searches of the Edison announcement, aggregators and citing papers found no such validation.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "https://www-cdn.anthropic.com/0f0c97ad20d8005706296bd92aa1c27c6b2f4f61/Claude%20Opus%204.8%20System%20Card.pdf"
       ],
       "note": "Searches of Anthropic system cards, Google model cards, Epoch AI's biorisk evaluation review and the Edison site found LABBench2 reported only as a capability score, never tied to a safety threshold or deployment decision; the Opus 4.8 system card PDF could not be fetched to confirm which section it sits in. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1.1",
-        "repo:README.md:285"
-      ],
-      "note": "No re-annotated sample or estimated rate of wrong or ambiguous answer keys is reported; the only disclosed key problem is the SourceQuality data issue that forced a full replacement of those 150 tasks.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1.1"
-      ],
-      "note": "Writers were instructed, and reviewers checked, that each question could only be answered from the intended source and not from other parts of the document, which is a check that the answer is not in the prompt.",
       "flaw_shown": null
     },
     {
@@ -319,26 +139,6 @@
         "paper:Figure 4"
       ],
       "note": "Difficulty is analysed only at subcategory level in a heatmap; there is no item-level discrimination analysis and no review of items that no model solves.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 1",
-        "paper:Section 3.4"
-      ],
-      "note": "Scores are reported per family with unequal item counts and no stated rule for an overall LABBench2 number, and no alternative weighting is tested for ranking stability even though the paper notes aggregate SeqQA2 scores mask bottleneck skills.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.5",
-        "paper:Section 3"
-      ],
-      "note": "No expert completion time, expert success rate or professional grade is attached to LABBench2 tasks; human comparison is only cited for the earlier LAB-Bench cloning scenarios.",
       "flaw_shown": null
     },
     {
@@ -383,16 +183,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 1",
-        "paper:Section 2.1"
-      ],
-      "note": "FigQA2 and TableQA2 items are grouped by source paper across three variants and several questions can share a document, but no standard errors are reported at all, let alone clustered ones.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "pass",
       "evidence": [
@@ -400,26 +190,6 @@
         "repo:README.md:206-208"
       ],
       "note": "The paper reports include each case's question, the model answer, the score and the grader's reason for every evaluated model and mode.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "repo:assets/reports_paper/cloning/file/claude-opus-4-5.json:5-19",
-        "repo:evals/report.py:15-46"
-      ],
-      "note": "Each report records total requests, input and output tokens and average task duration, so the cost of a run in tokens and wall-clock time is published, though not in dollars.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:evals/run_evals.py:216-224",
-        "repo:evals/loader.py:160-161"
-      ],
-      "note": "The only cheaper mode is --limit, which truncates the question list in dataset order with no validated subset and no reported agreement with the full benchmark.",
       "flaw_shown": null
     },
     {
@@ -433,26 +203,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:18",
-        "repo:README.md:6"
-      ],
-      "note": "Questions and ideal answers are distributed as plain text on a public Hugging Face dataset and data files from an unauthenticated GCS bucket, and the CC BY-SA 4.0 license does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://advances.edisonscientific.com/benchmarks/labbench2/",
-        "paper:Section 3"
-      ],
-      "note": "The maintainers host a public leaderboard but publish no submission rules requiring disclosure of all runs, limiting repeated submissions, or barring selective withdrawal of scores.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.7",
       "status": "fail",
       "evidence": [
@@ -460,36 +210,6 @@
         "paper:Section 4.3"
       ],
       "note": "No run gives models the question without its paper, figure or data file to check that scores drop to a floor; the inject, file and retrieve modes all supply or require the needed context.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.2",
-      "status": "fail",
-      "evidence": [
-        "repo:evals/prompts.py:79-143",
-        "repo:evals/evaluators.py:215-216"
-      ],
-      "note": "The DbQA2 judge scores recall of expected values only and ignores extra claims, so an answer that lists many candidate values is not penalized; the general judge prompt also has no rule against hedged multi-answer responses.",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.b.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3",
-        "repo:evals/prompts.py:129-143"
-      ],
-      "note": "No random or guessing baseline is stated anywhere, and the DbQA2 judge counts only recall of expected values, so an answer that lists many candidate values can pass without being penalized.",
-      "flaw_shown": true
-    },
-    {
-      "id": "O.c.1",
-      "status": "fail",
-      "evidence": [
-        "repo:evals/evaluators.py:184-205",
-        "paper:Section 4.3"
-      ],
-      "note": "A single Claude Sonnet 4.5 judge grades most families, and the paper only names verifier reliability as a limitation without reporting judge agreement with human labels or self-consistency.",
       "flaw_shown": null
     },
     {
@@ -523,17 +243,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "repo:evals/evaluators.py:31-83",
-        "repo:evals/evaluators.py:139-146",
-        "repo:evals/report.py:95-110"
-      ],
-      "note": "The harness states the rule in code: each item scores 1 or 0 with no partial credit, unsure verdicts, empty outputs, judge errors and unparseable SeqQA2 answers score 0, and the reported score is correct items over all items including failures.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.x.3",
       "status": "pass",
       "evidence": [
@@ -552,57 +261,6 @@
         "repo:assets/reports_paper/cloning/file/claude-opus-4-5.json:1-19"
       ],
       "note": "Only frontier models were run; no empty, constant or refusal submission was passed through the graders and no such result is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "repo:evals/report.py:95-110",
-        "repo:evals/run_evals.py:171-193",
-        "repo:evals/evaluators.py:81-83"
-      ],
-      "note": "Task failures are kept in the denominator and the code states that failures count as 0, and grader exceptions also score 0; failed IDs can be retried and merged, but they are not dropped.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.3",
-        "repo:evals/evaluators.py:184-205"
-      ],
-      "note": "The Claude Sonnet 4.5 judge's verdicts were never re-checked by people; the paper only names verifier reliability as a limitation and reports no disagreement rate.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "repo:evals/evaluators.py:184-205",
-        "paper:Section 3"
-      ],
-      "note": "A Claude Sonnet 4.5 judge grades Claude, GPT and Gemini answers, and no check for self-family preference, length or formatting bias is reported or controlled for.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3",
-        "paper:Section 4.1"
-      ],
-      "note": "The results discuss capability failure modes but report no review of outputs for grader gaming such as listing many candidate answers to the recall-based DbQA2 judge.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 2.4.1"
-      ],
-      "note": "Most items were written by contracted experts, but SourceQuality answers are the exclusion justifications already published in open-access systematic reviews and part of LitQA3 is ported from the public LitQA2.",
       "flaw_shown": null
     },
     {
@@ -636,32 +294,373 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://www-cdn.anthropic.com/0f0c97ad20d8005706296bd92aa1c27c6b2f4f61/Claude%20Opus%204.8%20System%20Card.pdf",
-        "https://deepmind.google/models/model-cards/gemini-3-8-flash/"
-      ],
-      "note": "Anthropic (Claude Opus 4.8 system card, May 2026) and Google (Gemini 3.7 and 3.8 Flash model cards) both report LABBench2 scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "fail",
-      "evidence": [
-        "https://ukgovernmentbeis.github.io/inspect_evals/evals/lab_bench_2/index.html",
-        "https://api.openalex.org/works?filter=doi:10.48550/arXiv.2604.09554"
-      ],
-      "note": "Outside groups have ported it to Inspect Evals and use it as a testbed, but a search of the citing works found no follow-up version, independent audit or analysis paper.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
         "repo:README.md:277-285"
       ],
       "note": "The changelog records harness and dataset fixes on 2026-03-13, 2026-03-23 and 2026-10-15, all within the past 12 months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/runners/anthropic.py:45-51",
+        "repo:evals/utils.py:13-16",
+        "repo:README.md:18"
+      ],
+      "note": "Tool-enabled runs give the model unrestricted web search and web fetch with no blocked domains, while the answers sit in the public Hugging Face dataset and the public GCS validation bucket.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.1",
+        "paper:Section 2.2.1"
+      ],
+      "note": "Literature and DbQA2 questions went through multiple rounds of review by contracted and internal experts, and reviewers were asked to confirm the answers were correct and present in the source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.1",
+        "paper:Section 2.1",
+        "paper:Section 2.3"
+      ],
+      "note": "Reviewers checked that each question held enough information to find its source and had a correct answer, SourceQuality items were manually inspected for answerability, and SeqQA2 and cloning tasks are checked by verifier functions against reference solutions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4.3"
+      ],
+      "note": "The paper reports family and subcategory scores only and does not describe inspecting tasks that every model failed or passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1.1"
+      ],
+      "note": "Reviewers checked answer correctness and source sufficiency, but no check that the reference answer does not appear in the question text is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:src/labbench2/seqqa2/validate_restriction_counts.py:79-81"
+      ],
+      "note": "Restriction-count tasks compare against an integer that could be zero, so a constant answer of 0 might pass some items; the paper and repo do not report the answer distribution and the dataset items were not inspected.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/evaluators.py:181-221",
+        "paper:Section 3"
+      ],
+      "note": "Most families are graded by an LLM judge and no human re-check of judged responses or disagreement rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4"
+      ],
+      "note": "No review of model outputs for answers that game the judge or the verifiers is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1.1",
+        "paper:Section 2.2.1",
+        "paper:Section 2.3.1"
+      ],
+      "note": "Only DbQA2 sources were chosen by a described procedure (an analysis of 1,000 bioRxiv papers); literature items come from papers provided to or chosen by experts and SeqQA2 uses 20 variants per template, with no stated sampling plan for the capability.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 3.4",
+        "paper:Figure 4 caption"
+      ],
+      "note": "Input modality, tool access and file handling are identified as confounds and separated by running image, paper and retrieval modes and inject, file and retrieve modes, with and without tools.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Figure 2"
+      ],
+      "note": "The paper reports scores per task family and mode and does not combine them into a weighted headline score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.5",
+        "paper:Section 3"
+      ],
+      "note": "No task carries a human completion time, expert success rate or other human reference; human performance is mentioned only for the older LAB-Bench cloning subset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:evals/evaluators.py:181-221",
+        "repo:evals/run_evals.py:100-210",
+        "repo:evals/runners/anthropic.py:45-51"
+      ],
+      "note": "The graders, verifier functions, and the runners that set up tools and multi-turn calls for each provider are all public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Figure 2"
+      ],
+      "note": "Scores are reported as point accuracies with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3.1",
+        "paper:Section 2.1"
+      ],
+      "note": "Items share material (20 SeqQA2 variants per template, SourceQuality items drawn from 100 reviews, the same figures and tables reused across modes) but no clustered standard errors are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:54-68",
+        "paper:Table 1"
+      ],
+      "note": "The full run is about 1,900 items across several modes with tool use, and only ad hoc --tag and --limit filters exist, with no reported agreement between a subset and the full benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:18",
+        "paper:Section 2.2"
+      ],
+      "note": "There is no canary string, encryption or private split; DbQA2 targets esoteric data to limit memorization, which is a design choice rather than a technical measure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:18",
+        "paper:Abstract"
+      ],
+      "note": "The whole task set with answers is released on Hugging Face and no held-out split is mentioned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:279"
+      ],
+      "note": "Items carry no creation dates and the maintainers state they do not intend to add or change items except to fix issues.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4.3"
+      ],
+      "note": "Contamination was not measured for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:6",
+        "repo:README.md:49"
+      ],
+      "note": "Loading the dataset needs a Hugging Face token, but the data is released under CC BY-SA 4.0, which does not forbid training use, and the validation files sit in a public GCS bucket.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://advances.edisonscientific.com/benchmarks/labbench2/"
+      ],
+      "note": "The maintainers' leaderboard lists models they evaluated and no process for outside submissions was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.4.1"
+      ],
+      "note": "Most items are new, but some LitQA3 questions are ported from the public LitQA2 and ProtocolQA2 builds on public protocols.io and STAR Methods protocols.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "https://arxiv.org/abs/2604.09554"
+      ],
+      "note": "Searches of the paper, the Edison site and the web found no study linking LABBench2 scores to real research performance or human ratings across models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www-cdn.anthropic.com/0f0c97ad20d8005706296bd92aa1c27c6b2f4f61/Claude%20Opus%204.8%20System%20Card.pdf",
+        "https://deepmind.google/models/model-cards/gemini-3-8-flash/"
+      ],
+      "note": "Anthropic (Claude Opus 4.8 system card) and Google DeepMind (Gemini 3.7 and 3.8 Flash model cards) both report LABBench2 in 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/lab_bench_2/index.html"
+      ],
+      "note": "Web searches found reimplementations such as Inspect Evals and summaries of the paper, but no outside audit or analysis of the items or scoring and no follow-up version.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/evaluators.py:181-221",
+        "paper:Section 4.3"
+      ],
+      "note": "Most families are graded by a Claude Sonnet 4.5 judge, but no comparison of judge verdicts with human labels is reported; the paper only notes that evaluation depends on grader reliability.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 4.1"
+      ],
+      "note": "The paper describes failure modes such as retrieval, localization and exact sequence handling in general terms and by subcategory score, but no set of wrong answers is sorted into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:212-247",
+        "repo:run_evals.sh:46-66"
+      ],
+      "note": "The README gives run_evals.sh, which runs every tag and mode combination used in the paper and grades the outputs, plus summarize_report.py to tabulate the reports.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1.1",
+        "repo:README.md:285"
+      ],
+      "note": "Questions went through multi-round expert review and the SourceQuality set was replaced after a data issue, but no random re-reviewed sample or rate of wrong or ambiguous answer keys is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "repo:assets/reports_paper/cloning/file/claude-opus-4-5.json:14-19",
+        "repo:README.md:208"
+      ],
+      "note": "Every published paper report records total requests and input and output tokens for the named model, and the reports cover all tag and mode combinations of a full run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "repo:README.md:200-256"
+      ],
+      "note": "The paper says only that SeqQA2 and cloning use verifier functions, and neither it nor the README explains the LLM judge or that every item scores 0 or 1; this is visible only in evaluators.py.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/run_evals.py:172-193",
+        "repo:evals/summarize_report.py:77-118"
+      ],
+      "note": "Empty and unparseable outputs score 0 in code, but the harness prints both an overall accuracy and a completed-only accuracy that drops crashed tasks, and neither the paper nor the README says which one the reported figures use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/evaluators.py:31-49",
+        "paper:Section 3"
+      ],
+      "note": "A Claude judge grades outputs from Claude and other models, and no test for bias toward length, format, tone or the judge's own model family is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/prompts.py:89-143",
+        "repo:evals/prompts.py:3-32",
+        "repo:evals/evaluators.py:207-221"
+      ],
+      "note": "The DbQA2 judge tells the grader to ignore extra claims and scores recall alone, so an answer that lists many candidate values passes if one matches each expected field, and the general judge prompt has no rule against answers with several candidates. Only SeqQA2, which reads the first <answer> tag, takes a single answer.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:evals/evaluators.py:54-78",
+        "repo:src/labbench2/seqqa2/registry.py:36-73"
+      ],
+      "note": "Every task is open-response with no options to guess from, and empty, refused or unsure answers score 0. A constant integer could pass only some restriction-count items, one of 23 SeqQA2 types, which is well under 5 points of the benchmark.",
       "flaw_shown": null
     }
   ],

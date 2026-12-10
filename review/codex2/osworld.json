@@ -1,0 +1,374 @@
+{
+  "slug": "osworld",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section C.2.1",
+        "repo:README.md:177-199"
+      ],
+      "note": "The project ships a VM image and identifies the operating system. Its baseline prompt does not state exact versions for the third-party applications and other software the agent operates."
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "https://xlang.ai/blog/osworld-verified",
+        "https://osworld-v1.xlang.ai/"
+      ],
+      "note": "The maintainers address live-service access with proxying, fixed IPs, and alternate sites. They moved task assets away from a download host whose limits blocked evaluations."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:mm_agents/agent.py:532-581",
+        "repo:lib_run_single.py:36-70",
+        "repo:show_result.py:45-64"
+      ],
+      "note": "The runner can exclude raised infrastructure errors. The baseline agent can turn a terminal model API error into an empty response and allow the task to be scored."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:345-405",
+        "paper:Section 2.2.2"
+      ],
+      "note": "The runner reverts a used VM to its snapshot, clears its action history, and resets the task cache before setting up the next task."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/",
+        "paper:Section 2.2.3"
+      ],
+      "note": "An independent study showed the agent could obtain downloadable gold artifacts during OSWorld tasks. The paper describes cloud-hosted expected artifacts as part of evaluation.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://opencua.xlang.ai/"
+      ],
+      "note": "Other authors reviewed each task, and independent individuals checked scoring against its instruction and alternative solutions. The maintainers later re-verified the suite."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section B.4"
+      ],
+      "note": "Two authors other than the task annotator attempted each item and checked feasibility and ambiguity, including deliberate infeasibility cases."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.4",
+        "repo:README.md:239-259"
+      ],
+      "note": "The authors report human task attempts and evaluator tests. They do not report an oracle or reference execution with full success on the released suite."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 5.4",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The authors corrected issues found in baseline runs and analyzed failed trajectories. They do not document inspecting both unanimous-success and unanimous-failure groups after piloting."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:533-555",
+        "repo:evaluation_examples/examples/os/c288e301-e626-4b98-a1ab-159dcb162af5.json:1-15"
+      ],
+      "note": "An infeasible task gets full credit based solely on a final FAIL action. The scorer requires no evidence that the agent investigated the request.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Section B.3",
+        "paper:Section B.4"
+      ],
+      "note": "The authors selected applications and designed single-app and cross-app tasks using diverse source types, with popularity, diversity, and real usage guiding selection."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.4",
+        "paper:Section D.2"
+      ],
+      "note": "The authors examined 550 failed trajectories and identified common causes such as grounding errors, repetitive clicks, and environmental distractions."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Section 5.3",
+        "paper:Section 5.4",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The authors analyze effects of observation modality, operating system, and GUI grounding. The Verified release also discusses machine-dependent timing and live-site drift."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:177-215",
+        "repo:README.md:261-269",
+        "repo:desktop_env/desktop_env.py:533-598",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The public repository includes execution-based graders, multi-turn baseline agents, and local evaluation runners."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section C.5",
+        "https://osworld-v1.xlang.ai/"
+      ],
+      "note": "Official results report task success rates by model and setting without intervals, standard errors, or significance tests."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:177-230",
+        "paper:Section C.1",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The repository documents full inference and scoring commands, and the authors specify the model, observations, and step budgets for the baseline runs."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://osworld-v1.xlang.ai/"
+      ],
+      "note": "The original task set and evaluators are public. The authors do not describe a canary, private scoring set, or comparable training-data protection for this version."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://osworld-v1.xlang.ai/"
+      ],
+      "note": "The v1 suite and its configuration are released publicly. The original benchmark documents no separate private test split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:35-40",
+        "https://osworld-v1.xlang.ai/",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The pinned v1 line retains the original task collection with repairs. The separate OSWorld 2.0 suite does not supply dates or new cohorts for v1."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The authors report capability ablations and environment fixes. They do not measure training-data contamination for the scored models."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 5.4",
+        "https://arxiv.org/abs/2409.08264"
+      ],
+      "note": "I checked the paper, official project materials, and public studies of computer-use agents. I found no comparison linking model scores to deployment performance or outside human ratings."
+    },
+    {
+      "id": "T.11",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2.3",
+        "paper:Section 3.2"
+      ],
+      "note": "The benchmark grades final environment state with task-specific checks. Valid action sequences and outputs can vary."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section B.4",
+        "repo:desktop_env/desktop_env.py:412-420"
+      ],
+      "note": "Task checks address feasibility, ambiguity, and the match to the source. The authors do not report a separate check that instructions exclude direct references to gold artifacts."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:show_result.py:45-64",
+        "repo:README.md:229-237"
+      ],
+      "note": "Overall success pools task scores. The app and domain statistics are breakdowns."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 4.2"
+      ],
+      "note": "The paper measures how often people complete the tasks, including a 72.36% overall estimate and results by application or task group."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4.2",
+        "paper:Section C.5"
+      ],
+      "note": "Tasks share applications and VM environments. Reported results do not adjust uncertainty for shared environments."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:132-135",
+        "repo:SETUP_GUIDELINE.md:302-310",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The project describes a sub-hour AWS setup and recommends instance types by worker count. It does not tie a measured full run to a specified hardware and parallelism setup."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "https://xlang.ai/blog/osworld-verified",
+        "https://opencua.xlang.ai/"
+      ],
+      "note": "The maintainers report the same models at shorter and longer step budgets. The side-by-side scores show how the cheap mode compares with the larger budget."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 4.2",
+        "repo:desktop_env/desktop_env.py:557-587",
+        "repo:README.md:229-237"
+      ],
+      "note": "Some evaluators return fractional scores. The official results do not give a separate partial-credit metric alongside binary task success for the same suite."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://osworld-v1.xlang.ai/",
+        "paper:Section 3.2",
+        "repo:README.md:22-24"
+      ],
+      "note": "Task files and reference configuration are released openly. The project gives an Apache 2.0 license without a training prohibition."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:261-271",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The official leaderboard accepts outside agents and asks for artifacts or trajectories. It does not state an all-run disclosure, repeat submission limit, or ban on withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2.3",
+        "paper:Section B.6",
+        "repo:desktop_env/desktop_env.py:545-600"
+      ],
+      "note": "The paper explains state checks and gives examples. The general handling of missing outputs and aggregation of fractional checks is specified in code."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:show_result.py:45-64",
+        "repo:show_result.py:83-86"
+      ],
+      "note": "Crashed tasks without a recorded result are retryable and excluded from the reported success rate."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "https://xlang.ai/blog/osworld-verified",
+        "repo:desktop_env/evaluators/metrics/general.py:112-126",
+        "paper:Section 3.2"
+      ],
+      "note": "The benchmark uses fuzzy matching for some outputs and describes manual checks of evaluator behavior. It does not report human disagreement rates on a sample of scored responses."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.4",
+        "https://xlang.ai/blog/osworld-verified",
+        "https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/"
+      ],
+      "note": "The authors report behavioral error analysis and fixes to evaluator false positives. A separate external study demonstrated grader shortcuts, while the official reports do not document a trace review for such exploitation."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section B.4"
+      ],
+      "note": "The benchmark incorporates 84 examples from pre-existing benchmarks including Mind2Web, SheetCopilot, and GAIA."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-4/",
+        "https://www-cdn.anthropic.com/c886650a2e96fc0925c805a1a7ca77314ccbf4a6.pdf#page=193"
+      ],
+      "note": "OpenAI and Anthropic report OSWorld-Verified, the in-place v1 upgrade, in their own 2026 model publications."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/",
+        "https://arxiv.org/abs/2409.08264"
+      ],
+      "note": "Berkeley researchers independently examined OSWorld grading shortcuts. Windows Agent Arena built on the OSWorld framework for Windows tasks."
+    }
+  ]
+}

@@ -5,53 +5,6 @@
   "created_at": "2026-12-10T04:22:07.377127Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:bird/README.md:15-18",
-        "repo:bird/README.md:77-85"
-      ],
-      "note": "Only loose floors such as Python 3.7+ and OpenAI 0.27+ are given, openai is installed unpinned, and the SQLite version used for execution is never stated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "na",
-      "evidence": [],
-      "note": "The model under test gets no API-based tools; it emits one SQL string from a static prompt.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:bird/llm/src/gpt_request.py:152-165",
-        "repo:bird/llm/src/gpt_request.py:189-196"
-      ],
-      "note": "connect_gpt catches every exception and returns an 'error:...' string, so the backoff decorator never fires and API failures are written out as the prediction and scored as wrong SQL.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "fail",
-      "evidence": [
-        "repo:bird/llm/src/evaluation.py:17-24",
-        "repo:bird/llm/src/gpt_request.py:32"
-      ],
-      "note": "Predicted SQL runs on a read-write connection to the shared database file (generation uses mode=ro but grading does not), so a DDL statement such as DROP TABLE, which Python's sqlite3 runs in autocommit, can persist and corrupt later items.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:bird/llm/src/gpt_request.py:138-147",
-        "paper:Appendix A.2"
-      ],
-      "note": "The prompt contains only schema, question and evidence, and the test split's gold SQL is withheld; dev gold is public, which is a contamination concern rather than harness leakage.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -60,47 +13,6 @@
         "https://bird-bench.github.io/"
       ],
       "note": "The dev set is an unversioned dev.zip with no checksum that was replaced in place in September 2023 and re-released as bird_sql_dev_20251106, and the datasheet says older versions will not be maintained, so the evaluated data is not frozen.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.4",
-        "https://arxiv.org/abs/2601.08778",
-        "https://arxiv.org/abs/2402.12243"
-      ],
-      "note": "Double-blind annotation and expert review were used, but an independent audit found annotation errors in 52.8% of BIRD Mini-Dev and an earlier study found 20.7% wrong gold SQL in one domain.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix B.7",
-        "https://arxiv.org/abs/2402.12243"
-      ],
-      "note": "The authors report many ambiguous questions (for example DISTINCT intent), and Wretblad et al. found noisy or ambiguous questions that cannot be answered as specified.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.4"
-      ],
-      "note": "Every gold SQL was executed against its database and required to return a non-NULL result, so the reference solution runs on all items; this is near-tautological under execution matching.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 6",
-        "paper:Appendix B.1",
-        "repo:bird/README.md:133-162"
-      ],
-      "note": "Neither the paper nor the repo describes inspecting items that every model fails or passes; the only item-level discussion is one GPT-4 anecdote (dev_1388) in the README.",
       "flaw_shown": null
     },
     {
@@ -124,17 +36,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.1",
-      "status": "fail",
-      "evidence": [
-        "repo:bird/llm/src/evaluation.py:17-28",
-        "repo:bird/llm/src/evaluation.py:57-60",
-        "https://arxiv.org/abs/2408.11062"
-      ],
-      "note": "Despite the non-NULL rule, an error analysis of 100 sampled BIRD dev cases found 4 whose gold SQL returns no rows (Section 4.9, Table 11). The grader compares set(pred) == set(gold), so an empty or always-empty query scores 1 on such items.",
-      "flaw_shown": true
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -155,17 +56,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Section 3.3",
-        "paper:Appendix B.1"
-      ],
-      "note": "Database sources, domain coverage, question categories and difficulty assignment are described, though questions are crowd-written rather than sampled from real user logs.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "pass",
       "evidence": [
@@ -177,27 +67,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 6.6",
-        "paper:Appendix B.6"
-      ],
-      "note": "500 ChatGPT errors were categorised into schema linking, database content and knowledge evidence misunderstandings.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 6.5",
-        "paper:Appendix B.7",
-        "paper:Section 8"
-      ],
-      "note": "With and without knowledge evidence, DISTINCT and ordering ambiguity, and SQLite dialect limits are discussed; prompt sensitivity is not studied.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
@@ -205,16 +74,6 @@
         "repo:bird/README.md:119-121"
       ],
       "note": "Train and dev sets are public, and the hidden test set is accessed by contacting the maintainers.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:bird/llm/src/evaluation.py:1-152",
-        "repo:bird/llm/src/evaluation_ves.py:1-80"
-      ],
-      "note": "EX and VES evaluation scripts are published.",
       "flaw_shown": null
     },
     {
@@ -239,16 +98,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 6.1",
-        "paper:Appendix B.8"
-      ],
-      "note": "EX results are single point estimates with no confidence intervals or significance tests; only VES timing variance is reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "pass",
       "evidence": [
@@ -269,16 +118,6 @@
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:bird/llm/run/run_evaluation.sh:1-30",
-        "repo:bird/llm/run/run_gpt.sh:1-31"
-      ],
-      "note": "Shell scripts generate predictions and compute EX and VES for the dev set; test results need maintainer submission.",
-      "flaw_shown": null
-    },
-    {
       "id": "BB.2",
       "status": "pass",
       "evidence": [
@@ -295,44 +134,6 @@
         "https://github.com/bird-bench/mini_dev"
       ],
       "note": "The site's news log dates each data change (cleaner dev set in September 2023, bird_sql_dev_20251106 in November 2025, Mini-Dev updates in 2024 to 2026) and the Mini-Dev README describes what each update changed; there is no checksum or item-level diff.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A.2"
-      ],
-      "note": "The test set uses 15 newly curated databases kept hidden to avoid pretraining exposure.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix A.2",
-        "repo:bird/README.md:119-121"
-      ],
-      "note": "A 1,789-item test set is concealed and evaluated by the maintainers.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A.2"
-      ],
-      "note": "Items are not dated or refreshed, so pre- and post-cutoff performance cannot be compared.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 6",
-        "paper:Appendix A.2"
-      ],
-      "note": "No contamination measurement is reported for any evaluated model, even though dev SQL and databases are public.",
       "flaw_shown": null
     },
     {
@@ -359,18 +160,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "https://arxiv.org/abs/2503.21602",
-        "https://www.scitepress.org/Papers/2024/125552/125552.pdf",
-        "https://aclanthology.org/2026.findings-emnlp.1971/",
-        "https://arxiv.org/abs/2601.08778"
-      ],
-      "note": "No study links BIRD scores to real-world results, and the available evidence points the other way: tools score well below their BIRD numbers on industrial databases, GenEdit reports a higher-BIRD system failing enterprise queries, and BIRD-Ent drops top scores to 39.1% EX. Correcting labels on a dev subset cut the rank correlation with the original board to 0.32.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
@@ -380,49 +169,12 @@
       "flaw_shown": null
     },
     {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix A.2",
-        "https://bird-bench.github.io/"
-      ],
-      "note": "The maintainers say they rechecked and fixed the dev set in 2023 and again in 2025 and 2026, but never report an error rate from a re-annotated sample or how many items were changed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Appendix B.6"
-      ],
-      "note": "No leakage check is described, and by design the evidence sentence often states the gold predicate directly (for example type = 'Meeting' or pos = C).",
-      "flaw_shown": null
-    },
-    {
       "id": "T.13",
       "status": "fail",
       "evidence": [
         "paper:Appendix B.1"
       ],
       "note": "Difficulty levels come from annotator ratings, not from model results, and no item discrimination analysis or review of items no model solves is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "na",
-      "evidence": [],
-      "note": "EX and VES are plain averages over a single item pool, with difficulty buckets reported only as breakdowns, so there is no subtask aggregation to reweight.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 6.6",
-        "paper:Appendix B.9"
-      ],
-      "note": "Trained SQL annotators took the test set as an unassisted exam, giving a human EX of 92.96% with evidence and 72.37% without.",
       "flaw_shown": null
     },
     {
@@ -467,16 +219,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 6.1",
-        "paper:Appendix A.2"
-      ],
-      "note": "Items are grouped by database (11 dev and 15 test databases), but no standard errors are reported at all, clustered or otherwise.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -487,69 +229,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 6.1",
-        "paper:Appendix B.4"
-      ],
-      "note": "The paper gives the dataset construction budget but no token, dollar or time cost for evaluating a model.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "https://github.com/bird-bench/mini_dev"
-      ],
-      "note": "A 500-item Mini-Dev subset is offered, but no agreement or rank correlation with the full dev set is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "na",
-      "evidence": [],
-      "note": "Each item asks for one SQL query with no subgoals, so binary execution match is the natural score; the later Mini-Dev release adds Soft-F1 anyway.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "pass",
       "evidence": [
         "paper:Appendix A"
       ],
       "note": "A Datasheet for Datasets covers sources, collection and annotation, license, uses and maintenance; the license has since changed from CC BY-NC to CC BY-SA per the README.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:bird/README.md:13-20",
-        "https://bird-bench.github.io/"
-      ],
-      "note": "The dev set, which carries most reported results, is a plain zip download under CC BY-SA 4.0, which does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://bird-bench.github.io/",
-        "https://docs.google.com/document/d/1Rs6d_pcs2vfqW4Ymub7Wb1XtBNlrc-WfH3T7U1ktuBo/edit"
-      ],
-      "note": "The submission guideline limits teams to 1-2 test submissions per two months with up to 2 checkpoints each, but lets them pick at most 2 preferred results to post and does not require disclosing all runs or address withdrawal.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5",
-        "repo:bird/llm/src/evaluation.py:17-48",
-        "repo:bird/llm/src/evaluation.py:57-60"
-      ],
-      "note": "The paper defines EX as identical result sets but never says how execution errors, timeouts or missing predictions are scored. The code scores these 0 and substitutes a blank query on the financial database for non-string predictions, which is undocumented.",
       "flaw_shown": null
     },
     {
@@ -570,45 +255,6 @@
         "repo:bird/llm/src/evaluation.py:17-28"
       ],
       "note": "No empty, constant or refusal submission is reported as run through the grader, and an empty query would match items whose gold result is empty.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "repo:bird/llm/src/evaluation.py:32-48",
-        "paper:Section 5"
-      ],
-      "note": "Timeouts and execution errors are caught and scored 0, and EX divides by the full count of evaluation examples; the paper states that queries failing to fetch the correct values are invalid.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix B.7"
-      ],
-      "note": "No sample of graded outputs was re-checked by people to measure grader disagreement; the authors only estimate that order-sensitive questions are under 1%.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 6.6",
-        "paper:Appendix B.6"
-      ],
-      "note": "The error analysis classifies failures such as schema linking and knowledge misuse, but no review of outputs for grader gaming, such as queries that exploit set-based matching, is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Section 3.4"
-      ],
-      "note": "Questions, evidence and gold SQL were written new by crowdsourced and expert annotators; only the underlying databases come from Kaggle, CTU Prague and open tables.",
       "flaw_shown": null
     },
     {
@@ -640,27 +286,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://the-decoder.com/google-researchs-gemini-sql2-tops-text-to-sql-benchmarks-by-a-wide-margin/",
-        "https://bird-bench.github.io/"
-      ],
-      "note": "Google's Gemini-SQL2 announcement (June 2026) is the only frontier lab release post found reporting BIRD; an OpenAI GPT-5.5 entry appears on the leaderboard, but no OpenAI, Anthropic, Qwen, DeepSeek or Mistral model card from the past 12 months reports it.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/abs/2601.08778",
-        "https://arxiv.org/abs/2402.12243",
-        "https://aclanthology.org/2026.findings-emnlp.1971/"
-      ],
-      "note": "Outside groups audited its annotations (UIUC, PVLDB 2026; Wretblad et al. 2024) and built an enterprise variant, BIRD-Ent.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -668,6 +293,377 @@
         "https://bird-bench.github.io/"
       ],
       "note": "Mini-Dev received a corrected annotation update on 2026-10-28, and the leaderboard added entries in December 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The model calls no external services during a task; the only API is the model under test.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:17-28"
+      ],
+      "note": "Predictions run on the shared SQLite files through a read-write connection with no reset or read-only mode, so a DDL statement such as DROP TABLE in one prediction would persist into later items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:bird/llm/src/gpt_request.py:99-111",
+        "repo:bird/llm/src/gpt_request.py:138-147",
+        "repo:bird/llm/src/evaluation.py:17-28"
+      ],
+      "note": "The prompt holds only the schema, question and evidence, and the gold SQL sits in a separate file read only by the grader; the hidden test set is scored by the maintainers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "Every SQL was written independently by two annotators, matching results were kept, and mismatches were resolved with experts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix B.2"
+      ],
+      "note": "Experts examined every text-to-SQL pair for an executable gold SQL with a non-NULL result and for whether the question and evidence suffice to write it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "Each gold SQL was confirmed by experts to execute on the released database and return a valid result, so the reference passes every item.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "paper:Appendix B.6"
+      ],
+      "note": "The error analysis samples ChatGPT failures, but no inspection of items that every model failed or every model passed is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "repo:bird/llm/src/evaluation.py:38-43",
+        "repo:bird/llm/src/evaluation.py:57-60"
+      ],
+      "note": "Experts edited questions until each gold SQL returned a non-NULL result set, and missing or unexecutable predictions score 0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix A.3"
+      ],
+      "note": "Database sources and domains are described, but questions were written freely by annotators and the datasheet gives no sampling strategy for covering the stated knowledge types or SQL skills.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.5",
+        "paper:Appendix B.7",
+        "paper:Section 8"
+      ],
+      "note": "The effect of supplied knowledge evidence and chain-of-thought prompting is measured, DISTINCT ambiguity is handled by set matching, and the SQLite dialect limitation is discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:1-152",
+        "repo:bird/llm/src/gpt_request.py:138-199"
+      ],
+      "note": "The EX and VES scoring scripts and the single-prompt generation script are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6.1",
+        "paper:Appendix B.8"
+      ],
+      "note": "EX results are single point estimates with no confidence intervals or standard errors; the only spread reported is VES timing noise over 10 trials.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Appendix A.2"
+      ],
+      "note": "The test set is hidden and built on 15 newly curated databases specifically to avoid pretraining exposure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2",
+        "repo:bird/README.md:119-121"
+      ],
+      "note": "The 1,789-item test set is not published and is scored by the maintainers on request.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "https://bird-bench.github.io/",
+        "https://github.com/bird-bench/mini_dev"
+      ],
+      "note": "BIRD items carry no creation dates and the dev and test sets are fixed; dated new tasks appear only in separate sibling benchmarks such as LiveSQLBench.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://bird-bench.github.io/",
+        "https://cloud.google.com/blog/products/databases/how-to-get-gemini-to-deeply-understand-your-database"
+      ],
+      "note": "Searches of the leaderboard, vendor posts and text-to-SQL literature found no study linking BIRD scores to deployment outcomes or human preference rankings across models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6.6",
+        "paper:Section 3.3"
+      ],
+      "note": "No check of evidence sentences for answer leakage is reported, and the paper shows evidence containing SQL-like formulas such as DIVIDE(SUM(spent), COUNT(spent)) that models copy.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:106"
+      ],
+      "note": "The headline EX is a pooled mean over all items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.9",
+        "paper:Section 6.1"
+      ],
+      "note": "Human performance of trained SQL annotators on the test set (92.96% EX with evidence) is reported alongside model scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 6.1"
+      ],
+      "note": "Dev and test items share 11 and 15 databases respectively, and no standard errors, clustered or otherwise, are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/bird-bench/mini_dev"
+      ],
+      "note": "The 500-item Mini-Dev subset exists, but the maintainers report no agreement between its scores or rankings and the full dev or test set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "na",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Each item asks for one SQL query whose result set either matches or does not, so there is no partial progress to credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://bird-bench.github.io/",
+        "repo:bird/README.md:13-20"
+      ],
+      "note": "The dev set with gold SQL is a plain public zip download under CC BY-SA 4.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://bird-bench.github.io/"
+      ],
+      "note": "The leaderboard accepts outside submissions by email, but no published rule limits repeated test submissions, requires disclosure of all runs or forbids withdrawing scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Scores come from executing SQL and comparing result sets against gold results, with no judgment involved.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.7"
+      ],
+      "note": "The paper notes that set matching can accept wrongly ordered results, but no review of model outputs for answers that exploit the grader is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 3.4",
+        "paper:Appendix A.3"
+      ],
+      "note": "Questions, evidence and SQL were newly written by hired annotators between September 2022 and March 2023; only the underlying databases were reused.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://x.com/GoogleResearch/status/2065475343205740911",
+        "https://cloud.google.com/blog/products/databases/how-to-get-gemini-to-deeply-understand-your-database",
+        "https://bird-bench.github.io/"
+      ],
+      "note": "Google reported BIRD results in December 2025 and June 2026 posts, but searches of release posts and model cards from other frontier labs, including Alibaba Qwen and DeepSeek, found no second lab reporting it in the past 12 months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2601.08778",
+        "https://www.vldb.org/pvldb/vol19/p931-jin.pdf"
+      ],
+      "note": "Researchers at UIUC independently audited BIRD annotations and found errors in 52.8% of Mini-Dev examples, published in PVLDB 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "The model returns one SQL string per question and does not operate a shell, interpreter or browser; the SQL is executed only by the grader.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/llm/src/gpt_request.py:152-165",
+        "repo:bird/llm/src/gpt_request.py:189-197",
+        "repo:bird/llm/src/evaluation.py:38-43"
+      ],
+      "note": "connect_gpt catches every exception and returns an 'error:...' string, so the backoff retry never fires and the error text is saved as the predicted SQL. The grader then fails to execute it and scores the item 0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.6",
+        "paper:Appendix B.6"
+      ],
+      "note": "500 randomly sampled ChatGPT errors were sorted into wrong schema linking (41.6%), misunderstanding database content (40.8%) and misunderstanding knowledge evidence (17.6%).",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/README.md:87-117",
+        "repo:bird/llm/run/run_gpt.sh:12-31",
+        "repo:bird/llm/src/gpt_request.py:99-111",
+        "repo:bird/llm/src/gpt_request.py:162"
+      ],
+      "note": "The README gives run_gpt.sh and run_evaluation.sh, but the script sends gpt-3.5-turbo to the legacy Completion endpoint and always includes the knowledge line, and no scripts exist for the other reported models, so following the steps does not reproduce Table 2.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 8"
+      ],
+      "note": "Every SQL was double annotated and expert examined, but no random re-reviewed sample with a reported rate of wrong or ambiguous references is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.4"
+      ],
+      "note": "The paper names one A100 GPU for fine-tuning and the API models used, but gives no tokens, dollars or GPU-hours for a full run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "EX is the share of items whose predicted result set equals the gold result set, scored 1 or 0 with no partial credit, and VES weights each correct item by relative run time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "repo:bird/README.md:96-117",
+        "repo:bird/llm/src/evaluation.py:32-48"
+      ],
+      "note": "The code scores timeouts and unexecutable SQL as 0 within the full denominator, but neither the paper nor the README states how crashes, timeouts or missing outputs are scored.",
       "flaw_shown": null
     }
   ],

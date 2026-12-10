@@ -43,25 +43,11 @@
       "flaw_shown": null
     },
     {
-      "id": "O.c.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Table 4",
-        "paper:Appendix A.3"
-      ],
-      "note": "Judge and critic decisions were compared with pairwise human preferences on 300 held-out queries (84% to 87% agreement), with inter-annotator kappa of 0.69.",
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no reference answer to leak; the hidden part is the grading criteria, which are not in the prompt.",
       "flaw_shown": null
-    },
-    {
-      "id": "O.c.2",
-      "status": "fail",
-      "evidence": [
-        "repo:prompt.py:22-24",
-        "repo:evaluate_benchmark.py:24-40"
-      ],
-      "note": "The scale floor is 1 out of 10, so an empty or refusing response still earns 10% credit, and no test shows the judge scores such responses at the floor.",
-      "flaw_shown": true
     },
     {
       "id": "O.x.1",
@@ -71,24 +57,24 @@
       "flaw_shown": null
     },
     {
-      "id": "C.1",
+      "id": "O.x.6",
       "status": "pass",
       "evidence": [
-        "paper:Section 1",
-        "paper:Section 3.1.1",
-        "paper:Appendix B.1"
+        "paper:Section 4.3",
+        "paper:Table 4",
+        "paper:Appendix A.3"
       ],
-      "note": "The target is generative writing across six real-world domains, with style, format and length requirements defined as core competencies.",
+      "note": "On 300 held-out queries, judge and critic preferences were compared with five linguists' pairwise choices, giving 84% to 87% agreement.",
       "flaw_shown": null
     },
     {
-      "id": "C.2",
-      "status": "pass",
+      "id": "O.x.8",
+      "status": "fail",
       "evidence": [
-        "paper:Appendix A.1",
-        "paper:Section 4.3"
+        "paper:Section 4.2",
+        "paper:Appendix A.5"
       ],
-      "note": "The taxonomy is grounded in 200K real user writing queries, and judge scores are tied to human preference judgments.",
+      "note": "Case studies cover length failures and criteria generation, but no review of responses for judge exploitation is reported.",
       "flaw_shown": null
     },
     {
@@ -103,24 +89,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.4",
-      "status": "na",
-      "evidence": [],
-      "note": "Queries are newly constructed; no existing benchmark dataset is reused.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix A.4",
-        "paper:Appendix A.5.1"
-      ],
-      "note": "The paper analyzes weak subdomains, length-requirement failures with a worked bad case, and output-length limits.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.6",
       "status": "fail",
       "evidence": [
@@ -131,13 +99,22 @@
       "flaw_shown": null
     },
     {
-      "id": "R.1",
-      "status": "pass",
+      "id": "C.8",
+      "status": "fail",
       "evidence": [
-        "repo:benchmark_query/benchmark_all.jsonl",
-        "repo:README.md:94-117"
+        "paper:Section 3.2",
+        "repo:calculate_scores.py:36-50"
       ],
-      "note": "All 1,000 queries with criteria and requirement subsets are published in the repository.",
+      "note": "The overall score is a flat mean over all criterion scores, and ranking stability under another weighting is not shown.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Tasks have no human reference grade or expert-written response, so scores cannot be read in human terms.",
       "flaw_shown": null
     },
     {
@@ -151,24 +128,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix D"
-      ],
-      "note": "Limitations on complex length requirements and subjective human preference labels are documented, with consensus procedures named as mitigation.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix D"
-      ],
-      "note": "The impact of the stated limitations on scores is not quantified.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.10",
       "status": "pass",
       "evidence": [
@@ -178,52 +137,21 @@
       "flaw_shown": null
     },
     {
-      "id": "R.11",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:24-26",
-        "repo:prompt.py:10-14"
-      ],
-      "note": "Only rubric anchor descriptions and a x10 rescaling are given; there is no guidance on what score differences mean, and the judge has changed three times.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.12",
+      "id": "R.17",
       "status": "fail",
       "evidence": [
         "paper:Table 3"
       ],
-      "note": "No trivial, random or human-written baseline responses are scored.",
+      "note": "Five criteria per query and queries per subdomain are clustered, but no clustered standard errors are reported.",
       "flaw_shown": null
     },
     {
-      "id": "BB.1",
+      "id": "R.20",
       "status": "fail",
       "evidence": [
-        "repo:generate_response.py:26-44",
-        "repo:evaluator/llm.py:10-12",
-        "repo:README.md:14-18"
+        "paper:Table 4"
       ],
-      "note": "The writer function is left commented out for users to implement, and the official judge moved from Claude-3.7 to Claude-Sonnet-4.5, so paper and leaderboard numbers cannot be reproduced by one command.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.2",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:169-171",
-        "paper:Section 1"
-      ],
-      "note": "The README invites contact via GitHub or email, and the paper lists corresponding author emails.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.3",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:12-31"
-      ],
-      "note": "A dated changelog records the move from 1,239 to 1,000 queries and each judge-model change.",
+      "note": "The critic model is a cheaper mode, but its agreement is reported against humans, not against the official judge's benchmark scores or rankings.",
       "flaw_shown": null
     },
     {
@@ -264,6 +192,170 @@
       "flaw_shown": null
     },
     {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:benchmark_query/benchmark_all.jsonl",
+        "repo:LICENSE:1-3"
+      ],
+      "note": "Queries and criteria are plain-text JSONL on GitHub under Apache 2.0, which does not forbid training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/spaces/WritingBench/WritingBench",
+        "repo:README.md:22-26"
+      ],
+      "note": "A leaderboard exists but no rules on submission disclosure, repeated submissions or withdrawal are documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1.1",
+        "paper:Section 3.1.2"
+      ],
+      "note": "Queries and criteria were generated and revised for the benchmark; only supporting reference materials such as public financial statements were collected from the web.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Table 4"
+      ],
+      "note": "The only human comparison is a grader agreement study on response pairs; no evidence links model-level scores to deployment outcomes or human preference rankings across models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/writingbench",
+        "https://huggingface.co/Qwen/Qwen3.5-397B-A17B"
+      ],
+      "note": "Only Qwen reported it, in July 2025 model cards; no lab model card or release post from the past 12 months was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2506.00103",
+        "https://arxiv.org/html/2604.27453"
+      ],
+      "note": "Writing-Zero reports that WritingBench is susceptible to reward hacking, and other groups build reward models and benchmarks on it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:prompt.py:22-24",
+        "repo:evaluate_benchmark.py:24-40"
+      ],
+      "note": "The scale floor is 1 out of 10, so an empty or refusing response still earns 10% credit, and no test shows the judge scores such responses at the floor.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1.1",
+        "paper:Appendix B.1"
+      ],
+      "note": "The target is generative writing across six real-world domains, with style, format and length requirements defined as core competencies.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.1",
+        "paper:Section 4.3"
+      ],
+      "note": "The taxonomy is grounded in 200K real user writing queries, and judge scores are tied to human preference judgments.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Queries are newly constructed; no existing benchmark dataset is reused.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:benchmark_query/benchmark_all.jsonl",
+        "repo:README.md:94-117"
+      ],
+      "note": "All 1,000 queries with criteria and requirement subsets are published in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "Limitations on complex length requirements and subjective human preference labels are documented, with consensus procedures named as mitigation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "The impact of the stated limitations on scores is not quantified.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:24-26",
+        "repo:prompt.py:10-14"
+      ],
+      "note": "Only rubric anchor descriptions and a x10 rescaling are given; there is no guidance on what score differences mean, and the judge has changed three times.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "No trivial, random or human-written baseline responses are scored.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:169-171",
+        "paper:Section 1"
+      ],
+      "note": "The README invites contact via GitHub or email, and the paper lists corresponding author emails.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:12-31"
+      ],
+      "note": "A dated changelog records the move from 1,239 to 1,000 queries and each judge-model change.",
+      "flaw_shown": null
+    },
+    {
       "id": "U.1",
       "status": "fail",
       "evidence": [
@@ -283,38 +375,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Table 4"
-      ],
-      "note": "Critic scores agree with expert pairwise human preferences 84% of the time on 300 queries outside the benchmark.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
         "paper:Appendix E"
       ],
       "note": "Only aspirational uses are described; no organization is shown to base a deployment or procurement decision on it.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "Criteria were reviewed, but no error rate on a re-annotated sample is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "na",
-      "evidence": [],
-      "note": "There is no reference answer to leak; the hidden part is the grading criteria, which are not in the prompt.",
       "flaw_shown": null
     },
     {
@@ -335,25 +401,6 @@
         "repo:README.md:14-28"
       ],
       "note": "Judges are compared only on human agreement, not on score or ranking stability, and the leaderboard switched judges without a cross-judge comparison.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "repo:calculate_scores.py:36-50"
-      ],
-      "note": "The overall score is a flat mean over all criterion scores, and ranking stability under another weighting is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 3"
-      ],
-      "note": "Tasks have no human reference grade or expert-written response, so scores cannot be read in human terms.",
       "flaw_shown": null
     },
     {
@@ -397,15 +444,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 3"
-      ],
-      "note": "Five criteria per query and queries per subdomain are clustered, but no clustered standard errors are reported.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -415,61 +453,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "Training compute for the critic is given, but the token or dollar cost of a full evaluation run is not.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 4"
-      ],
-      "note": "The critic model is a cheaper mode, but its agreement is reported against humans, not against the official judge's benchmark scores or rankings.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md:42-74"
       ],
       "note": "Collection is described in the paper and README, but there is no datasheet covering licensing of collected materials, intended uses and a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:benchmark_query/benchmark_all.jsonl",
-        "repo:LICENSE:1-3"
-      ],
-      "note": "Queries and criteria are plain-text JSONL on GitHub under Apache 2.0, which does not forbid training.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/spaces/WritingBench/WritingBench",
-        "repo:README.md:22-26"
-      ],
-      "note": "A leaderboard exists but no rules on submission disclosure, repeated submissions or withdrawal are documented.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "repo:prompt.py:8-24",
-        "repo:calculate_scores.py:36-50"
-      ],
-      "note": "Each criterion gets an integer from 1 to 10 and the overall score is the mean over criteria, but no rule says how missing or empty responses or unparseable judge outputs are scored.",
       "flaw_shown": null
     },
     {
@@ -492,59 +481,6 @@
         "repo:prompt.py:24"
       ],
       "note": "No empty, constant or refusal response was scored, and the 1-point floor means such a response would still earn 10% of the scale.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:evaluate_benchmark.py:49-66",
-        "repo:calculate_scores.py:28-50",
-        "repo:calculate_scores.py:128-131"
-      ],
-      "note": "A judge parse failure after three retries raises an error, and queries absent from the score file are silently left out of the averages instead of counted as zero; no rule is stated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "paper:Table 4",
-        "paper:Appendix A.3"
-      ],
-      "note": "On 300 held-out queries, judge and critic preferences were compared with five linguists' pairwise choices, giving 84% to 87% agreement.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.7",
-      "status": "fail",
-      "evidence": [
-        "repo:prompt.py:18",
-        "paper:Section 4.3",
-        "paper:Appendix A.4"
-      ],
-      "note": "The judge prompt only tells the judge not to be misled by format or length; no test measures length, formatting or self-preference bias in the judge's scores.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix A.5"
-      ],
-      "note": "Case studies cover length failures and criteria generation, but no review of responses for judge exploitation is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1.1",
-        "paper:Section 3.1.2"
-      ],
-      "note": "Queries and criteria were generated and revised for the benchmark; only supporting reference materials such as public financial statements were collected from the web.",
       "flaw_shown": null
     },
     {
@@ -577,26 +513,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://llm-stats.com/benchmarks/writingbench",
-        "https://huggingface.co/Qwen/Qwen3.5-397B-A17B"
-      ],
-      "note": "Only Qwen reported it, in July 2025 model cards; no lab model card or release post from the past 12 months was found.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/pdf/2506.00103",
-        "https://arxiv.org/html/2604.27453"
-      ],
-      "note": "Writing-Zero reports that WritingBench is susceptible to reward hacking, and other groups build reward models and benchmarks on it.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -604,6 +520,89 @@
         "https://github.com/X-PLUG/WritingBench/issues/25"
       ],
       "note": "The leaderboard was updated on 2025-11-27 and a maintainer answered an issue in March 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Table 4",
+        "paper:Appendix A.3"
+      ],
+      "note": "Five linguists gave pairwise preferences on responses to 300 held-out queries, and the Claude-3.7 judge, GPT-4o judge and critic model agreed with them 87%, 79% and 84% of the time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix A.5.1"
+      ],
+      "note": "Failures are discussed through domain and requirement score breakdowns and a single length-constraint bad case; no sample of low-scoring responses is sorted into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:119-167",
+        "repo:generate_response.py:46-73",
+        "repo:evaluate_benchmark.py:136-158",
+        "repo:calculate_scores.py:202-211"
+      ],
+      "note": "The README gives commands for response generation, scoring with the released critic model or an LLM judge, and score aggregation, which together cover the pipeline behind Table 3. The user must fill in the model API call and judge credentials.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.1.2"
+      ],
+      "note": "Generated criteria are reviewed by annotators for reasonableness, but no random re-review sample or rate of wrong or ambiguous criteria is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Only GPU counts for training the critic and writing models are given; no token, dollar or GPU-hour cost of a full evaluation run is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:prompt.py:1-57",
+        "repo:calculate_scores.py:21-51"
+      ],
+      "note": "Each of five criteria is scored 1 to 10 against its rubric, and the overall score is the mean over all criterion scores, rescaled by 10 on the leaderboard.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluate_benchmark.py:49-66",
+        "repo:calculate_scores.py:28-50"
+      ],
+      "note": "Handling of failed or unparseable outputs is not documented; an unparseable judge output after retries raises an error, and aggregation averages only the records present in the score file, so missing items leave the denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.3",
+        "paper:Appendix A.4"
+      ],
+      "note": "Human annotators were told to ignore length and formatting, but the judge and critic were never tested for length, formatting or self-preference bias, even though Claude-3.7 writes the criteria and ranks first.",
       "flaw_shown": null
     }
   ],

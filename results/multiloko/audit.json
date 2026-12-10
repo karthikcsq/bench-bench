@@ -5,58 +5,6 @@
   "created_at": "2026-12-10T05:22:12.661572Z",
   "items": [
     {
-      "id": "T.5",
-      "status": "pass",
-      "evidence": [
-        "repo:examples/prompts.py:632-651",
-        "repo:examples/create_examples.py:16-23",
-        "repo:README.md:77-80"
-      ],
-      "note": "Prompts contain only the question and expected output type, not the source paragraph or targets. The test split is scored by the authors on submitted models.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2",
-        "paper:Appendix D.3",
-        "paper:Appendix D.4"
-      ],
-      "note": "Questions go through review by a separate vendor and then two independent annotators answer them; any question where either annotator disagrees with the original answer is dropped.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix D.4",
-        "paper:Appendix D.2"
-      ],
-      "note": "Two annotators answer each question to confirm it is answerable and unambiguous, and authors are told to make questions answerable without the article and time-stable.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "Results are analysed per model and per language only; there is no inspection of items that every model fails or passes.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.1",
-      "status": "pass",
-      "evidence": [
-        "repo:eval.py:154-165",
-        "repo:eval.py:333-334",
-        "repo:test_eval.py:435-439"
-      ],
-      "note": "No task has an empty intended answer, and empty or punctuation-only predictions produce no variants and score 0 on EM. Blank gold targets exist in the data and are dropped, so an item whose targets were all blank would crash rather than pass.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.a.1",
       "status": "pass",
       "evidence": [
@@ -99,43 +47,12 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2",
-        "paper:Appendix D.1"
-      ],
-      "note": "Paragraphs are sampled from the 6K most visited Wikipedia pages per language for 2016-2021 and filtered by a locality rubric. Section 2 says ratings above 3 are dropped while Appendix D.1 says 3 or lower, which is inconsistent.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "pass",
       "evidence": [
         "paper:Section 7"
       ],
       "note": "Reliance on Wikipedia as the source is acknowledged, including topic bias, likely training-data overlap, and the risk of gaming by oversampling Wikipedia.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix B",
-        "paper:Section 5.1.1"
-      ],
-      "note": "Failure modes of chat models are described: false refusals, full-sentence answers, 'answer is' prefixes, Japanese copula, and Claude's unparseable English outputs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 7",
-        "paper:Section 4.2",
-        "paper:Section 3.2"
-      ],
-      "note": "Instruction following, exact-match false negatives, and prompt sensitivity are named as confounds; post-processing partly controls for format and prompt sensitivity is acknowledged in footnote 6 but not tested.",
       "flaw_shown": null
     },
     {
@@ -146,16 +63,6 @@
         "repo:README.md:77-80"
       ],
       "note": "The dev split is in the repo as an encrypted archive with the password given; access to test scores is via submitting a Hugging Face model through a GitHub issue.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:eval.py:312-359",
-        "repo:examples/create_examples.py:16-39"
-      ],
-      "note": "The scoring script and prompt builder are open source.",
       "flaw_shown": null
     },
     {
@@ -179,17 +86,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Table 2",
-        "paper:Section 5.1",
-        "repo:README.md:37-51"
-      ],
-      "note": "EM, MTE and LE are reported with plus or minus two standard errors across languages.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "pass",
       "evidence": [
@@ -207,18 +103,6 @@
         "paper:Appendix D.4"
       ],
       "note": "No random, trivial or human baseline is reported; annotator answering accuracy is used only for filtering, not reported as a reference.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "fail",
-      "evidence": [
-        "repo:eval.py:26-58",
-        "repo:eval.py:141-151",
-        "paper:Appendix C",
-        "repo:test_eval.py:12-27"
-      ],
-      "note": "There is no inference script, and eval.py omits the base-model post-processing in Appendix C (stripping 'A:' prefixes, cutting at the first newline; FA_TOKENS is unused). test_eval.py imports content_language, which eval.py does not define, so the test suite fails to import.",
       "flaw_shown": null
     },
     {
@@ -243,65 +127,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:59-61",
-        "paper:Section 1"
-      ],
-      "note": "The data is shipped in an encrypted archive to avoid crawler ingestion, and the test split is kept private.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:77-80",
-        "paper:Section 3.1"
-      ],
-      "note": "A 250-question-per-language test split is held out and scored only by the authors, though it is planned to be released later.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.1",
-        "paper:Section 5.4.2"
-      ],
-      "note": "The split is by page popularity, not by date, and items are not refreshed or dated relative to model cutoffs.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5.4.2",
-        "paper:Section 7"
-      ],
-      "note": "Wikipedia overlap is discussed but contamination is not measured for any model.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:59-65",
-        "repo:LICENSE:1-10"
-      ],
-      "note": "The archive is encrypted but the password is in the README, and the MIT license permits any use including training; the README only asks users not to mirror it.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:53-55"
-      ],
-      "note": "The leaderboard is updated by issue requests with no rules on disclosing all runs, limiting repeated submissions, or withdrawing scores.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "pass",
       "evidence": [
@@ -321,15 +146,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "No evidence links MultiLoKo scores to real-world multilingual performance or human judgments.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "fail",
       "evidence": [
@@ -339,53 +155,12 @@
       "flaw_shown": null
     },
     {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 7"
-      ],
-      "note": "The authors say mistakes were found incidentally and some were fixed, but no error rate was estimated on a re-annotated sample.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix D.3",
-        "paper:Appendix D.2",
-        "repo:examples/prompts.py:632-651"
-      ],
-      "note": "The source paragraph is excluded from prompts, but the reviewer checklist in Appendix D.3 has no check that the answer does not appear in or follow directly from the question text.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.13",
       "status": "fail",
       "evidence": [
         "paper:Section 5"
       ],
       "note": "Difficulty is analysed per language and per split, not per item, and no discrimination analysis is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Section 5.4.1",
-        "paper:Section 5.4.3"
-      ],
-      "note": "The aggregate is the unweighted mean EM across languages plus best-minus-worst Gap; rankings are shown stable when switching to translated or machine-translated data and to partial-match metrics, though no language reweighting is tested.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix D.4",
-        "paper:Table 2"
-      ],
-      "note": "There is no human accuracy or time reference for the closed-book setting.",
       "flaw_shown": null
     },
     {
@@ -429,40 +204,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "pass",
-      "evidence": [
-        "paper:Table 2",
-        "paper:Section 5.1"
-      ],
-      "note": "Standard errors are computed across per-language means, treating the language as the unit, which accounts for the grouping by language.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
         "repo:README.md:39-55"
       ],
       "note": "Only aggregate scores are released; per-item outputs for the evaluated models are not.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "No cost, token count or runtime for a full evaluation is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.1"
-      ],
-      "note": "No validated smaller subset or cheaper mode is offered; the dev split is a separate, easier OOD-shifted split, not a validated proxy.",
       "flaw_shown": null
     },
     {
@@ -473,17 +220,6 @@
         "paper:Section 2"
       ],
       "note": "Collection and format are described across the paper and README, but there is no datasheet covering intended uses and a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Appendix C",
-        "repo:eval.py:328-351"
-      ],
-      "note": "EM is defined as a binary verbatim match after post-processing, but neither the paper nor the README says how missing, refused or unparseable answers are scored. In eval.py, items with no prediction are left out of the per-language average.",
       "flaw_shown": null
     },
     {
@@ -505,45 +241,6 @@
         "paper:Section 5"
       ],
       "note": "No empty, constant or refusal submission is reported as run through the grader.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:eval.py:328-351",
-        "paper:Appendix B"
-      ],
-      "note": "Scores are averaged only over the ids present in the prediction file, so missing items are dropped rather than counted wrong, and Claude 3.5 Sonnet's unparseable English outputs led to its exclusion from the transfer results. No rule is stated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 7"
-      ],
-      "note": "The authors say exact match has false negatives and that extra post-processing was found by noticing low scores, but no sample of graded responses was re-checked by people and no disagreement rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix B",
-        "paper:Section 7"
-      ],
-      "note": "Model outputs were inspected for formatting and refusal problems, but no review for answers that exploit the grader is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 1",
-        "paper:Section 2"
-      ],
-      "note": "Native speakers wrote 500 new questions per language from scratch about sampled Wikipedia paragraphs. The underlying facts come from Wikipedia, which the paper notes is likely in training data.",
       "flaw_shown": null
     },
     {
@@ -578,27 +275,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
-      ],
-      "note": "Only DeepSeek reports MultiLoKo in a recent model card (V4 base models, 2026); the Qwen scores were added by the MultiLoKo maintainers, not by Qwen.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://github.com/facebookresearch/multiloko/issues/7",
-        "https://github.com/facebookresearch/multiloko/issues/12",
-        "https://arxiv.org/abs/2510.15551",
-        "https://arxiv.org/abs/2603.17102"
-      ],
-      "note": "Outside contributors filed data-quality and prompt-defect reports with fixes, and later papers on cross-lingual gaps and knowledge localization use MultiLoKo as analysis data.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -606,6 +282,316 @@
         "https://github.com/facebookresearch/multiloko/issues/7"
       ],
       "note": "The repository had commits through November 2026, and reported data errors were answered and fixed through pull requests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:examples/prompts.py:45-56",
+        "repo:examples/create_examples.py:16-23"
+      ],
+      "note": "Prompts contain only the question, the expected output type and few-shot examples; the source paragraph and targets are not shown, and scoring runs offline on saved predictions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Appendix D.3",
+        "paper:Appendix D.4"
+      ],
+      "note": "Every question was reviewed by annotators from a separate provider and then answered by two further annotators, and questions where either disagreed with the reference were dropped.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Appendix D.4"
+      ],
+      "note": "Two annotators other than the question author answered each question, and any question they found incorrect or ambiguous was removed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Section 2"
+      ],
+      "note": "The pilot tuned the annotation protocol, not model results; mistakes were fixed only as noticed incidentally in outputs, with no inspection of items every model failed or passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D.3"
+      ],
+      "note": "The review checklist covers clarity, locality and answer variants but not whether the answer appears in the question text, and no leakage check is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every question has a short factual answer such as a name, number or date, and yes/no questions were avoided, so no task has an empty or constant answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores come from exact match against fixed reference answer lists, with no judge or human rating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B"
+      ],
+      "note": "Outputs were reviewed for instruction-following problems such as full sentences and refusals, but no review for answers that exploit the matcher is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Appendix D.1"
+      ],
+      "note": "Paragraphs were sampled at random from the 6K most visited Wikipedia pages per language and filtered by a locality rubric, and the procedure is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Appendix B",
+        "paper:Section 3.2"
+      ],
+      "note": "Instruction following, prompt sensitivity, translation quality and Wikipedia exposure are named as confounds and discussed, with post-processing as a partial control for format.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "Average EM is a mean over languages that each have 250 items, which equals a pooled mean with no separate weighting rule.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D.4",
+        "paper:Table 2"
+      ],
+      "note": "No human accuracy is reported; annotators answered the questions with the source paragraph only to filter items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval.py:312-359",
+        "paper:Section 4.2"
+      ],
+      "note": "The scoring script is open source, and models are run by sending each prompt once, so no further harness is needed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 5.1",
+        "repo:README.md:37-51"
+      ],
+      "note": "EM, MTE and LE are reported with intervals of two standard errors across languages.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "repo:README.md:37"
+      ],
+      "note": "Standard errors are computed across per-language scores, so questions drawn from the same pages within a language are treated as one unit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:README.md:67-71"
+      ],
+      "note": "The dev split alone has 7,750 local questions plus translated partitions, and no smaller subset with measured agreement is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:57-66",
+        "repo:README.md:77-80"
+      ],
+      "note": "The dev data is shipped as an encrypted archive to avoid crawling, and the test split is kept private.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:77-80",
+        "paper:Section 3.1"
+      ],
+      "note": "A blind test split of 250 questions per language is unpublished and scored only through submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:82-91"
+      ],
+      "note": "Items carry no creation dates and no new items have been added since release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Section 5.4.2"
+      ],
+      "note": "Wikipedia overlap is argued about indirectly through the dev and test gap, but contamination is not measured for any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:59-61",
+        "repo:LICENSE"
+      ],
+      "note": "The archive is encrypted, but the data is under a permissive license that does not forbid training use; the README only asks people not to mirror it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:53-55"
+      ],
+      "note": "Test scores are requested through GitHub issues, with no rules on disclosing all runs, limiting repeat submissions or withdrawing scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Appendix D.2"
+      ],
+      "note": "Native speakers wrote new questions for this benchmark from Wikipedia paragraphs; no earlier question dataset was reused.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searched the paper, repository and web results; no study links MultiLoKo scores to real-world multilingual performance or human preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
+      ],
+      "note": "Only DeepSeek was found reporting it in the past 12 months; the Qwen results were posted by the maintainers, not by Qwen.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/pdf/2510.15551",
+        "https://arxiv.org/pdf/2603.17102"
+      ],
+      "note": "Outside papers use MultiLoKo to study cross-lingual gaps in models, but none audits its items or scoring, and no outside follow-up version was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 5.1.1"
+      ],
+      "note": "Appendix B names chat-model failure types such as false refusals, full-sentence answers and the Japanese copula, but gives no counts or shares and does not cover wrong answers in general.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:73-75",
+        "repo:README.md:99-113",
+        "paper:Appendix C"
+      ],
+      "note": "The README gives commands to build prompts and to score a predictions file, but no command or script to generate model outputs, and the released post-processing differs from Appendix C, so the reported numbers cannot be reproduced from the documented steps.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 7"
+      ],
+      "note": "Every question went through review and two answering passes, but no random re-review sample was taken after release and no rate of wrong or ambiguous references is reported; Section 7 says mistakes were only fixed as noticed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:README.md"
+      ],
+      "note": "Neither the paper nor the README reports tokens, dollars or GPU-hours for a full run of any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:README.md:117-119",
+        "repo:eval.py:275-276"
+      ],
+      "note": "A response scores 1 if, after post-processing, it matches one of the reference answers verbatim and 0 otherwise, with no partial credit in the main metric.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:eval.py:328-351",
+        "paper:Appendix B"
+      ],
+      "note": "Empty predictions score 0, but per-language averages divide only by the predictions submitted, so missing items drop out of the denominator, and nothing documents this. Claude 3.5 Sonnet's unparseable English outputs led to it being excluded from the transfer results.",
       "flaw_shown": null
     }
   ],

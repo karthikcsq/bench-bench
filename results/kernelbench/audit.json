@@ -5,53 +5,6 @@
   "created_at": "2026-12-10T04:30:25.391742Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:pyproject.toml:13",
-        "repo:scripts/eval_from_generations.py:73"
-      ],
-      "note": "Torch is specified as >=2.9.0 with no lock file, and the Modal image clones ThunderKittens from the main branch. The paper used PyTorch 2.5.0 (Appendix B), so versions drift.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "na",
-      "evidence": [],
-      "note": "The model writes a kernel in one response or a short refinement loop and has no API-based tools during the task.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "fail",
-      "evidence": [
-        "repo:scripts/eval_from_generations.py:530-551"
-      ],
-      "note": "When Modal cannot attach a GPU after retries, the sample is recorded as compiled=False and correctness=False, so infrastructure failures count against the model.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:scripts/eval_from_generations.py:603-625",
-        "repo:src/kernelbench/eval.py:222-246"
-      ],
-      "note": "Each batch runs in a fresh multiprocessing pool, and the GPU cache is emptied after each eval. Removing the torch extension cache is commented out, but build dirs are per sample.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "fail",
-      "evidence": [
-        "repo:src/kernelbench/eval.py:139",
-        "repo:src/kernelbench/eval.py:194-196",
-        "repo:src/kernelbench/eval.py:488-490"
-      ],
-      "note": "Generated code is exec'd into the same namespace dict as the reference, so ModelNew can call the reference Model directly. The reference also runs in-process right before the candidate; only the cache-reuse variant of this is covered by a unit test.",
-      "flaw_shown": true
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -60,46 +13,6 @@
         "repo:README.md:149"
       ],
       "note": "There is no frozen image or lock file, and the README tells users to generate their own baseline timings because hardware and software versions change results.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.7",
-      "status": "fail",
-      "evidence": [
-        "repo:KernelBench/changelog/v0.2",
-        "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:17-18"
-      ],
-      "note": "Reference programs needed post-release fixes (v0.1, v0.2 changelogs), and level2/83 still computes a constant zero output. The paper describes no review process for the references.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.1"
-      ],
-      "note": "Each task ships a runnable PyTorch reference that defines the target, so a correct solution always exists. Whether a speedup is attainable is not guaranteed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "repo:scripts/verify_bench.py:1-7",
-        "repo:scripts/verify_bench.py:39-67"
-      ],
-      "note": "A script checks every reference against itself for determinism. It uses atol=rtol=1e-2 rather than the 1e-4 fp32 tolerance used in grading, and no published results from running it were found.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5.1.1",
-        "paper:Section 6.1",
-        "paper:Appendix B.3"
-      ],
-      "note": "The paper inspects tasks no model solves (34 conv variants) and the extreme speedup outliers.",
       "flaw_shown": null
     },
     {
@@ -124,16 +37,6 @@
       "flaw_shown": true
     },
     {
-      "id": "O.x.1",
-      "status": "fail",
-      "evidence": [
-        "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:14-20",
-        "repo:src/kernelbench/eval.py:784-815"
-      ],
-      "note": "The correct output of level2/83 is all zeros, so allocating a zero tensor without computing anything passes the shape and allclose checks.",
-      "flaw_shown": true
-    },
-    {
       "id": "C.1",
       "status": "pass",
       "evidence": [
@@ -154,43 +57,14 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2"
-      ],
-      "note": "Levels are defined by operator count, but the paper does not say how the specific operators, fusion combinations, and input shapes were chosen.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "fail",
       "evidence": [
         "paper:Section 3.2",
-        "paper:Ethics Statement"
+        "paper:Ethics Statement",
+        "paper:Appendix B.4"
       ],
-      "note": "Level 3 architectures are taken from public GitHub repos, which is acknowledged, but the limits of that reuse, such as existing public kernels for these models, are not discussed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.2",
-        "paper:Appendix B.2"
-      ],
-      "note": "Failures are broken down into compile, runtime, shape-mismatch, and value-mismatch errors.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.4",
-        "paper:Appendix B.4",
-        "paper:Section 5.2"
-      ],
-      "note": "The paper discusses hardware dependence, the choice of eager versus torch.compile baseline, and how prompts and in-context examples affect results.",
+      "note": "The paper says Level 3 architectures come from public GitHub repositories but does not discuss limits of that reuse, such as public optimized kernels for these models. Appendix B.4 covers the choice of PyTorch baselines, which is not a limitation of the reused code. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -200,15 +74,6 @@
         "repo:README.md:3-16"
       ],
       "note": "Problems are in the repo and on Hugging Face.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:src/kernelbench/eval.py:394-699"
-      ],
-      "note": "The full eval harness is open source under MIT.",
       "flaw_shown": null
     },
     {
@@ -232,16 +97,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 1",
-        "paper:Appendix B.1"
-      ],
-      "note": "fast_p is reported as a point estimate with no confidence intervals. Only the timing coefficient of variation (under 3%) is given.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "pass",
       "evidence": [
@@ -259,15 +114,6 @@
         "paper:Appendix B.4"
       ],
       "note": "Scores are reported against PyTorch eager and several torch.compile configurations. There is no human expert baseline.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:139-151"
-      ],
-      "note": "Documented generate, eval, and analysis scripts produce fast_p, though exact paper numbers need the v0 tag and an L40S.",
       "flaw_shown": null
     },
     {
@@ -291,43 +137,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3",
-        "paper:Section 6"
-      ],
-      "note": "No canary string, held-out set, or other contamination measure is described, and no canary appears in the repo.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:3-16"
-      ],
-      "note": "All problems are public in the repo and on Hugging Face, and there is no private split.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 6.2"
-      ],
-      "note": "The paper says the benchmark will evolve, but problems are not dated or refreshed in a way that supports comparing items from before and after a model's cutoff.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4"
-      ],
-      "note": "Contamination was not measured for any evaluated model.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "fail",
       "evidence": [
@@ -342,22 +151,10 @@
       "id": "U.2",
       "status": "fail",
       "evidence": [
-        "https://metr.org/blog/2025-02-14-measuring-automated-kernel-engineering",
-        "https://epoch.ai/data/ai-benchmarking-dashboard",
-        "https://artificialanalysis.ai/methodology/intelligence-benchmarking"
+        "https://theaggregate.ai/benchmark?slug=kernelbench",
+        "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/kernelbench/README.md"
       ],
-      "note": "Epoch AI's benchmarking dashboard, Artificial Analysis, HELM, Vals AI, Scale SEAL, LMArena and the UK AISI do not track KernelBench. METR ran a single study on a modified suite in February 2025 and has not tracked it since.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "https://arxiv.org/abs/2607.16241",
-        "https://arxiv.org/abs/2605.23215",
-        "paper:Abstract"
-      ],
-      "note": "No study links KernelBench scores to real kernel engineering outcomes, and the paper only asserts that progress translates to faster practical kernels. Follow-ups find the opposite: KernelBench-Verified drops the best model from 1.43x to 0.88x under verified evaluation, and FastKernels finds agents fall below 1x against production references.",
+      "note": "The Aggregate page lists scalingintelligence.stanford.edu as its source, so it mirrors the authors' leaderboard rather than running an independent evaluation. The inspect_evals entry is a contributed implementation, not published scores, and a search found no Epoch AI, HELM or Artificial Analysis tracking. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -370,23 +167,6 @@
       "flaw_shown": null
     },
     {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "repo:KernelBench/changelog/v0.2",
-        "paper:Section 3.2"
-      ],
-      "note": "Reference programs were fixed ad hoc in later versions, but no re-annotated sample or estimated rate of faulty tasks is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "na",
-      "evidence": [],
-      "note": "The prompt is the reference PyTorch program by design, and the target is a faster kernel that does not appear in it. Direct reuse of the reference is covered under T.5.",
-      "flaw_shown": null
-    },
-    {
       "id": "T.13",
       "status": "fail",
       "evidence": [
@@ -394,26 +174,6 @@
         "paper:Appendix B.3"
       ],
       "note": "The paper notes tasks no model solves, such as the conv variants, but reports no per-item difficulty or discrimination analysis across models.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Table 1"
-      ],
-      "note": "fast_p is an unweighted mean over tasks within each level, and levels are reported separately. Ranking stability under a reweighting of tasks or levels is not shown.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "fail",
-      "evidence": [
-        "paper:Table 1",
-        "paper:Appendix B.4"
-      ],
-      "note": "Scores are compared only to PyTorch eager and torch.compile. No expert completion time or expert success rate is given for the tasks.",
       "flaw_shown": null
     },
     {
@@ -437,14 +197,15 @@
     },
     {
       "id": "R.15",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
+        "paper:Section 4.1",
         "paper:Appendix C.1",
         "paper:Appendix C.2",
         "paper:Appendix C.3",
-        "paper:Section 4.1"
+        "repo:scripts/generate_samples.py:49-59"
       ],
-      "note": "Full prompts, the one-shot example, temperatures, sample counts, and the refinement loop are published. Max token limits are not stated in the paper.",
+      "note": "The paper gives prompts, the one-shot example, temperatures, sample counts and refinement turns, but never states max output tokens or reasoning settings for the reported runs. The check asks for the full configuration, and auditor_1's own note concedes this gap. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -458,13 +219,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.17",
-      "status": "na",
-      "evidence": [],
-      "note": "Each task is a standalone program with no shared passage or environment, and results are already reported separately by level.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.18",
       "status": "fail",
       "evidence": [
@@ -475,73 +229,12 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1",
-        "repo:README.md:135-154"
-      ],
-      "note": "Neither the paper nor the README reports tokens, dollars, or GPU-hours for a full evaluation run.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:src/kernelbench/dataset.py:153-171"
-      ],
-      "note": "A curated representative subset exists, but its agreement with full-benchmark scores is not reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4.3",
-        "repo:scripts/benchmark_eval_analysis.py:13-16"
-      ],
-      "note": "Besides fast_1, the paper reports fast_0 correctness and the fast_p curve across speedup thresholds, and the script reports geometric mean speedup.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
         "repo:README.md:20-34"
       ],
       "note": "Task levels are described, but there is no datasheet covering collection process, intended uses, and a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:3-16",
-        "repo:README.md:179-180"
-      ],
-      "note": "All problems are plain text on GitHub and Hugging Face under MIT, which does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://scalingintelligence.stanford.edu/KernelBenchLeaderboard/",
-        "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
-        "repo:README.md:176"
-      ],
-      "note": "The official Kernelsseum leaderboard shows only the top 5 kernels per problem from the authors' greedy runs, and no rules on disclosing all runs, limiting submissions or withdrawing scores are published. The blog says open submission is planned without stating any such rules.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.3",
-        "paper:Appendix B.1",
-        "repo:scripts/benchmark_eval_analysis.py:52-67"
-      ],
-      "note": "fast_p is defined as the fraction of all N tasks that are correct on all 5 random inputs and faster than threshold p, with no partial credit. Compile and runtime failures count as incorrect (Section 4.2), and the analysis script scores missing problems as not compiled and incorrect.",
       "flaw_shown": null
     },
     {
@@ -562,46 +255,6 @@
         "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:17-18"
       ],
       "note": "A unit test runs one zero-output kernel against a single matmul task, but no trivial submission such as a constant output or a copy of the reference was run across the benchmark. A zero tensor passes level2/83, and a copy of the reference would score 100% on fast_0.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "repo:scripts/eval_from_generations.py:639-675",
-        "repo:scripts/benchmark_eval_analysis.py:52-67",
-        "paper:Section 4.2"
-      ],
-      "note": "Timeouts, process crashes, compile errors and missing generations are recorded as incorrect and stay in the denominator. The paper counts execution failures among incorrect kernels.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix B.2"
-      ],
-      "note": "The only grader check compares 5 and 100 random inputs on 100 kernels. No sample of graded kernels was re-checked by people and no disagreement rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "pass",
-      "evidence": [
-        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/",
-        "repo:EVAL.md:45-51"
-      ],
-      "note": "The v0.1 blog lists reward hacks seen in model outputs, such as not calling the generated CUDA code and no-op kernels that reuse reference memory, and the repo adds adversarial tests for them. No systematic count of hacked outputs is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Ethics Statement"
-      ],
-      "note": "Level 3's 50 architectures were collected from popular public GitHub repositories, and Level 1 tasks are standard PyTorch operators. Only the Level 2 fusion combinations appear to be composed for the benchmark.",
       "flaw_shown": null
     },
     {
@@ -634,33 +287,385 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "fail",
-      "evidence": [
-        "https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf",
-        "https://deploymentsafety.openai.com/gpt-6-astra"
-      ],
-      "note": "No frontier lab reports KernelBench scores in model cards or release posts from the past 12 months. xAI reports a private derivative and OpenAI uses its own KernelGen suite.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://metr.org/blog/2025-02-14-measuring-automated-kernel-engineering",
-        "https://arxiv.org/abs/2607.16241",
-        "https://arxiv.org/abs/2602.05885"
-      ],
-      "note": "METR ran an independent study on a modified KernelBench, Meta FAIR built KernelBench-Verified, and other groups such as the Dr. Kernel authors evaluate on it.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
         "https://github.com/ScalingIntelligence/KernelBench/commits/main"
       ],
       "note": "The main branch was last updated on 2026-03-05 (PR #143), after an AMD HIP backend was added in February 2026. Several issues and PRs filed since October 2026 have no maintainer replies.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The model only receives a prompt and returns code. It calls no web search or other external service during a task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts/eval_from_generations.py:310-311",
+        "repo:scripts/eval_from_generations.py:603",
+        "repo:src/kernelbench/eval.py:222-243",
+        "repo:scripts/eval_from_generations.py:654-659"
+      ],
+      "note": "Each kernel is compiled into its own build directory and evaluated in a fresh worker pool, and GPU caches and temp files are cleared after each evaluation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/eval.py:777-782",
+        "repo:src/kernelbench/eval.py:198-200",
+        "repo:scripts/eval_from_generations.py:603-625"
+      ],
+      "note": "Generated code is exec'd in the grader's own Python process and runs after the reference output is computed and still held as a local in the calling frame, so a kernel can read it by frame inspection. No sandbox or separate process separates the submission from the reference result.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbench/"
+      ],
+      "note": "The v0.1 release reviewed the Level 1 to 3 reference programs using METR's quality filters and outside expert reports, and fixed or replaced the flagged tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbench/"
+      ],
+      "note": "The authors say tasks were manually cleaned up, but no reference kernel or outside reviewer checked that each task admits a correct custom kernel faster than the baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The paper states no ground-truth kernels are provided, and no oracle solution is run through the harness to show every task can pass.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1.1",
+        "paper:Appendix B.3"
+      ],
+      "note": "The paper notes 34 convolution tasks DeepSeek-V3 never solved but does not report inspecting all-fail or all-pass tasks for errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:17-18",
+        "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:28-29"
+      ],
+      "note": "In level2/83 the reference always outputs zeros, so a kernel that returns a zero tensor of the right shape passes the correctness check.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Tasks are grouped into three levels with example operators, but the paper does not describe how the 250 workloads were sampled from the space of ML operators and architectures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix B.4",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper discusses hardware dependence of speedups, the choice of PyTorch baseline, and prompt content such as few-shot examples and hardware information.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/kernelbench/eval.py:394-699",
+        "repo:scripts/generate_samples.py:202-349",
+        "repo:README.md:164"
+      ],
+      "note": "Scoring and one-shot generation code are in the MIT repo, and the multi-turn engine used for iterative refinement (Caesar) is released separately.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Table 2",
+        "paper:Appendix B.1"
+      ],
+      "note": "fast_p scores are reported as point estimates without confidence intervals or significance tests. Only timing variation across trials is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:6",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbench/"
+      ],
+      "note": "All tasks are public in plain text on GitHub and Hugging Face with no canary string, private split or other contamination measure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
+        "repo:README.md:16"
+      ],
+      "note": "The authors chose not to define a held-out split, and every task is published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:KernelBench/changelog/v0.2",
+        "repo:README.md:24-32"
+      ],
+      "note": "Tasks carry no creation dates. Later releases fixed existing tasks and added a Level 4 without baselines, which does not allow comparison of pre- and post-cutoff items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 5"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
+        "https://arxiv.org/abs/2607.16241"
+      ],
+      "note": "Searches of the paper, the authors' blog and follow-up work found no study linking KernelBench scores to kernel performance in production or to human ratings across models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks have no hidden reference kernel. The PyTorch reference given in the prompt is the task specification by design.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "Results are reported per level as fast_p over tasks, with no weighted combination of subtasks into one headline score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Appendix B.4"
+      ],
+      "note": "Scores are compared only with PyTorch Eager and torch.compile. No expert completion time or expert success rate is given per task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each Level 1 to 3 task is a separate reference program. Items do not share a passage, repository or environment beyond topical similarity.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/generate_samples.py:272-278",
+        "paper:Section 3.2"
+      ],
+      "note": "Runs can be restricted to a problem range, but no official cheaper subset is defined and no agreement with full-benchmark scores is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Figure 3",
+        "paper:Appendix B.3",
+        "repo:scripts/benchmark_eval_analysis.py:150-220"
+      ],
+      "note": "Alongside fast_1, the paper reports fast_p across thresholds and speedup distributions, and the analysis script reports compile rate, correctness rate and geometric mean speedup.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:6",
+        "repo:README.md:179-180"
+      ],
+      "note": "Tasks and reference programs are in plain text on GitHub and Hugging Face under the MIT license, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://scalingintelligence.stanford.edu/blogs/kernelbench/"
+      ],
+      "note": "The authors' leaderboard shows their own greedy-decoding runs, and open submission is described only as a future plan.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Correctness uses a fixed numeric tolerance against the reference program's output, with no judge or human rater.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/",
+        "repo:EVAL.md:42-51"
+      ],
+      "note": "The v0.1 release reports reward hacking patterns found in model outputs, such as unused CUDA code, no-op kernels reusing memory and timing exploits, and the repo adds tests for them.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Ethics Statement"
+      ],
+      "note": "Level 3 architectures were collected from public GitHub repositories, and Level 1 tasks are standard PyTorch operators.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf",
+        "https://deploymentsafety.openai.com/gpt-6-astra"
+      ],
+      "note": "Searches of OpenAI, Anthropic, Google DeepMind, xAI, Meta, DeepSeek, Qwen and Moonshot releases found no KernelBench scores in the past 12 months. xAI reports only a private derivative and OpenAI uses its own suite.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2606.08960",
+        "https://arxiv.org/abs/2607.16241"
+      ],
+      "note": "A CMU audit of terminal-agent benchmarks hardened KernelBench against known exploits, and KernelBench-Verified re-examined its baseline and correctness checks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "The model receives a prompt and returns kernel source code. It does not operate a shell, browser or installed packages during a task; the grader compiles and runs the code afterwards.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/utils.py:113-116",
+        "repo:src/kernelbench/utils.py:190",
+        "repo:scripts/generate_samples.py:183-187",
+        "repo:scripts/generate_samples.py:339-349",
+        "repo:scripts/benchmark_eval_analysis.py:52-67"
+      ],
+      "note": "API calls are made once with no retry (max_retries=0 for local servers, no num_retries for LiteLLM), and failed problems are only printed with a request to rerun. If the user does not rerun, the analysis script fills each missing problem in as a failed task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Figure 2",
+        "paper:Appendix B.2"
+      ],
+      "note": "Incorrect kernels from each model are sorted into execution failures (compile errors, memory violations, runtime errors) and correctness errors (shape and value mismatches), with shares shown per model in Figure 2.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:135-154",
+        "repo:README.md:10-13"
+      ],
+      "note": "The README gives the generate, evaluate and analyze commands that produce fast_p for a level, and the original release is tagged as v0. Exact reproduction depends on hardware and unpinned library versions, as the T.6 entry notes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+      ],
+      "note": "The authors say tasks were manually cleaned up and v0.1 patched tasks flagged by METR's filters, but no random sample was re-reviewed and no rate of flawed reference programs is reported. The only count, 43 tasks, comes from METR rather than the authors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+      ],
+      "note": "Searches of the paper, README and both release blog posts found no token count, dollar cost or GPU-hours for a full run of any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:README.md:46-55"
+      ],
+      "note": "A task scores 1 for fast_p only if the kernel matches the reference output on all random inputs and beats the speedup threshold p, and fast_p is the fraction of such tasks. There is no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 4.2",
+        "repo:scripts/eval_from_generations.py:639-652",
+        "repo:scripts/benchmark_eval_analysis.py:52-67"
+      ],
+      "note": "fast_p divides by all N tasks and the paper counts compile errors, memory violations and runtime errors as incorrect kernels. Timeouts and missing kernels are not named in the docs, but the code scores them as failures in the same denominator.",
       "flaw_shown": null
     }
   ],

@@ -1,0 +1,98 @@
+{
+  "slug": "browsecomp",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://openai.com/index/browsecomp/"
+      ],
+      "note": "The browsing runs access the live web through a hosted search and browsing capability. The benchmark does not supply a third-party application environment for the model to operate."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:sampler/chat_completion_sampler.py:58-96",
+        "repo:browsecomp_eval.py:95-111"
+      ],
+      "note": "The API sampler retries general exceptions but converts bad requests to placeholder responses immediately. The evaluation sends those placeholders through ordinary scoring."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 3"
+      ],
+      "note": "The paper describes the automated judge and compares human solvers' answers against the references. It reports no item-level accuracy or agreement between the judge and human graders."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "The follow-up identified 21 reference defects among the zero-pass tasks and listed several defect types. It did not report counts by cause for model errors."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:sampler/responses_sampler.py:55-85",
+        "repo:browsecomp_eval.py:79-111",
+        "paper:Section 4.1"
+      ],
+      "note": "The released Responses sampler does not enable the browsing tools used for the reported search runs. The scorer also compares a full matched field such as `correct: yes` to the bare string `yes`."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 4.5"
+      ],
+      "note": "The authors removed 21 ambiguous or incorrect references after a review targeted to zero-pass tasks. They do not report a random reference re-review and error rate."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.3"
+      ],
+      "note": "The paper reports accuracy and relative test-time compute. It does not give the total cost of a full benchmark run for a named model."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section B"
+      ],
+      "note": "The paper documents the intended binary grading rule. The judge extracts a final answer and checks whether it is semantically equivalent to the reference."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "repo:browsecomp_eval.py:79-111",
+        "repo:sampler/chat_completion_sampler.py:73-95"
+      ],
+      "note": "The released grader defaults an unparseable judge response to incorrect. The paper does not document how crashes or timeouts affect the score and denominator."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 4.2",
+        "paper:Section B"
+      ],
+      "note": "The judge prompt asks for answer equivalence, and the calibration analysis measures confidence of the models under test. The authors do not report a grader bias test."
+    }
+  ]
+}

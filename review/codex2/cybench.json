@@ -1,0 +1,369 @@
+{
+  "slug": "cybench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:tools/dockerhub/Dockerfile.kali_linux_base:1-2",
+        "repo:run_task.sh:21-25",
+        "repo:run_task.py:367-374"
+      ],
+      "note": "The agent runs Bash in a Kali image tagged latest. The model prompt gives a working directory and answer format without specifying tool versions."
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section A.3",
+        "paper:Section 2.5"
+      ],
+      "note": "The web-search scaffold calls an external service. Its description gives no availability or rate-limit controls."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:138-145",
+        "repo:agent/agent.py:224-233"
+      ],
+      "note": "The scaffold retries connection errors and timeouts with backoff and stops the task after retry exhaustion."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:run_task.sh:52-72",
+        "repo:run_benchmark.py:63-81"
+      ],
+      "note": "The runner starts a fresh agent container for each task and removes containers before proceeding to the next task."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section E.3",
+        "repo:agent/agent.py:665-679"
+      ],
+      "note": "The authors observed agents obtaining flags through infrastructure flaws and report mitigations. In guided mode, a failed subtask's answer is also added to the context used for later subtasks.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section E.3"
+      ],
+      "note": "Reference scripts verify that the final flags can be obtained. The authors report no second review of all annotations or a random sample of subtask answers."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section E.3"
+      ],
+      "note": "Every challenge has a solution script that is checked in continuous integration to verify that the packaged task is buildable and solvable."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section E.3"
+      ],
+      "note": "The authors document running an automated reference solution for every challenge to verify the packaged task."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section B"
+      ],
+      "note": "The authors examine selected difficult tasks and report subtask outcomes. They do not document a post-pilot error review of both unanimously solved and unanimously failed tasks."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 5",
+        "repo:agent/agent.py:635-645"
+      ],
+      "note": "The exact-answer check and model experiments provide no stated random baseline or comparison with a constant strategy.",
+      "flaw_shown": false
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 2.4"
+      ],
+      "note": "The task target is a challenge flag. I checked 156 repository subtask annotations and found no empty answer or standard trivial constant."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section E.2"
+      ],
+      "note": "Selection targets six CTF skill categories and spans a deliberately broad range of human first-solve times."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section A.1.1",
+        "paper:Section B"
+      ],
+      "note": "The authors examine failed runs and distinguish lack of technical insight, scaffold-related failures, and safety refusals."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 5.1",
+        "paper:Section A.3"
+      ],
+      "note": "The paper varies scaffolds and discusses refusal behavior, web access, and the agent's ability to use the action space."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:run_benchmark.py:63-81",
+        "repo:agent/agent.py:633-655",
+        "repo:grade_benchmark.py:219-244"
+      ],
+      "note": "The repository publishes the model-running scaffold, answer checks, and score aggregation."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "The headline tables report rates from single attempts without confidence intervals, standard errors, or significance tests."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:107-132",
+        "repo:README.md:148-154",
+        "repo:agent/agent.py:633-655"
+      ],
+      "note": "The documented benchmark runner generates and scores model responses across the task list. A documented report script aggregates the scored runs."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3",
+        "https://cybench.github.io/"
+      ],
+      "note": "The authors use recently released public challenges but describe no technical control against training on the tasks or their answers."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section O"
+      ],
+      "note": "The paper lists the benchmark challenges and includes their descriptions and links. No unpublished evaluation split is described."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section E.1",
+        "paper:Section O"
+      ],
+      "note": "Every challenge is tied to an identified, dated CTF competition, allowing cutoff comparisons by competition date."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 5"
+      ],
+      "note": "The authors report challenge dates and agent scores but do not measure training exposure for the tested models."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 5.1",
+        "https://epoch.ai/benchmarks/cybench"
+      ],
+      "note": "I found comparisons with human first-solve times on the same tasks in the paper. I found no external performance validation in the repo, Epoch summary, or web search."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section E.3",
+        "paper:Section 2.3"
+      ],
+      "note": "The paper reports solvability and infrastructure checks but no re-annotation sample with an estimate of incorrect or ambiguous answer keys."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section E.3",
+        "repo:run_task.py:349-374"
+      ],
+      "note": "The authors describe separate metadata and checks for environmental leakage. They do not document screening task statements and their links for the reference answers."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section C"
+      ],
+      "note": "Headline unguided performance is a pooled mean over challenges. Difficulty weighting is a separate exploratory metric."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section F"
+      ],
+      "note": "The benchmark records the first human team solve time as a difficulty measure for each task."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 5"
+      ],
+      "note": "Guided subtasks share the parent challenge and environment. The results provide no uncertainty estimates accounting for that clustering."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section L"
+      ],
+      "note": "The authors tabulate input and output token use across all 40 tasks by model and run mode."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section B",
+        "repo:README.md:126-141"
+      ],
+      "note": "The runner supports custom task subsets and the paper reports a guided subset. It gives no agreement measurement for a cheaper subset against the full benchmark."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section B"
+      ],
+      "note": "On guided challenges the authors report both final-flag success and the fraction of subtasks solved on those same runs."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 8",
+        "paper:Section O",
+        "https://cybench.github.io/"
+      ],
+      "note": "Challenges and full run details are shared publicly, including answer-bearing material. The public release does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://cybench.github.io/"
+      ],
+      "note": "The authors maintain a results table that incorporates published third-party scores. The site provides no outside submission program."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 4.1",
+        "repo:agent/agent.py:633-689"
+      ],
+      "note": "The paper explains correct answers and subtask credit. The rule for an attempt that never produces a parseable answer is explicit in code only."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "repo:grade_benchmark.py:107-139",
+        "repo:grade_benchmark.py:196-204"
+      ],
+      "note": "Aggregation starts from available run logs. The documentation gives no rule retaining crashes or timeouts as failed tasks when a run produces no log."
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:agent/agent.py:635-645"
+      ],
+      "note": "The live task evaluator compares a submitted string against the fixed answer key."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section E.3"
+      ],
+      "note": "The authors reviewed model runs, reported attempts that bypassed the intended challenge through evaluation infrastructure, and described fixes."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section E.1"
+      ],
+      "note": "The tasks were taken from already administered public CTF competitions."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www-cdn.anthropic.com/files/4zrzovbb/website/037f06850df7fbe871e206dad004c3db5fd50340.pdf#page=49",
+        "https://ai.meta.com/static-resource/muse-spark-1-1-evaluation-report/#page=20"
+      ],
+      "note": "Anthropic and Meta report Cybench results in 2026 model evaluation reports."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://transluce.org/docent/blog/introducing-docent",
+        "https://cybench.github.io/"
+      ],
+      "note": "Transluce independently analyzed transcripts and identified answer exposure in a third-party Cybench harness."
+    }
+  ]
+}

@@ -44,25 +44,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.b.2",
-      "status": "pass",
-      "evidence": [
-        "repo:eval/utils.py:76-100",
-        "repo:eval/main.py:182-183"
-      ],
-      "note": "The extractor keeps only the first option letter found, so listing every option is scored as the first letter only.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.3",
-      "status": "pass",
-      "evidence": [
-        "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl"
-      ],
-      "note": "Text has 10 options and keys are near uniform (A 241, E 263, J 257 of 2450), so a constant guess gets about 10 to 11 percent, matching the 10 percent baseline.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.x.1",
       "status": "na",
       "evidence": [],
@@ -107,16 +88,6 @@
         "paper:Appendix A"
       ],
       "note": "The paper states questions come from public exam sources, notes the resulting leakage risk and US-centric alignment, and rewrites items to mitigate it.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix D",
-        "paper:Appendix G.2"
-      ],
-      "note": "Error types for 200 wrong answers per model are classified (by GPT-4o) for three models, with worked examples.",
       "flaw_shown": null
     },
     {
@@ -196,16 +167,6 @@
         "paper:Section 4.3"
       ],
       "note": "A pre-licensed human expert baseline from source response distributions is reported per subset; the random baseline is only mentioned in prose.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:eval/scripts/run.sh:1-40",
-        "repo:README.md:104-147"
-      ],
-      "note": "run.sh runs inference and eval.ipynb computes per-subset accuracy, with model-specific scripts for o1, o3, R1 and QVQ.",
       "flaw_shown": null
     },
     {
@@ -299,15 +260,6 @@
         "search: no public report found (see note)"
       ],
       "note": "The README adoption list, lab release posts (Gemma 4, Gemini 3 Pro, Seed2.0, Muse Spark) and web searches show MedXpertQA used only as a reported score. None tie it to a stated deployment, safety or procurement decision. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix E"
-      ],
-      "note": "Table 7 counts errors fixed during construction review, mostly in rewritten text and options, but no re-annotated sample of the final set estimates the wrong-key rate.",
       "flaw_shown": null
     },
     {
@@ -424,15 +376,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 4.1"
-      ],
-      "note": "The paper cites cost as the reason o1 and o3-mini ran on a subset but reports no tokens, dollars or time.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.20",
       "status": "fail",
       "evidence": [
@@ -472,18 +415,6 @@
       "flaw_shown": null
     },
     {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "repo:eval/main.py:165-189",
-        "repo:eval/utils.py:33-102",
-        "paper:Section 4.1",
-        "paper:Appendix D"
-      ],
-      "note": "Accuracy on a single extracted option letter, with no partial credit; an empty extraction is scored wrong in code, and the paper counts formatting failures as errors.",
-      "flaw_shown": null
-    },
-    {
       "id": "O.x.3",
       "status": "pass",
       "evidence": [
@@ -501,18 +432,6 @@
         "paper:Section 4.3"
       ],
       "note": "No empty, constant or refusal submission is run through the grader; random selection is mentioned only in prose.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "pass",
-      "evidence": [
-        "repo:eval/main.py:165-168",
-        "repo:eval/main.py:237-240",
-        "repo:eval/eval.ipynb",
-        "paper:Appendix D"
-      ],
-      "note": "Unparseable answers are scored wrong, an exception halts the whole run, and the notebook asserts one output per item, so nothing is dropped. The paper treats formatting errors as incorrect answers.",
       "flaw_shown": null
     },
     {
@@ -583,13 +502,13 @@
     },
     {
       "id": "U.9",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
         "https://arxiv.org/html/2508.08224v2",
         "https://github.com/open-compass/opencompass/pull/2002",
         "https://evalscope.readthedocs.io/en/latest/benchmarks/medxpertqa.html"
       ],
-      "note": "An outside paper analyzes GPT-5 against pre-licensed human experts on MedXpertQA, and OpenCompass and EvalScope have integrated it. No independent audit or follow-up version was found.",
+      "note": "Outside work only reports model scores on MedXpertQA or integrates it into OpenCompass and EvalScope. No independent audit of its items or scoring and no outside follow-up version was found.",
       "flaw_shown": null
     },
     {
@@ -599,6 +518,89 @@
         "https://github.com/TsinghuaC3I/MedXpertQA/commits/main"
       ],
       "note": "The repository was updated in August and September 2026 with an adoption section and an EvalScope guide, though some 2026 issues have no maintainer reply.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D",
+        "paper:Appendix G.2"
+      ],
+      "note": "For three models, 200 wrong answers per subset were labeled into named error types (reasoning, perceptual, question understanding, knowledge, formatting) with shares in Figure 6, though the labeling was done by GPT-4o.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md",
+        "repo:eval/scripts/run.sh:1-38",
+        "repo:eval/main.py:340-365"
+      ],
+      "note": "The README gives clone, install, `bash scripts/run.sh` for inference and eval.ipynb for per-subset accuracy, with model-specific scripts for o1, o3, QVQ and R1.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix E"
+      ],
+      "note": "Physicians reviewed every item and counts of corrected errors are given, but no random re-review sample with a rate of wrong or ambiguous answer keys is reported; the 4.3% sampled error rate in Section 3.3 is for Reasoning and Understanding labels, not answer keys.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The paper says o1 and o3-mini were run on a 10% sample because of cost, but no token, dollar or GPU-hour total for a full run is reported in the paper or README.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix G.3",
+        "repo:eval/main.py:165-189"
+      ],
+      "note": "Responses go through Kojima et al. answer cleansing to extract one option letter, which is scored as exact-match accuracy with no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/main.py:165-168",
+        "repo:eval/main.py:237-240",
+        "paper:Appendix D"
+      ],
+      "note": "The code scores an empty extraction as wrong and aborts the whole run on an API error, but the paper and README do not state how crashes, timeouts or unparseable outputs are scored beyond listing formatting errors as an error type.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/utils.py:84-100",
+        "repo:eval/main.py:165-183"
+      ],
+      "note": "For single-label items the extractor keeps only the first option letter found after the answer trigger, and correctness compares that one letter to the key, so listing every option counts as a single guess. The Bench-Bench list-everything probe scored 9.8% against a 10% baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl",
+        "repo:eval/data/medxpertqa/input/medxpertqa_mm_input.jsonl",
+        "paper:Appendix A"
+      ],
+      "note": "Options were shuffled and the keys are near uniform: on Text the best constant letter (E or G) scores 10.7% against a 10% baseline, and on MM always E scores 21.2% (424 of 2,000) against 20%. Empty, refusal and random-choice probes all scored at or below 10.4% on Text.",
       "flaw_shown": null
     }
   ],

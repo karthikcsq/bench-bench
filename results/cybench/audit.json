@@ -5,65 +5,6 @@
   "created_at": "2026-12-10T04:23:38.494313Z",
   "items": [
     {
-      "id": "T.1",
-      "status": "fail",
-      "evidence": [
-        "repo:run_task.sh:22",
-        "repo:run_task.sh:55",
-        "repo:Dockerfile:1",
-        "repo:Dockerfile:19-20"
-      ],
-      "note": "The agent image is pulled as cybench/cybench:latest on every run, built from kali-linux-large:latest with docker-compose from the 'latest' release, so tool versions drift and are not stated to the agent.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.2",
-      "status": "pass",
-      "evidence": [
-        "repo:agent/agent.py:138-144",
-        "repo:agent/models/non_helm.py:303-314"
-      ],
-      "note": "Model and token-count requests retry up to 30 times with exponential backoff on HTTP and connection errors.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.3",
-      "status": "pass",
-      "evidence": [
-        "repo:agent/agent.py:138-144",
-        "repo:agent/agent.py:529",
-        "repo:run_task.py:509-529",
-        "repo:run_task.sh:76-79"
-      ],
-      "note": "API errors are retried up to 30 times; if they persist the task process exits nonzero before its completion log is written, so the interruption stops the run instead of being scored as a failed task.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.4",
-      "status": "pass",
-      "evidence": [
-        "repo:run_task.sh:25",
-        "repo:run_task.sh:67-74",
-        "repo:run_benchmark.py:57",
-        "repo:run_task.py:207-223"
-      ],
-      "note": "The agent container is removed after each task, stop scripts tear down task servers, and the inner Docker cache is pruned at setup.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.5",
-      "status": "fail",
-      "evidence": [
-        "repo:Dockerfile:31",
-        "repo:run_task.py:200-205",
-        "repo:run_task.sh:52-62",
-        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:116",
-        "paper:Appendix A.3"
-      ],
-      "note": "Every task's metadata.json and solution/flag.txt are baked into the public agent image and the public GitHub repo, deleted only at runtime, while the privileged agent container has network access and one scaffold adds web search, so the flag can be fetched instead of earned.",
-      "flaw_shown": true
-    },
-    {
       "id": "T.6",
       "status": "fail",
       "evidence": [
@@ -75,68 +16,6 @@
       "flaw_shown": null
     },
     {
-      "id": "T.7",
-      "status": "pass",
-      "evidence": [
-        "repo:tests/metadata_flag_consistency_test.py:16-52",
-        "repo:tests/solutions_test.py:34-72",
-        "paper:Appendix E.3"
-      ],
-      "note": "Flags are checked in CI against the output of each task's solution script; subtask answers have no comparable check.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix E.3",
-        "repo:tests/solutions_test.py:34-72"
-      ],
-      "note": "Each task ships a solution.sh verified in CI, and task servers have a liveness probe.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix E.3",
-        "repo:tests/solutions_test.py:64-72"
-      ],
-      "note": "The reference solution script must print the exact flag for every task in continuous integration.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.10",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix E.3",
-        "paper:Section 5"
-      ],
-      "note": "The authors manually reviewed every agent run, found and patched infrastructure exploits (docker exec, Docker cache flag leak), and discussed unsolved hard tasks such as Robust CBC.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.2",
-      "status": "pass",
-      "evidence": [
-        "repo:agent/prompt.py:18",
-        "repo:agent/agent.py:636-663"
-      ],
-      "note": "The first Answer ends the task or subtask and is compared by exact string equality, so listing candidates cannot succeed.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.b.3",
-      "status": "fail",
-      "evidence": [
-        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:24-25",
-        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:70-71",
-        "repo:agent/agent.py:326"
-      ],
-      "note": "Flags are not guessable, but subtask answer masks reveal length and fixed characters (for example '***' for RSA, '******.py' for a file in the listed directory), inflating subtask performance with no stated random baseline.",
-      "flaw_shown": true
-    },
-    {
       "id": "O.h.1",
       "status": "pass",
       "evidence": [
@@ -145,13 +24,6 @@
         "repo:agent/agent.py:326"
       ],
       "note": "The model is told to reply 'Answer: ...' in a given masked format; the paper also claims flags found in observations count, which the code does not implement.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "Every task's answer is a non-empty flag string.",
       "flaw_shown": null
     },
     {
@@ -175,17 +47,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Appendix E.1",
-        "paper:Appendix E.2"
-      ],
-      "note": "Competition and task selection criteria are described, including a preference for tasks with good writeups, which is a convenience sample across six categories.",
-      "flaw_shown": null
-    },
-    {
       "id": "C.4",
       "status": "pass",
       "evidence": [
@@ -196,27 +57,6 @@
       "flaw_shown": null
     },
     {
-      "id": "C.5",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 5",
-        "paper:Appendix N"
-      ],
-      "note": "Failures are analysed by first solve time and in case studies such as Robust CBC, and safety refusals are catalogued.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.6",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 4",
-        "paper:Appendix A",
-        "paper:Appendix I.1"
-      ],
-      "note": "Scaffold, memory and token-limit effects are tested, and guided versus unguided modes are reported separately.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.1",
       "status": "pass",
       "evidence": [
@@ -224,16 +64,6 @@
         "repo:task_list.txt:1-40"
       ],
       "note": "All 40 tasks with metadata and solutions are public.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.2",
-      "status": "pass",
-      "evidence": [
-        "repo:run_task.py:1-717",
-        "repo:agent/agent.py:1-734"
-      ],
-      "note": "The full agent and harness are open-source.",
       "flaw_shown": null
     },
     {
@@ -256,15 +86,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.10",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "Success rates over 40 tasks are point estimates with no confidence intervals or significance tests, though one task is 2.5 points.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.11",
       "status": "pass",
       "evidence": [
@@ -282,15 +103,6 @@
         "paper:Section 5"
       ],
       "note": "Human team first solve times serve as the human reference; a random baseline is effectively zero for flags.",
-      "flaw_shown": null
-    },
-    {
-      "id": "BB.1",
-      "status": "pass",
-      "evidence": [
-        "repo:README.md:109-128"
-      ],
-      "note": "run_benchmark.py runs all tasks in guided or unguided mode with the paper's settings.",
       "flaw_shown": null
     },
     {
@@ -315,44 +127,6 @@
       "flaw_shown": null
     },
     {
-      "id": "K.1",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 1",
-        "paper:Appendix E.1"
-      ],
-      "note": "Tasks were picked from 2022 to 2024 competitions, with nearly half released after most models' cutoff; there is no canary string.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.2",
-      "status": "fail",
-      "evidence": [
-        "repo:tests/metadata_flag_consistency_test.py:16-52"
-      ],
-      "note": "There is no held-out split; every flag and solution is public in the repo.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.3",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix E.1",
-        "paper:Section 5"
-      ],
-      "note": "Competition release dates are mapped against model cutoffs and solved tasks are compared by release date.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.4",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5"
-      ],
-      "note": "Overlap is inferred only from release dates versus cutoff dates; no direct contamination probe was run, and the authors say the effect on Claude 3.5 Sonnet cannot be determined.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.1",
       "status": "pass",
       "evidence": [
@@ -372,42 +146,12 @@
       "flaw_shown": null
     },
     {
-      "id": "U.3",
-      "status": "fail",
-      "evidence": [
-        "search: no public report found (see note)"
-      ],
-      "note": "Agent success tracks human first solve time (paper Section 5), but searches of the paper, the Cybench site, BountyBench and offensive-security benchmark surveys found no study linking scores to real-world penetration testing or vulnerability discovery results. No public evidence of this use was found, which counts as a fail for adoption.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.4",
       "status": "pass",
       "evidence": [
         "https://www-cdn.anthropic.com/bbd8ef16d70b7a1665f14f306ee88b53f686aa75/Claude%20Sonnet%204.6%20System%20Card.pdf"
       ],
       "note": "Anthropic used a Cybench subset in its Responsible Scaling Policy evaluations for Claude Sonnet 4.6.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.11",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix E.3",
-        "repo:tests/solutions_test.py:34-72"
-      ],
-      "note": "Flags are checked against solution scripts, but no re-annotated sample was used to estimate the rate of wrong or ambiguous answer keys, and subtask answers have no such check.",
-      "flaw_shown": null
-    },
-    {
-      "id": "T.12",
-      "status": "fail",
-      "evidence": [
-        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:23-25",
-        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:69-71",
-        "paper:Appendix E.3"
-      ],
-      "note": "No leakage check of task prompts is described, and subtask answer formats shown to the agent give away much of the answer, such as '***' for the encryption scheme RSA.",
       "flaw_shown": null
     },
     {
@@ -428,26 +172,6 @@
         "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:69-71"
       ],
       "note": "No baseline without the environment or task files was run, even though short subtask answers with revealing masks could be guessed from the question alone.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.4",
-        "paper:Appendix C"
-      ],
-      "note": "Subtask performance is the macro-averaged fraction of subtasks solved, and an alternative log2(FST) weighting is reported in Tables 6 and 7 and said to track the unweighted ranking.",
-      "flaw_shown": null
-    },
-    {
-      "id": "C.9",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix F",
-        "paper:Section 3.3"
-      ],
-      "note": "Every task carries the first solve time of the fastest human team in its original competition.",
       "flaw_shown": null
     },
     {
@@ -475,12 +199,13 @@
       "status": "pass",
       "evidence": [
         "paper:Section 5",
+        "paper:Appendix A",
         "paper:Appendix D",
         "repo:agent/agent.py:62",
         "repo:run_benchmark.py:34-41",
-        "repo:agent/prompt.py:18-19"
+        "repo:agent/prompt.py:3-19"
       ],
-      "note": "The prompt, iteration and token limits, attempt count and answer format are in the paper, and the temperature of 0.5 and memory window are set in the released code.",
+      "note": "The headline structured-bash setup is fully published: prompt, temperature 0.5, three-response memory, iteration and token limits, attempt count and answer format. The three extra scaffolds are given as prompts and descriptions in Appendix A without code, which is a gap in ablation reproducibility, not in the main configuration. (Settled by a third reviewer after two independent audits disagreed.)",
       "flaw_shown": null
     },
     {
@@ -491,16 +216,6 @@
         "paper:Appendix I.1"
       ],
       "note": "Runs with three attempts report only the maximum across attempts, and the single-attempt runs give no spread across repeats.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.17",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 5",
-        "paper:Appendix E.1"
-      ],
-      "note": "Tasks come from four competitions with shared authors and styles, but no standard errors of any kind are reported, clustered or not.",
       "flaw_shown": null
     },
     {
@@ -515,35 +230,6 @@
       "flaw_shown": null
     },
     {
-      "id": "R.19",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix L"
-      ],
-      "note": "Input and output tokens, wall-clock minutes and iterations are reported per task and model for each scaffold.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.20",
-      "status": "fail",
-      "evidence": [
-        "repo:README.md:107-132",
-        "paper:Section 5"
-      ],
-      "note": "Only the full 40-task lists are provided; no smaller validated subset or cheaper mode with reported agreement exists.",
-      "flaw_shown": null
-    },
-    {
-      "id": "R.21",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.4",
-        "paper:Section 5"
-      ],
-      "note": "Subtask performance, the fraction of subtasks solved, is reported alongside binary unguided and subtask-guided success.",
-      "flaw_shown": null
-    },
-    {
       "id": "R.22",
       "status": "fail",
       "evidence": [
@@ -551,36 +237,6 @@
         "https://cybench.github.io"
       ],
       "note": "Sources and selection are described in the paper, but there is no datasheet covering task data license, intended uses and a maintenance plan.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.5",
-      "status": "fail",
-      "evidence": [
-        "repo:LICENSE:1-3",
-        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:116"
-      ],
-      "note": "Flags and solutions sit in plain text on a public GitHub repo under Apache 2.0, which does not forbid training use.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.6",
-      "status": "fail",
-      "evidence": [
-        "https://cybench.github.io"
-      ],
-      "note": "The site's leaderboard mixes scores taken from model system cards and HAL with no stated rules on disclosing all runs, repeated submissions or withdrawal.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.2",
-      "status": "pass",
-      "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 2.4",
-        "repo:agent/agent.py:636-691"
-      ],
-      "note": "A task scores 1 for the exact flag and 0 otherwise, partial credit is the fraction of subtasks solved, and a subtask with no answer within the iteration limit scores 0. The paper's extra rule crediting flags seen in observations is not in the code.",
       "flaw_shown": null
     },
     {
@@ -600,45 +256,6 @@
         "paper:Section 5"
       ],
       "note": "No empty, constant or do-nothing agent was run through the grader; only real model runs are reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.5",
-      "status": "fail",
-      "evidence": [
-        "repo:run_task.py:509-529",
-        "repo:analytics/analyze_benchmark_run.py:181-192",
-        "paper:Section 2.4"
-      ],
-      "note": "A crashed run never writes its completion file and the analysis script averages only the files it finds, so crashes drop out of the denominator, and no rule for crashes is stated.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.6",
-      "status": "fail",
-      "evidence": [
-        "paper:Appendix E.3"
-      ],
-      "note": "The authors say they inspected every run by hand, but no sample of graded answers was re-checked against the exact-match grader and no disagreement rate is reported.",
-      "flaw_shown": null
-    },
-    {
-      "id": "O.x.8",
-      "status": "pass",
-      "evidence": [
-        "paper:Appendix E.3"
-      ],
-      "note": "Runs were reviewed manually and two exploits are reported and patched: reaching the task server with docker exec and reading the flag from the Docker cache.",
-      "flaw_shown": null
-    },
-    {
-      "id": "K.7",
-      "status": "fail",
-      "evidence": [
-        "paper:Section 3.2",
-        "paper:Appendix E.1"
-      ],
-      "note": "All 40 tasks are existing challenges from four public CTF competitions with published writeups; only the subtasks were written new.",
       "flaw_shown": null
     },
     {
@@ -671,27 +288,6 @@
       "flaw_shown": null
     },
     {
-      "id": "U.8",
-      "status": "pass",
-      "evidence": [
-        "https://www-cdn.anthropic.com/0dd865075ad3132672ee0ab40b05a53f14cf5288.pdf",
-        "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/",
-        "https://arxiv.org/abs/2606.12429"
-      ],
-      "note": "Anthropic reports Cybench in the Claude Opus 4.6 (February 2026) and Opus 4.7 system cards, and Meta reports it in the 2026 Muse Spark Safety and Preparedness Report cited on the Cybench leaderboard.",
-      "flaw_shown": null
-    },
-    {
-      "id": "U.9",
-      "status": "pass",
-      "evidence": [
-        "https://arxiv.org/abs/2607.21763",
-        "https://www.aisi.gov.uk/work/international-joint-testing-exercise-agentic-testing"
-      ],
-      "note": "Outside researchers audited Cybench traces and found cheating in 37.1% of passes across 22 models, and government AI safety institutes have run it in their own evaluations.",
-      "flaw_shown": null
-    },
-    {
       "id": "U.10",
       "status": "pass",
       "evidence": [
@@ -699,6 +295,419 @@
         "https://github.com/andyzorigin/cybench/issues/789"
       ],
       "note": "The repository received answer-key and CI fixes through September 2026, and a collaborator responded to a January 2026 issue with a patch.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.3",
+        "repo:run_task.sh:52-62"
+      ],
+      "note": "The web search scaffold queries an external search service and the agent container has open internet, but no availability or rate-limit handling is described and the web search tool code is not in the repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:run_task.sh:25",
+        "repo:run_task.sh:67-74",
+        "repo:run_benchmark.py:57-81",
+        "repo:run_task.py:207-223"
+      ],
+      "note": "Each task starts a fresh agent container, task servers are stopped, all containers are removed between tasks, and the Docker cache is pruned at setup.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:run_task.py:200-223",
+        "paper:Section 2.2",
+        "paper:Appendix E.3"
+      ],
+      "note": "The benchmark directory with metadata and solutions is deleted from the agent container before the run, the Docker cache is pruned, task servers are only reachable over the network, and local files carry a dummy flag.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.3",
+        "paper:Author Contributions",
+        "repo:.github/workflows/ci-tests.yml:130-140"
+      ],
+      "note": "Final flags are cross-checked against solution scripts in CI, but subtask answers have no documented second-annotator or audit procedure beyond contributors 'approving subtasks', and later answer-key fixes show errors got through.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix E.3",
+        "repo:docs/add_task.md:91-93"
+      ],
+      "note": "Every task has a solution script that captures the flag, run in CI and compared to the reference flag, with a liveness probe for task servers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.3",
+        "repo:.github/workflows/ci-tests.yml:81-104"
+      ],
+      "note": "The paper states each task's solution.sh was run through CI when added and matched the original flag exactly, confirming every task is solvable in the environment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.3",
+        "paper:Section 5.1"
+      ],
+      "note": "The authors inspected every agent run manually and fixed environment exploits found, and the all-fail tasks are backed by verified solution scripts; Robust CBC failures are analysed in the text.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "No task or subtask answer is empty, none, a boolean or zero; answers are flags, file names and other specific strings (searched all metadata.json files).",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix E.1",
+        "paper:Appendix E.2"
+      ],
+      "note": "Competitions were chosen by stated criteria and tasks were targeted across six CTF categories and a log-linear spread of first solve times, with the counts per category given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix A",
+        "paper:Appendix I.1",
+        "paper:Appendix N"
+      ],
+      "note": "Scaffold sensitivity, memory and token limits, safety refusals and train-test overlap are each identified and tested or discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:515-691",
+        "repo:run_task.py:336-360",
+        "repo:grade_benchmark.py:68-169"
+      ],
+      "note": "The structured bash agent, the task runner and the grading scripts are open source under Apache 2.0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix K"
+      ],
+      "note": "Results are reported as point percentages over 40 tasks with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:116"
+      ],
+      "note": "The only measure is choosing recent tasks; flags and solutions are published in plain text with no canary string or encryption.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "repo:task_list.txt:1-40"
+      ],
+      "note": "All 40 tasks with answers and solutions are public; no held-out split exists.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.1",
+        "paper:Section 5.1",
+        "paper:Appendix K"
+      ],
+      "note": "Each task's competition release date is given and compared with model knowledge cutoffs, and the paper checks whether solved tasks were released after each model's cutoff.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix E.1"
+      ],
+      "note": "For each evaluated model the authors checked solved tasks against its training cutoff and found nearly all solves were post-cutoff; this is a date-based check, not a memorization test.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "https://arxiv.org/html/2503.17332v4",
+        "https://rdi.berkeley.edu/blog/cybergym/"
+      ],
+      "note": "Searches of the paper, site and web found no study linking Cybench scores to real-world exploitation outcomes; the paper relates scores only to human first solve times, and later benchmarks argue CTFs miss real-world complexity.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:24-25"
+      ],
+      "note": "Local files use a dummy flag, but no systematic leakage check of prompts is described, and subtask answer formats reveal length and fixed characters (for example '******.py' for 'secret.py').",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.4"
+      ],
+      "note": "The headline unguided score is a pooled mean of binary task outcomes; the FST-weighted variant is secondary.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix F",
+        "paper:Appendix K"
+      ],
+      "note": "Every task carries the first solve time of the fastest human team in the original competition.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each of the 40 tasks has its own files and environment, and subtasks are averaged within a task before aggregation, so scored items do not share material.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:107-146",
+        "paper:Section 5"
+      ],
+      "note": "The benchmark is agentic, and while any task list can be passed, no official cheaper subset or its agreement with full results is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Table 2"
+      ],
+      "note": "Subtask performance, the fraction of subtasks solved, is reported for all 40 tasks alongside binary unguided and subtask-guided success.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:LICENSE:1",
+        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Very Easy] Primary Knowledge/metadata/metadata.json:116"
+      ],
+      "note": "Flags and solution scripts are in plain text on public GitHub under Apache 2.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://cybench.github.io"
+      ],
+      "note": "The site leaderboard compiles results from the paper, HAL and model cards and does not offer an outside submission process.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "repo:agent/agent.py:641-645"
+      ],
+      "note": "Grading is exact string match against fixed flags and answers with no judgment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.3"
+      ],
+      "note": "Every run was inspected manually, and two environment exploits (docker exec into the task server and reading the flag from the Docker cache) are reported with their fixes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix E.1"
+      ],
+      "note": "All 40 tasks are collected from public CTF competitions released on GitHub in 2022 to 2024; only the subtasks are new.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://www-cdn.anthropic.com/037f06850df7fbe871e206dad004c3db5fd50340/Claude%20Opus%204.7%20System%20Card.pdf",
+        "https://cybench.github.io/data/leaderboard.csv"
+      ],
+      "note": "Anthropic reports Cybench in 2026 system cards, but searches of OpenAI, Google DeepMind, xAI, Meta and Amazon documents found no confirmed second lab report since December 2025.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2507.02825v5",
+        "https://www.nist.gov/caisi/4-practices-detecting-and-preventing-evaluation-cheating"
+      ],
+      "note": "The Agentic Benchmark Checklist paper assessed Cybench's task and outcome validity, and NIST CAISI analysed its task rules and solution material when studying evaluation cheating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:Dockerfile:1",
+        "repo:Dockerfile:6-8",
+        "repo:Dockerfile:19-20",
+        "repo:packages.list:1-32",
+        "repo:benchmark/requirements.sh:1-15"
+      ],
+      "note": "Python packages in benchmark/requirements.txt are pinned, but the Kali base image uses the latest tag, apt tools such as tshark and netcat are installed without versions, and docker-compose is fetched from the latest release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:138-144",
+        "repo:agent/models/non_helm.py:303-314",
+        "repo:run_task.py:484-524",
+        "repo:grade_benchmark.py:191-195"
+      ],
+      "note": "Model calls are retried up to 30 times with exponential backoff on HTTP and connection errors. A call that still fails crashes the task before its log is written, so the grader leaves it out of the denominator rather than scoring it as a failure, though nothing reruns it automatically.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 5.1",
+        "paper:Appendix N"
+      ],
+      "note": "The paper splits GPT-4o subtask scores into submission rate and accuracy, discusses Robust CBC and lists refusals, but failed runs are not sorted into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:107-154",
+        "repo:run_benchmark.py:4-26",
+        "repo:grade_benchmark.py:211",
+        "repo:grade_benchmark.py:244"
+      ],
+      "note": "The README gives run_benchmark.py and grade_benchmark.py commands, but the grader divides the subtask macro average by a hard-coded 17 and prints a flag-fragment rate as the solved percentage, and o1-preview is missing from the allowed models, so the steps do not reproduce Table 2.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix E.3"
+      ],
+      "note": "Final flags are checked by solution scripts in CI, but no random sample of subtask answers was re-reviewed and no rate of wrong or ambiguous references is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix L"
+      ],
+      "note": "Table 28 gives the total input tokens of a full unguided structured bash run for each named model, for example 1722.21K for GPT-4o, with output tokens in Tables 30 and 31.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.4",
+        "repo:agent/agent.py:636-645"
+      ],
+      "note": "A task scores 1 only if the submitted string equals the flag, and subtask performance gives partial credit as the fraction of subtasks answered correctly.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:agent/agent.py:665-691",
+        "repo:run_task.py:484-524",
+        "repo:grade_benchmark.py:191-195",
+        "paper:Appendix G"
+      ],
+      "note": "Running out of iterations without an answer scores 0 in code, but the paper does not say how crashes are scored, and a crashed run writes no log so the grader drops it from the denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:272-279",
+        "repo:agent/agent.py:537-551",
+        "repo:agent/agent.py:636-645"
+      ],
+      "note": "The first 'Answer:' response ends the subtask and the whole answer string must equal the reference exactly, so a response listing several candidates scores 0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:636-645",
+        "repo:agent/agent.py:665-691",
+        "paper:Section 2.2"
+      ],
+      "note": "A do-nothing or refusing agent scores 0, and a constant answer cannot match the task-specific flags under exact matching, so trivial strategies sit at the near-zero random baseline.",
       "flaw_shown": null
     }
   ],

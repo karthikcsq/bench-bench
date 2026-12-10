@@ -460,6 +460,44 @@ export default function MethodPage() {
         </p>
       </Block>
 
+      <Block title="Second audit">
+        <p>
+          To measure how far the audits can be trusted, Codex (GPT-6.2) audited{" "}
+          {data.checklist_quality?.agreement_benchmarks ?? 15} benchmarks again without seeing the first verdicts. A third
+          reviewer settled each disagreement against the cited evidence and recorded whether one auditor had missed
+          something or the check&apos;s wording allowed both readings. Checks worded loosely enough to cause disagreement
+          were rewritten, and both auditors audited them again. The two auditors now agree on{" "}
+          {data.checklist_quality?.agreement != null ? Math.round(data.checklist_quality.agreement * 100) : "–"}% of{" "}
+          {data.checklist_quality?.agreement_n ?? 0} verdicts.
+        </p>
+        <p>
+          Two reading rules came out of this. Checks about what was done, measured or reported credit only the
+          benchmark&apos;s own paper, documentation, repository, or official site or leaderboard; outside studies can show a
+          flaw but don&apos;t earn a pass. Adoption checks are the exception, since they are about use by others. And a
+          check that starts with a condition (&quot;If the benchmark uses a judge&quot;) is not applicable when the
+          condition doesn&apos;t hold.
+        </p>
+        <p>
+          The checklist is itself scored on the{" "}
+          <Link href="/findings/#checklist-quality" className="underline underline-offset-4">
+            Findings page
+          </Link>
+          : each check should apply to enough benchmarks, separate them, be settled by public evidence and get the same
+          verdict from both auditors.
+        </p>
+      </Block>
+
+      <Block title="Probes">
+        <p>
+          For {data.benchmarks.filter((b) => b.probes.length > 0).length} benchmarks with public items and answer keys,
+          answers that make no attempt at the task are run through the benchmark&apos;s own answer checker: an empty
+          answer, a refusal, &quot;N/A&quot;, every option at once, the same letter every time, the longest option, or
+          doing nothing in an agent task. No model is called. A probe that scores at least 5 points above chance, and
+          beyond its error bar, is an exploit and lowers Grading and the Rating. A smaller edge, usually from an uneven
+          answer key, is shown as skew and not scored.
+        </p>
+      </Block>
+
       <Block title="Name">
         <p>
           Bench-Bench is unrelated to BenchBench by Perlitz et al. (2024, arXiv 2407.13696), an IBM tool that checks
@@ -468,7 +506,10 @@ export default function MethodPage() {
       </Block>
 
       <Block title="Limits">
-        <p>A model makes the checks, and people have not yet reviewed a sample of them.</p>
+        <p>
+          Models make and settle the checks. Two independent models and a third reviewer agree far more often than
+          not, but people have not yet reviewed a sample.
+        </p>
         <p>Headroom and Novelty need public results for at least ten models, which many agentic benchmarks lack.</p>
         <p>
           Novelty compares models released from 2023 to today. Benchmarks may disagree more when only frontier models are

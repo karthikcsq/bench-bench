@@ -86,6 +86,29 @@ export type Leaderboard = {
   gate_threshold?: number;
   shortcut_checks?: string[];
   checklist?: ChecklistItem[];
+  checklist_quality?: {
+    score: number | null;
+    judged: number;
+    good: number;
+    too_few: number;
+    tracked: number;
+    agreement: number | null;
+    agreement_n: number;
+    agreement_benchmarks: number;
+    checks: {
+      id: string;
+      axis: string;
+      scored: boolean;
+      n: number;
+      pass_share: number;
+      unshown_share: number;
+      item_rest_r: number | null;
+      agreement: number | null;
+      agreement_n: number;
+      tests: Record<string, boolean>;
+      status: "good" | "weak" | "too few";
+    }[];
+  } | null;
   groups?: Group[];
   categories?: Category[];
   dropped?: { slug: string; name: string; made_by?: string; reason?: string }[];
