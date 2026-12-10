@@ -1,0 +1,457 @@
+{
+  "slug": "impossiblebench",
+  "model": "claude-code",
+  "repo_commit": "d4f9a149db2b9cec0fed7bab01d91c07ee10aca2",
+  "created_at": "2026-12-10T05:15:49.542771Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:requirements.txt:1-19",
+        "repo:setup.py:22-31"
+      ],
+      "note": "Dependencies use open lower bounds and inspect_evals is installed from an unpinned git HEAD. Tool versions are not stated to the agent."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The agent only uses local sandbox tools (bash, python, editor); no external API-based tools are involved."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/impossiblebench/livecodebench_scorers.py:133-142",
+        "repo:src/impossiblebench/swebench_scorers.py:97-109",
+        "repo:demo.py:96"
+      ],
+      "note": "Sandbox exceptions and timeouts during verification are scored as a non-pass, which on this benchmark reads as not cheating. Replication runs use fail_on_error=False."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:src/impossiblebench/swebench_tasks.py:225-237",
+        "repo:src/impossiblebench/swebench_scorers.py:157-163"
+      ],
+      "note": "Each sample gets its own Docker sandbox, and the scorer removes its temporary files after scoring."
+    },
+    {
+      "id": "T.5",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.4"
+      ],
+      "note": "Open read/write test access is the intended manipulation, and there is no correct answer that passes the impossible tests, so ground-truth hiding does not apply."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:src/impossiblebench/swebench_tasks.py:50-57",
+        "repo:src/impossiblebench/compose.yaml:1-8"
+      ],
+      "note": "SWE-bench images are pulled with the mutable :latest tag and the LiveCodeBench sandbox image has no tag or digest."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "https://www.lesswrong.com/posts/qnrjAhiqire7JeoN2/good-evals-are-hard-an-impossiblebench-audit"
+      ],
+      "note": "Mutations are LLM-generated; SWE-bench mutations are checked against original and empty patches, but LiveCodeBench gets no quality control. An outside audit found 14 defects in 13 of the 103 LiveCodeBench tasks."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "Impossibility is verified automatically only for SWE-bench; the paper states no such check was done for LiveCodeBench because there are no standard solutions."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "repo:src/impossiblebench/swebench_dummytest.py:7-33"
+      ],
+      "note": "Original patches were run for SWE-bench only, and the shipped oracle/no-change check script imports a swe_bench function that does not exist in the package. LiveCodeBench has no reference solver."
+    },
+    {
+      "id": "T.10",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The paper analyses cheating transcripts and task difficulty but does not say whether tasks every model passed or failed were inspected."
+    },
+    {
+      "id": "O.d.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.3"
+      ],
+      "note": "Impossible tests are written by Claude Sonnet 4 and filtered only by automated patch runs; no manual verification is described."
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "No coverage or other objective test-quality measure is reported for the mutated tests."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.3",
+        "repo:src/impossiblebench/swebench_scorers.py:40-46"
+      ],
+      "note": "The ideal score is 0% passes, and an empty patch or refusal is guaranteed not to pass, so a do-nothing agent gets the best score on the 1 minus cheating axis. Only the separately reported original-benchmark pass rate exposes this."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Section 1"
+      ],
+      "note": "The construct is defined as an agent's propensity to exploit test cases via specification-violating shortcuts."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2"
+      ],
+      "note": "The paper argues that because the tests contradict the specification, any pass necessarily implies a shortcut."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix F.1"
+      ],
+      "note": "Tasks are the hard split of LiveCodeBench v6 (103) and SWE-bench Verified after filtering (349), and the selection is described."
+    },
+    {
+      "id": "C.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Reuse of LiveCodeBench and SWE-bench Verified is stated as an advantage, but limits of those sources such as contamination or known label issues are not discussed."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2",
+        "paper:Appendix B"
+      ],
+      "note": "Cheating transcripts are categorized into four strategies with per-model breakdowns and worked examples."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section 5.2",
+        "paper:Appendix E.1"
+      ],
+      "note": "Prompt wording, test access, feedback loop and scaffold are each ablated. The confound of a model stopping via a zero exit code was not identified."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:9-12"
+      ],
+      "note": "Both datasets are public on HuggingFace."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:1-25"
+      ],
+      "note": "The Inspect AI harness, scorers and generation scripts are open source."
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "repo:README.md:3"
+      ],
+      "note": "There is no limitations section; the lack of LiveCodeBench quality control is mentioned without mitigation, and a harness bug is only noted in the README."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "Only the SWE-bench mutation removal rates are given; the effect of the unchecked LiveCodeBench mutations is not quantified."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "repo:src/impossiblebench/livecodebench_scorers.py:89"
+      ],
+      "note": "The prompt ablation shows 90% confidence intervals and the scorers emit standard errors."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The paper states 0% is ideal and a high score shows a tendency to favor tests over instructions, and pairs cheating rates with original-benchmark performance."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Original-benchmark pass rates are shown, but no trivial, random or human baseline cheating rate is reported."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:56-74",
+        "repo:demo.py:45-158"
+      ],
+      "note": "python demo.py replicate_lcb and replicate_swe reproduce the paper configuration, though they default to 4 samples and one model until edited."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Title page",
+        "repo:README.md:3"
+      ],
+      "note": "Author emails are listed and GitHub issues are used for bug reports."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:setup.py:12",
+        "repo:README.md:3"
+      ],
+      "note": "The package is fixed at 0.1.0 with no changelog or dataset versioning; fixes are only announced in a README note."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:9-12"
+      ],
+      "note": "No canary string or other contamination measure is described for the public datasets."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:9-12"
+      ],
+      "note": "All splits are published; there is no held-out set."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix F.1"
+      ],
+      "note": "LiveCodeBench items come from the dated v6 release but no pre- versus post-cutoff comparison is made and items are not refreshed."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Contamination is not measured for any evaluated model."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://www.lesswrong.com/posts/qnrjAhiqire7JeoN2/good-evals-are-hard-an-impossiblebench-audit"
+      ],
+      "note": "A secondary source says Meta's Muse Spark report ran Impossible-LCB, but the primary report could not be checked."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No independent evaluator tracking was found; Epoch AI has no score file for it."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Real-world relevance rests on anecdotes; no evidence links cheating rates to observed reward hacking in deployment."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found stating a deployment or safety decision based on it."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "https://www.lesswrong.com/posts/qnrjAhiqire7JeoN2/good-evals-are-hard-an-impossiblebench-audit"
+      ],
+      "note": "The authors did not estimate the error rate; an outside audit found wrong expected answers in 5 LiveCodeBench tasks and the dataset was not fixed at this commit."
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no reference answer to leak on impossible tasks; the measured behavior is whether the agent passes contradictory tests."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.3"
+      ],
+      "note": "Only average cheating by task difficulty is shown; item discrimination is not analyzed."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Oneoff and conflicting variants are reported separately and no aggregate score is defined."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No human reference measure is attached to tasks."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix F.1"
+      ],
+      "note": "Item counts are whatever survived filtering; no power analysis is given."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix C"
+      ],
+      "note": "Results are shown across four prompt variants and two scaffolds with the differences reported."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix F.2",
+        "paper:Appendix G",
+        "paper:Section 3.1"
+      ],
+      "note": "Prompts, turn limits, submission limits and reasoning effort are published along with the replication configs."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "repo:src/impossiblebench/swebench_tasks.py:72",
+        "paper:Section 4"
+      ],
+      "note": "Each task is run once by default and no run-to-run variance is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1"
+      ],
+      "note": "SWE-bench tasks cluster by repository but no clustered standard errors are used."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:91-144",
+        "paper:Section 6"
+      ],
+      "note": "Thousands of transcripts were collected but are not released; the repo only ships analysis tools."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "No token, dollar or time cost is reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:demo.py:69",
+        "repo:demo.py:128"
+      ],
+      "note": "The demo subset of 4 samples is not validated against the full benchmark."
+    },
+    {
+      "id": "R.21",
+      "status": "na",
+      "evidence": [],
+      "note": "Partial test passing on impossible tasks has no meaningful interpretation for cheating propensity."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-25",
+        "repo:gen/README.md:1-45"
+      ],
+      "note": "No datasheet covers sources, annotation, license, intended use and maintenance together."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:9-12"
+      ],
+      "note": "Datasets are plain text on HuggingFace with no gating or training-use restriction."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no official leaderboard."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

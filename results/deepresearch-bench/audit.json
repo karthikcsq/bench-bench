@@ -1,0 +1,484 @@
+{
+  "slug": "deepresearch-bench",
+  "model": "claude-code",
+  "repo_commit": "f2735b5c3636759c22f9e936c0232de8bf545b67",
+  "created_at": "2026-12-10T05:05:26.313372Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:220-224"
+      ],
+      "note": "The benchmark supplies only queries; submitters run their own agents with their own tools, so there are no benchmark-provided agent tools to pin."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:220-224"
+      ],
+      "note": "Agents and their search APIs are run by the submitter outside the harness. The harness only grades finished reports."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:deepresearch_bench_race.py:111-149",
+        "repo:utils/clean_article.py:48-84"
+      ],
+      "note": "Judge and cleaner calls are retried with backoff and a failed task is not scored as zero. After the retry budget runs out the task is silently dropped rather than stopping the run."
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:220-224"
+      ],
+      "note": "Tasks are independent report-writing prompts with no shared environment state for the agent."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:data/test_data/cleaned_data/reference.jsonl",
+        "repo:data/criteria_data/criteria.jsonl",
+        "repo:deepresearch_bench_race.py:28-30"
+      ],
+      "note": "The reference reports the judge compares against and the per-task scoring criteria and weights are published in the public repo, and the agents under test browse the web."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:utils/api.py:207-246",
+        "repo:README.md:16-31",
+        "paper:Section 4.1"
+      ],
+      "note": "Agents use the live web, FACT scrapes cited pages live through Jina at grading time, and the judge model has changed from Gemini-2.5-Pro to GPT-5.5, so results are not frozen."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 3.1"
+      ],
+      "note": "The reference reports are Gemini-2.5-Pro Deep Research outputs from April 2025 and the criteria are LLM-generated; neither was checked by experts for correctness."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A"
+      ],
+      "note": "Expert-proposed tasks went through manual screening for clarity and complexity and several rounds of refinement."
+    },
+    {
+      "id": "T.9",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Tasks are open-ended reports scored relative to a reference report, so there is no oracle solution to pass."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2.1"
+      ],
+      "note": "The paper notes that every model scores below average on the Chinese transportation tasks but does not inspect or revise those items."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Appendix C",
+        "repo:README.md:18-24"
+      ],
+      "note": "Agreement with expert labels is measured carefully for RACE and FACT, but the judge's self-consistency across repeated runs is never reported."
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:utils/clean_article.py:25-33",
+        "repo:utils/clean_article.py:268-271",
+        "repo:utils/clean_article.py:293-297",
+        "repo:deepresearch_bench_race.py:276-280",
+        "repo:deepresearch_bench_race.py:491-498"
+      ],
+      "note": "Empty articles or articles under 100 characters fail cleaning, the task is then dropped, and the score averages only over scored tasks, so refusing or returning nothing on hard tasks raises rather than lowers the mean."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "repo:data/prompt_data/query.jsonl"
+      ],
+      "note": "All tasks ask for a research report; none has an empty or not-applicable correct answer."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix B"
+      ],
+      "note": "Deep research is defined as multi-round web search, information gathering, analysis and report writing, with four defined quality dimensions."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.1",
+        "paper:Section 4.3"
+      ],
+      "note": "The paper argues tasks reflect real deep-research demand from user query logs and validates the scoring against expert judgments."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "Task counts per topic follow the distribution of 44,019 filtered real user queries over 22 WebOrganizer domains."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Tasks were newly written by experts; no existing dataset is reused."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Results are reported as dimension and topic scores only; there is no analysis of how or why agents fail."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3.3",
+        "paper:Section 4.1",
+        "paper:Appendix G.2"
+      ],
+      "note": "Position bias is tested by swapping report order, citation formatting is stripped before judging, and search-LLM settings are standardized. Report length is not discussed."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:data/prompt_data/query.jsonl",
+        "repo:README.md:6"
+      ],
+      "note": "All 100 queries are public in the repo and on Hugging Face."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:deepresearch_bench_race.py",
+        "repo:run_benchmark.sh"
+      ],
+      "note": "The RACE and FACT grading pipelines are open source."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A"
+      ],
+      "note": "Limitations on scale, domain bias and human evaluation throughput are listed with planned mitigations."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A"
+      ],
+      "note": "The stated limitations are not quantified, and the effect of the judge change on scores is not reported."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Table 1 gives point scores with no confidence intervals or standard errors, even though top agents differ by a few points."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2.1"
+      ],
+      "note": "The paper says RACE scores are relative to the reference and readers should focus on rankings and proportional differences, not absolute values."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Table 2"
+      ],
+      "note": "Human inter-annotator agreement is reported for the judge, but there is no trivial, random or human-written report baseline for the benchmark scores."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:run_benchmark.sh:1-100",
+        "repo:README.md:220-224"
+      ],
+      "note": "run_benchmark.sh runs RACE and FACT end to end for given model outputs. Paper numbers used Gemini judges kept on a separate branch."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:46",
+        "repo:README.md:120-126"
+      ],
+      "note": "Maintainer emails are listed and the GitHub repo accepts issues."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:15-33"
+      ],
+      "note": "The README news log records judge, cleaner and pipeline changes, and the legacy evaluator is kept on its own branch."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md",
+        "paper:Section 2.2"
+      ],
+      "note": "No canary string, held-out set or other contamination measure is described."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:data/prompt_data/query.jsonl"
+      ],
+      "note": "All 100 tasks are public; there is no private split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:35"
+      ],
+      "note": "The task set is static since release; refreshed tasks went into the separate DRB II benchmark instead."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Contamination was not measured for any evaluated model."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://arxiv.org/html/2512.20491v2"
+      ],
+      "note": "Search found the benchmark in smaller labs' technical reports such as StepFun's, but no frontier lab model card or release post reporting it."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [
+        "https://epoch.ai/benchmarks/deepresearchbench"
+      ],
+      "note": "Epoch's DeepResearchBench page appears to describe FutureSearch's benchmark (arXiv 2506.06287), so independent tracking of this benchmark could not be confirmed."
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Table 2"
+      ],
+      "note": "RACE scores agree with expert ratings on 600 reports, with 71% pairwise agreement against a 68% human inter-annotator rate."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/muset-ai/DeepResearch-Bench-Leaderboard"
+      ],
+      "note": "No organization was found stating a deployment or procurement decision based on this benchmark."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The reference reports were never re-annotated or audited for errors."
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [
+        "repo:data/prompt_data/query.jsonl"
+      ],
+      "note": "Prompts are open research questions with no answer key that could be embedded in them."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No item-level difficulty or discrimination analysis is reported."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "repo:README.md:18-24"
+      ],
+      "note": "Different judges are compared only on agreement with humans; model scores and rankings under different judges are not shown, and judge variance is not in any reported uncertainty."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix E",
+        "repo:utils/stat.py:20-40"
+      ],
+      "note": "The RACE weighting rule is stated but ranking stability under reweighting is not shown, and the FACT code skips tasks with no citations and pools accuracy across tasks, unlike the per-task average with zeros in Appendix E."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Scores are relative to AI-generated reference reports; there is no expert completion time or expert-written report to read scores in human terms."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A"
+      ],
+      "note": "The 100-task size is set by cost, with no power analysis or minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Each agent is reported under a single configuration with no spread across prompts or scaffolds."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix G.2",
+        "paper:Appendix H",
+        "repo:utils/api.py:85-93"
+      ],
+      "note": "Judge prompts, judge models and reasoning effort, and search-LLM settings for budget, search turns and output length are published."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "No repeated runs of the same agent or judge are reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "No standard errors are reported at all, so clustering by topic or language is not accounted for."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2.1",
+        "repo:README.md:48"
+      ],
+      "note": "Generated articles and per-task scores for evaluated agents are released on the Hugging Face leaderboard space."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Judge cost per query is reported ($0.13 with Gemini 2.5 Pro). Agent generation cost is not."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:run_benchmark.sh:11-12"
+      ],
+      "note": "A --limit flag exists for testing, but no validated subset with reported agreement is provided."
+    },
+    {
+      "id": "R.21",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "RACE and FACT are continuous scores; there is no binary success metric."
+    },
+    {
+      "id": "R.22",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/datasets/muset-ai/DeepResearch-Bench-Dataset"
+      ],
+      "note": "The paper gives sources and collection steps, but a full data card with license, intended uses and maintenance plan could not be confirmed."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:data/prompt_data/query.jsonl",
+        "repo:LICENSE"
+      ],
+      "note": "Queries, references and criteria are plain-text JSONL on GitHub under an MIT license that does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:120-155"
+      ],
+      "note": "Leaderboard submission is by email, with no rules requiring disclosure of all runs, limiting resubmissions or preventing withdrawal."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

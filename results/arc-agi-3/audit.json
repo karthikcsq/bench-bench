@@ -1,0 +1,470 @@
+{
+  "slug": "arc-agi-3",
+  "model": "claude-code",
+  "repo_commit": "4743e7d0aaae0ded0d98a89a7e282e63564cd58b",
+  "created_at": "2026-12-10T05:00:30.265736Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "The official evaluation gives the model no tools, only the game frames and a fixed system prompt (paper Section 4.3.1), so there are no self-hosted tools to pin."
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "repo:agents/agent.py:133-142",
+        "repo:agents/templates/llm_agents.py:117-127"
+      ],
+      "note": "Game API steps and model calls are made with no rate limiting, backoff, or retry; API errors are logged and re-raised."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:agents/agent.py:68-89",
+        "repo:agents/swarm.py:89-103"
+      ],
+      "note": "An exception in an agent thread ends that game, and the swarm still closes the scorecard, so an interrupted game is scored at whatever progress it reached. Epoch notes incomplete runs are not flagged on the leaderboard (https://epoch.ai/benchmarks/arc-agi-3/review)."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:agents/swarm.py:76-87"
+      ],
+      "note": "Each game gets a fresh agent instance and a fresh environment from Arcade.make under the scorecard, so no state carries between games."
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:agents/agent.py:144-157",
+        "paper:Section 3.6"
+      ],
+      "note": "The agent only receives rendered frames, level counts and available actions; scored environments run on ARC Prize servers and their code is never exposed."
+    },
+    {
+      "id": "T.6",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:pyproject.toml:7-19",
+        "paper:Section 3.5.1"
+      ],
+      "note": "The engine is deterministic and replays are tested, but scored environments are served remotely with no published version identifier, and the arc-agi dependency is only lower-bounded."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.5",
+        "paper:Section 5"
+      ],
+      "note": "Win conditions go through team review, internal and external playtesting with 10 people, and automated validation before inclusion."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Every environment was fully solved by at least two of ten first-time human testers before inclusion."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.5.1",
+        "paper:Section 4.3.1"
+      ],
+      "note": "Known-good developer recordings are replayed under win and loss conditions, and a human-replay harness scores 100% on the public set."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 6"
+      ],
+      "note": "Outlier inspection is done on human drop-off points; there is no review of environments every model fails or passes in pilot AI runs."
+    },
+    {
+      "id": "O.g.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "Success is the game reaching its win state, so any action sequence that reaches it counts."
+    },
+    {
+      "id": "O.g.2",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks are self-contained games with no external state that could be damaged; wasted actions are penalized through the efficiency score instead."
+    },
+    {
+      "id": "O.g.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.5.1",
+        "paper:Section 3.5.2"
+      ],
+      "note": "Random play up to 1,000,000 steps must not beat non-tutorial levels, and a level is rejected if a random policy wins more than 1 in 10,000 times."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "There are no tasks with an empty or not-applicable answer; every level requires reaching a win state."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "Agentic intelligence is defined as exploration, modeling, goal-setting and planning, measured as action efficiency."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 4.3.1"
+      ],
+      "note": "The paper argues why action efficiency relative to first-contact humans reflects skill-acquisition efficiency and why harness-free runs are used."
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.6"
+      ],
+      "note": "The paper describes the public and private splits but not how the 55 scored environments were chosen or how they cover the four stated components."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [],
+      "note": "All environments were built new by the in-house studio; no existing dataset is reused."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3.1",
+        "paper:Section 8"
+      ],
+      "note": "Only aggregate model scores and one harness anecdote are reported; there is no analysis of how or where models fail."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 4.3.1"
+      ],
+      "note": "Language and cultural knowledge are excluded by design, and the harness experiment is used to argue that perception and API format are not limiting."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.6"
+      ],
+      "note": "25 public environments are released, and the purpose and access rules of the semi-private and fully private sets are documented."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:1-32",
+        "repo:README.md:135-137"
+      ],
+      "note": "The agent harness is open source under MIT and runs agents against the game API."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.6",
+        "paper:Section 4.3",
+        "paper:Section 4.3.1"
+      ],
+      "note": "Leakage risk of the semi-private set, the 5x action budget, and harness overfitting are documented with mitigations."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3.1"
+      ],
+      "note": "The harness effect is illustrated with Opus 4.6 going from 0.0% to 97.1% on TR87 while staying at 0.0% on BP35."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3.1"
+      ],
+      "note": "Leaderboard scores in Table 2 are point estimates with no confidence intervals or standard errors."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.3.1",
+        "paper:Section 4.3.2"
+      ],
+      "note": "The paper explains what a score means and warns that public-set and community-leaderboard scores are not evidence of progress."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3.2",
+        "paper:Section 3.5.2"
+      ],
+      "note": "Per-level human baselines are the scoring reference, and random-policy win rates are measured for every level."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.6"
+      ],
+      "note": "The set sizes of 25, 55 and 55 environments are not justified by any power analysis or minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "https://arcprize.org/leaderboard",
+        "paper:Section 4.3.1"
+      ],
+      "note": "The leaderboard reports models under both a Standard and a Provider-adapter harness, and the paper reports harness versus no-harness results."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3.1",
+        "https://epoch.ai/benchmarks/arc-agi-3/review"
+      ],
+      "note": "The system prompt and action budget are published, but Epoch notes the harness and API settings per model are not always disclosed, and the official harness is not in this repo."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3.1"
+      ],
+      "note": "Each model is reported from a single run with no variance across repeated runs."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Levels are nested in environments, but no standard errors are reported at all, clustered or otherwise."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "https://arcprize.org/policy"
+      ],
+      "note": "ARC Prize publishes replays of the exact run each model made on each task."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "The leaderboard plots cost per run on the x-axis and the paper states full runs cost tens of thousands of dollars."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3.1"
+      ],
+      "note": "No validated cheaper subset is offered; the public set is explicitly declared not a valid measure."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "RHAE gives per-level partial credit and levels completed are reported, not just full-environment success."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "repo:README.md:1-137"
+      ],
+      "note": "There is no datasheet covering sources, license, intended use and maintenance plan for the environment sets."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:main.py:69-203",
+        "paper:Section 4.3.1"
+      ],
+      "note": "main.py runs template agents, but the official system prompt and scoring harness are not in this repo and the scored environments are private."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:105-123"
+      ],
+      "note": "Users are pointed to GitHub issues and a contest submission form."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:34-55"
+      ],
+      "note": "The harness has a versioned changelog with breaking changes listed, though changes to the private environment sets are not documented."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1.3.3",
+        "paper:Section 3.6",
+        "paper:Section 4.3.1"
+      ],
+      "note": "Scoring uses private sets made out-of-distribution from the public set, and public-set scores are never reported."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.6"
+      ],
+      "note": "A 55-environment semi-private set and a 55-environment fully private set are held back."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "New benchmark versions are planned, but items are not dated or refreshed so pre- and post-cutoff performance can be compared."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1.3.3"
+      ],
+      "note": "Contamination evidence is given only for ARC-AGI-1 and 2; none is measured for ARC-AGI-3."
+    },
+    {
+      "id": "K.5",
+      "status": "na",
+      "evidence": [],
+      "note": "The scored environments are never distributed; the public set is a demonstration that is excluded from scoring."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://arcprize.org/policy",
+        "https://epoch.ai/benchmarks/arc-agi-3/review"
+      ],
+      "note": "Testing is at ARC Prize's discretion with no rule requiring disclosure of all runs, and Epoch found unexplained incomplete runs and entries above the stated cost cap."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.llmreference.com/benchmark/arc-agi-3-standard",
+        "https://epoch.ai/benchmarks/arc-agi-3/review"
+      ],
+      "note": "An Anthropic system card score for Claude Fable 5.2 (November 2026) is listed, and Epoch cites an OpenAI claim for a GPT-5.6 result."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/arc-agi-3/review"
+      ],
+      "note": "Epoch AI published a review of ARC-AGI-3 on 2026-10-30, though it is not in Epoch's data dump."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 1.3.1"
+      ],
+      "note": "The predictive-power argument covers ARC-AGI-1 and 2 only; no evidence links ARC-AGI-3 scores to real-world agent performance."
+    },
+    {
+      "id": "U.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 7"
+      ],
+      "note": "The score decides ARC Prize 2026 awards from a $2M pool and defines when the benchmark counts as beaten."
+    },
+    {
+      "id": "T.11",
+      "status": "na",
+      "evidence": [],
+      "note": "There are no answer keys; success is a programmatic win state, and solvability is checked separately under T.8."
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "Agents get no instructions, and environment IDs are four opaque characters so names do not leak goals or mechanics."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Difficulty analysis uses human completion rates only; there is no item discrimination analysis across models."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2",
+        "https://epoch.ai/benchmarks/arc-agi-3/review"
+      ],
+      "note": "The squared, capped, level-weighted aggregation is stated, but ranking stability under another rule is never shown, and Epoch rates the benchmark Flawed for mixing completion and efficiency."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5.3.2"
+      ],
+      "note": "Every level carries an upper-median human action count from first-time players, and scores are defined relative to it."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

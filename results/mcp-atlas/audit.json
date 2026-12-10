@@ -1,0 +1,508 @@
+{
+  "slug": "mcp-atlas",
+  "model": "claude-code",
+  "repo_commit": "a0b3c97962e5b5e5b5dd7c519cdd699e9804ac16",
+  "created_at": "2026-12-10T05:19:20.888751Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:services/agent-environment/src/agent_environment/mcp_server_template.json:100-139",
+        "repo:services/agent-environment/dev_scripts/install_mcp_packages.sh:8-42",
+        "repo:run_eval.py:68-69"
+      ],
+      "note": "Every MCP server package is pinned to an exact version or commit and the sandbox image is pinned to tag 1.2.8. Versions are recorded in run_config.json rather than told to the agent, which is fine for this setup."
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:run_eval.py:218-258",
+        "repo:services/agent-environment/src/agent_environment/main.py:17-50",
+        "repo:services/agent-harness/src/mcp-agent/agent-evals/strategies/litellm-strategy.ts:72-132"
+      ],
+      "note": "A pre-flight health check makes one real call per server and aborts the run if any fails, and results from most API-backed servers are cached for up to 48 hours. Model-API 429s are retried with backoff."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:run_eval.py:181-200",
+        "repo:services/scoring/score_claims.py:551-561",
+        "repo:services/scoring/score_claims.py:465-472",
+        "repo:services/agent-harness/src/mcp-agent/agent-evals/agent-eval.ts:270-285"
+      ],
+      "note": "Harness HTTP errors and timeouts become an ERROR response that is scored 0 and kept in the denominator, and resume skips those task ids rather than retrying them. Tool API failures are fed to the model as errors and judge failures after retries are scored not_fulfilled."
+    },
+    {
+      "id": "T.4",
+      "status": "fail",
+      "evidence": [
+        "repo:services/agent-harness/src/mcp-agent/agent-evals/agent-eval.ts:158-160",
+        "repo:README.md:147-169",
+        "repo:data_exports/README.md:39-54"
+      ],
+      "note": "The sandbox state reset is disabled in the harness and the README recommends running many concurrent tasks and evals against one shared sandbox with stateful filesystem, memory, git and MongoDB tools. The paper's claim that containers restart between tasks is not what the released harness does."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:services/agent-environment/src/agent_environment/mcp_server_template.json:102-107",
+        "repo:Makefile:21-22",
+        "repo:README.md:7"
+      ],
+      "note": "Agents get open web tools (fetch, Brave, Exa, DuckDuckGo, Oxylabs) with no egress restriction in the released setup, while the public split with claims and reference trajectories sits on Hugging Face. No check prevents an agent from looking up the answer key."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "repo:data_exports/README.md:5-23",
+        "repo:data_exports/README.md:56-57"
+      ],
+      "note": "Server code is pinned but tasks hit live search, finance, weather and other APIs whose answers drift, and Airtable, Notion, Slack, Calendar and MongoDB state must be recreated by hand in the evaluator's own accounts. The paper calls the leaderboard a May 2026 snapshot of a moving ecosystem."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix D"
+      ],
+      "note": "Tasks pass expert reference-trajectory execution, domain-expert review, a secondary leakage review, automated claim checks and a random manual audit."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix D.1"
+      ],
+      "note": "Each task has an expert-executed reference trajectory and a domain-expert solvability review. The paper notes some tasks may become unsolvable later as upstream APIs drift."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Section 3.4"
+      ],
+      "note": "Reference trajectories were executed, but no oracle answer was scored through the judge pipeline to show 100% pass. The paper concedes residual claim noise caps achievable pass rate even for a perfect agent."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix G"
+      ],
+      "note": "The paper does not report inspecting tasks that every model fails or every model passes."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix F"
+      ],
+      "note": "Judge quality is assessed only by agreement among three LLM judges. No comparison against human claim labels or repeated-judge consistency is reported."
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:services/scoring/score_claims.py:551-561",
+        "repo:services/scoring/score_claims.py:423-452"
+      ],
+      "note": "Empty and error responses are scored 0 without calling the judge, and refusals or off-topic answers cannot fulfil claims that require specific facts. The judge prompt does not explicitly penalize answers that hedge across several candidate values."
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:services/scoring/score_claims.py:476-477",
+        "repo:services/scoring/score_claims.py:551-561"
+      ],
+      "note": "An empty response scores 0, and tasks with no claims get a null coverage that is dropped rather than counted as a pass."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3"
+      ],
+      "note": "The target is tool-use competency with real MCP servers: discovering relevant tools among distractors and composing multi-step cross-server workflows."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 2.2"
+      ],
+      "note": "The paper names three validity threats in prior work (mocked servers, trajectory matching, clean tool sets) and argues how real servers, distractors and claim scoring address them."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Table 2",
+        "paper:Appendix D.1"
+      ],
+      "note": "Servers were chosen by stated criteria, tasks follow a target mix across five buckets, and authoring requirements are summarized."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks and claims were newly written by Scale annotators rather than drawn from an existing benchmark dataset."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Table 3",
+        "paper:Table 4"
+      ],
+      "note": "An 11-mode failure taxonomy is applied to about 6,900 failures with per-model breakdowns."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Section 3.3"
+      ],
+      "note": "Judge choice, provider-specific tool-calling adapters, the tool-call budget, English-only prompts and live-server drift are discussed as confounds. Prompt sensitivity is not tested."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix H",
+        "https://huggingface.co/datasets/ScaleAI/MCP-Atlas"
+      ],
+      "note": "The 500-task public split is on Hugging Face and the paper states the other 500 tasks are held back for contamination monitoring."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:171-176",
+        "repo:services/scoring/score_claims.py:413-530"
+      ],
+      "note": "Harness, sandbox image, claim scorer and diagnostics are released under Apache 2.0."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A"
+      ],
+      "note": "Limitations cover the judge ceiling, live-server drift, English-only prompts, provider-specific adapters, the tool budget and claim noise, with stated mitigations."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix F",
+        "paper:Section 4.5"
+      ],
+      "note": "Judge sensitivity is quantified as a 2.1 to 4.6 point per-model range and public-private split gaps are reported per model."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.1",
+        "paper:Figure 1"
+      ],
+      "note": "95% bootstrap confidence intervals over tasks are reported for every model."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Section 5",
+        "paper:Appendix A"
+      ],
+      "note": "The paper says rank swaps within the 2 to 5 point judge band should be read as noise and that scores are diagnostic, not a safety certification."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "No human, no-tool, or trivial baseline is reported; only the 20 models are compared."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:89-133",
+        "paper:Appendix H"
+      ],
+      "note": "Running and scoring are documented, but reported numbers use the unreleased private split, five servers need hand-built accounts, and the promised model-response files and figure scripts are not in the repository."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:CODEOWNERS:1",
+        "repo:services/agent-environment/tests/test_filesystem_pin.py:2"
+      ],
+      "note": "The repository has a named owning team and an active GitHub issue tracker that has been used to report and fix errors."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:CHANGELOG.md:1-12",
+        "https://labs.scale.com/leaderboard/mcp_atlas"
+      ],
+      "note": "The leaderboard notes the April 2026 judge and retry change in prose, but there are no dataset or judge version numbers and the repo changelog has one harness entry that omits it."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Appendix H"
+      ],
+      "note": "Half of the tasks are held out as a private split for contamination monitoring."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix H"
+      ],
+      "note": "The 500-task private split is not released."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Section 3"
+      ],
+      "note": "Tasks are a fixed set with no refresh schedule or item dates to compare pre- and post-cutoff performance."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.5",
+        "paper:Figure 3"
+      ],
+      "note": "Public-versus-private pass-rate gaps are measured for all 20 models, ranging from -0.8 to +9.6 points, and treated as exposure signals."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://www.anthropic.com/news/claude-opus-4-6"
+      ],
+      "note": "OpenAI (GPT-5.5), Google (Gemini 3.1 Pro model card) and Anthropic (Claude Opus 4.6 and 4.7) report MCP Atlas scores in 2026 release materials."
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/mcp-atlas",
+        "https://labs.scale.com/leaderboard/mcp_atlas"
+      ],
+      "note": "No independent evaluator such as Epoch AI, HELM, Artificial Analysis or a government AI institute runs it. Scores come from Scale's own leaderboard and aggregators that copy self-reported numbers."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 5"
+      ],
+      "note": "No evidence links MCP-Atlas scores to real-world agent performance or human judgments. Realism is argued from design only."
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/"
+      ],
+      "note": "Labs cite it only as a comparison row in launch posts. No organization states it used the benchmark for a deployment, procurement or safety decision."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix A"
+      ],
+      "note": "A random-sample manual audit is mentioned but no error rate for claims or answer keys is reported."
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix D.1"
+      ],
+      "note": "Prompts were reviewed for tool and server name leakage, and authoring rules require answers to depend on tool outputs not present in the prompt."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No per-item difficulty or discrimination analysis is reported."
+    },
+    {
+      "id": "O.c.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix F"
+      ],
+      "note": "All runs were scored by three judges from different providers, with per-model ranges of 2.1 to 4.6 points and largely stable ranks."
+    },
+    {
+      "id": "C.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix G"
+      ],
+      "note": "Task coverage is the mean claim score with a 0.75 pass threshold, and rankings are shown at 0.50 and 0.90 thresholds with Spearman 0.965 between 0.50 and 0.75."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "Only authoring time (4.6 hours per task) is reported; there is no human success rate or completion time on the tasks."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 3"
+      ],
+      "note": "Task count is motivated informally and no power analysis or minimum detectable difference is given."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix A"
+      ],
+      "note": "Each model is run with one prompt template and one scaffold, with no spread across variants."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix I",
+        "paper:Appendix C",
+        "paper:Appendix A"
+      ],
+      "note": "Reasoning settings, the judge prompt and the 100-call budget are given, but temperature, system prompt, number of samples and turn limits for the paper runs are not stated."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.1"
+      ],
+      "note": "Only bootstrap error over tasks is reported; repeated runs of the same model are not."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.1",
+        "paper:Table 5"
+      ],
+      "note": "Tasks share servers and seeded data, but the bootstrap resamples tasks independently with no clustering."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/ScaleAI/MCP-Atlas",
+        "repo:README.md:171-176"
+      ],
+      "note": "Per-task outputs and transcripts for the reported models are not in the repository or on the dataset card, although the paper says released response files regenerate the figures."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix H",
+        "paper:Section 4.3"
+      ],
+      "note": "Trajectory counts, judge call counts, and 2 to 18 wall-clock hours per model are reported."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.5",
+        "paper:Figure 3"
+      ],
+      "note": "The 500-task public split is the cheaper mode and its per-model gap to the private split is reported."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Figure 1",
+        "paper:Table 8"
+      ],
+      "note": "Mean claim coverage is reported alongside pass rate for every model."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/ScaleAI/MCP-Atlas",
+        "paper:Appendix H"
+      ],
+      "note": "The dataset card gives fields, source and a CC-BY-4.0 license but no collection or annotation process and no maintenance plan. The full authoring manual is withheld."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/ScaleAI/MCP-Atlas",
+        "paper:Appendix H"
+      ],
+      "note": "The public split, including claims and reference trajectories, is ungated plain parquet under CC-BY-4.0 with no canary string or training prohibition."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/mcp_atlas"
+      ],
+      "note": "The Scale leaderboard page publishes no submission rules on run disclosure, repeated private-split submissions or score withdrawal."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

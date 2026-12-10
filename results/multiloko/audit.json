@@ -1,0 +1,412 @@
+{
+  "slug": "multiloko",
+  "model": "claude-code",
+  "repo_commit": "54f18a63feca18bf1797023ca50e3eb587027173",
+  "created_at": "2026-12-10T05:22:12.661572Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:examples/prompts.py:632-651",
+        "repo:examples/create_examples.py:16-23",
+        "repo:README.md:77-80"
+      ],
+      "note": "Prompts contain only the question and expected output type, not the source paragraph or targets. The test split is scored by the authors on submitted models."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Appendix D.3",
+        "paper:Appendix D.4"
+      ],
+      "note": "Questions go through review by a separate vendor and then two independent annotators answer them; any question where either annotator disagrees with the original answer is dropped."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D.4",
+        "paper:Appendix D.2"
+      ],
+      "note": "Two annotators answer each question to confirm it is answerable and unambiguous, and authors are told to make questions answerable without the article and time-stable."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Results are analysed per model and per language only; there is no inspection of items that every model fails or passes."
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:eval.py:154-165",
+        "repo:eval.py:333-334",
+        "repo:test_eval.py:435-439"
+      ],
+      "note": "No task has an empty intended answer, and empty or punctuation-only predictions produce no variants and score 0 on EM. Blank gold targets exist in the data and are dropped, so an item whose targets were all blank would crash rather than pass."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Abstract"
+      ],
+      "note": "The target is multilingual knowledge of locally relevant topics across 31 languages, plus cross-lingual transfer of that knowledge."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.3"
+      ],
+      "note": "The paper argues that translated English benchmarks are English-centric in content and that locally sourced questions in each language better reflect multilingual ability, and defines EM, Gap, MTE and LE against that goal."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Appendix D.1"
+      ],
+      "note": "Paragraphs are sampled from the 6K most visited Wikipedia pages per language for 2016-2021 and filtered by a locality rubric. Section 2 says ratings above 3 are dropped while Appendix D.1 says 3 or lower, which is inconsistent."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "Reliance on Wikipedia as the source is acknowledged, including topic bias, likely training-data overlap, and the risk of gaming by oversampling Wikipedia."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 5.1.1"
+      ],
+      "note": "Failure modes of chat models are described: false refusals, full-sentence answers, 'answer is' prefixes, Japanese copula, and Claude's unparseable English outputs."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Section 4.2",
+        "paper:Section 3.2"
+      ],
+      "note": "Instruction following, exact-match false negatives, and prompt sensitivity are named as confounds; post-processing partly controls for format and prompt sensitivity is acknowledged in footnote 6 but not tested."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:57-66",
+        "repo:README.md:77-80"
+      ],
+      "note": "The dev split is in the repo as an encrypted archive with the password given; access to test scores is via submitting a Hugging Face model through a GitHub issue."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval.py:312-359",
+        "repo:examples/create_examples.py:16-39"
+      ],
+      "note": "The scoring script and prompt builder are open source."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "Limitations cover mixed locales, residual data errors, EM false negatives and post-processing, and Wikipedia contamination, with some mitigations such as multi-stage QA and post-processing fixes."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.4.1",
+        "paper:Section 5.4.3",
+        "paper:Appendix B"
+      ],
+      "note": "The effects of translated versus local data and of machine translation are quantified, and the Claude formatting issue is illustrated with its 4.8 English score. The rate of data errors is not quantified."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 5.1",
+        "repo:README.md:37-51"
+      ],
+      "note": "EM, MTE and LE are reported with plus or minus two standard errors across languages."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "repo:README.md:115-122"
+      ],
+      "note": "A metric cheat sheet explains how to read EM, Gap, MTE and LE, including that Gap must be read together with EM."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Appendix D.4"
+      ],
+      "note": "No random, trivial or human baseline is reported; annotator answering accuracy is used only for filtering, not reported as a reference."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:eval.py:26-58",
+        "repo:eval.py:141-151",
+        "paper:Appendix C",
+        "repo:test_eval.py:12-27"
+      ],
+      "note": "There is no inference script, and eval.py omits the base-model post-processing in Appendix C (stripping 'A:' prefixes, cutting at the first newline; FA_TOKENS is unused). test_eval.py imports content_language, which eval.py does not define, so the test suite fails to import."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:53-55",
+        "repo:README.md:124-127",
+        "paper:Section 7"
+      ],
+      "note": "Errors can be reported through GitHub issues or PRs and the authors' emails are on the paper."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:CHANGELOG.md",
+        "repo:README.md:124-127"
+      ],
+      "note": "CHANGELOG.md is empty and data fixes are made by re-encrypting the archive with no dataset version numbers."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:59-61",
+        "paper:Section 1"
+      ],
+      "note": "The data is shipped in an encrypted archive to avoid crawler ingestion, and the test split is kept private."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:77-80",
+        "paper:Section 3.1"
+      ],
+      "note": "A 250-question-per-language test split is held out and scored only by the authors, though it is planned to be released later."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 5.4.2"
+      ],
+      "note": "The split is by page popularity, not by date, and items are not refreshed or dated relative to model cutoffs."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.4.2",
+        "paper:Section 7"
+      ],
+      "note": "Wikipedia overlap is discussed but contamination is not measured for any model."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:59-65",
+        "repo:LICENSE:1-10"
+      ],
+      "note": "The archive is encrypted but the password is in the README, and the MIT license permits any use including training; the README only asks users not to mirror it."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:53-55"
+      ],
+      "note": "The leaderboard is updated by issue requests with no rules on disclosing all runs, limiting repeated submissions, or withdrawing scores."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+        "https://benchlm.ai/benchmarks/multiloko"
+      ],
+      "note": "DeepSeek's V4 release (2026) reports MultiLoKo 5-shot EM in its base-model evaluation table, with 51.1 for V4 Pro Base."
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "https://benchlm.ai/benchmarks/multiloko"
+      ],
+      "note": "No independent evaluator such as Epoch AI, HELM or Artificial Analysis runs it; BenchLM only aggregates figures reported by model developers."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No evidence links MultiLoKo scores to real-world multilingual performance or human judgments."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No public record was found of an organization using it for a deployment, safety or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "The authors say mistakes were found incidentally and some were fixed, but no error rate was estimated on a re-annotated sample."
+    },
+    {
+      "id": "T.12",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Appendix D.3",
+        "repo:examples/prompts.py:632-651"
+      ],
+      "note": "The source paragraph is excluded from prompts, but no check for the answer appearing in the question text is described."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Difficulty is analysed per language and per split, not per item, and no discrimination analysis is reported."
+    },
+    {
+      "id": "C.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 5.4.1",
+        "paper:Section 5.4.3"
+      ],
+      "note": "The aggregate is the unweighted mean EM across languages plus best-minus-worst Gap; rankings are shown stable when switching to translated or machine-translated data and to partial-match metrics, though no language reweighting is tested."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D.4",
+        "paper:Table 2"
+      ],
+      "note": "There is no human accuracy or time reference for the closed-book setting."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "The 250 items per language per split are not justified by a power analysis or minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.2"
+      ],
+      "note": "Each language uses one prompt per model type, and footnote 6 states no prompt search was done; no spread across templates is reported."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C",
+        "repo:eval.py:141-151"
+      ],
+      "note": "Prompts, few-shot examples and temperature 0 are published, but max tokens and per-model settings are not, and the released post-processing does not match Appendix C."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Table 2"
+      ],
+      "note": "All runs use temperature 0 with a single run per model; no run-to-run variance is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 5.1"
+      ],
+      "note": "Standard errors are computed across per-language means, treating the language as the unit, which accounts for the grouping by language."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:39-55"
+      ],
+      "note": "Only aggregate scores are released; per-item outputs for the evaluated models are not."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No cost, token count or runtime for a full evaluation is reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "No validated smaller subset or cheaper mode is offered; the dev split is a separate, easier OOD-shifted split, not a validated proxy."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:82-91",
+        "paper:Section 2"
+      ],
+      "note": "Collection and format are described across the paper and README, but there is no datasheet covering intended uses and a maintenance plan."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

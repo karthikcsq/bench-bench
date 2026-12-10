@@ -1,0 +1,413 @@
+{
+  "slug": "video-mme",
+  "model": "claude-code",
+  "repo_commit": "06c2315b892f88578f81d73205d07cf576f292b9",
+  "created_at": "2026-12-10T05:28:54.069278Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:92-133",
+        "paper:Section 7"
+      ],
+      "note": "The model receives only frames, optional subtitles, the question and options; the answer key is kept in the annotation file used by the scorer."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Each QA pair is examined by a different annotator who checks clarity, answerability and that the designated answer is correct."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "The second-annotator review explicitly checks that each question is answerable with logically consistent options."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3"
+      ],
+      "note": "Results are analyzed by duration, domain and task type only; no inspection of items that all models fail or all pass is reported."
+    },
+    {
+      "id": "O.b.2",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:137-150"
+      ],
+      "note": "The scoring script lives in a separate repository (thanku-all/parse_answer) and is not part of this repo, so how a response listing every letter is parsed could not be checked here."
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.1"
+      ],
+      "note": "Answer letters are near uniform (25.1/27.2/25.3/22.4%) and text-only Gemini 1.5 Pro scores under 15%, so guessing gives roughly chance; always answering B would gain about 2 points."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every item has exactly one of four letter answers, so there is no empty or not-applicable answer."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1"
+      ],
+      "note": "The target is MLLM video understanding, broken down into 6 domains, 3 duration bands, 3 input modalities and 12 task types."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2"
+      ],
+      "note": "The paper argues questions require the video via the text-only filter and uses certificate length to argue long-range temporal understanding is needed."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2"
+      ],
+      "note": "Videos are collected from YouTube under a stated 30-category domain hierarchy with each category covering short, medium and long durations."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [],
+      "note": "All videos and annotations are newly collected rather than reused from existing datasets (README.md:40)."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 8",
+        "paper:Section 4.2"
+      ],
+      "note": "Failure cases on the two Figure 1 examples are walked through per model and per-task-type weaknesses such as counting are identified."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Subtitles, audio, frame sampling density and task-type mix are discussed as factors behind the duration effect, though prompt sensitivity is not studied."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:64-76"
+      ],
+      "note": "Videos and annotations are public on Hugging Face under an academic-only license."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:137-150",
+        "https://github.com/thanku-all/parse_answer/blob/main/eval_your_results.py"
+      ],
+      "note": "The answer-extraction and scoring script is public, and VLMEvalKit and LMMs-Eval implement the benchmark; model inference is left to each user."
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 6"
+      ],
+      "note": "The paper has no limitations section; discussion covers model weaknesses, not benchmark validity limits."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No benchmark limitations are documented, so none are quantified."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Table 4 and Table 5 report point accuracies with no confidence intervals or significance tests."
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:README.md:152-154"
+      ],
+      "note": "There is no guidance on what score differences are meaningful or how to compare settings with different frame counts."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No random, majority-letter or human baseline appears in the results tables; only a text-only accuracy bound for one model is mentioned in passing."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:81-150",
+        "paper:Section 7"
+      ],
+      "note": "Users must extract frames, run each model under its own configuration and then score; no single script reproduces Table 4."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:66-73",
+        "repo:README.md:152-154"
+      ],
+      "note": "Maintainer emails are listed, and the GitHub repository accepts issues."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:23-30"
+      ],
+      "note": "A June 2024 refresh replaced and re-annotated videos, but there are no version numbers or item-level changelog to tell old and new scores apart."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:README.md:64-76"
+      ],
+      "note": "No canary string, held-out set or other anti-contamination measure is described; the text-only filter addresses answerability, not training leakage."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:74"
+      ],
+      "note": "All 2,700 questions and answers are public; there is no private split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "The item set is static and video upload dates are not used to compare pre- and post-cutoff items."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination analysis is reported for any evaluated model."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/video-mme",
+        "repo:README.md:24"
+      ],
+      "note": "Lab-reported scores include Seed 2.1 Pro at 0.892, and Gemini 3 Pro used Video-MME as its video benchmark."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/video-mme"
+      ],
+      "note": "Epoch AI tracks Video-MME scores for about 50 models."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Neither the paper nor public sources show that scores predict real-world video task performance or human judgments."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Labs cite it in release posts, but no organization was found tying a deployment or procurement decision to it."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Answer keys were reviewed once, but no error rate from a re-annotated sample is reported."
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Questions answerable from text alone were sent back for revision, leaving text-only Gemini 1.5 Pro under 15%."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No item-level difficulty or discrimination analysis across models is reported."
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The answer-position distribution is reported as near uniform, but options are fixed and the effect of option order on scores was not measured."
+    },
+    {
+      "id": "C.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "A question-without-video baseline with Gemini 1.5 Pro scores under 15%, below the 25% chance rate, though the same model was used to filter items."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Overall accuracy is an unweighted mean over items; ranking stability under reweighting by duration, domain or task type is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "No human accuracy or completion time is reported; certificate length was measured on only 3 videos per class."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "The 2,700-item size (3 per video) is not justified by power analysis or a minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "One prompt template and one option order are used; only modality settings (subtitles, audio) are varied."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7",
+        "repo:README.md:92-104"
+      ],
+      "note": "The prompt and per-model frame counts are given, but models may use their own default prompts and sampling parameters and resolution are not published."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Each model is reported from a single run with no variance across seeds or repeats."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Three questions share each video, but no standard errors of any kind are reported."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:152-154",
+        "repo:evaluation/output_test_template.json:1-47"
+      ],
+      "note": "Only a format template is released; per-item responses for reported models are sent privately by email and not published."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "No token, dollar, time or GPU cost for a full run is reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Duration subsets exist, but no smaller subset is validated for agreement with the full benchmark."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:64-76"
+      ],
+      "note": "There is a license and the paper describes collection, but no datasheet covering intended uses and a maintenance plan."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:66-74"
+      ],
+      "note": "Annotations with answers are plain text on Hugging Face and the license restricts commercial use and redistribution but does not forbid training."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:152-154"
+      ],
+      "note": "Leaderboard entries are emailed to a maintainer with no stated rules on disclosure, repeated submissions or withdrawal."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

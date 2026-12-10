@@ -1,0 +1,410 @@
+{
+  "slug": "forecastbench",
+  "model": "claude-code",
+  "repo_commit": "58f3dd7a4e18ee571809642028337c72bae26efc",
+  "created_at": "2026-12-10T05:10:57.863567Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1.1",
+        "repo:src/question_sampling/_prepare.py:146-178",
+        "repo:src/question_sampling/_prepare.py:266-287"
+      ],
+      "note": "Questions concern events that have not resolved at the forecast due date, and the sampler drops resolved questions and markets that close within the minimum window, so no ground truth exists for the model to read."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:src/resolve/_impute.py:15-44"
+      ],
+      "note": "Resolutions are pulled automatically from market platforms and data APIs with no reported second check or audit of resolution correctness. Only ad hoc fixes appear, such as the Kalshi stale close date note."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix J.1",
+        "repo:src/question_sampling/_prepare.py:50-71"
+      ],
+      "note": "Question well-definedness is screened only by a gpt-4o-mini validity prompt that is told to mark questions ok when in doubt. No human check that each question is unambiguous and resolvable is reported."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "The paper does not report inspecting questions that every forecaster gets right or wrong."
+    },
+    {
+      "id": "O.i.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "repo:src/leaderboard/main.py:2408-2419"
+      ],
+      "note": "Scoring uses the strictly proper Brier score against real outcomes, so hedging or misreporting probabilities cannot raise expected score. Market questions expose the crowd forecast as a freeze value, so copying the market already scores well there."
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:src/resolve/_impute.py:36-37",
+        "repo:src/leaderboard/main.py:768-794"
+      ],
+      "note": "Every item has a binary outcome; missing forecasts are imputed as 0.5 and a submission with more than 5 percent imputed forecasts is dropped from the leaderboard, so doing nothing cannot score."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "The target capability is probabilistic forecasting of future binary events, defined with the Brier score as the accuracy measure."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2"
+      ],
+      "note": "The paper argues that accuracy on unresolved real-world questions scored with a proper rule measures forecasting ability, and compares against superforecasters and the public."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:src/question_sampling/_prepare.py:243-287"
+      ],
+      "note": "Questions are sampled equally across sources and uniformly across categories within source, and the filtering steps are documented in code."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1.1",
+        "paper:Section 3.3",
+        "paper:Appendix C.1"
+      ],
+      "note": "Market and dataset sources are listed with licensing, and the paper notes limits such as datasets being revised and unresolved markets being scored against the crowd forecast."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "The paper reports combination questions as a specific failure mode for LLMs and breaks scores down by dataset and market questions. The analysis is brief."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section 5.2"
+      ],
+      "note": "Seven prompting and information baselines (zero shot, scratchpad, news retrieval, freeze values, ensembles) are compared, showing access to crowd forecasts drives much of the top scores."
+    },
+    {
+      "id": "C.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "repo:src/leaderboard/main.py:2676-2680",
+        "repo:src/www.forecastbench.org/docs/index.md:40"
+      ],
+      "note": "The overall score is the mean of the dataset and market scores, and the technical report addendum compares the difficulty-adjusted rule with alternatives in simulation and reports ranking stability."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 2"
+      ],
+      "note": "Superforecaster and general public median forecasts are scored on the same 200-question subset."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Appendix B.1"
+      ],
+      "note": "Question sets, resolutions and forecasts are published under CC BY-SA 4.0."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A",
+        "repo:src/leaderboard/main.py:2561-2693"
+      ],
+      "note": "The full question generation, resolution and leaderboard pipeline is MIT licensed on GitHub."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix G",
+        "paper:Section 3.3"
+      ],
+      "note": "The paper notes that its bootstrap assumes question independence and that unresolved markets are scored against crowd forecasts, with stated mitigations such as source diversity and later rescoring to ground truth."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix G"
+      ],
+      "note": "The impact of correlated questions on inference is discussed but not quantified."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "repo:src/leaderboard/main.py:2696-2799"
+      ],
+      "note": "Bootstrapped 95 percent confidence intervals and pairwise p-values are reported for every entry."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Appendix G",
+        "repo:src/leaderboard/main.py:3042-3066"
+      ],
+      "note": "The docs explain that 0.25 Brier or a Brier Index of 50 corresponds to always forecasting 50 percent, and Appendix G explains how to read CIs versus pairwise tests."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "repo:src/leaderboard/main.py:66-84",
+        "repo:src/leaderboard/main.py:236-250"
+      ],
+      "note": "Always 0.5, naive and imputed forecasters, the public median and the superforecaster median are all on the leaderboard."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix K",
+        "repo:Makefile:15-44"
+      ],
+      "note": "Reproducing the leaderboard needs the private GCP resolution files, which the authors say they cannot redistribute, plus a cloud deployment; there is no single local command."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "repo:README.md:45-54"
+      ],
+      "note": "The paper gives forecastbench@forecastingresearch.org and the repo accepts issues and pull requests."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/www.forecastbench.org/docs/index.md:21-34",
+        "repo:docs/kalshi-past-close-markets-2026-10-09.md:1-7"
+      ],
+      "note": "A wiki changelog documents changes since the paper, and question sets are dated and versioned in the datasets repo."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1.1",
+        "paper:Section 6"
+      ],
+      "note": "Contamination is avoided by construction because every question resolves after the forecast due date."
+    },
+    {
+      "id": "K.2",
+      "status": "na",
+      "evidence": [],
+      "note": "Questions are published 24 hours before forecasts are due and answers do not exist yet, so a private split is not needed."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "New question sets are sampled every two weeks and each is dated by forecast due date."
+    },
+    {
+      "id": "K.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Answers are unknown at forecast time, so training-data contamination cannot occur and measuring it does not apply."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "A web search found no frontier lab model card or release post from the past 12 months that reports ForecastBench."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/forecastbench"
+      ],
+      "note": "Epoch AI tracks ForecastBench on its benchmarks site."
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Table 2"
+      ],
+      "note": "Scores are accuracy on real events, and superforecasters with proven track records outscore the general public, which supports known-groups validity."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found that ties a deployment or safety decision to ForecastBench scores."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "No re-annotated sample estimating the rate of wrong or ambiguous resolutions is reported."
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "repo:src/question_sampling/_prepare.py:146-178",
+        "repo:src/question_sampling/_prepare.py:272"
+      ],
+      "note": "Resolved questions and markets that close or resolve within the minimum window are dropped before sampling, so the prompt cannot contain the outcome."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "repo:src/leaderboard/main.py:2437-2504"
+      ],
+      "note": "Question difficulty is estimated as a fixed effect for score adjustment, but item discrimination is not analyzed and no items were reviewed on that basis."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3"
+      ],
+      "note": "The 1,000-question size is justified by cost and by making manual forecasting impractical, not by a power analysis."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Appendix H"
+      ],
+      "note": "Each model is scored under several prompts and information settings, with all variants shown side by side."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix F",
+        "paper:Appendix J.1",
+        "paper:Appendix E.3",
+        "repo:src/llm_forecaster/forecast_variants.py:15-77"
+      ],
+      "note": "Prompts, temperature, max output tokens and the asterisk answer format are published, and the active variant is declared in code."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix J.1"
+      ],
+      "note": "Models are run once at temperature 0 and no run-to-run variance is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix G",
+        "repo:src/leaderboard/main.py:808-816",
+        "repo:src/leaderboard/main.py:2696-2720"
+      ],
+      "note": "The bootstrap resamples each dataset question and horizon as an independent unit, and the paper admits it ignores correlation between related questions."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2",
+        "repo:src/www.forecastbench.org/datasets/index.md:29"
+      ],
+      "note": "All submitted forecast sets, with rationales where given, are released with the resolutions."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The paper says the question cap limits cost but reports no tokens, dollars or time per run."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The 200-question human subset is not offered as a validated cheaper mode with agreement to the full set reported."
+    },
+    {
+      "id": "R.22",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Appendix B",
+        "paper:Appendix C.1"
+      ],
+      "note": "The appendices give data dictionaries, sources, collection process, license, intended uses and a maintenance plan funded to mid-2027."
+    },
+    {
+      "id": "K.5",
+      "status": "na",
+      "evidence": [
+        "paper:Appendix B"
+      ],
+      "note": "Questions are released in plain text and explicitly licensed for training, but outcomes are unknown when forecasts are made, so training on the data cannot leak answers."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:src/leaderboard/main.py:604-655",
+        "repo:src/leaderboard/main.py:698-747"
+      ],
+      "note": "Public teams are limited to one submission per round, but anonymous teams are exempt and hidden, and only each team's most recent models are shown, so selective display is possible."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

@@ -1,0 +1,473 @@
+{
+  "slug": "futurex",
+  "model": "claude-code",
+  "repo_commit": null,
+  "created_at": "2026-12-10T05:15:02.588168Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.3"
+      ],
+      "note": "Each model or agent uses its own vendor search stack, and no tool or package versions are pinned or stated to the agent."
+    },
+    {
+      "id": "T.2",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 3.2.3",
+        "paper:Section 3.4.2"
+      ],
+      "note": "The paper mentions strict error handling and a 30 minute per-question cap, and admits API instability, but says nothing about rate-limit management."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4.2",
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/run_weekly_leaderboard.py"
+      ],
+      "note": "The paper says missing predictions are dropped, but the public scorer divides by the total number of ground-truth items, so missing items and judge API failures score zero."
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Each question is an independent web-search query with no shared sandbox or persistent environment state to clean up."
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.4.1",
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online"
+      ],
+      "note": "Questions are about events that resolve after the prediction deadline, and the public Futurex-Online set carries no answer column. The paper notes some events may already have resolved if testing is delayed, which the daily schedule is meant to prevent."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.3"
+      ],
+      "note": "Agents search the live web, which the paper says evolves daily, so runs cannot be reproduced against a frozen environment."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.4"
+      ],
+      "note": "Answers are extracted from crawled pages by Seed1.5-Thinking, and only failed extractions were manually reviewed. The 97% figure is acquisition success, not verified answer accuracy."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2.2"
+      ],
+      "note": "Each event template is checked by an LLM and then a human reviewer to confirm the answer can be retrieved from the source, and subjective events are filtered out."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5.1"
+      ],
+      "note": "No oracle run through the grader is reported. The closest check, past-prediction on 30 resolved events, has no model near a perfect score."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "The paper notes most models score near zero on Level 4 but does not inspect individual items that all models fail or pass."
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/eval.py",
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/llm_judge_level_34.py",
+        "paper:Section 3.3"
+      ],
+      "note": "Multi-label items use set F1, so listing all four options for a two-answer item scores about 0.67, and the unordered-set path gives 0.8 times overlap with no penalty for extras. Section 3.3 claims a wrong option scores zero."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4.3",
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/eval.py"
+      ],
+      "note": "No random or naive baseline is stated per event type, and ranking and numerical items give partial credit to persistence guesses. The scorer also replaces the paper's 7-day volatility with 5 percent of the true value."
+    },
+    {
+      "id": "O.h.1",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online"
+      ],
+      "note": "Each prompt states the answer format (boxed answer, exact option text, JSON array for rankings), and the README repeats these rules."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/llm_judge_level_34.py"
+      ],
+      "note": "In the unordered-set scorer, an empty prediction against an empty ground-truth list scores 1.0. Empty answers score zero on Levels 1 and 2."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 3"
+      ],
+      "note": "The target is future prediction by agents, broken into search, reasoning and planning skills per difficulty tier."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "The design principles argue why forecasting real events requires information gathering, synthesis and reasoning under uncertainty."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2.1",
+        "paper:Section 3.2.2",
+        "paper:Figure 3"
+      ],
+      "note": "Website selection, template generation, randomization, filtering and per-template sampling are described with counts."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2.2",
+        "paper:Section 3.1"
+      ],
+      "note": "Prediction-market questions from sites such as Polymarket are acknowledged as too easy and binary, and are downsampled and padded with extra options."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.5.2",
+        "paper:Section 4.5.3"
+      ],
+      "note": "Planning quality and search counts are analyzed to explain model failures."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.5.1",
+        "paper:Section 4.4"
+      ],
+      "note": "Past-versus-future prediction separates search from reasoning, and a regression separates model, domain and difficulty effects."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online",
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Past"
+      ],
+      "note": "Weekly questions and resolved past questions with ground truth are public on Hugging Face under CC BY 4.0."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/Futurex-ai/Futurex-Eval"
+      ],
+      "note": "The scoring code, including the LLM judge and weekly leaderboard script, is public. No inference or agent harness is released."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4.2",
+        "paper:Section 4.2"
+      ],
+      "note": "Missing predictions and the mismatched question sets in the human comparison are documented, with the mitigation for missing data explained."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4.2",
+        "paper:Figure 7"
+      ],
+      "note": "A Monte Carlo simulation quantifies how much missing predictions inflate score variance."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://futurex-ai.github.io/"
+      ],
+      "note": "Main results and the leaderboard show point scores with no confidence intervals or standard errors."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2"
+      ],
+      "note": "The tier weights are explained, and the paper says Levels 1 and 2 do not separate strong models."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Base LLMs without tools and 40 industry experts on 300 sampled questions serve as baselines, though no random baseline is given."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/run_weekly_leaderboard.py"
+      ],
+      "note": "The leaderboard script only rescores existing predictions against a ground-truth spreadsheet. There is no inference harness, and live-web runs cannot be repeated."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online",
+        "paper:Section 7"
+      ],
+      "note": "The README gives a contact email, and the Hugging Face discussion tab accepts reports."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online"
+      ],
+      "note": "Weekly rounds are tracked as dataset commits, but there is no changelog for methodology or scoring changes."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Every question concerns an event that has not happened at prediction time."
+    },
+    {
+      "id": "K.2",
+      "status": "na",
+      "evidence": [],
+      "note": "Answers do not exist when questions are posed, so no hidden split is needed to keep them out of training data."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online",
+        "paper:Section 3.2"
+      ],
+      "note": "Questions are generated daily and carry an end_time, and resolved items move to Futurex-Past."
+    },
+    {
+      "id": "K.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Answers postdate any model's training, so training-data contamination cannot occur for live items."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://arxiv.org/pdf/2607.00248"
+      ],
+      "note": "No frontier-lab release post reporting FutureX was found. The Seed2.0 model card from the benchmark's own lab could not be checked in full."
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks"
+      ],
+      "note": "Epoch AI lists no forecasting benchmark, and no HELM, Artificial Analysis or AI institute tracking was found. Only paper aggregators list FutureX."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5.1"
+      ],
+      "note": "Human and analyst comparisons are run on different question sets and called rough indicators. No study links FutureX scores to real forecasting performance."
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/html/2601.12259v1"
+      ],
+      "note": "No organization was found using FutureX for a deployment, procurement or safety decision. FutureX-Pro discusses industrial deployment only as motivation."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.4"
+      ],
+      "note": "No re-annotated sample estimates how often the LLM-extracted answer keys are wrong."
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "The answer does not exist when the question is written, so it cannot appear in the prompt."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.4"
+      ],
+      "note": "Difficulty is analyzed only at the tier and domain level, with no item-level discrimination review."
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No partial-input baseline, such as options without the question, is reported."
+    },
+    {
+      "id": "C.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.4"
+      ],
+      "note": "Tier weights of 10, 20, 30 and 40 percent are stated, and a regression gives the same top four models. Stability below the top four is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Expert forecasters' scores per difficulty tier give a human reference, though on a different question sample."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4.2"
+      ],
+      "note": "Weekly size is discussed only in terms of missing-data variance, with no minimum detectable difference between models."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Each model is run with a single prompt and scaffold, with no spread across variants."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.3"
+      ],
+      "note": "Judge prompts and settings are in the scoring code, but the paper gives only a 30 minute per-question cap for the models. Their prompts, sampling parameters and search settings are not published."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Each model makes one prediction per event, and run-to-run variance is not reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.2"
+      ],
+      "note": "Events share templates and source websites, but no clustered standard errors are reported."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5.2",
+        "https://futurex-ai.github.io/"
+      ],
+      "note": "Only a few SmolAgent memory examples are shown, and per-item predictions are not released."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5.3"
+      ],
+      "note": "Per-question latency is mentioned for some models, but no total token, dollar or time cost of a run is reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4.1"
+      ],
+      "note": "No validated cheaper subset is offered or compared with the full benchmark."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4.3"
+      ],
+      "note": "Multi-choice, ranking and numerical events are scored with F1, set overlap and volatility-scaled error."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online"
+      ],
+      "note": "The dataset card covers fields, license and submission but not intended uses, annotation process or a maintenance plan, and the license is disputed in a discussion thread."
+    },
+    {
+      "id": "K.5",
+      "status": "na",
+      "evidence": [],
+      "note": "Live items have no answer at release, so plain-text distribution cannot leak answers into training."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online"
+      ],
+      "note": "Submitters may choose to keep results private, which allows selective withdrawal, and there are no disclosure or submission-count rules."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

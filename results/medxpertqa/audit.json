@@ -1,0 +1,427 @@
+{
+  "slug": "medxpertqa",
+  "model": "claude-code",
+  "repo_commit": "5f1db162d0d2b03d62da2d4fe086076a36105e18",
+  "created_at": "2026-12-10T05:18:49.522128Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/main.py:74-92",
+        "repo:eval/main.py:216-235"
+      ],
+      "note": "Only the question text and images go into the prompt; the label is compared after the model responds."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix E"
+      ],
+      "note": "Physicians with licenses reviewed every question and option, and corrected or deleted flagged items (223 removed)."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix H",
+        "paper:Section 3.2"
+      ],
+      "note": "Reviewer guidelines require marking incomplete, contradictory or unanswerable questions as invalid, and missing information was a stated review target."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Questions every AI expert answered wrong were deliberately kept, and the paper reports no targeted inspection of these all-fail items for bad keys."
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/utils.py:76-100",
+        "repo:eval/main.py:182-183"
+      ],
+      "note": "The extractor keeps only the first option letter found, so listing every option is scored as the first letter only."
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl"
+      ],
+      "note": "Text has 10 options and keys are near uniform (A 241, E 263, J 257 of 2450), so a constant guess gets about 10 to 11 percent, matching the 10 percent baseline."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every item is single-answer multiple choice with a lettered key; there are no empty or not-applicable answers, and an empty prediction is scored wrong."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.3"
+      ],
+      "note": "The target is expert-level medical knowledge and clinical reasoning across 17 specialties, 11 body systems and three task types, with a Reasoning versus Understanding split."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.3"
+      ],
+      "note": "The paper argues that board and licensing exam questions with full clinical vignettes require the multi-step reasoning used in diagnosis and treatment."
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix C.1"
+      ],
+      "note": "Sampling is described in detail, but items were kept only if specific 2024 models failed them, so the set is adversarially selected rather than representative of the capability."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix A"
+      ],
+      "note": "The paper states questions come from public exam sources, notes the resulting leakage risk and US-centric alignment, and rewrites items to mitigate it."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D",
+        "paper:Appendix G.2"
+      ],
+      "note": "Error types for 200 wrong answers per model are classified (by GPT-4o) for three models, with worked examples."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Appendix D",
+        "paper:Appendix B.1"
+      ],
+      "note": "The paper flags option count as a confound between Text and MM, tracks formatting failures, and discusses prompt sensitivity as future work."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl",
+        "https://huggingface.co/datasets/TsinghuaC3I/MedXpertQA"
+      ],
+      "note": "The full Text and MM sets are public in the repo and on Hugging Face."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/main.py:1-365",
+        "repo:eval/utils.py:1-102"
+      ],
+      "note": "Inference, answer extraction and scoring code are released."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.1",
+        "paper:Section 5.1"
+      ],
+      "note": "The paper says scores do not imply clinical readiness and addresses leakage risk through question and option rewriting."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1"
+      ],
+      "note": "Leakage risk before and after rewriting is quantified with perplexity, ROUGE-L and edit distance (Table 6)."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "repo:eval/eval.ipynb"
+      ],
+      "note": "Tables 4 and 5 give point accuracies only, and the scoring notebook computes no intervals or standard errors."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Appendix B.1"
+      ],
+      "note": "The paper warns that Text and MM scores are not comparable because of option count and filtering, and that scores do not imply clinical readiness."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "A pre-licensed human expert baseline from source response distributions is reported per subset; the random baseline is only mentioned in prose."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/scripts/run.sh:1-40",
+        "repo:README.md:104-147"
+      ],
+      "note": "run.sh runs inference and eval.ipynb computes per-subset accuracy, with model-specific scripts for o1, o3, R1 and QVQ."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:149-153"
+      ],
+      "note": "Contact emails are listed and issues are open on GitHub."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:26-33"
+      ],
+      "note": "The README has a news list, but there is no dataset version number or changelog of item changes."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix A"
+      ],
+      "note": "Questions are LLM-rewritten and options augmented to reduce leakage, sources are withheld, and users are asked not to train on the data; there is no canary string."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl",
+        "paper:Section 3.1"
+      ],
+      "note": "Only a 5-question dev set and the public test set exist; no private held-out split is maintained by the authors."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The item set is fixed and items carry no dates, so pre- and post-cutoff performance cannot be compared."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1"
+      ],
+      "note": "Instance-level leakage metrics were measured for GPT-4o before and after rewriting."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://ai.google.dev/gemma/docs/core/model_card_4"
+      ],
+      "note": "Google's Gemma 4 model card (2026) reports MedXpertQA MM scores."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/medxpertqa",
+        "https://www.mercor.com/apex/oss-benchmarks/oss-medxpertqa-mm-leaderboard/"
+      ],
+      "note": "Epoch, HELM and Artificial Analysis do not appear to track it; aggregators collect self-reports and a Mercor APEX leaderboard exists but its independence was not confirmed."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.1"
+      ],
+      "note": "No evidence links scores to clinical performance, and the authors state benchmark performance does not imply clinical readiness."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found citing MedXpertQA for a deployment, safety or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E"
+      ],
+      "note": "Table 7 counts errors fixed during construction review, mostly in rewritten text and options, but no re-annotated sample of the final set estimates the wrong-key rate."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E",
+        "paper:Appendix H"
+      ],
+      "note": "Reviewers removed source information in 53 MM items, but there is no documented check that stems or LLM-generated distractors do not leak or signal the answer."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Difficulty was analyzed with human Brier scores and filter models, but item discrimination across evaluated models was not analyzed and unsolved items were not reviewed."
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl",
+        "paper:Appendix A"
+      ],
+      "note": "Options were shuffled and key positions are balanced, but the effect of option order on scores was never measured."
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No options-only or image-free baseline was run, which matters for MM where text may suffice."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Avg pools Text and MM items and AvgR/AvgU pool subsets, but ranking stability under another weighting is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Most items carry human response distributions from the original sources, giving a pre-licensed examinee accuracy baseline."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Item counts come from filtering outcomes, with no power analysis or minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:eval/config/prompt_templates.py:1-39"
+      ],
+      "note": "All main results use a single zero-shot CoT template, with no spread across prompts or option orders."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/config/prompt_templates.py:1-39",
+        "repo:eval/model/api_agent.py:16-22",
+        "repo:eval/utils.py:33-102",
+        "paper:Appendix C.2"
+      ],
+      "note": "Prompts, temperature 0, max tokens, seed and answer extraction are published, with model-specific deviations described."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Each model is run once with greedy decoding, and no variance across repeated runs is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Items are standalone exam questions without shared passages or environments."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/eval.ipynb",
+        "repo:README.md:93-101"
+      ],
+      "note": "The notebook reads output files under outputs/leaderboard, but no per-item model outputs are released in the repo."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The paper cites cost as the reason o1 and o3-mini ran on a subset but reports no tokens, dollars or time."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/data/medxpertqa_sampled/input/medxpertqa_sampled_text_input.jsonl",
+        "paper:Section 4.1"
+      ],
+      "note": "A 10 percent sampled subset exists and is used for o1, but its agreement with the full set is not reported."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-170",
+        "paper:Appendix A"
+      ],
+      "note": "There is no datasheet; sources are deliberately withheld and no maintenance plan is documented."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl",
+        "repo:LICENSE"
+      ],
+      "note": "Questions and keys sit in plain-text JSONL on GitHub under an MIT license; the no-training request in the paper is not a license term."
+    },
+    {
+      "id": "K.6",
+      "status": "unverifiable",
+      "evidence": [
+        "https://medxpertqa.github.io/submit.html"
+      ],
+      "note": "An official leaderboard takes submissions, but its rules on disclosing all runs and withdrawals were not confirmed."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

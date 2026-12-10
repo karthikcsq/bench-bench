@@ -1,0 +1,415 @@
+{
+  "slug": "artifactsbench",
+  "model": "claude-code",
+  "repo_commit": "88c968b87e150e63de7660937e6dcfb8e7d643cf",
+  "created_at": "2026-12-10T05:01:19.685251Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:src/infer_gemini.py:231-240",
+        "repo:README.md:169-180"
+      ],
+      "note": "The model under test only sees the question field; the per-task checklist is passed to the judge, not to the generator. The checklists are public in the same file, which is a contamination issue rather than an inference-time leak."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Checklists are LLM-drafted and then refined by humans, with a 10% hand-curated seed reaching Cohen's kappa of at least 0.8 between annotators. Only the seed has a reported agreement figure."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "A solvability step collects candidate solutions from several model families and prunes or revises underspecified items and items solvable only by brittle hacks."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A.2"
+      ],
+      "note": "Pilot model results are used only to assign difficulty tiers post hoc. There is no report of inspecting tasks that every model scores very low or very high on."
+    },
+    {
+      "id": "O.c.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.3",
+        "paper:Section 4.3"
+      ],
+      "note": "A 280-query, 6-model double-blind study with front-end engineers gives pairwise agreement of 90.95% for Gemini-2.5-Pro. Run-to-run self-consistency of the judge is claimed but not quantified."
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/utils.py:101-111",
+        "repo:src/prompts/prompt_mllm_check.py:5-41",
+        "repo:src/infer_gemini.py:313-323"
+      ],
+      "note": "Empty or non-HTML answers are still sent to the judge (without screenshots) and the prompt has no rule to give zero for empty, refusing, or off-topic output. Items where no score is parsed are silently dropped from the average instead of counted as zero."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every task asks the model to build an artifact; no task has an empty or not-applicable correct answer."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The capability is defined as turning multimodal instructions into executable interactive visual artifacts, judged on visual fidelity, interaction, and code quality."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 4.4"
+      ],
+      "note": "The paper argues that rendered, multi-screenshot evidence plus code review captures artifact quality, and supports this with human and WebDev Arena agreement."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.1"
+      ],
+      "note": "Sourcing from expert showcases, open snippet datasets, case studies and screenshot-to-query generation is described, with nine domains and an interactivity classification."
+    },
+    {
+      "id": "C.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Candidates come partly from open SVG and web-snippet datasets, but these are not named and their limits are not discussed."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix A.2"
+      ],
+      "note": "Results are broken down by category and interactivity level, but there is no analysis of concrete failure types in model outputs."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Table 5"
+      ],
+      "note": "Response length is examined as a confound and ablations separate the role of screenshots, captions and code in judging. Prompt sensitivity of the generator is not tested."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:dataset/artifacts_bench.json",
+        "repo:README.md:169-180"
+      ],
+      "note": "All 1,825 tasks with checklists are published in the repository and on Hugging Face."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/infer_gemini.py:1-329",
+        "repo:src/infer_qvl.py",
+        "repo:src/utils.py:133-189"
+      ],
+      "note": "Rendering, screenshot and judging scripts are released. Model inference is left to the user."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.1"
+      ],
+      "note": "Limitations of discrete screenshot sampling and single-turn generation are listed, with future directions such as DOM interaction and video analysis. The released harness takes three screenshots one second apart with no scripted interaction, which the limitations do not mention."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.1"
+      ],
+      "note": "The listed limitations are described qualitatively; their effect on scores or rankings is not measured."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Table 6"
+      ],
+      "note": "Leaderboard scores are reported as point averages with no confidence intervals or significance tests."
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:README.md:268-331"
+      ],
+      "note": "Scores are 0 to 100 checklist sums but there is no guidance on what a given score or score gap means."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "No trivial, random, empty-answer, or human baseline scores are reported."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:test.sh:1-20",
+        "repo:src/infer_gemini.py:81-96"
+      ],
+      "note": "There is no script for model inference, and the judge call uses a custom internal request payload rather than a public Gemini API, so results cannot be reproduced with one documented command."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:394",
+        "paper:Section 7"
+      ],
+      "note": "A contact email for issues and corresponding author emails are listed, and the GitHub repository accepts issues."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:33-75"
+      ],
+      "note": "Version 1.0, 1.1 and 1.2 changes, including the judge model switch, are documented in the README."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "The contamination control described is de-duplication within the dataset. There is no canary string, held-out set, or other guard against training contamination."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:dataset/artifacts_bench.json"
+      ],
+      "note": "All tasks and checklists are public; no private split exists."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:169-180"
+      ],
+      "note": "Items carry no creation dates and the task set has not been refreshed."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/artifacts-bench",
+        "repo:README.md:35-38"
+      ],
+      "note": "Scores appear in releases from MiniMax, inclusionAI and reportedly a Microsoft MAI model card, but I could not confirm a primary model card from a frontier lab in the past 12 months."
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks"
+      ],
+      "note": "Epoch AI, HELM, Artificial Analysis and government institutes do not track it; only aggregator sites relist self-reported scores."
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix A.3"
+      ],
+      "note": "Rankings reach 94.4% normalized Footrule consistency with WebDev Arena human votes and up to 90.95% pairwise agreement with expert engineers."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No public evidence was found of an organization using the benchmark for a deployment, safety, or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "No error rate of checklists was estimated on a re-annotated sample."
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no reference answer or fix; tasks are open-ended generation scored against a checklist that is not in the prompt."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A.2"
+      ],
+      "note": "Model results are used only for tiering items by difficulty; item discrimination is not analyzed and unsolved items are not reviewed."
+    },
+    {
+      "id": "O.c.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.3",
+        "paper:Appendix A.5",
+        "paper:Table 7"
+      ],
+      "note": "Rankings are compared across Gemini-2.5-Pro and Qwen2.5-VL-72B and across two Gemini versions and are reported as consistent, though absolute score levels differ a lot between judges."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 3"
+      ],
+      "note": "The overall score is a plain average of checklist totals, and ranking stability under an alternative aggregation or reweighting is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Tasks have no human completion time, expert success rate, or professional grade."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The 1,825-item size is not justified by a power analysis or minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Each model is run with one identical prompt; no spread over templates or scaffolds is reported."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:src/utils.py:133-173"
+      ],
+      "note": "Decoding settings are described only as tuned per official recommendations, and the paper's scripted before, during and after interaction does not match the released code, which takes three timed screenshots without interaction."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "No variance across repeated runs or seeds is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks are independent prompts without shared passages or environments."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:dataset/release_data_20250725/release.py:12-21",
+        "repo:README.md:89-91"
+      ],
+      "note": "Per-item model outputs, judge reasoning and scores are released for 20 models."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Token, dollar, or time cost of a full run is not reported."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.5",
+        "paper:Table 4"
+      ],
+      "note": "The open Qwen2.5-VL-72B judge is offered as a cheaper alternative, with its human pairwise agreement (71.34%) and ranking consistency with Gemini reported."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:LICENSE:1-5"
+      ],
+      "note": "Sources and license are described briefly, but there is no datasheet covering intended uses, annotator details, or a maintenance plan."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:dataset/artifacts_bench.json",
+        "repo:LICENSE:5"
+      ],
+      "note": "Tasks and checklists are plain JSON on GitHub under CC BY 4.0, which does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:35-38",
+        "repo:README.md:268-270"
+      ],
+      "note": "The leaderboard has no documented submission rules and the README relays vendor self-reported scores without disclosure requirements."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

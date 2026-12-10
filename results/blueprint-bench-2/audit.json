@@ -1,0 +1,435 @@
+{
+  "slug": "blueprint-bench-2",
+  "model": "claude-code",
+  "repo_commit": null,
+  "created_at": "2026-12-10T05:02:57.493493Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/requirements.txt",
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/Dockerfile"
+      ],
+      "note": "The only public harness (v1) leaves its Python packages unpinned and uses an untagged base image. No v2 harness or tool versions are published."
+    },
+    {
+      "id": "T.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Neither the v1 paper nor the v2 page says how model API availability or rate limits are handled."
+    },
+    {
+      "id": "T.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Nothing says whether API errors are retried or scored as failures. The paper says unparseable outputs score as failures, which suggests errors may be scored too."
+    },
+    {
+      "id": "T.4",
+      "status": "unverifiable",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The notepad carries state across apartments by design. Whether any other state is reset between apartments is not documented."
+    },
+    {
+      "id": "T.5",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "In v1 the agent container holds only the interior images. The v2 container setup is not published, so this cannot be confirmed for v2."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/Dockerfile"
+      ],
+      "note": "The v1 Dockerfile builds from an untagged image and installs unpinned packages. No frozen v2 environment is released."
+    },
+    {
+      "id": "T.7",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Acknowledgments"
+      ],
+      "note": "Ground-truth plans were redrawn from listing floor plans by annotators. No second annotator or review of those redrawings is described."
+    },
+    {
+      "id": "T.8",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "The paper does not check that about 20 photos are enough to recover each layout. The human got connectivity right on a 12-apartment subset, which is only partial evidence."
+    },
+    {
+      "id": "T.9",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "No result is reported for scoring the ground-truth plans against themselves or for any other oracle run."
+    },
+    {
+      "id": "T.10",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No per-apartment analysis of items that all models pass or all models fail is reported."
+    },
+    {
+      "id": "O.i.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 2.3"
+      ],
+      "note": "The score ignores room types and shapes, and size-rank errors cascade into the connectivity penalties. In v1, typical floor plans generated without photos scored 0.279, so layout priors earn a lot of credit, and the notepad lets agents accumulate those priors."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every apartment has rooms and doors, so no item has an empty correct answer."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Spatial intelligence is defined as inferring room layouts, understanding how spaces connect, and keeping a consistent scale."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The paper argues that photos are in-distribution while turning them into a floor plan is not, so success reflects spatial reasoning."
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The paper does not say how the 50 apartments were chosen, where they come from, or how varied they are."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The data was built from apartment listings and does not reuse an existing benchmark dataset."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "Failures are analyzed: image models break the format rules, and agent traces show that Codex never checked its output while Claude made false claims about enclosure."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 3"
+      ],
+      "note": "Instruction following is named as a confound that the strict format rules introduce. It is discussed but not controlled."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "A sample is public and most of the data is kept private, with submissions arranged by email."
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2",
+        "https://github.com/AndonLabs/Blueprint-Bench-generation"
+      ],
+      "note": "Only the archived v1 generation code is public. The v2 agent harness with the notepad and the revised scorer are not released."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4"
+      ],
+      "note": "Missing room labels, ignored room shape, and penalties for breaking the format rules are documented, along with the alternatives that were tried."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "The size-ranking penalty is shown in the human run, where connectivity was always correct but the score was still lowered."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2",
+        "paper:Section 3"
+      ],
+      "note": "The v2 chart shows standard-error bars, and v1 reports standard deviations and significance against the random baseline."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "Scores are normalized so random is 0 and perfect is 1, and a human reference is shown."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "A random baseline (plans generated without photos) and a human baseline are both reported."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/AndonLabs/Blueprint-Bench-generation"
+      ],
+      "note": "There is no script that reproduces the v2 results. The archived v1 repo covers generation only."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The page lists research@andonlabs.com as the contact."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "v2 lists its changes from v1 in one sentence, and the scoring changes are not specified. The page's findings text contradicts its own leaderboard."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Most of the data is kept private to prevent overfitting."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Only a sample is published, and the rest stays private."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The items are not dated or refreshed. v2 appears to keep the 50 apartments."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "Contamination is not measured, even though the photos and floor plans come from public listings."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-5-flash/",
+        "https://deepmind.google/models/model-cards/gemini-4-carbon/"
+      ],
+      "note": "Google DeepMind model cards for Gemini 3.5 Flash and Gemini 4 Carbon report Blueprint-Bench 2 scores."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/blueprint-bench-2"
+      ],
+      "note": "Epoch AI tracks Blueprint-Bench 2 on its Benchmarking Hub."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "No evidence links scores to real-world spatial tasks or to human judgments of floor-plan quality."
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The benchmark is framed as safety monitoring, but no organization is shown using it for a decision."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No error rate for the redrawn ground-truth plans is estimated or reported."
+    },
+    {
+      "id": "T.12",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Listing photo sets often include the floor plan image, and the paper does not say whether such images were removed from the inputs."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "No per-item difficulty or discrimination analysis is reported."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "The six-component weighting is stated, but rankings are not checked under other weights."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The human reference comes from one person on 12 of the 50 apartments. There is no per-task human measure."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The choice of 50 apartments is not justified by a power analysis."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "v2 reports a single agent setup per model, with no spread across prompts or scaffolds."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The format rules are published. The v2 prompts, notepad mechanics, sampling settings, step budgets, and number of runs are not."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The number of runs is not stated, and variance between runs is not reported separately from variance across apartments."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each apartment is its own item, so the items are not grouped into clusters."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "v2 releases no per-apartment outputs or agent transcripts. Only v1 predictions sit in the archived repo."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The cost of an evaluation run is not reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "No validated subset or cheaper evaluation mode is offered."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "The score is a continuous graph-similarity measure, so it gives partial credit."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "There is no datasheet covering listing sources, licensing, annotation, or maintenance."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/AndonLabs/Blueprint-Bench-generation"
+      ],
+      "note": "The public sample is in plain text on GitHub under Apache-2.0, which does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/AndonLabs/Blueprint-Bench-generation"
+      ],
+      "note": "Submissions go by email, and no rules govern run disclosure, repeated submissions, or withdrawal."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

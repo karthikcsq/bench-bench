@@ -1,0 +1,419 @@
+{
+  "slug": "bbeh",
+  "model": "claude-code",
+  "repo_commit": "80d12ca916b7158f22293fcf3144f4d3d854d4be",
+  "created_at": "2026-12-10T05:02:54.564252Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:bbeh/evaluate.py:95-98",
+        "paper:Appendix C"
+      ],
+      "note": "This is a static single-turn QA benchmark, so the model only sees the input text and the target is compared offline. Targets sit in the public task.json files, which is a contamination issue covered under K items."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.5",
+        "paper:Appendix A.4"
+      ],
+      "note": "DisambiguationQA items went through a second annotator and adjudication, and three causal reasoning experts revised the necessary and sufficient cause items. Most other tasks are generated programmatically, and externally sourced tasks such as SARC and SportQA were not re-verified."
+    },
+    {
+      "id": "T.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Synthetic tasks are solvable by construction, but there is no documented solvability check for subjective tasks such as NYCC, SARC Triples and the causal judgement items with crowd-majority labels."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 5.2"
+      ],
+      "note": "The authors inspected reference model traces during construction, for example finding Python shortcuts on Boolean Expressions, and checked below-random scores, which they traced to degenerate outputs with no extractable answer."
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:bbeh/evaluate.py:48-86"
+      ],
+      "note": "The grader keeps only the first line after the answer prefix and requires an exact or near-exact match, so a list of every option does not match a single-letter or single-value target."
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "repo:bbeh/evaluate.py:48-78",
+        "paper:Table 2"
+      ],
+      "note": "Matching is strict, with no partial credit or loose substring matching, and per-task random baselines are stated. Nothing in the grader inflates guess rates above those baselines."
+    },
+    {
+      "id": "O.h.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C"
+      ],
+      "note": "The paper gives the suffix that tells the model to answer with the prefix 'The answer is:' and no formatting. The suffix is not shipped in the repo, so users must add it themselves."
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:bbeh/evaluate.py:48-52"
+      ],
+      "note": "No target in the task files is empty, and an empty prediction only matches an empty reference, so doing nothing cannot pass."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "General reasoning is defined as 11 broad skills inherited from BBH plus 12 added skills such as many-hop reasoning and going against a strong prior."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 1"
+      ],
+      "note": "Table 1 maps each task to the reasoning skills it probes and argues why each replacement tests a similar but harder skill than its BBH counterpart."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix A.1"
+      ],
+      "note": "Tasks are chosen one per BBH task to keep its skill coverage, and within-task sampling (for example uniform over depths and labels) is described."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Appendix A.4",
+        "paper:Appendix A.23"
+      ],
+      "note": "Reused sources (BoardgameQA, MoCa, BIG-Bench Mistake, Linguini, SportQA, LiveBench, SpatialLLMEval) are credited, along with how they were modified. Limits such as ambiguous causal labels and possible prior exposure to clean zebra puzzles are discussed."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Section 5.3"
+      ],
+      "note": "Appendix A reports task-level failure modes, such as over-predicting unknown, miscounting, and reverting to standard English adjective order."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix B",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper discusses bias from adversarial construction against reference models, output-length degeneration, and prompt wording effects on DisambiguationQA. These are not systematically controlled."
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "Only a random baseline is reported. No partial-input or option-only baseline was run."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Table 4"
+      ],
+      "note": "The adjusted harmonic mean is stated and micro averages are also given, but the ranking is not stable: DeepSeek R1 moves from second by micro average to below two general-purpose models by harmonic mean."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "No human performance or expert time is reported for BBEH tasks."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:12-18",
+        "repo:README.md:155-172"
+      ],
+      "note": "All 4520 items and the 460-item mini set are public under CC-BY 4.0."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:bbeh/evaluate.py:1-109"
+      ],
+      "note": "The answer extraction and matching code is released. There is no inference runner or prompting harness."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "The paper documents bias from adversarial construction against Gemini reference models and the unfair comparison it causes. The stated mitigation is using strong reference models and avoiding over-engineering against their failures."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 5.2"
+      ],
+      "note": "The bias is illustrated with the Boolean Expressions Python-shortcut example, and the reference Thinking model's 20.2% score is reported."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "repo:leaderboard.md:8-21"
+      ],
+      "note": "Scores are point estimates with no confidence intervals, standard errors or significance tests."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "The paper explains why the harmonic mean is the headline metric, how zeros are handled, and that the mini set uses micro average."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Appendix A"
+      ],
+      "note": "A random baseline is reported per task and overall. No human baseline is given."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "The 200 items per task are not justified by a power analysis or a minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C"
+      ],
+      "note": "All results use a single zero-shot prompt suffix with no reported spread across templates."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C"
+      ],
+      "note": "The prompt suffix and answer extraction are published, but sampling temperature, max output tokens and number of samples are not."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "No repeated runs or seed variance are reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "Items are grouped into 23 tasks, but no standard errors of any kind are reported, let alone clustered ones."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:10-18"
+      ],
+      "note": "Only aggregate scores are released. There are no per-item model outputs."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C"
+      ],
+      "note": "No token, dollar or time cost of a full run is reported, though output lengths are shown in Figure 4."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 3"
+      ],
+      "note": "BBEH Mini (460 items) is provided with scores, but no agreement statistic with the full benchmark is reported. Some rankings differ, for example Distill R1 Qwen 32b versus Gemma3 27b."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:155-172",
+        "repo:bbeh/benchmark_tasks/bbeh_causal_understanding/README.md:1-9"
+      ],
+      "note": "There is a license and per-task source notes, but no datasheet covering intended uses, the annotation process across tasks, or a maintenance plan."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:16-18"
+      ],
+      "note": "Only a scoring function is provided. No script runs models and reproduces the reported tables."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:leaderboard.md:6",
+        "paper:Section 1"
+      ],
+      "note": "Corresponding author emails are given, and the GitHub repository accepts issues."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-18"
+      ],
+      "note": "There is no versioning or changelog for the data. The paper changed its headline metric between arXiv versions without a documented data version."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:bbeh/benchmark_tasks/bbeh_nycc/task.json:1"
+      ],
+      "note": "Every task file includes a BIG-bench style canary GUID string."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:12"
+      ],
+      "note": "All items are published. There is no private held-out split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:12"
+      ],
+      "note": "This is a fixed static set with no refresh, regeneration or dating of items, even though many tasks are programmatically generated."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.23"
+      ],
+      "note": "Contamination was not measured. The only mention is a speculative remark that models may have seen clean zebra puzzles."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:164-166",
+        "repo:bbeh/benchmark_tasks/bbeh_nycc/task.json:1"
+      ],
+      "note": "Items and answers are plain-text JSON on GitHub under CC-BY 4.0, which does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:leaderboard.md:6"
+      ],
+      "note": "The leaderboard accepts emailed self-reported scores with no rules on disclosing runs or withdrawing scores."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/big-bench-extra-hard"
+      ],
+      "note": "Google's Gemma 4 release in 2026 reports BBEH scores, listed as self-reported from the model card. I could not open the model card itself."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Searches found no Epoch AI, HELM, Artificial Analysis or AI institute tracking of BBEH, only aggregators of self-reported numbers."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Section 6"
+      ],
+      "note": "The paper claims relevance to real-world reasoning but gives no evidence that scores predict real-world performance or human judgments."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "I found no organization that uses BBEH for a deployment, safety or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.5",
+        "paper:Appendix A.4"
+      ],
+      "note": "Error rates were found and fixed during construction for two tasks (25 of 120 DisambiguationQA items, 6 of 58 causal items). No re-annotated sample estimates the answer-key error rate for the released benchmark."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "The paper says shortcuts were removed where possible, but documents no check that prompts do not leak answers."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "The analysis is at the task level only. There is no item-level difficulty or discrimination analysis."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

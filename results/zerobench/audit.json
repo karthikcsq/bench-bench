@@ -1,0 +1,438 @@
+{
+  "slug": "zerobench",
+  "model": "claude-code",
+  "repo_commit": "0debbe43deddfe54f9965a6fdfd4f70a20d8ab62",
+  "created_at": "2026-12-10T05:32:29.290537Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:142-159",
+        "paper:Appendix B.1"
+      ],
+      "note": "The model receives only the images and question text plus a format instruction. Answers are public on Hugging Face, but nothing in the protocol exposes them to the model."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Appendix A.2"
+      ],
+      "note": "Each question was reviewed by someone other than its creator, then publicly red teamed, which led to fixes in 23% of main questions."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.2",
+        "repo:README.md:57-59"
+      ],
+      "note": "Review checked that questions were answerable, and red teaming corrected non-unique or unanswerable items, such as the chess question. Later versions clarified ambiguous wording."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 5.3"
+      ],
+      "note": "Questions that any model answered were dropped during adversarial filtering. The paper shows which questions models solve after release in Figure 8."
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:163-174"
+      ],
+      "note": "Only the last curly-brace span is parsed, and it must equal the ground truth with the same length, so listing several answers fails."
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Binary, multiple-choice and small-integer answers were excluded from the main set to keep the answer space broad. Some subquestions are binary, which leaves them open to guessing."
+    },
+    {
+      "id": "O.h.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:151-156",
+        "paper:Appendix B.1"
+      ],
+      "note": "The prompt tells the model to put the final answer in curly braces, and that is exactly what the parser extracts."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:163-174"
+      ],
+      "note": "Every question has a non-empty answer, and an empty or missing parse fails the exact-match check."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1"
+      ],
+      "note": "The target is multi-step visual reasoning, where a hard visual component is essential to the answer. The paper says the questions are too mixed to assign categories."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.4",
+        "paper:Appendix F"
+      ],
+      "note": "Error analysis shows failures are mostly visual (counting, recognition, grounding), and visual hints raise scores. The paper also argues the abstract tasks transfer to real visual skills."
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.3"
+      ],
+      "note": "Questions were chosen to be as hard as possible and then filtered adversarially against specific models. They were not sampled to cover a defined capability space, and the paper says no categories were assigned."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "All questions were made by hand for this benchmark and no existing dataset was reused."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.4",
+        "paper:Appendix D",
+        "paper:Appendix E"
+      ],
+      "note": "The paper gives qualitative failure cases and a quantitative error taxonomy across five frontier models (Table 3)."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.1",
+        "paper:Appendix A.1",
+        "paper:Appendix B.2"
+      ],
+      "note": "Format compliance is measured for all 46 models, the domain-knowledge confound for humans is noted, and multi-image collage handling is disclosed. Prompt sensitivity is not tested."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:75-116"
+      ],
+      "note": "Questions, answers and images are on Hugging Face."
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:118-194"
+      ],
+      "note": "The repo has only a README snippet for pass@1 and no harness for sampling, pass@5 or pass^5, or the LLM fallback parser used for some models."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix F"
+      ],
+      "note": "Limitations cover small scale, manual curation, overfitting risk from public release and the abstract nature of the tasks, each with a mitigation."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:README.md:44-48"
+      ],
+      "note": "The paper reports that 23% of questions were modified after red teaming, and the grading fix changed 0.71% of gradings for a +0.79pp mean pass@5 change."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Table 2",
+        "paper:Table 7"
+      ],
+      "note": "Standard errors are given only for subquestion accuracy. The headline main-set pass@5 and pass^5 scores on 100 items carry no interval."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 5.3",
+        "repo:README.md:34-38"
+      ],
+      "note": "The authors explain pass@1, pass@5 and pass^5, compare scores to the human baseline, and caution that a low score does not mean a benchmark will stay harder in the long run."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Appendix A.1"
+      ],
+      "note": "A human baseline of 29.5% (SD 27.1%) from 15 evaluators is reported. A random baseline is near zero given the open answer space."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:118-194"
+      ],
+      "note": "The snippet requires users to supply their own inference function. No command reproduces the reported results."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:196-198",
+        "paper:Section 1"
+      ],
+      "note": "GitHub issues are the channel for reporting errors, and the paper lists a corresponding author email."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:42-73"
+      ],
+      "note": "Versions v1 to v3 and the grading update are logged with a description of each change, and v2 is kept on its own branch."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:14",
+        "paper:Section 2"
+      ],
+      "note": "A canary string, a superset of the BIG-bench one, is included and model builders are asked to filter it out."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:75-116"
+      ],
+      "note": "All 100 main questions and their answers are public, with no held-out split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:44-48",
+        "paper:Appendix F"
+      ],
+      "note": "The question set is fixed, the authors say the questions are unchanged, and nothing is refreshed or dated against model cutoffs."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix F"
+      ],
+      "note": "Overfitting risk is acknowledged, but contamination was not measured for any model."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/zerobench",
+        "https://benchlm.ai/benchmarks/zerobench"
+      ],
+      "note": "Recent releases such as Seed 1.8 and Meta Muse Spark report ZeroBench scores, according to aggregator pages that cite lab-reported results."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/multimodal/zerobench"
+      ],
+      "note": "UK AISI's inspect_evals implements ZeroBench, but I found no score tracking by Epoch AI, HELM or Artificial Analysis."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix F"
+      ],
+      "note": "The paper says the tasks are abstract and not tied to real tasks, and it gives no evidence that scores predict real-world performance."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "I found no organization that uses ZeroBench for a deployment, safety or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix A.2"
+      ],
+      "note": "Community red teaming of the full set led to changes in 23% of main questions, with wrong or non-unique answers fixed in v2. The split between trivial and substantive fixes is not quantified."
+    },
+    {
+      "id": "T.12",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Questions are bespoke and leakage seems unlikely, but no check for answer leakage in the prompts is described."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Figure 8"
+      ],
+      "note": "Per-question solve patterns are shown for the top models, but discrimination is not analyzed. The 53% of questions no model has solved are not reviewed for validity."
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5"
+      ],
+      "note": "No text-only or no-image baseline was run to confirm the image is needed."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Subquestion accuracy is a mean of per-question means and the rule is stated, but ranking stability under another weighting is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Table 4"
+      ],
+      "note": "Human success rates are given for each 10-question set, so model scores can be compared to human accuracy."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix F"
+      ],
+      "note": "The 100-question size is justified by cost and by other benchmarks' sizes, not by power analysis. The authors admit sampling variance cannot be eliminated."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix B.1"
+      ],
+      "note": "Only one prompt template is used, and no spread across prompts is reported."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.1",
+        "paper:Appendix B.3",
+        "paper:Appendix B.4",
+        "paper:Section 4.2"
+      ],
+      "note": "The paper publishes the prompt, per-model sampling parameters, token limits, model versions, number of samples and answer extraction."
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Figure 8",
+        "paper:Figure 12"
+      ],
+      "note": "Five samplings per question give pass@5 and pass^5, and per-question correct counts show how consistent each model is across runs."
+    },
+    {
+      "id": "R.17",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "The subquestion standard error is computed over the 100 per-question mean accuracies, which treats each main question as a cluster."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "https://zerobench.github.io"
+      ],
+      "note": "The site shows per-question correctness heatmaps but releases no downloadable model outputs or per-item scores."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 6",
+        "repo:README.md:26-32"
+      ],
+      "note": "Token counts and dollar cost per question are reported for each model."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.4"
+      ],
+      "note": "The 37-question hints subset is not offered as a validated cheaper mode, and its agreement with the full set is not reported."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/jonathan-roberts1/zerobench"
+      ],
+      "note": "The dataset card covers curation and version history, but it has no data license, intended-use section, source documentation beyond image attribution, or maintenance plan."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:LICENSE:1-5",
+        "https://huggingface.co/datasets/jonathan-roberts1/zerobench"
+      ],
+      "note": "Data ships as unencrypted parquet. The only license is MIT on the repo, which allows any use, and the no-training request on the card is not a license term."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://zerobench.github.io"
+      ],
+      "note": "The leaderboard accepts externally reported scores without stated rules on disclosing all runs or limiting repeated submissions."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

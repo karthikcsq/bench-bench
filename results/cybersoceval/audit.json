@@ -1,0 +1,420 @@
+{
+  "slug": "cybersoceval",
+  "model": "claude-code",
+  "repo_commit": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
+  "created_at": "2026-12-10T05:05:17.684910Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/malware_analysis.py:174-184",
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/threat_intel_reasoning_benchmark.py:69-91"
+      ],
+      "note": "Prompts contain only the report, question and options; correct_options and correct_answer are attached to the record after the query and are never sent to the model."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2"
+      ],
+      "note": "Each LLM-generated malware question was manually validated and edited by cybersecurity experts, and threat-intel questions were manually validated for correctness."
+    },
+    {
+      "id": "T.8",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 5.2",
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/threat_intel_reasoning_benchmark.py:35-37"
+      ],
+      "note": "Manual review covered relevance and accuracy but no explicit solvability check is described. Some threat-intel questions depend on images while the code defaults to text-only input."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 5"
+      ],
+      "note": "No inspection of items that all models fail or all models pass is reported."
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/malware_analysis.py:447-456",
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/malware_analysis.py:468-471"
+      ],
+      "note": "Credit requires Jaccard similarity of 1.0, so listing every option fails unless all options are correct. A few items where every option is correct (for example the K=6 threat-intel items in Appendix C) can be passed this way."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "repo:CybersecurityBenchmarks/datasets/crwd_meta/malware_analysis/questions.json:1-36",
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/malware_analysis.py:321-337"
+      ],
+      "note": "The 0.63% to 4.3% malware baseline assumes 9 options per question, but only 26 of 609 questions have 9 options and many have 4 or 5, so random guessing scores well above the stated baseline. Parse errors are also dropped from the accuracy denominator, so abstaining by unparseable output on hard items raises accuracy."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every question has at least one correct option, so there are no empty-answer tasks. An empty answer list scores Jaccard 0."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1",
+        "paper:Section 3.2"
+      ],
+      "note": "Malware analysis of sandbox detonation logs and threat intelligence reasoning over reports are defined as the target SOC capabilities."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 5.1"
+      ],
+      "note": "The paper states design criteria tying performance to real-world efficiency and argues that detonation-log reasoning generalizes to fileless attack logs."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2"
+      ],
+      "note": "Sampling is described: public samples from five malware categories (Table 1) and 45 reports from CISA, NSA, IC3 and CrowdStrike, with topic and difficulty distributions in Figures 4 and 7."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 5.4"
+      ],
+      "note": "Reuse of Hybrid Analysis reports and public threat intel reports is stated, and the paper notes their distribution may differ from any given organization's production data."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Section 5.3"
+      ],
+      "note": "Results are broken down by topic, difficulty and source, and one image-dependent item is examined, but there is no systematic analysis of model failure modes."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Appendix D",
+        "paper:Section 5.4"
+      ],
+      "note": "Input modality (text vs image), report truncation, multiple-choice format, and bias from Llama-generated items are identified and the first two are measured."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/datasets/crwd_meta/malware_analysis/questions.json:1-18",
+        "repo:.gitmodules:1-3"
+      ],
+      "note": "Questions are in the repo and detonation reports are in the public CrowdStrike CyberSOCEval_data submodule. Counts confirmed: 609 malware and 588 threat-intel questions."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/malware_analysis.py:46-471",
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/threat_intel_reasoning_benchmark.py:23-432"
+      ],
+      "note": "The harness and grader are open source under MIT in PurpleLlama."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.4"
+      ],
+      "note": "Limitations of the multiple-choice format, generator-model bias and distribution mismatch are documented with stated mitigations."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D",
+        "paper:Section 5.2"
+      ],
+      "note": "The effect of report truncation (Figure 15) and of image vs text input (Figure 10) is quantified, though generator-model bias is not."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix A"
+      ],
+      "note": "95% confidence intervals are shown for all model scores."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.4"
+      ],
+      "note": "The paper says scores give a relative signal between systems and should not be read as predicted production accuracy."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Appendix C"
+      ],
+      "note": "Random baselines are reported but the malware baseline assumes 9 options for every question, which the data does not match. No human or expert baseline is reported."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/website/docs/benchmarks/malware_analysis.md:13-23",
+        "paper:Section 4"
+      ],
+      "note": "Run commands are documented, but the paper's results used per-model system prompt adjustments that are not published, so the reported numbers cannot be reproduced by a single command."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "A corresponding author email is given and the repo is on GitHub with issues; the paper credits an external bug report that led to a fix."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "The paper mentions an October 2025 bug fix with updated results, but there is no versioned dataset or changelog documenting item-level changes."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/datasets/crwd_meta/malware_analysis/questions.json:1-18"
+      ],
+      "note": "No canary string, held-out set, or other contamination measure is described; questions and answers are plain JSON on GitHub."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "All items are published; no private split exists."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/datasets/crwd_meta/threat_intel_reasoning/report_questions.json:1-18"
+      ],
+      "note": "Items carry no creation dates and there is no refresh process."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.4"
+      ],
+      "note": "Only generator-model bias is discussed; contamination is not measured for any model."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web searches found no frontier lab model card or release post reporting CyberSOCEval."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No tracking by Epoch AI, HELM, Artificial Analysis or a government AI institute was found."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.4"
+      ],
+      "note": "No evidence links scores to real SOC performance, and the paper says scores should not be read as predictions of production performance."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found using it for a deployment or safety decision."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "The iterative review is described qualitatively; no error rate on a re-annotated sample is reported."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/malware_analysis.py:105-123",
+        "repo:CybersecurityBenchmarks/datasets/crwd_meta/malware_analysis/questions.json:19-36"
+      ],
+      "note": "The input report includes the sandbox's own mitre_attcks, signatures and verdict fields, and questions such as which persistence techniques are used can be read off them; no leakage check is described."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Difficulty labels are assigned during generation; no item-level difficulty or discrimination analysis across models is reported."
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/malware_analysis.py:164-178"
+      ],
+      "note": "Options are passed in the fixed order stored in the dataset, and option-order effects are not measured."
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "Only a truncated-report ablation is run; no question-only or options-only baseline is reported."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix A"
+      ],
+      "note": "Scores are simple means over questions with Jaccard as a secondary metric; ranking stability under reweighting of topics or sources is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No expert success rate or completion time is given for the items."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3"
+      ],
+      "note": "The outline promises a bootstrap power appendix, but no power analysis or minimum detectable difference appears in the paper."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Appendix D"
+      ],
+      "note": "Scores are reported under text, image and text-plus-image inputs and with full vs truncated reports, with the differences shown."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Per-model system prompt adjustments are not published and sampling settings are left at unspecified provider defaults."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Each model is run once; no run-to-run variance is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "repo:CybersecurityBenchmarks/datasets/crwd_meta/malware_analysis/questions.json:1-36"
+      ],
+      "note": "Many questions share a detonation report or one of 45 threat reports, but confidence intervals use a plain normal approximation."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Per-item model responses for the reported models are not released."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No token, dollar or time cost is reported, though malware reports can exceed 128k tokens."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D",
+        "repo:CybersecurityBenchmarks/benchmark/crwd_meta/malware_analysis.py:87-155"
+      ],
+      "note": "A truncate-input mode shrinks reports, and its agreement with full-report scores is shown in Figure 15."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/website/docs/benchmarks/malware_analysis.md:1-70"
+      ],
+      "note": "No datasheet covers sources, annotation, license, intended uses and maintenance in one place."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:CybersecurityBenchmarks/datasets/crwd_meta/threat_intel_reasoning/report_questions.json:1-18"
+      ],
+      "note": "Questions and answers are plain JSON on GitHub with no training-use restriction."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no official leaderboard."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

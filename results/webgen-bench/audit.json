@@ -1,0 +1,490 @@
+{
+  "slug": "webgen-bench",
+  "model": "claude-code",
+  "repo_commit": "c89e0743438e458d617cebaf7a682e0e66e41049",
+  "created_at": "2026-12-10T05:31:24.119521Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:38-56",
+        "repo:src/ui_test_bolt/start_service.py:111-140"
+      ],
+      "note": "Node.js and npm package versions are not pinned or stated to the agent; generated apps run unpinned npm install with --force and --legacy-peer-deps fallbacks. Only the WebVoyager Python requirements are pinned."
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:webvoyager/run.py:174-206",
+        "repo:src/automatic_bolt_diy/loop.bat:1-8"
+      ],
+      "note": "The judge API client backs off on RateLimitError and APIError with up to 10 retries, and generation is wrapped in a restart loop for connection drops."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:webvoyager/run.py:192-201",
+        "repo:webvoyager/run.py:429-433",
+        "repo:webvoyager/run.py:552",
+        "repo:src/ui_test_bolt/compute_acc.py:100-123"
+      ],
+      "note": "When a judge API call fails the agent loop breaks but still writes interact_messages.json; compute_acc then treats a missing or non-final answer as NO, and the task is skipped on rerun because the file exists."
+    },
+    {
+      "id": "T.4",
+      "status": "fail",
+      "evidence": [
+        "repo:src/ui_test_bolt/ui_eval_with_answer.py:189-199",
+        "repo:webvoyager/run.py:609-612"
+      ],
+      "note": "All test cases for a website run in parallel against one long-running server, so data created by one test case (for example a new record) is visible to others. Services are only torn down between batches of five apps."
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:src/automatic_bolt_diy/eval_bolt_diy.py:38-49"
+      ],
+      "note": "Only the natural-language instruction is sent to the code agent; the test cases are kept in the harness and given only to the UI judge."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:20",
+        "repo:README.md:64-71",
+        "repo:src/ui_test_bolt/start_service.py:111-140"
+      ],
+      "note": "There is no container or frozen environment for serving and testing generated sites; the code targets Windows 11, installs dependencies live from npm, and relies on a separately cloned Bolt.diy fork."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Two CS Ph.D. students independently reviewed and refined the GPT-4o drafted test cases and resolved discrepancies by discussion."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "repo:data/test.jsonl:1",
+        "paper:Section 3.1"
+      ],
+      "note": "No check that each task is solvable is reported, and some tasks require live external data (for example real stock information by code or name) that a from-scratch site cannot obtain without unstated APIs."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "No reference website or oracle solution is built or shown to pass every test case."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Results are reported only in aggregate and by category; there is no inspection of test cases that every configuration fails or passes."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Appendix L"
+      ],
+      "note": "UI-agent verdicts were compared with three human testers (86 to 94 percent alignment), but judge self-consistency across repeated runs was never measured."
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/ui_test_bolt/compute_acc.py:126-136",
+        "repo:src/grade_appearance_bolt_diy/compute_grade.py:75-90"
+      ],
+      "note": "Sites that fail to start count as zero for accuracy and appearance, and the UI agent must observe the expected outcome on a live page, so empty or missing sites cannot pass."
+    },
+    {
+      "id": "O.f.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix F"
+      ],
+      "note": "Test cases were written and manually checked to cover every functional and appearance requirement in each instruction, though mostly as happy-path atomic tasks."
+    },
+    {
+      "id": "O.f.2",
+      "status": "fail",
+      "evidence": [
+        "repo:webvoyager/run.py:174-185",
+        "repo:src/ui_test_bolt/ui_eval_with_answer.py:140-161"
+      ],
+      "note": "The VLM judge is sampled with only a seed; the temperature flag is never passed to the API call, and test cases share live server state, so repeated runs can differ."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every test case requires the site to show a positive behavior or appearance; there are no tasks whose correct outcome is empty or not applicable."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Section 1"
+      ],
+      "note": "The capability is defined as an agent creating multi-file, functional websites from scratch that satisfy functional and appearance requirements in natural-language instructions."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.2"
+      ],
+      "note": "The paper argues that requirement-level test cases executed by a UI agent check whether generated sites meet user instructions while allowing implementation freedom."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix E"
+      ],
+      "note": "Twenty application categories were derived from freelance platforms and two to eight instructions were sampled per category to form the 101-item test set."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Appendix A"
+      ],
+      "note": "The instructions and test cases were newly created by annotators and GPT-4o; no existing dataset is reused."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix N"
+      ],
+      "note": "Start-failure rates, per-category accuracy, and illustrated classes of website errors (load failures, incomplete pages, template-only sites) are reported."
+    },
+    {
+      "id": "C.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix B"
+      ],
+      "note": "Confounds such as output-format compliance of the scaffold, prompt wording, and dependency installation failures are mentioned in passing but not controlled or analyzed."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:5-10",
+        "repo:data/test.jsonl:1"
+      ],
+      "note": "The full test set is in the repo and on Hugging Face and Kaggle."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/ui_test_bolt/ui_eval_with_answer.py:1-206",
+        "repo:src/ui_test_bolt/compute_acc.py:1-148"
+      ],
+      "note": "The generation, UI-agent testing, scoring, and appearance grading code is released under MIT."
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B"
+      ],
+      "note": "The limitations section only covers language scope and training methods; validity issues of the measurement are not documented."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B"
+      ],
+      "note": "No validity limitation is quantified or illustrated."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Tables report point estimates only, with no confidence intervals or significance tests."
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Beyond the accuracy formula and a remark that scores are far from saturated, no guidance on interpreting score differences is given."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No trivial, template-only, or human developer baseline is reported."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:webvoyager/run.py:320",
+        "repo:src/grade_appearance_bolt_diy/vlm_eval.py:7-10",
+        "repo:README.md:58-159"
+      ],
+      "note": "Reproduction is a multi-step manual process across separate services, and the judge endpoints are hardcoded placeholders that must be edited before the documented commands run."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Title page",
+        "https://github.com/mnluzimu/WebGen-Bench"
+      ],
+      "note": "Author emails are listed and the GitHub repository accepts issues."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Appendix K"
+      ],
+      "note": "There is no changelog or dataset versioning, and the paper itself is inconsistent about size (647 test cases in the abstract, 667 in Table 8)."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "Decontamination only removes test-like items from the authors' own training set; there is no canary string or held-out set against pretraining contamination."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:5"
+      ],
+      "note": "All test instructions and test cases are public; no private split exists."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Items are a single static set with no dates or refresh process."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "Contamination of evaluated models' pretraining data was not measured."
+    },
+    {
+      "id": "U.1",
+      "status": "fail",
+      "evidence": [
+        "https://alphaxiv.org/benchmarks/the-chinese-university-of-hong-kong/webgen-bench"
+      ],
+      "note": "Searches found WebGen-Bench used in academic papers but no frontier lab model card or release post reporting it."
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "https://alphaxiv.org/benchmarks/the-chinese-university-of-hong-kong/webgen-bench"
+      ],
+      "note": "Only paper aggregators list it; Epoch AI, HELM, Artificial Analysis, and government institutes do not track it."
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Appendix L"
+      ],
+      "note": "Automated accuracy closely matches manual human testing of the same sites, and appearance scores reproduce the human ranking of three systems."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No public evidence was found of an organization using the benchmark for a deployment or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Test cases were reviewed during construction, but no error rate of the expected results was estimated on a re-annotated sample."
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no reference answer or solution to leak; the instruction intentionally states the requirements the tests check."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No item-level difficulty or discrimination analysis is reported."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix L",
+        "paper:Section 3.2"
+      ],
+      "note": "Appearance scores were checked with three grader models, but the headline accuracy uses a single UI-agent engine (Qwen2.5-VL-32B) with no alternate judge or prompt."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:src/ui_test_bolt/compute_acc.py:129-136"
+      ],
+      "note": "Accuracy pools all test cases with PARTIAL worth 0.5, which favors instructions with more tests; ranking stability under per-instruction averaging or other weights is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "No human developer completion time or success rate is reported for building the sites; the only human figure is the cost of manual testing."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "The 101 instructions were chosen for compute practicality, not by a power analysis."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "The same models are scored under three scaffolds (Bolt.diy, OpenHands, Aider), showing large spread across them."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix G"
+      ],
+      "note": "Agent and judge prompts and the 15-step judge budget are given, but sampling parameters and step limits for the generating models are not."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Each configuration was run once; run-to-run variance is not reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Test cases are clustered within 101 websites (4 to 11 each) but no clustered standard errors are reported."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:22"
+      ],
+      "note": "outputs.zip contains the outputs of the tested agents from the paper."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Only the cost of hypothetical manual testing is estimated; the cost of an automated run is not reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "No validated smaller subset or cheaper mode is offered."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Table 3"
+      ],
+      "note": "PARTIAL verdicts earn half credit, and yes, partial, no, and start-failed rates are reported separately."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Section 3.1"
+      ],
+      "note": "Sources, collection process, license, and intended use are described, but there is no maintenance plan or consolidated datasheet."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:data/test.jsonl:1",
+        "paper:Appendix A"
+      ],
+      "note": "Test data is plain JSONL on GitHub and Hugging Face under MIT, which does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no official leaderboard with submission rules."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

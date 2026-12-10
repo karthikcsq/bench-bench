@@ -1,0 +1,482 @@
+{
+  "slug": "toolathlon",
+  "model": "claude-code",
+  "repo_commit": "702e7ff5a0c49c341097642e42218431fca19018",
+  "created_at": "2026-12-10T05:28:33.957190Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/run_single_containerized.sh:24",
+        "repo:UpdateLogs_CommonIssues.md:125"
+      ],
+      "note": "Dependencies are pinned through uv.lock, package-lock.json, a tagged task image and a pinned Notion MCP v1.9.0, but the agent is never told tool or package versions; the system prompt only gives the workspace path (paper Appendix D)."
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:utils/evaluation/retry.py:1-33",
+        "repo:UpdateLogs_CommonIssues.md:187"
+      ],
+      "note": "Shared helpers retry transport errors, 5xx and 429 responses, and graders re-poll for propagation lag, with longer budgets for quota-limited services like Google Sheets."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:utils/api_model/model_provider.py:985-995",
+        "repo:scripts/run_single_containerized.sh:686-690",
+        "repo:scripts/generate_parallel_stats.py:169-172"
+      ],
+      "note": "After 10 model API retries the agent run fails, the evaluator runs anyway, and the success rate divides passes by all status files. API or infrastructure failures are therefore scored as task failures, not rerun."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:scripts/run_single_containerized.sh:159-193"
+      ],
+      "note": "Each task runs in a fresh container that is removed afterward, and per-task preprocess scripts clear and re-fill app state. Shared remote accounts and local apps still require a manual redeploy before formal runs (README)."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/containerized/task_artifact_guard.py:42-98",
+        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:72-75",
+        "repo:utils/aux_tools/python_interpretor.py:27-47",
+        "repo:scripts/run_single_containerized.sh:275-310"
+      ],
+      "note": "The Verified harness hides evaluation and groundtruth folders, but files/ is not protected. For example, canvas-homework-grader-python keeps expected grades in files/origin_from_implementor/emails.jsonl, which unrestricted python_execute can read. k8s tasks also get the host Docker socket, and the paper's original results ran before this guard existed."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.4",
+        "repo:UpdateLogs_CommonIssues.md:1-3"
+      ],
+      "note": "Many tasks run against live remote services such as Google Workspace, Notion, GitHub, Snowflake and Yahoo Finance, and some ground truths are fetched live. Environments change over time, and auth changes have already broken setups."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:UpdateLogs_CommonIssues.md:12-86"
+      ],
+      "note": "5 to 6 authors reviewed every task for correctness, and the Verified release documents a per-task review of ground truths and evaluators."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:UpdateLogs_CommonIssues.md:190"
+      ],
+      "note": "The quality check explicitly targets solvability and unambiguity, and the Verified review fixed prompt and grader mismatches."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "No reference solver or oracle run that passes all 108 tasks is reported or shipped."
+    },
+    {
+      "id": "T.10",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The paper does not say whether tasks that every model fails or every model passes were inspected. The later Verified review was driven by community PRs rather than pilot outliers."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:UpdateLogs_CommonIssues.md:12-240"
+      ],
+      "note": "Many answer keys were fixed for Verified, but no error rate from a re-annotated sample is reported, and several review rows remain pending."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/containerized/task_artifact_guard.py:57-98",
+        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:72-75"
+      ],
+      "note": "A task-root file leak audit was done, but it missed answer files in reachable subfolders such as files/origin_from_implementor. No check of prompts for answer leakage is described."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "Difficulty is only proxied by average turns in three buckets. There is no per-item discrimination analysis or review of items no model solves."
+    },
+    {
+      "id": "O.g.1",
+      "status": "fail",
+      "evidence": [
+        "repo:UpdateLogs_CommonIssues.md:113",
+        "repo:UpdateLogs_CommonIssues.md:141",
+        "repo:UpdateLogs_CommonIssues.md:160",
+        "repo:UpdateLogs_CommonIssues.md:180-188"
+      ],
+      "note": "Graders repeatedly rejected valid alternatives such as aliases, annualization conventions and timezone forms until patched, and several tolerance fixes are still listed as pending review."
+    },
+    {
+      "id": "O.g.2",
+      "status": "fail",
+      "evidence": [
+        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:287-292",
+        "repo:tasks/finalpool/email-paper-homepage/evaluation/main.py:154-189"
+      ],
+      "note": "Collateral checks depend on the task. Some graders restrict modified files, but others, like the Canvas grader, explicitly ignore changes outside the target entities."
+    },
+    {
+      "id": "O.g.3",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:243-246",
+        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:371-374"
+      ],
+      "note": "Graders require specific written state, such as exact grades for each student, and treat ungraded or missing state as failure, so no-op runs fail."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks require producing state changes. Negative checks, such as emails that must not be sent, are always combined with positive requirements."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Section 1"
+      ],
+      "note": "The target is defined as language agents' general tool use across diverse real applications in realistic, long-horizon, multi-app workflows."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 3.1"
+      ],
+      "note": "The paper argues that realistic initial states, fuzzy prompts and cross-app tasks make success reflect real-world agent capability."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Sourcing principles and a two-stage process that targets underrepresented apps are described, along with the topic distribution."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A"
+      ],
+      "note": "Reused MCP servers are listed with their sources, and the paper notes they had bugs and missing tools that the authors fixed."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix C.2"
+      ],
+      "note": "Tool call errors, overlong outputs and failure case studies such as premature termination are analyzed."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 5.2"
+      ],
+      "note": "Confounds such as distractor tools, overlong tool outputs and context limits are discussed, and the scaffold adds handling for them."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Table 3"
+      ],
+      "note": "The score is an unweighted mean over tasks with category breakdowns. Ranking stability under reweighting is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Only task implementation time is reported. There is no human completion time or human success rate per task."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:17-18"
+      ],
+      "note": "All tasks, initial states and ground truths are in the public repository."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:246-261"
+      ],
+      "note": "The full evaluation harness and agent scaffold are open-sourced."
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "The paper has no limitations section. Issues like live-service drift are only tracked informally in an update log."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "The impact of known limitations such as live data drift or grader false negatives is not quantified."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Pass@1 is reported with the standard deviation over three runs."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.1"
+      ],
+      "note": "The paper explains score tiers and how to read pass@3 versus pass^3 as coverage versus consistency."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "No random, trivial or human baseline is reported."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "The 108-task size is not justified by a power analysis or a minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:README.md:326-327"
+      ],
+      "note": "All paper results use one scaffold and prompt. Other scaffolds exist in the repo, but no score spread across them is reported."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D",
+        "paper:Section 4.1",
+        "repo:README.md:127-129"
+      ],
+      "note": "The system prompt, 100-turn limit, time limit, output length, reasoning effort, sampling defaults and scaffold details are published."
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Table 3"
+      ],
+      "note": "Each model is run three times, with standard deviation, pass@3 and pass^3 reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Tasks share apps and environments, but the reported uncertainty does not account for clustering."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:12",
+        "repo:README.md:29"
+      ],
+      "note": "Full trajectories for evaluated models are released on Hugging Face."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Section 2.4"
+      ],
+      "note": "Dollar cost per task, output tokens and wall-clock time for a full run are reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:40-46"
+      ],
+      "note": "No validated cheaper subset with agreement statistics is provided."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:294-305"
+      ],
+      "note": "Graders compute sub-checks, but only binary success is reported."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:17-18"
+      ],
+      "note": "There is no datasheet covering sources, annotation, license, intended use and maintenance."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:252-261"
+      ],
+      "note": "One documented script runs all tasks in parallel and writes eval_stats.json, after substantial account and container setup."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:343-344"
+      ],
+      "note": "GitHub issues, a Discord channel and a maintainer email are given."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:24-35",
+        "repo:UpdateLogs_CommonIssues.md:1-240"
+      ],
+      "note": "The original and Verified versions are distinguished, and per-task changes are logged."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "No canary string, held-out set or other contamination measure is described."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:17-18"
+      ],
+      "note": "All tasks and ground truths are public. No private split exists."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4"
+      ],
+      "note": "A few tasks use live data, but items are not dated or refreshed in a way that allows pre- and post-cutoff comparison."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Contamination is not measured for any model."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:LICENSE:1-5"
+      ],
+      "note": "Tasks and answers are plain text on GitHub under an MIT license that does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:24-25",
+        "repo:README.md:47-49"
+      ],
+      "note": "Leaderboard scores at toolathlon.xyz and aggregators are largely self-reported. No rules on run disclosure, repeated submissions or withdrawal are documented."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.llmreference.com/benchmark/toolathlon",
+        "https://llm-stats.com/benchmarks/toolathlon-verified"
+      ],
+      "note": "Meta's Muse Spark 1.1 evaluation report gives a self-run Toolathlon-Verified score, and aggregators list other 2026 lab-reported scores. I confirmed these through aggregators, not the primary model cards."
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/toolathlon"
+      ],
+      "note": "Only aggregators of self-reported scores track it. No Epoch AI, HELM, Artificial Analysis or government institute evaluation was found."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No evidence links scores to real-world agent performance or human judgments."
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/toolathlon"
+      ],
+      "note": "No organization is documented using it for a deployment, safety or procurement decision."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

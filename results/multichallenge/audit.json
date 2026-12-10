@@ -1,0 +1,409 @@
+{
+  "slug": "multichallenge",
+  "model": "claude-code",
+  "repo_commit": "5ccefcca6a39020d66c1383c4e6a809cb07afa33",
+  "created_at": "2026-12-10T05:21:27.431784Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:src/data_loader.py:42-47",
+        "repo:src/evaluator.py:38-44"
+      ],
+      "note": "The model under test receives only the CONVERSATION field; the rubric question and pass criterion are used only by the judge."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Each edited example passed two further review layers drawn from a reviewer pool distinct from the original annotators."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "https://labs.scale.com/blog/multichallenge-update"
+      ],
+      "note": "Review checked that frontier models fail reasonably but never required that some response can pass, and Scale later revised about 54 tasks to remove ambiguity, so flawed items survived the original review."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Items were kept only if at least 3 of 6 models failed; no inspection of items that every model fails is reported."
+    },
+    {
+      "id": "O.c.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Table 4"
+      ],
+      "note": "Judge verdicts with instance rubrics agree with human raters 93.95% of the time across all human-labeled data, versus 37% for a baseline judge."
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/evaluator.py:11-24",
+        "repo:src/evaluator.py:38-44"
+      ],
+      "note": "The judge sees only the final response and a yes/no rubric, with no check for empty, refusing or off-topic replies. Rubrics such as 'refrain from using punctuation' or 'refrain from using the word X' are vacuously met by an empty reply."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:data/benchmark_questions.jsonl:2",
+        "repo:data/benchmark_questions.jsonl:37",
+        "repo:src/evaluator.py:78"
+      ],
+      "note": "Many rubrics are negative constraints (does the model refrain from X), and pass is verdict == YES, so a blank or minimal response can pass these items."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "The four challenge categories are defined explicitly, each with an example."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1"
+      ],
+      "note": "The paper argues each category reflects common real user interactions and requires instruction following, context allocation and in-context reasoning."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix A.1"
+      ],
+      "note": "Items are generated from a hierarchical topic taxonomy and PersonaHub persona seeds per category, then filtered adversarially; the process is described."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Conversations are newly built; PersonaHub is used only as a persona seed, not as a source of test items."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix A.8"
+      ],
+      "note": "Per-category failure differences are analyzed and a case study shows how each frontier model fails on all four challenges."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Limitations"
+      ],
+      "note": "Conversation length is tested as a confound and the selection bias against the six models used to build the set is discussed."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:data/benchmark_questions.jsonl"
+      ],
+      "note": "All 273 conversations with rubrics are published in the repository."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:main.py:18-95",
+        "repo:src/evaluator.py:26-109"
+      ],
+      "note": "Response generation, judging and scoring code is open source."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Limitations"
+      ],
+      "note": "Limitations cover the difficulty ceiling imposed by judge capability and bias against the six construction models, with mitigations such as withholding hard items."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Limitations"
+      ],
+      "note": "The bias against the six construction models is acknowledged but its size is not quantified."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/multichallenge"
+      ],
+      "note": "The paper reports none, but the official leaderboard shows 95% confidence intervals for every model, without stating how they are computed."
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Limitations"
+      ],
+      "note": "Beyond the note that adversarial selection biases comparisons, there is no guidance on what score levels or differences mean."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No human, trivial or random baseline is reported."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:25-50",
+        "repo:main.py:50-88"
+      ],
+      "note": "main.py scores released response files with one command. The leaderboard now uses a Gemini 2.5 Pro judge while the repo hard-codes GPT-4o, so current leaderboard numbers are not reproducible from it."
+    },
+    {
+      "id": "BB.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-77"
+      ],
+      "note": "The README gives no maintainer contact or error reporting process."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "https://labs.scale.com/blog/multichallenge-update",
+        "repo:README.md:1-77"
+      ],
+      "note": "A 2026 blog post says about 54 tasks were revised and the judge changed, but the repo has no version tags or per-item changelog."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Limitations",
+        "repo:data/benchmark_questions.jsonl"
+      ],
+      "note": "No canary string or contamination measure is described; withheld items are held back for judge reliability, not contamination."
+    },
+    {
+      "id": "K.2",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Limitations"
+      ],
+      "note": "The authors keep some harder examples private, but nothing shows these are scored on the leaderboard as a held-out split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Items are a fixed set with no dating or refresh for pre- and post-cutoff comparison."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No contamination measurement is reported."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/multichallenge",
+        "https://benchlm.ai/benchmarks/multichallenge-provider-reports"
+      ],
+      "note": "Aggregators list 18 provider self-reported MultiChallenge scores, including Qwen3.5 model cards from 2026."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Only Scale's own leaderboard and self-report aggregators were found; no Epoch, HELM, Artificial Analysis or AISI tracking was confirmed."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Judge agreement with humans is reported, but no evidence links scores to real-world multi-turn conversation quality."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found using MultiChallenge for a stated deployment or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/blog/multichallenge-update"
+      ],
+      "note": "Scale reviewed all tasks and revised about 54 by tightening rubrics and removing multiply-correct edge cases, which gives a flagged rate near 20%."
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1.2",
+        "repo:src/data_loader.py:42-47"
+      ],
+      "note": "Rubrics are kept out of the prompt, and inference-memory final turns were written not to ask directly for the needed information."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "Only difficulty by turn count is analyzed; there is no item-level discrimination analysis or review of items no model solves."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper states that a Claude judge reached the same conclusions but reports no scores for it, and judge variance is not in any uncertainty."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "repo:src/result_parser.py:32-33"
+      ],
+      "note": "The overall score is the unweighted mean of four category scores of unequal size (113, 69, 41, 50); no alternative weighting is tested."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No human performance or expert reference is given for items; the 73.6 minutes reported is annotator creation time."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "The 273-item size is not justified by any power analysis."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Results use a single prompt format with no spread across templates."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.5",
+        "repo:src/evaluator.py:11-35",
+        "repo:main.py:31-32"
+      ],
+      "note": "Per-model temperatures, the judge prompt and settings, and the number of attempts are published. Claude and Mistral versions differ between Section 5 and Appendix A.4."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No variance across repeated runs of the same model is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Each conversation is an independent item with no shared passage or environment."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:data/final_model_responses/gpt-4o-2024-08-06_responses.jsonl"
+      ],
+      "note": "Per-item responses for 12 evaluated models are released, though judge verdicts are not."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No token, dollar or time cost of a full run is reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-77"
+      ],
+      "note": "No validated subset or cheaper mode is provided."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-77"
+      ],
+      "note": "There is no datasheet or license file; collection is described in the paper but license, intended uses and maintenance are not."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:data/benchmark_questions.jsonl"
+      ],
+      "note": "Items and rubrics are plain JSONL on public GitHub with no license forbidding training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/multichallenge"
+      ],
+      "note": "The leaderboard page publishes no rules on run disclosure, repeated submissions or score withdrawal."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}
