@@ -543,23 +543,24 @@ export default function MethodPage() {
         </p>
       </Block>
 
-      {/* Numbers from results/bench-bench/ (self/bench-bench.yaml, audited at commit 35272e7). */}
+      {/* Numbers from results/bench-bench/ (self/bench-bench.yaml, second self-audit on the public repo, version 0.2.0). */}
       <Block title="Self-audit">
         <p>
           Bench-Bench was audited with its own checklist, treating each rated benchmark as one item and the model
-          auditor as the grader. It passed 17 of 67 checks and scored a Rating of 26, which would place it 81st of 90.
-          The median benchmark scores 48.
+          auditor as the grader. The first self-audit, before the repository was public, passed 17 of 67 checks for a
+          Rating of 26. After fixing what it found, the second passed 33 of 66 for a Rating of 38 (range 23 to 58),
+          which would place it 59th of 90. The median benchmark scores 48.
         </p>
         <p>
-          Most failures come from Bench-Bench being unpublished: there is no public repository, paper, license or
-          outside user, so every Adoption check and most Reproducible checks fail. The audit also found three shortcuts
-          that lower the Rating. The auditor can read earlier verdicts and the settled second-audit answers in the same
-          folder. The citation checker confirms that a cited line exists, not that it supports the verdict. And a
-          &quot;not applicable&quot; verdict needs no evidence, so marking checks not applicable can raise a score.
+          The fixes: audits now run in an isolated folder, a shortcut check marked not applicable needs evidence,
+          incomplete audits are discarded, each audit records its tool version and cost, Ratings carry a range, and the
+          code and verdicts are public under MIT and CC BY 4.0 licenses with a datasheet and changelog.
         </p>
         <p>
-          It passed on stating what it measures, grounding the checklist in published work, keeping near-unanimous
-          checks out of scoring, and measuring agreement between two auditors.
+          What remains is mostly work that needs people or time. No person has reviewed a sample of verdicts, repeated
+          runs of the same auditor have not been compared, and nobody outside the project uses it yet, so the Adoption
+          checks fail. Two shortcut checks still fail. When Bench-Bench audits itself, the repository it reads contains
+          its own earlier verdicts. And citations to paper sections and web pages are not checked automatically.
         </p>
       </Block>
 
