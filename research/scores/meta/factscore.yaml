@@ -1,0 +1,20 @@
+n_items: null
+random_baseline: null
+score_ceiling: 0.0
+direction: lower
+scale: "fraction: claim-level hallucination (error) rate on FActScore biography prompts. Lower is better; this is roughly 1 minus the original FActScore precision. Bench-Bench should invert (1 - score)."
+setting: "Lab-run evaluations on FActScore prompts. OpenAI rows extract claims with o3 and grade them with an o3 grader that has browsing; the browsing-enabled result is used where OpenAI reports both, and the setting is named in the model column."
+sources:
+  - https://deploymentsafety.openai.com/data/eval-sets/gpt-5/assets/hallucination_public.pdf
+  - https://deploymentsafety.openai.com/data/eval-sets/gpt-5/assets/hallucination_public_no_browsing.pdf
+  - https://llm-stats.com/benchmarks/factscore
+  - https://arxiv.org/abs/2305.14251
+notes: >-
+  Only 8 rows could be found, all lab self-reports. No independent leaderboard publishes FActScore for current models.
+  Seven rows are from the GPT-5 system card charts (August 2025), read from the chart PDFs OpenAI publishes on its deployment-safety site. Browsing roughly quarters the error rate: o3 is 0.057 with browsing and 0.242 without, o4-mini 0.051 and 0.377, gpt-5-thinking 0.010 and 0.037.
+  gpt-5-main (0.069) and GPT-4o (0.056) were reported only without browsing.
+  gpt-5-thinking, -mini and -nano were matched to Epoch's GPT-5, GPT-5 mini and GPT-5 nano, which are the API versions of those reasoning models. gpt-5-main is the ChatGPT non-reasoning model and is unmatched. GPT-4o is unmatched because no snapshot is given.
+  The Grok 4.1 row (2.97% error, non-reasoning model with web search) is xAI's own figure as transcribed by llm-stats; xAI's page redirected and could not be loaded. llm-stats also quotes 9.89% for Grok 4 Fast with no setting, which was left out.
+  Excluded: llm-stats' GPT-5 entry (0.01 stored as an accuracy, which is the error rate above), and a Seed 2.0 Mini value (0.504) whose metric the source does not define.
+  The original paper's numbers (InstructGPT, ChatGPT, PerplexityAI, scored with a 2023 retrieval-plus-ChatGPT estimator) use a different metric and grader and were not mixed in.
+  n_items is null because OpenAI does not say how many FActScore prompts it used (the original benchmark has 500 unlabeled entities). No standard errors published.

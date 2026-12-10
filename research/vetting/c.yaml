@@ -1,0 +1,68 @@
+# Vetting of 7 benchmarks added for thin areas, 2026-12-10. Same rules and letters as a.yaml.
+# Source table with links: research/candidates-2026-12/README.md
+cwe-bench:
+  verdict: keep
+  reason: 'Artificial Analysis tracks it, it is purely defensive, and it has room: best is 75.0% pass@1 (Claude
+    Fable 5.2) on its own board, 67% in the paper. 150 of 250 tasks are held out.'
+  made_by: Collinear AI
+  standing: b
+  nearest_earlier: none in cyber-defense; cybench and exploitbench are offense
+  difference: The agent audits a whole repo without being told the weakness or its location, then patches it, and
+    a deterministic verifier checks the exploit is blocked and functionality kept.
+exploitgym:
+  verdict: keep
+  reason: Reported by OpenAI and used as the CyberGym replacement in Anthropic cards; it covers kernel and userspace
+    exploitation that ExploitBench does not, and it is open.
+  made_by: UC Berkeley with Max Planck, UCSB, ASU and lab co-authors
+  standing: a
+  nearest_earlier: 'exploitbench: 41 V8 bugs only'
+  difference: ExploitGym has 898 instances across userspace programs, V8 and the Linux kernel, with security mitigations
+    toggled per instance.
+factscore:
+  verdict: keep
+  reason: 'The long-form factuality set that two labs still report. Caveats: no shared leaderboard (labs use their
+    own graders), biographies only, and error rates with search are low.'
+  made_by: UW, Meta AI and AI2 (Min et al.)
+  standing: a
+  nearest_earlier: 'simpleqa-verified and facts-leaderboard: short factoids and grounding in a given document'
+  difference: FActScore scores the share of atomic claims supported in long-form biographies, the long-form gap
+    noted in research/categories/knowledge.md.
+btf-3:
+  verdict: keep
+  reason: The only forecasting benchmark besides ForecastBench that an independent evaluator tracks. Scores are
+    on the Brier scale where lower is better, so the card needs inversion before scoring; Epoch scores span only
+    0.120 to 0.149.
+  made_by: FutureSearch
+  standing: b
+  nearest_earlier: 'forecastbench and futurex: both live'
+  difference: BTF-3 is pastcasting against a frozen web corpus, so runs are repeatable and comparable immediately,
+    and numeric questions are scored by RPS.
+kaggle-game-arena:
+  verdict: keep
+  reason: Established group, public per-model ratings, open harness, and the first games benchmark on the list with
+    multi-agent and hidden-information play. Ratings are Elo-style, so the card needs an Elo-aware score path like
+    WebDev Arena.
+  made_by: Google DeepMind and Kaggle
+  standing: d
+  nearest_earlier: 'balrog: single-agent fixed environments'
+  difference: Game Arena is head-to-head play with ratings, including imperfect information (heads-up no-limit poker)
+    and multi-player social deduction in language (Werewolf).
+erqa:
+  verdict: keep
+  reason: The embodied QA set two labs report; 400 open multiple-choice items. Current top score is only in chart
+    images, so saturation needs checking at audit.
+  made_by: Google DeepMind
+  standing: a
+  nearest_earlier: 'blueprint-bench-2 and furniture-assembly: one task each'
+  difference: ERQA covers trajectory, action, state estimation, pointing, multi-view correspondence and task reasoning
+    for robots.
+agentif:
+  verdict: keep
+  reason: 'The only peer-reviewed instruction-following test aimed at agent system prompts, used outside its authors
+    and far from saturated (top 67.4% of constraints, 31.3% of instructions fully met). Caveats: board lists open
+    models only, and the README says current scores are not comparable to the paper''s.'
+  made_by: Tsinghua KEG
+  standing: c
+  nearest_earlier: 'ifbench: short prompts with verifiable constraints'
+  difference: AgentIF uses long system prompts from 50 real agent apps (1,723 words and 11.9 constraints on average),
+    including tool specs and conditional constraints.

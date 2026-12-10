@@ -1,0 +1,596 @@
+{
+  "slug": "erqa",
+  "model": "claude-code",
+  "repo_commit": "5bba488252c5b345a43335bfb9239b6bf12bd91c",
+  "created_at": "2026-12-10T17:27:17.054306Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:eval_harness.py:453-525"
+      ],
+      "note": "The model receives only the question text and images; the answer field is read for scoring but never placed in the request contents.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The paper says only that all questions were manually labeled to ensure correctness; no second annotator, expert review or audit is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No check that each question is solvable from its images and text is described beyond the one-line statement about manual labeling.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md"
+      ],
+      "note": "No inspection of items that all models fail or all models pass is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval_harness.py:547-548"
+      ],
+      "note": "Scoring is exact match of the whole response against a single letter, so a response listing several options is marked wrong.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md"
+      ],
+      "note": "No random baseline is stated and the answer-letter distribution is not reported, so constant-letter or guessing rates were never checked.",
+      "flaw_shown": false
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:eval_harness.py:547-548"
+      ],
+      "note": "Questions whose correct option is a 'None of the above' style choice still require outputting that option's letter, and an empty response fails the exact match.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "Embodied reasoning is defined as the ability of a VLM to ground objects and spatial concepts in the real world and synthesize them for robotics.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The paper argues the question categories target capabilities an embodied agent needs that atomic VLM benchmarks miss.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Category counts are given but how questions were chosen or sampled to cover embodied reasoning is not described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Images from OXE, UMI, MECCANO, HoloAssist and EGTEA Gaze+ are acknowledged, but limits of reusing them (such as training exposure) are not discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Only two example CoT traces are shown; there is no systematic analysis of model failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Prompt sensitivity is examined by reporting every model with and without chain-of-thought prompting in Table 2.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md",
+        "https://huggingface.co/datasets/FlagEval/ERQA"
+      ],
+      "note": "All 400 items are released in data/erqa.tfrecord.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval_harness.py:325-593"
+      ],
+      "note": "An evaluation harness for Gemini and OpenAI APIs is included in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No validity limitations of ERQA are documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No limitations are documented, so none are quantified.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Tables 1 and 2 report point accuracies with no confidence intervals or standard errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md"
+      ],
+      "note": "Apart from calling ERQA the hardest of three benchmarks, no guidance on interpreting score levels or differences is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No random, trivial or human baseline is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:eval_harness.py:547-548",
+        "https://github.com/embodiedreasoning/ERQA/issues/3"
+      ],
+      "note": "The harness defaults to one example and its exact-match grading cannot score the chain-of-thought results in Table 2; an open issue reports failing to reproduce them.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md",
+        "https://github.com/embodiedreasoning/ERQA/issues"
+      ],
+      "note": "The README names no contact, and the GitHub issues have no maintainer replies.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md",
+        "https://github.com/embodiedreasoning/ERQA/commits/main"
+      ],
+      "note": "There are no versions or changelog for the dataset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md"
+      ],
+      "note": "No contamination measures such as a canary string or held-out set are described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "The full 400-item set is public and no private split is mentioned.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md",
+        "https://github.com/embodiedreasoning/ERQA/commits/main"
+      ],
+      "note": "Items are a single static release from March 2025 with no refresh or dating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Contamination was not measured for any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://qwen.ai/blog?id=qwen3.8-omni-flash",
+        "https://benchmarklist.com/benchmarks/erqa/"
+      ],
+      "note": "Alibaba Qwen reports ERQA in its September 2026 Qwen3.8 release posts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/FlagEval/ERQA",
+        "https://flageval-baai.github.io/ERQA-Plus-page"
+      ],
+      "note": "BAAI's FlagEval hosts ERQA and reports scores for many models; Epoch AI, HELM and Artificial Analysis do not track it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "https://llm-stats.com/benchmarks/erqa"
+      ],
+      "note": "No evidence was found that ERQA scores predict robot task performance or human judgments.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/erqa",
+        "https://benchmarklist.com/benchmarks/erqa/"
+      ],
+      "note": "No organization was found using ERQA for a stated deployment, safety or procurement decision.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No re-annotation sample or answer-key error rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "Items are self-contained multiple-choice questions over images with no linked issue text or external source from which an answer could leak.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No item-level difficulty or discrimination analysis is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md"
+      ],
+      "note": "Option order is fixed in the released items and no check of answer-position balance or order effects is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No text-only or image-free baseline was run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "repo:eval_harness.py:293-323",
+        "paper:Section 2.1"
+      ],
+      "note": "The score is plain accuracy over all items across unequal categories, and ranking stability under reweighting is not examined.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No human accuracy or other human reference is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The choice of 400 items is not justified by a power analysis.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Table 2 reports every model under two prompt templates, with and without chain-of-thought, so the spread is visible.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "repo:eval_harness.py:134-141",
+        "repo:eval_harness.py:547-548",
+        "paper:Section 2.1"
+      ],
+      "note": "The answer-format instruction is in each item, the harness fixes temperature 0 and token limits, the CoT prompt is quoted, and exact-match extraction is in code.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Each model is reported from a single run with no repeated-run variance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No standard errors are reported, so clustering by source dataset or shared scene is not accounted for.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/embodiedreasoning/ERQA/issues",
+        "repo:README.md"
+      ],
+      "note": "Per-item model responses are not released, and an open issue asking for them has no reply.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md"
+      ],
+      "note": "No cost, token count or run time for a full evaluation is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "No validated subset is provided; num_examples only truncates the set without agreement analysis.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md",
+        "paper:Section 2.1"
+      ],
+      "note": "There is no datasheet covering collection, annotation process, intended uses or maintenance; only feature names and image sources are listed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md",
+        "repo:LICENSE"
+      ],
+      "note": "The data is a plain TFRecord on GitHub and Hugging Face under CC BY 4.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "There is no official leaderboard; published scores are self-reported in papers and release posts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "repo:eval_harness.py:547-548",
+        "repo:eval_harness.py:572-573",
+        "paper:Section 2.1"
+      ],
+      "note": "The exact-match rule exists only in code, and neither paper nor README states how unparseable answers or failed API calls are scored.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:eval_harness.py:547-548"
+      ],
+      "note": "The answer-checking code is public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md"
+      ],
+      "note": "No trivial or empty submission was run through the grader.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:eval_harness.py:527-573",
+        "repo:eval_harness.py:163-165"
+      ],
+      "note": "When an API call fails the example is skipped and not added to total_examples, so errors are dropped from the denominator rather than counted as failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "repo:eval_harness.py:547-548",
+        "https://github.com/embodiedreasoning/ERQA/issues/3"
+      ],
+      "note": "The strict exact-match grader was never checked against human judgment and would mark verbose correct answers such as 'A) Cyan' wrong.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No review of model outputs for grader gaming is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Questions were written and labeled by the authors, although many images come from public robotics and egocentric datasets.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/erqa"
+      ],
+      "note": "LLM Stats lists ERQA scores for 29 models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://benchmarklist.com/benchmarks/erqa/",
+        "https://qwen.ai/blog?id=qwen3.8-omni-flash"
+      ],
+      "note": "Qwen published new ERQA results in September 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2503.20020"
+      ],
+      "note": "OpenAlex counts 806 citations on 2026-12-10, at or above the threshold of 100.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://qwen.ai/blog?id=qwen3.8-omni-flash",
+        "https://llm-stats.com/benchmarks/erqa"
+      ],
+      "note": "Alibaba Qwen and ByteDance Seed (Seed 2.1 Pro and Turbo) both report self-run ERQA scores for 2026 releases.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://flageval-baai.github.io/ERQA-Plus-page"
+      ],
+      "note": "BAAI built ERQA+, a harder follow-up that re-examines ERQA.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/embodiedreasoning/ERQA/commits/main",
+        "https://github.com/embodiedreasoning/ERQA/issues"
+      ],
+      "note": "The last commit is from March 2025 and open issues have no maintainer responses.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

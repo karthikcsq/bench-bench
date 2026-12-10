@@ -1,0 +1,635 @@
+{
+  "slug": "agentif",
+  "model": "claude-code",
+  "repo_commit": "1a117691c518b88376dddf80e227ea8a4b3ec0b3",
+  "created_at": "2026-12-10T17:26:57.033793Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:code4eval/0.prediction_api.py:145-183"
+      ],
+      "note": "Only the instruction messages in vert[\"input\"] are sent to the model; the constraint list and checker code are not.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix D.2"
+      ],
+      "note": "Human annotators validated every extracted constraint and the generated evaluation methods, with three rounds of sampled review.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:34"
+      ],
+      "note": "No solvability check is described, and the maintainers later found code checks with logic errors that could never pass.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:README.md:113-145"
+      ],
+      "note": "No reference response that satisfies all constraints exists or was run through the checkers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "The paper reports aggregate and bucketed rates but does not inspect items that every model fails or passes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "repo:README.md:21-32"
+      ],
+      "note": "The GPT-4o and later gpt-5.6-luna judges are used without any reported agreement with human labels.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:code4eval/1.evaluation_api.py:165-196",
+        "repo:code4eval/1.evaluation_api.py:285-292"
+      ],
+      "note": "Each judge prompt is a per-constraint yes/no question, so an empty or off-topic answer passes negative constraints, and failed condition checks or None from code checks drop the constraint from the score.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.d.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:README.md:34"
+      ],
+      "note": "Checkers were manually reviewed, but rejection of wrong responses was not tested and later fixes show some checks could never pass.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "No objective measure of checker quality is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:code4eval/1.evaluation_api.py:192-196",
+        "repo:data/eval.json:57719",
+        "repo:README.md:34"
+      ],
+      "note": "Code checkers return None when no recognizable structure or tool call is present, and those constraints are excluded instead of failed, so producing nothing relevant avoids failing them.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1"
+      ],
+      "note": "Instruction following in agentic scenarios is defined as satisfying formatting, semantic and tool constraints in long system prompts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2"
+      ],
+      "note": "The paper argues that real agentic system prompts with long, conditional and tool constraints are what agents must follow, unlike short synthetic prompts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Sampling is described: 40 agents from public GitHub prompt collections and 10 industrial agents, about 20 generated and rewritten queries each.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B"
+      ],
+      "note": "System prompts are reused from public GitHub collections, and only licensing is discussed, not the limits of that source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Manual error analysis of condition and tool constraint failures for four models is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A"
+      ],
+      "note": "Only the zero-shot prompt choice is mentioned; judge bias, response format and prompt sensitivity are not controlled or analyzed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:54",
+        "https://huggingface.co/datasets/THU-KEG/AgentIF"
+      ],
+      "note": "All 707 instructions are public in the repo and on Hugging Face.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:code4eval/1.evaluation_api.py:1-581",
+        "repo:run.sh"
+      ],
+      "note": "Prediction and evaluation code is open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A"
+      ],
+      "note": "Limitations cover annotation cost, language coverage and zero-shot prompting, not validity threats such as judge or checker error.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "repo:README.md:34"
+      ],
+      "note": "The impact of limitations, including the later checker fixes, is not quantified.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:code4eval/aggregate.py:16-22"
+      ],
+      "note": "The paper reports no intervals and the current setup only reports std across three runs, with no item-level standard errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix B",
+        "repo:README.md:19"
+      ],
+      "note": "The paper explains what CSR and ISR mean, warns against adversarial use, and the README says new scores are not comparable to the old setting.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "No random, trivial or human baseline is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:70-82"
+      ],
+      "note": "run.sh with a model config runs prediction, judging and aggregation in one command.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:page 1",
+        "https://github.com/THU-KEG/AgentIF"
+      ],
+      "note": "Author emails are in the paper and the GitHub repository accepts issues.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:17-34"
+      ],
+      "note": "The 2026-10 change of judge, decoding and fixed checkers is documented with a note that scores are not comparable.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B"
+      ],
+      "note": "The paper only asks that data not be used for training; there is no canary string or held-out set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:54"
+      ],
+      "note": "The full dataset is public with no private split.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Items are a single static set with no dating or refresh.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination measurement is reported, even though the system prompts come from public GitHub collections.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "fail",
+      "evidence": [
+        "https://agentif.github.io",
+        "https://benchmarklist.com/benchmarks/agentif/"
+      ],
+      "note": "Web searches found no frontier lab model card or release post reporting AgentIF.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "https://agentif.github.io"
+      ],
+      "note": "Searches found no Epoch AI, HELM, Artificial Analysis or AI institute tracking; only the authors' leaderboard and aggregator listings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No evidence links scores to real-world agent performance or human judgments.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://agentif.github.io"
+      ],
+      "note": "Searches found no organization using AgentIF for a deployment or safety decision.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:34",
+        "paper:Appendix D.2"
+      ],
+      "note": "Checkers were fixed later but no error rate from a re-annotated sample was reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "There are no reference answers; constraints are meant to be visible in the instruction.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No item difficulty or discrimination analysis is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:19-25",
+        "paper:Section 3.4"
+      ],
+      "note": "Each setting uses one judge, and stability across judges or judge variance in the uncertainty is not reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "CSR and ISR are defined but ranking stability under reweighting, such as per-agent weighting, is not shown.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "No human reference measure is collected.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Dataset size is not justified by a power analysis.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A"
+      ],
+      "note": "Only one prompt setting is used and the paper says prompt variants were not explored.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:21-32",
+        "repo:judge_configs/gpt-5.6-luna.yaml:1-18"
+      ],
+      "note": "Prompts are the dataset inputs, and sampling, token budgets, run count and judge parameters are published per model config.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:29",
+        "repo:code4eval/aggregate.py:16-22"
+      ],
+      "note": "The current setting reports mean and sample std over three independent runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "About 14 instructions share each of 50 agent system prompts, and no clustered standard errors are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:84-97",
+        "https://agentif.github.io"
+      ],
+      "note": "The pipeline writes per-item results locally, but none are released in the repo or on the leaderboard.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E"
+      ],
+      "note": "Each evaluation round with the GPT-4o judge costs about $20.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:54"
+      ],
+      "note": "A 5-instruction smoke set exists for testing only, with no reported agreement with the full set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "CSR gives partial credit per constraint alongside binary ISR.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "repo:README.md:147-150"
+      ],
+      "note": "Sources, annotation and license are described across the paper, but there is no datasheet and no maintenance plan.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:149",
+        "repo:data/eval.json"
+      ],
+      "note": "Data is plain JSON on GitHub and Hugging Face under CC BY 4.0, which does not forbid training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "https://agentif.github.io"
+      ],
+      "note": "The leaderboard is run by the authors and accepts no outside submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:30",
+        "repo:code4eval/1.evaluation_api.py:265-292"
+      ],
+      "note": "The README says empty responses fail every constraint, but the code drops non-applicable, code-error and content-filtered constraints from the denominator, which the paper does not state.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:code4eval/1.evaluation_api.py:128-219",
+        "repo:data/eval.json"
+      ],
+      "note": "Grading code, per-constraint judge prompts and checker functions are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No trivial submission was run through the grader.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:code4eval/1.evaluation_api.py:83-87",
+        "repo:code4eval/1.evaluation_api.py:185-191"
+      ],
+      "note": "Empty predictions count as failures, but checker crashes and judge content-filter refusals are excluded from the score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "No human re-check of graded responses is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "Judge bias toward length, format or model family was not checked; GPT-4o judged its own outputs in Table 2.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Error analysis covers failures only, not responses that game the checkers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "System prompts for 40 of 50 agents were collected from public GitHub repositories; only the user queries are new.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://agentif.github.io"
+      ],
+      "note": "The leaderboard lists 24 models in the current setting plus 15 in the original table.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://agentif.github.io"
+      ],
+      "note": "The leaderboard was last updated 2026-10-23.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2505.16944"
+      ],
+      "note": "OpenAlex counts 73 citations on 2026-12-10, below the threshold of 100.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://agentif.github.io",
+        "https://benchmarklist.com/benchmarks/agentif/"
+      ],
+      "note": "Searches found no frontier lab model cards reporting AgentIF.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/abs/2601.20613"
+      ],
+      "note": "Searches found no independent audit or follow-up version; AgentIF-OneDay is a separate benchmark that only shares the name.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:17-19",
+        "https://agentif.github.io"
+      ],
+      "note": "The repository and leaderboard were updated in October 2026.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

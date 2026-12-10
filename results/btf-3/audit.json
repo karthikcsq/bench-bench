@@ -1,0 +1,622 @@
+{
+  "slug": "btf-3",
+  "model": "claude-code",
+  "repo_commit": "dab8b6c08757dbfcd72a94e85908bd726e8f1a40",
+  "created_at": "2026-12-10T17:27:42.506641Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/futuresearch/futuresearch-btf",
+        "repo:README.md:129-145"
+      ],
+      "note": "The leaderboard runs use FutureSearch's proprietary RetroSearch tooling, and the open harness installs unpinned. No tool or package versions are stated to the agent.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The v1 paper says search is backed by live Google search (Section 2.1.2), but neither the paper, the dataset card nor the leaderboard page describes rate limit or availability handling.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/html/2604.26106",
+        "paper:Section 2.5"
+      ],
+      "note": "In the methodology paper, questions lost to technical failures are dropped per model (for example Grok scored on 1,300 questions) rather than retried. No retry rule is documented for BTF-3.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Forecasting agents only read from a frozen search index and do not change environment state, so there is nothing to clean between tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.2",
+        "repo:README.md:129-136"
+      ],
+      "note": "Agents search only a corpus captured at the question's present date, so resolutions are not reachable through tools. The paper notes residual leakage through live Google result ordering.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:144-145",
+        "repo:btf3_croissant.json:716"
+      ],
+      "note": "Page contents are not distributed, only URLs, and reproducing a forecaster needs a proprietary as-of web index. Only the 216-question open subset ships a usable corpus.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "repo:btf3_croissant.json:701",
+        "repo:README.md:240-245"
+      ],
+      "note": "Resolutions come from a two-model cross-check with disagreements adjudicated by research and human override, and a later audit re-adjudicated and corrected 10 resolutions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The dataset card and croissant file describe removing duplicates and degenerate ladders but no per-question check of criteria clarity for BTF-3. Searched the README, croissant metadata, both papers and the leaderboard page.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "na",
+      "evidence": [],
+      "note": "Forecasting questions have no reference solver; a forecaster that knew the outcome would trivially score zero Brier.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:215-251",
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "No inspection of BTF-3 questions that every model gets wrong or right is reported; the BTF-3 paper is listed as to follow.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.i.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.5",
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "Brier and RPS are strictly proper scoring rules, so misreporting beliefs cannot improve the expected score. Knowledge leakage from training data is handled under contamination.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every question has a definite yes/no or numeric resolution; there are no empty or not-applicable answers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The capability is forecasting real-world events, described as needing information retrieval, tool use, reasoning and judgment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.3"
+      ],
+      "note": "The paper argues forecasting accuracy measures these skills and validates pastcasting against live forecasts on 20 questions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "repo:btf3_croissant.json:714",
+        "repo:btf3_croissant.json:717"
+      ],
+      "note": "Questions are generated by an LLM pipeline and chosen by the authors; the card itself says this is not a random sample of forecastable events and skews toward US and Western topics.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "repo:btf3_croissant.json:714"
+      ],
+      "note": "BTF-3 questions are generated new by FutureSearch rather than reused from an existing dataset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2604.26106"
+      ],
+      "note": "The methodology paper cited by the card has experts review the 130 worst forecasts and find strategic reasoning errors in 24, with case studies. No BTF-3-specific error analysis exists yet.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2.1",
+        "repo:README.md:203-205",
+        "https://epoch.ai/benchmarks/btf-3"
+      ],
+      "note": "Confounds from crystallized knowledge, class imbalance and harness choice are identified and discussed, with separate leaderboard entries per harness.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:1-31"
+      ],
+      "note": "Questions and resolutions are public on Hugging Face under CC-BY-NC-4.0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/futuresearch/futuresearch-btf"
+      ],
+      "note": "An Apache-2.0 harness with search tools, a reference agent and a scorer is public, though it covers only the BTF-3 open subset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:188-213",
+        "paper:Section 4"
+      ],
+      "note": "Contamination, class imbalance, machine-generated resolutions, the experimental numeric track and missing page contents are all documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:215-251",
+        "paper:Section 3.3"
+      ],
+      "note": "Limitations are quantified with counts of removed and corrected items and illustrated with the Tush Push retro versus live case.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "The BTF-3 leaderboard shows 95% percentile bootstrap intervals and paired bootstrap comparisons.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:203-205",
+        "repo:README.md:247-251"
+      ],
+      "note": "The card warns that constant predictors score deceptively well, asks for calibration reporting and states which scores are comparable across releases.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "Only a 50% baseline (0.25) and a proprietary SOTA system are given; no base-rate constant baseline despite the 67% No imbalance, and no human baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/futuresearch/futuresearch-btf"
+      ],
+      "note": "Leaderboard results come from FutureSearch's internal harness and full corpus; the public harness runs only the open subset and does not claim to reproduce reported scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:253-257"
+      ],
+      "note": "An email address and the Hugging Face Community tab are given for reporting wrong resolutions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:215-251"
+      ],
+      "note": "A revision history lists removed questions, re-cut ladders and changed resolutions by ID, and notes comparability across versions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:197-201",
+        "paper:Section 2.2"
+      ],
+      "note": "Questions resolve after a stated date and models are restricted by training cutoff; no canary string is used.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "unverifiable",
+      "evidence": [
+        "https://evals.futuresearch.ai/",
+        "repo:README.md:43"
+      ],
+      "note": "The leaderboard reports 2,386 questions while the public release has 1,783, but no held-out split is documented. Searched the card, croissant file and leaderboard page.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:49-53",
+        "paper:Section 2.2"
+      ],
+      "note": "Each question carries a present date and new editions are built for later training cutoffs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "https://evals.futuresearch.ai/",
+        "paper:Section 2.3.2"
+      ],
+      "note": "The leaderboard includes a leakage audit for Claude Opus 5, and the v1 paper used a no-evidence forecaster to check Claude 4 recall.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "fail",
+      "evidence": [
+        "https://www.google.com/search?q=%22BTF-3%22+forecasting+system+card"
+      ],
+      "note": "Web searches found no frontier lab model card or release post reporting BTF-3.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/btf-3"
+      ],
+      "note": "Epoch AI tracks BTF-3, republishing FutureSearch results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "Retro forecasts closely matched live forecasts on 20 open questions, supporting that scores reflect real forecasting performance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/btf-3"
+      ],
+      "note": "Searches found no organization using BTF-3 for a deployment, safety or procurement decision.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:240-245",
+        "repo:README.md:206-207"
+      ],
+      "note": "Ten resolutions were corrected, but no error rate from a re-annotated sample is reported and explanations are only partially spot-checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:70-81",
+        "repo:btf3_croissant.json:714"
+      ],
+      "note": "Backgrounds are LLM-generated and no check that they omit outcome information is documented for BTF-3.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "No item-level difficulty or discrimination analysis is published for BTF-3.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "The pooled score weights numeric questions 3x, but ranking stability under another weighting is not shown.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No human forecaster reference exists; the paper says absolute Brier scores cannot be read in human terms.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2604.26106"
+      ],
+      "note": "The methodology paper states the benchmark detects Brier differences of about 0.004 and validates this empirically.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/btf-3"
+      ],
+      "note": "The same models are reported under both FutureSearch's harness and vendor agent SDKs as separate entries.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "BTF-3 leaderboard prompts, sampling parameters and step budgets are not published; only the v1 paper gave its prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Inter-run variation from 20 repeated forecasts on 18 questions is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "Bootstrap resamples individual questions even though questions share topics and scraped corpora.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:62-64"
+      ],
+      "note": "Per-item forecasts are released only for the proprietary SOTA system, not for leaderboard models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2604.26106"
+      ],
+      "note": "The methodology paper reports per-question agent cost of $0.24 to $0.55.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/futuresearch/futuresearch-btf"
+      ],
+      "note": "A 216-question open subset exists, but its agreement with the full benchmark is not reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "na",
+      "evidence": [],
+      "note": "Probabilistic forecasts are already scored continuously with Brier and RPS.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "pass",
+      "evidence": [
+        "repo:btf3_croissant.json:701-720"
+      ],
+      "note": "The Croissant RAI fields document collection, annotation, license, uses, biases and maintenance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-31"
+      ],
+      "note": "Questions and resolutions are plain parquet on a public Hugging Face repo, and CC-BY-NC-4.0 does not forbid training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "The leaderboard is run by FutureSearch with no published submission or disclosure rules.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.5",
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "Brier and RPS with 3x numeric weighting are stated, but how missing or invalid forecasts are scored is not; v1 simply filtered them out.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.5",
+        "https://github.com/futuresearch/futuresearch-btf"
+      ],
+      "note": "Brier scoring is fully specified and the scorer is public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:203-205"
+      ],
+      "note": "Only the 50% forecast was reported; the card admits constant predictors score deceptively well, and a base-rate constant beats the 0.25 baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.5",
+        "https://arxiv.org/html/2604.26106"
+      ],
+      "note": "Invalid forecasts were filtered out in v1 and technical failures were excluded in BTF-2 rather than counted as failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "The grader is a deterministic Brier computation; resolution correctness is covered under T.7 and T.11.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no judge model; scores are computed directly from probabilities.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "Transcripts for Claude Opus 5 were audited for use of leaked resolutions and none was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "repo:btf3_croissant.json:701"
+      ],
+      "note": "Questions were authored new in May 2026 about events that had not yet happened.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "fail",
+      "evidence": [
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "The BTF-3 leaderboard lists 9 agents.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://evals.futuresearch.ai/"
+      ],
+      "note": "Results were evaluated June to August 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2506.21558"
+      ],
+      "note": "OpenAlex counts 28 citations on 2026-12-10, below the threshold of 100.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://www.google.com/search?q=%22BTF-3%22+forecasting+system+card"
+      ],
+      "note": "No frontier lab reports BTF-3 in a model card or release post.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/btf-3"
+      ],
+      "note": "Epoch only republishes FutureSearch results; searches found no outside follow-up version, audit or analysis paper.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:215-251"
+      ],
+      "note": "An audit release on 2026-09-15 removed duplicates and corrected resolutions.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

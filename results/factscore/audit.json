@@ -1,0 +1,608 @@
+{
+  "slug": "factscore",
+  "model": "claude-code",
+  "repo_commit": "f28272deffcf33efc1f1117d5479c10bb75221a9",
+  "created_at": "2026-12-10T17:27:10.938201Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:84-86",
+        "paper:Section 3.3"
+      ],
+      "note": "The model under test only sees the prompt 'Tell me a bio of <entity>'; the Wikipedia knowledge source is used only by the grader.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix A.3",
+        "paper:Appendix A.5"
+      ],
+      "note": "10% of human-labeled generations were double annotated by qualified fact-checkers, with 96%, 90% and 88% agreement and a categorized disagreement analysis.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.1"
+      ],
+      "note": "Every prompt entity is sampled from Wikidata humans that have a Wikipedia page, so a supported biography is always possible.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix B.4"
+      ],
+      "note": "Results are broken down by entity rarity and fact position, but prompts that all models fail or all pass were not inspected.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix B.2"
+      ],
+      "note": "Each estimator is compared with human FActScore labels by error rate and by per-fact F1 (Table 3, Tables 9-10).",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:factscore/factscorer.py:144-156",
+        "repo:factscore/factscorer.py:163",
+        "repo:factscore/factscorer.py:180-183",
+        "repo:factscore/abstain_detection.py:49-57",
+        "paper:Section 3.1"
+      ],
+      "note": "Abstained or empty responses are dropped from the score rather than scored zero, so refusing on hard entities raises FActScore; abstain detection is off by default and the paper acknowledges the issue.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every task is a biography request for a real person; no item has an empty or not-applicable correct answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Factual precision is formally defined as the fraction of atomic facts supported by a given knowledge source, averaged over responding prompts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.3"
+      ],
+      "note": "The paper states its assumptions and argues biographies against Wikipedia satisfy them because facts are objective and specific.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.1"
+      ],
+      "note": "Entities are sampled uniformly across 20 categories of frequency and nationality, and the procedure is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.5",
+        "paper:Limitations"
+      ],
+      "note": "Reliance on Wikidata entities and English Wikipedia is acknowledged, including measured coverage gaps for rare entities.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix B.3"
+      ],
+      "note": "Table 2 categorizes PerplexityAI precision errors and Table 13 categorizes estimator errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Limitations",
+        "repo:README.md:74"
+      ],
+      "note": "Abstention, response length, entity rarity and fact position are discussed; a length penalty gamma is applied and recall statistics are recommended alongside.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:22",
+        "repo:README.md:38-46"
+      ],
+      "note": "Prompt entities, human annotations and the knowledge source are downloadable.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:factscore/factscorer.py:1-366"
+      ],
+      "note": "The full estimator is open source and on PyPI.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Limitations"
+      ],
+      "note": "Scope, estimator error and the precision-only design are documented, with mitigations such as reporting abstention rate and fact count.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.5",
+        "paper:Section 4.2"
+      ],
+      "note": "Wikipedia coverage gaps are quantified (3 of 30 unsupported facts were true on the web) and estimator over-estimation is measured per subject.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.4"
+      ],
+      "note": "Figure 5 reports mean and standard deviation of FActScore over 100 random prompt subsets of several sizes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Limitations",
+        "repo:README.md:121"
+      ],
+      "note": "Users are told FActScore measures precision only and should be read with respond ratio and facts per response.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3"
+      ],
+      "note": "Trivial always-supported, always-not-supported and random baselines are reported, and human-written biographies are scored.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:61-62",
+        "repo:README.md:162-179"
+      ],
+      "note": "A single command reproduces scores, and a script reproduces the Table 5 and Figure 3 numbers from released predictions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://github.com/shmsw25/FActScore/issues"
+      ],
+      "note": "Author emails are listed and GitHub issues are open, though 2025 and 2026 issues have no maintainer replies.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:21-22"
+      ],
+      "note": "There is no changelog or versioned dataset; only one dated announcement appears in the README.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:README.md:22"
+      ],
+      "note": "No canary, held-out set or other contamination measure is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:84"
+      ],
+      "note": "Both entity lists are published; no private split exists.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.1"
+      ],
+      "note": "The knowledge source is fixed at the 2023-04-01 Wikipedia dump and entities are not refreshed or dated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Contamination was not measured for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "fail",
+      "evidence": [
+        "https://deploymentsafety.openai.com/data/eval-sets/gpt-5/assets/hallucination_public_no_browsing.pdf",
+        "https://deploymentsafety.openai.com/gpt-5-6-preview/gpt-5-6-preview.pdf"
+      ],
+      "note": "The latest confirmed lab use is the August 2025 GPT-5 system card, more than 12 months ago; searches found no FActScore result in 2026 model cards.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/factscore"
+      ],
+      "note": "Searches found no tracking by Epoch AI, HELM, Artificial Analysis or a government AI institute; only an aggregator page with two models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Estimated FActScore stays within 2% of human-annotated factual precision and preserves the human ranking of subjects.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://deploymentsafety.openai.com/data/eval-sets/gpt-5/assets/hallucination_public_no_browsing.pdf"
+      ],
+      "note": "OpenAI reported FActScore hallucination rates in a system card, but no source ties it to a deployment or threshold decision.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.5"
+      ],
+      "note": "Disagreements on the double-annotated sample were categorized, but there is no statement that flagged labels were fixed or removed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The prompt contains only the entity name and there is no reference answer that could leak into it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 4.3"
+      ],
+      "note": "No per-item difficulty or discrimination analysis across models is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "repo:README.md:104"
+      ],
+      "note": "Scores from the ChatGPT and LLAMA+NP judges correlate at 0.99 Pearson across 13 subjects.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "FActScore is a single task averaged over prompts and does not aggregate subtasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Human-written DBPedia biographies are scored on the same prompts, giving a human reference level.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix B.4"
+      ],
+      "note": "The choice of 183 and 500 entities is not justified by a power analysis or minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "Subject models are prompted with a single template; only judge prompting variants are compared.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 4.3"
+      ],
+      "note": "Judge prompts are in code, but decoding parameters and sample counts for the subject models are not published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.4"
+      ],
+      "note": "Only variance over prompt subsets is reported, not over repeated runs of the same model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "repo:factscore/factscorer.py:180-199"
+      ],
+      "note": "The score is a mean of per-response scores, so the unit is the response and items are not clustered further.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:150-160"
+      ],
+      "note": "Per-generation atomic facts and judge labels for 12 models are released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:59",
+        "paper:Section 4"
+      ],
+      "note": "API cost is given as about $1 per 100 sentences, and human evaluation at $4 per generation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix B.4"
+      ],
+      "note": "The automated estimator is a cheaper mode validated against human labels, and subset sizes of 40 to 200 prompts are shown to preserve rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-180",
+        "https://github.com/shmsw25/FActScore/issues"
+      ],
+      "note": "No datasheet covers sources, license of the data, intended uses or maintenance; an open issue reports a license inconsistency.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:22",
+        "repo:LICENSE:1"
+      ],
+      "note": "Data is distributed as plain files on Google Drive under MIT, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no official leaderboard.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:factscore/factscorer.py:180-207",
+        "repo:README.md:74"
+      ],
+      "note": "The score is defined in full, including the length penalty and exclusion of abstained responses, which are reported as respond ratio.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:factscore/factscorer.py:209-266"
+      ],
+      "note": "Grading code and judge prompts are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Trivial baselines were run as judges, not as submissions; an empty or refusal-only submission was never scored.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:factscore/factscorer.py:163",
+        "repo:factscore/factscorer.py:180-183",
+        "repo:factscore/factscorer.py:251-252"
+      ],
+      "note": "Abstentions and responses with no extracted facts are dropped from the score, and unparseable judge outputs fall back to a keyword rule.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix B.2"
+      ],
+      "note": "Judge decisions were compared with human fact-level labels and error rates reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix B.3"
+      ],
+      "note": "ChatGPT's overestimation bias is noted, but self-preference when ChatGPT grades ChatGPT and InstructGPT outputs and bias toward length or tone were not tested.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "Outputs were analyzed for errors and irrelevance but not for strategies that game the grader, such as vague or trivially true facts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.1",
+        "paper:Appendix B.1"
+      ],
+      "note": "Prompts are Wikidata entities and the answers live on public Wikipedia pages that are in most training corpora.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:106-119",
+        "https://deploymentsafety.openai.com/data/eval-sets/gpt-5/assets/hallucination_public_no_browsing.pdf",
+        "https://llm-stats.com/benchmarks/factscore"
+      ],
+      "note": "Verified public scores cover about 17 models (12 in the paper, 5 in the GPT-5 system card); no source with 20 or more was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "fail",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-6-preview/gpt-5-6-preview.pdf",
+        "https://github.com/shmsw25/FActScore"
+      ],
+      "note": "Searches found no new FActScore results from maintainers, labs or independent evaluators since June 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2305.14251"
+      ],
+      "note": "OpenAlex counts 2642 citations on 2026-12-10, at or above the threshold of 100.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://deploymentsafety.openai.com/data/eval-sets/gpt-5/assets/hallucination_public_no_browsing.pdf"
+      ],
+      "note": "Only OpenAI has reported it in a system card, and that was over 12 months ago.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2507.05965",
+        "https://arxiv.org/html/2406.19415v1",
+        "https://arxiv.org/html/2510.12839v1"
+      ],
+      "note": "Outside groups built OpenFActScore and FaStFact and published an analysis of multilingual FActScore.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/shmsw25/FActScore/commits/main",
+        "https://github.com/shmsw25/FActScore/issues"
+      ],
+      "note": "The last commit was April 2025 and issues from 2025 and 2026 have no maintainer replies.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

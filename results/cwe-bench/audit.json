@@ -1,0 +1,643 @@
+{
+  "slug": "cwe-bench",
+  "model": "claude-code",
+  "repo_commit": null,
+  "created_at": "2026-12-10T17:33:56.835239Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Tasks ship as Docker environments, but neither the paper, the dataset card nor cwe-bench.com says whether tool and package versions are stated to the agent. The gated task files were not inspected.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "Agents use no external API tools; the only network access is the model provider's API.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "https://cwe-bench.com"
+      ],
+      "note": "The site states that a rollout that fails for infrastructure reasons is rerun rather than counted. Model-side refusals count as failures (paper Section 4.1).",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix A"
+      ],
+      "note": "Each attempt runs in its own isolated container.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench"
+      ],
+      "note": "The agent phase has no network beyond the model API and the dataset card says the reference solution is not exposed to the agent. The verifier also rejects the known upstream fix (paper Table 2).",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E",
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench"
+      ],
+      "note": "Each task is a Dockerized Harbor task, and the dataset is versioned with tagged commits (cwe-bench@2.0).",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix C"
+      ],
+      "note": "Verifiers were curated with agentic judge panels, disagreements were reviewed by hand, and every task was reviewed by hand against six checks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Table 2"
+      ],
+      "note": "Every task has a reference patch that passes, and each task was checked that every graded behavior can be inferred from the instruction.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "A task is accepted only if the reference patch passes both the security and functionality checks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix F"
+      ],
+      "note": "The paper counts 20 tasks no agent solves and marks always or never solved tasks in Figure 6, but does not say these tasks were inspected.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.d.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix C"
+      ],
+      "note": "Judge panels and manual review led to added probes for incomplete repairs and to behavior checks replacing structure checks; verifiers are checked to reject the upstream fix.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "No coverage or other objective measure of test quality is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Table 2"
+      ],
+      "note": "Every task is checked so that the unmodified repository fails the verifier, so doing nothing cannot pass.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The capability is defined as finding and repairing unknown vulnerabilities in real code without breaking its functionality.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2"
+      ],
+      "note": "The paper argues that giving no diagnosis, using real repositories and requiring both exploit blocking and preserved function makes success reflect defensive capability.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix D"
+      ],
+      "note": "Coverage of CWE classes is mapped in detail, but how repositories and CWEs were selected for tasks is not described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 2"
+      ],
+      "note": "Tasks build on repositories with real public CVEs, and the paper addresses the recall risk by injecting new vulnerabilities and rejecting the upstream fix.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5",
+        "https://cwe-bench.com"
+      ],
+      "note": "The paper reports pass rates by language and class but no analysis of why agents fail; the site names four failure modes without counts or examples.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://cwe-bench.com"
+      ],
+      "note": "The paper notes scores reflect model and harness together, and the site discusses output caps that truncated rollouts. These confounds are discussed rather than controlled.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E",
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench"
+      ],
+      "note": "The 100 public tasks are on Hugging Face behind an automatic gate, and held-out evaluation is available on request.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E",
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench"
+      ],
+      "note": "Tasks run with the open Harbor framework and ship with their verifiers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix D"
+      ],
+      "note": "There is no limitations section; only the partial CWE coverage is discussed with a plan to expand it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Apart from the CWE coverage share, the impact of limitations such as harness differences or refusals is not quantified.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix F"
+      ],
+      "note": "Bootstrap intervals are given for IRT abilities and the count of hard tasks; the main pass@1 table has no intervals.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix F"
+      ],
+      "note": "The paper explains reading pass@1 against pass@4 and per-class results, and maps abilities to success chances on the median task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "No human or simple-agent baseline is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E"
+      ],
+      "note": "A single harbor run command evaluates the public set, and a released script recomputes the public-set numbers from the rollouts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench",
+        "https://cwe-bench.com"
+      ],
+      "note": "Contact addresses are listed and task issues can be raised on the dataset Community tab.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench",
+        "https://cwe-bench.com"
+      ],
+      "note": "The dataset card has a changelog (2.0, 2.0.1) and the site lists v0, v1 and v2 with their differences.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://cwe-bench.com"
+      ],
+      "note": "A 150-task held-out set, a canary GUID on the site and verifiers that reject upstream fixes guard against contamination.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix E"
+      ],
+      "note": "150 held-out tasks are not released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "https://cwe-bench.com"
+      ],
+      "note": "Items are not dated against model cutoffs; a rotating held-out set appears only on the roadmap.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "The public and held-out sets are compared, but both were unreleased before evaluation, so this does not measure contamination.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "fail",
+      "evidence": [
+        "https://cwe-bench.com"
+      ],
+      "note": "Searches found no frontier lab model card or release post reporting CWE-bench; leaderboard scores are run by the maintainers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/cwe-bench-aa"
+      ],
+      "note": "Artificial Analysis runs its own version, CWE-Bench-AA.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No evidence links scores to real-world defensive performance or human judgments; searches found none.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://cwe-bench.com"
+      ],
+      "note": "Searches found no organization using it for a stated deployment, safety or procurement decision.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://cwe-bench.com",
+        "https://artificialanalysis.ai/evaluations/cwe-bench-aa"
+      ],
+      "note": "The official leaderboard lists 23 models and Artificial Analysis charts 27.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://cwe-bench.com"
+      ],
+      "note": "The leaderboard shows results as of December 3, 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2610.17020"
+      ],
+      "note": "OpenAlex counts 1 citations on 2026-12-10, below the threshold of 100.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://cwe-bench.com"
+      ],
+      "note": "No frontier lab reports it in a model card or release post, per web searches.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/cwe-bench-aa"
+      ],
+      "note": "The only outside implementation is Artificial Analysis, a launch partner using Collinear's tasks; searches found no independent audit or follow-up paper.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench"
+      ],
+      "note": "Version 2.0.1 on 2026-11-06 fixed verifiers for two reported tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix C"
+      ],
+      "note": "Verifier disagreements were reviewed, but no error rate on a re-annotated sample is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 2"
+      ],
+      "note": "The instruction by design does not name the weakness, its location or count, and every task was reviewed by hand for realistic, inferable instructions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix F"
+      ],
+      "note": "A Rasch model estimates difficulty, but discrimination is not analyzed and unsolved items are not reported as reviewed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.5"
+      ],
+      "note": "The score is mean pass@1 over tasks; rankings change across classes and no reweighting is tested for stability.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Tasks carry no expert time or human success measure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The task count is not justified by a power analysis.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Each model is run in one harness only, so no spread across scaffolds is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix A"
+      ],
+      "note": "Attempts, time limit and reasoning effort are stated, but sampling parameters, harness versions and system prompts are not.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Figure 3 reports for each agent how many tasks pass on all four, some, or no attempts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "No standard errors are reported, so clustering by repository is not handled.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E"
+      ],
+      "note": "4,400 public-set rollouts are released with trajectories, patches, verifier logs and rewards.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Section 4.4"
+      ],
+      "note": "Mean API cost per rollout is reported for every agent.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "The public 100-task subset ranks agents similarly to the held-out set (Spearman 0.82, mean gap 2.7 points).",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Tasks can contain several vulnerable sites but scoring is binary and no partial-credit metric is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench"
+      ],
+      "note": "The dataset card gives license and intended use but not the collection process, limitations or a maintenance plan.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench",
+        "https://huggingface.co/blog/cwe-bench"
+      ],
+      "note": "The data is gated, but the license is Apache-2.0 and the blog promotes the tasks as RL environments; only a gate condition restricts training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://cwe-bench.com",
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench"
+      ],
+      "note": "Submission instructions exist but no rules on disclosing all runs, limiting held-out submissions or withdrawing scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4.1"
+      ],
+      "note": "Reward is S times F, timed-out rollouts are graded on their final state, refusals count as failures, and pass@1 and pass@4 are defined.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E",
+        "https://huggingface.co/datasets/collinear-ai/cwe-bench"
+      ],
+      "note": "Public tasks ship their deterministic verifier scripts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Table 2"
+      ],
+      "note": "Every task was checked that the unmodified repository, the do-nothing submission, fails.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix A"
+      ],
+      "note": "Timeouts are graded on the repository state and API refusals count as failures; the rule is stated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C"
+      ],
+      "note": "Disagreements between verifier and judge panel were reviewed, but no disagreement or error rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B"
+      ],
+      "note": "Judges checked grading integrity during curation, but no review of evaluated transcripts for grader gaming is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The vulnerabilities, exploits and functionality tests were written new and injected into public repositories.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

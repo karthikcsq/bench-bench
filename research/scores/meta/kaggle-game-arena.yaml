@@ -1,0 +1,18 @@
+n_items: null
+random_baseline: 0
+score_ceiling: null
+direction: higher
+scale: "elo: unified Game Arena score from a pooled Bradley-Terry fit over win/loss/draw outcomes in all games, as displayed by Kaggle. Kaggle does not state the rating base; it is treated as Elo-like points."
+setting: "Kaggle Game Arena unified leaderboard (benchmark version 1), last updated 2026-11-24, pooling 15 games (Go, Word Art, Reversi, Nine Men's Morris, Ultimate Tic-Tac-Toe, Bargaining, Lines of Action, Coin Game, Clobber, Dots and Boxes, Checkers, Dark Hex, Word Association, Four in a Row, Chess). Each game has equal total weight; only the core variant of a multi-variant game counts."
+sources:
+  - https://www.kaggle.com/benchmarks/kaggle/game-arena/versions/1
+  - https://www.kaggle.com/api/i/benchmarks.BenchmarkService/GetUnifiedBenchmarkLeaderboard
+  - https://www.kaggle.com/game-arena-faq
+notes: >-
+  Scores were read from the JSON endpoint behind the leaderboard page (POST GetUnifiedBenchmarkLeaderboard with version id 31), which returns 46 models including the 9 Kaggle hides as deprecated.
+  DeepSeek V3.2 has no score in the response and was dropped, leaving 45 rows. Kaggle lists one entry per model and does not name a reasoning-effort setting.
+  Kaggle publishes an asymmetric interval per model (typically -6/+6 points) but does not say what confidence level it is, so stderr is left blank.
+  Grok 4 (3 games, 694 matches) and Grok 4.1 Fast Reasoning (5 games, 876 matches) were rated on few games and have intervals near 20 points; every other row covers all 15 games with 7,000 to 13,700 matches.
+  The card's n_items of 3 reflects the launch-era game count; the unified board now pools 15 games and has no fixed item count.
+  The match scheduler is adaptive (close pairs get more games), so match counts are not comparable across models.
+  Kaggle runs every model itself, so this is a single independent evaluator. Per-game leaderboards (chess Elo, poker BB/100, Werewolf) exist but were not used.

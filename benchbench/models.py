@@ -36,6 +36,7 @@ class EpochSource(BaseModel):
     column: str | None = None
     scale: float = 1.0
     stderr_column: str | None = None
+    lower_is_better: bool = False  # error scores (Brier, RPS) are flipped to 1 - x
 
 
 class BenchmarkCard(BaseModel):

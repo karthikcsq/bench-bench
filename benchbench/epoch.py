@@ -73,7 +73,10 @@ class EpochData:
                 continue
             se = _num(row.get(source.stderr_column)) if source.stderr_column else None
             se = se / source.scale if se is not None else None
-            s = Score(model, v / source.scale, _date(row.get("Release date")), se)
+            v = v / source.scale
+            if source.lower_is_better:
+                v = 1.0 - v
+            s = Score(model, v, _date(row.get("Release date")), se)
             if model not in best or s.value > best[model].value:
                 best[model] = s
         return list(best.values())

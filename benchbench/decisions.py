@@ -83,7 +83,7 @@ def decisions_for(card: BenchmarkCard, root: Path = RESULTS_DIR) -> list[dict]:
     scale = str(meta.get("scale", "")).lower()
     if scale.startswith("elo"):
         add("Scale", "Scores are Elo ratings, which have no ceiling. Headroom and Reliable use the arena methods described on the method page.")
-    elif str(meta.get("direction", "")).lower().startswith("lower"):
+    elif str(meta.get("direction", "")).lower().startswith("lower") or (card.epoch and card.epoch.lower_is_better):
         add("Scale", "Lower is better on this benchmark, so scores are flipped (1 minus the score) before rating.")
 
     # Question count
