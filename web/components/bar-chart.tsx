@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { groupColor } from "@/lib/categories";
 import type { Group } from "@/lib/types";
 import { CatIcon } from "./cat-icon";
@@ -26,8 +26,20 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
   const [group, setGroup] = useState<string | null>(null);
   const m = metrics.find((x) => x.key === key) ?? metrics[0];
   const inGroup = m.bars.filter((b) => !group || b.group === group);
-  const shown = inGroup.filter((b) => b.value !== null);
-  const missing = inGroup.length - shown.length;
+  const ranked = useMemo(
+    () => inGroup.filter((b) => b.value !== null).sort((a, b) => (b.value ?? 0) - (a.value ?? 0)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [m.key, group],
+  );
+  const missing = inGroup.length - ranked.length;
+  const n = ranked.length;
+
+  // Visible window of ranks [lo, hi], zero-based and inclusive. Defaults to the top 30.
+  const [range, setRange] = useState<[number, number]>([0, Math.min(29, n - 1)]);
+  useEffect(() => setRange([0, Math.min(29, n - 1)]), [m.key, group, n]);
+  const lo = Math.max(0, Math.min(range[0], n - 1));
+  const hi = Math.max(lo, Math.min(range[1], n - 1));
+  const shown = ranked.slice(lo, hi + 1);
 
   return (
     <div className="card px-5 pb-4 pt-6 sm:px-8 sm:pt-7">
@@ -78,26 +90,109 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
         </span>
       </div>
 
-      <Columns bars={shown} />
-      {missing > 0 && (
-        <p className="mt-1 text-[13px] text-muted">
-          {missing} more {missing === 1 ? "benchmark has" : "benchmarks have"} no {m.key === "composite" ? "Rating" : "score here"} yet.
-        </p>
-      )}
+      <Columns bars={shown} startRank={lo + 1} total={n} onZoom={(a, b) => setRange([a, b])} lo={lo} hi={hi} />
+      {n > 1 && <RangeSlider n={n} lo={lo} hi={hi} onChange={(a, b) => setRange([a, b])} />}
+      <p className="mt-2 text-[13px] text-muted">
+        Pinch, or hold Ctrl or ⌘ and scroll, to zoom around the cursor; swipe sideways to pan.
+        {missing > 0 &&
+          ` ${missing} more ${missing === 1 ? "benchmark has" : "benchmarks have"} no ${m.key === "composite" ? "Rating" : "score here"} yet.`}
+      </p>
     </div>
   );
 }
 
-function Columns({ bars }: { bars: Bar[] }) {
+function RangeSlider({ n, lo, hi, onChange }: { n: number; lo: number; hi: number; onChange: (a: number, b: number) => void }) {
+  const pct = (i: number) => (n > 1 ? (i / (n - 1)) * 100 : 0);
+  return (
+    <div className="mt-5 flex items-center gap-4">
+      <span className="num shrink-0 text-[13px] text-fg-2">
+        Showing {lo + 1}–{hi + 1} of {n}
+      </span>
+      <div className="dual-range relative h-6 flex-1">
+        <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#e6e6ea] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]" />
+        <div
+          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-fg"
+          style={{ left: `${pct(lo)}%`, width: `${pct(hi) - pct(lo)}%` }}
+        />
+        <input
+          type="range"
+          min={0}
+          max={n - 1}
+          value={lo}
+          aria-label="First rank shown"
+          onChange={(e) => onChange(Math.min(Number(e.target.value), hi), hi)}
+        />
+        <input
+          type="range"
+          min={0}
+          max={n - 1}
+          value={hi}
+          aria-label="Last rank shown"
+          onChange={(e) => onChange(lo, Math.max(Number(e.target.value), lo))}
+        />
+      </div>
+    </div>
+  );
+}
+
+function Columns({
+  bars,
+  startRank,
+  total,
+  lo,
+  hi,
+  onZoom,
+}: {
+  bars: Bar[];
+  startRank: number;
+  total: number;
+  lo: number;
+  hi: number;
+  onZoom: (lo: number, hi: number) => void;
+}) {
   const router = useRouter();
   const [hover, setHover] = useState<string | null>(null);
-  const sorted = useMemo(() => [...bars].sort((a, b) => (b.value ?? 0) - (a.value ?? 0)), [bars]);
+  const sorted = bars;
   const y = (v: number) => Math.max(0, Math.min(1, v)) * H;
-  const minW = Math.max(760, sorted.length * 46);
+  const plot = useRef<HTMLDivElement>(null);
+  const view = useRef({ lo, hi, total, onZoom });
+  view.current = { lo, hi, total, onZoom };
+
+  // Zoom around the cursor with a pinch or Ctrl/Cmd + wheel; pan with a sideways swipe.
+  useEffect(() => {
+    const el = plot.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      const { lo, hi, total, onZoom } = view.current;
+      const count = hi - lo + 1;
+      const rect = el.getBoundingClientRect();
+      const f = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const factor = Math.exp(e.deltaY * 0.01);
+        const next = Math.max(3, Math.min(total, Math.round(count * factor)));
+        if (next === count) return;
+        const anchor = lo + f * count;
+        const nlo = Math.max(0, Math.min(total - next, Math.round(anchor - f * next)));
+        onZoom(nlo, nlo + next - 1);
+      } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+        e.preventDefault();
+        const step = Math.sign(e.deltaX) * Math.max(1, Math.round(count / 15));
+        const nlo = Math.max(0, Math.min(total - count, lo + step));
+        if (nlo !== lo) onZoom(nlo, nlo + count - 1);
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  // Label area tall enough for the longest rotated name, so nothing is clipped.
+  const longest = Math.max(8, ...sorted.map((b) => b.name.length));
+  const labelH = 44 + Math.ceil(longest * 6.6 * 0.72);
 
   return (
-    <div className="-mx-2 mt-4 overflow-x-auto px-2 pl-20">
-      <div className="relative" style={{ minWidth: minW }}>
+    <div ref={plot} className="mt-4 pl-20">
+      <div className="relative">
         <div className="pointer-events-none absolute inset-x-0 top-8" style={{ height: H }}>
           {TICKS.map((t) => (
             <div key={t} className="absolute left-9 right-0 border-t border-dashed border-line-2" style={{ bottom: y(t / 100) }}>
@@ -159,7 +254,7 @@ function Columns({ bars }: { bars: Bar[] }) {
 
         <div className="ml-9 flex gap-[8px]">
           {sorted.map((b) => (
-            <div key={b.slug} className="relative flex h-[170px] flex-1 justify-center pt-2.5">
+            <div key={b.slug} className="relative flex flex-1 justify-center pt-2.5" style={{ height: labelH }}>
               <CatIcon group={b.group} size={18} />
               <Link
                 href={`/b/${b.slug}/`}
