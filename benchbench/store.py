@@ -11,6 +11,9 @@ from .rubric import AXES, RESULTS_DIR, SHORTCUT_CHECKS, categories, checklist
 from .scoring import GATE_THRESHOLD, cohort_medians
 from .decisions import _vetting, decisions_for
 
+# Marks Bench-Bench data so it can be filtered from training corpora. See LICENSE-DATA.md.
+CANARY = "BENCH-BENCH CANARY f82a03b8-54a4-4853-8561-8aed075498d1"
+
 # Plain names for the site. Keys match rubric.AXES.
 AXIS_ABBR = {
     "outcome_validity": "Grading",
@@ -88,6 +91,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
                 "paper_url": card.paper_url,
                 "repo_url": card.repo_url,
                 "composite": sc.composite,
+                "composite_ci": sc.composite_ci,
                 "coverage": sc.coverage,
                 "gate": sc.gate,
                 "imputed": sc.imputed,
@@ -125,6 +129,8 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         "gate_threshold": GATE_THRESHOLD,
         "shortcut_checks": list(SHORTCUT_CHECKS),
         "checklist_quality": _checklist_quality(),
+        "weight_stability": json.loads((root / "stability.json").read_text()) if (root / "stability.json").exists() else [],
+        "disagreement_causes": _disagreement_causes(),
         "checklist": [i.model_dump() for i in checklist()],
         "groups": categories()["groups"],
         "dropped": _dropped(),
@@ -135,6 +141,20 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         ],
         "benchmarks": rows,
     }
+
+
+def _disagreement_causes() -> dict:
+    """Why the two auditors disagreed, from the third reviewer's records in review/adjudication."""
+    from .rubric import ROOT
+
+    causes: dict[str, int] = {}
+    right: dict[str, int] = {}
+    for f in sorted((ROOT / "review" / "adjudication").glob("*.json")):
+        d = json.loads(f.read_text())
+        for i in d["items"] if isinstance(d, dict) else d:
+            causes[i.get("cause") or "other"] = causes.get(i.get("cause") or "other", 0) + 1
+            right[i.get("right") or "neither"] = right.get(i.get("right") or "neither", 0) + 1
+    return {"causes": causes, "right": right}
 
 
 def _dropped() -> list[dict]:
@@ -187,5 +207,6 @@ def _data_provenance(card: BenchmarkCard, root: Path) -> dict:
 def write_leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> Path:
     path = root / "leaderboard.json"
     root.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(leaderboard(cards, root), indent=2) + "\n")
+    data = {"canary": CANARY, **leaderboard(cards, root)}
+    path.write_text(json.dumps(data, indent=2) + "\n")
     return path

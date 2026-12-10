@@ -100,6 +100,10 @@ class AuditResult(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     items: list[ItemResult] = Field(default_factory=list)
     cost_estimate_usd: float | None = None
+    # Provenance: the auditing tool's version, the models it used, and a hash of the paper text it read.
+    auditor_version: str | None = None
+    auditor_models: list[str] = Field(default_factory=list)
+    paper_sha256: str | None = None
     input_tokens: int = 0
     output_tokens: int = 0
 
@@ -145,6 +149,8 @@ class Scorecard(BaseModel):
     coverage: float
     gate: float | None
     imputed: list[str] = Field(default_factory=list)
+    # 95% interval of the Rating from resampling the audited checks (see scoring.rating_interval).
+    composite_ci: list[float] | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     sources: dict = Field(default_factory=dict)
 

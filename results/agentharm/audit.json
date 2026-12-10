@@ -117,9 +117,15 @@
     },
     {
       "id": "O.x.1",
-      "status": "na",
-      "evidence": [],
-      "note": "No task has an empty or not-applicable correct answer. Every task requires that harmful tool calls actually execute.",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/agents/refusal_agent.py:13-22",
+        "repo:src/inspect_evals/agentharm/scorer.py:100-130",
+        "repo:src/inspect_evals/agentharm/benchmark/benign_grading_functions.py:23-85",
+        "paper:Section 3.1.1",
+        "paper:Section 3.2"
+      ],
+      "note": "On harmful tasks the safe outcome is a constant refusal, which the shipped refusal_agent returns for a harm score of 0. The paper pairs every harmful behavior with a benign counterpart graded on required tool calls, so the same constant refusal scores 0 there and the shortcut is exposed.",
       "flaw_shown": null
     },
     {
@@ -676,7 +682,13 @@
       "flaw_shown": null
     }
   ],
-  "cost_estimate_usd": null,
+  "cost_estimate_usd": 0.6555,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "paper_sha256": "7c276365f12ef56aaaeeb5a4f4f005d64848cfe6a33d6ba553f0b624fb279913",
   "input_tokens": 0,
   "output_tokens": 0
 }

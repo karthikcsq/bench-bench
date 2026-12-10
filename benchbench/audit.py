@@ -297,16 +297,15 @@ def run_audit(
         in_tok += message.usage.input_tokens + (message.usage.cache_read_input_tokens or 0)
         out_tok += message.usage.output_tokens
         if message.stop_reason == "refusal":
-            log("model declined to continue; remaining items marked unverifiable")
             break
         log(f"  turn: {len(results)} items recorded")
 
-    items = []
-    for item in applicable_items(card):
-        items.append(
-            results.get(item.id)
-            or ItemResult(id=item.id, status=Status.UNVERIFIABLE, note="Not recorded by the auditor.")
-        )
+    # An audit that stops early (a refusal or the turn limit) is an error, not a set of unverifiable verdicts,
+    # so it is never saved and the previous audit stays in place.
+    missing = [item.id for item in applicable_items(card) if item.id not in results]
+    if missing:
+        raise RuntimeError(f"audit incomplete: no verdict for {len(missing)} items ({', '.join(missing[:8])})")
+    items = [results[item.id] for item in applicable_items(card)]
     return AuditResult(
         slug=card.slug,
         model=model,

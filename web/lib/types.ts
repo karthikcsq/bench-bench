@@ -53,6 +53,7 @@ export type Benchmark = {
   paper_url: string | null;
   repo_url: string | null;
   composite: number | null;
+  composite_ci?: [number, number] | null; // 95% interval from resampling the audited checks
   coverage: number;
   gate: number | null;
   repo_commit?: string | null;
@@ -85,6 +86,8 @@ export type Leaderboard = {
   medians?: Record<string, number>;
   gate_threshold?: number;
   shortcut_checks?: string[];
+  weight_stability?: { variant: string; spearman: number; top10_kept: number }[];
+  disagreement_causes?: { causes: Record<string, number>; right: Record<string, number> };
   checklist?: ChecklistItem[];
   checklist_quality?: {
     score: number | null;

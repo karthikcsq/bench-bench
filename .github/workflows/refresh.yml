@@ -2,9 +2,10 @@ name: refresh
 
 # Weekly: pull new Epoch scores, re-audit benchmarks whose repos changed (at most 3 per run),
 # rescore, and commit results. Unchanged benchmarks cost nothing.
+# The schedule is off until the CLAUDE_CODE_OAUTH_TOKEN secret is set; run it by hand meanwhile.
 on:
-  schedule:
-    - cron: "17 6 * * 1"
+  # schedule:
+  #   - cron: "17 6 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -22,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install -g @anthropic-ai/claude-code
+      - run: npm install -g @anthropic-ai/claude-code@2.1.332
       # Audits run through Claude Code on a subscription login. Create the token
       # locally with `claude setup-token` and store it as a repository secret.
       - run: uv run benchbench watch --run --max-audits 3

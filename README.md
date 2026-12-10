@@ -1,68 +1,64 @@
 # Bench-Bench
 
-Bench-Bench rates AI benchmarks on how well they measure what they claim to. Each benchmark gets a score on eight axes and a composite, and every audit verdict links to the line of code or paper section it rests on.
+Bench-Bench rates AI benchmarks as measuring instruments. Each benchmark gets a Rating out of 100 built from nine rubric parts, and every audit verdict cites the line of code, paper section or web page it rests on.
 
-## How a Benchmark Is Scored
+Questions, corrections and disputed verdicts go in [GitHub issues](https://github.com/karthikcsq/bench-bench/issues). Shortcut exploits go in `exploits/` (see `exploits/README.md`).
 
-| Axis | Question | Measured by |
+## Rubric
+
+| Part | Question | Measured by |
 |---|---|---|
-| Outcome validity | Does a high score mean the task was solved? | Exploit probes, audit |
-| Task validity | Are the tasks solvable and set up correctly? | Audit |
-| Construct validity | Does success reflect the claimed capability? | Audit |
-| Reporting | Is it open and reproducible, with uncertainty and baselines? | Audit |
-| Discrimination | Does it separate current models, with room left? | Public scores |
-| Novelty | Does it measure something other benchmarks miss? | Public scores |
-| Usefulness | Is it used for real decisions? | Audit with web search |
-| Contamination | Does it resist leaking into training data? | Audit |
+| Grading | Does a pass mean the task was solved? | Audit, probes |
+| Tasks | Are the tasks correct and solvable? | Audit |
+| Claim | Does it measure the skill it says it measures? | Audit |
+| Reproducible | Can others rerun it and read the results? | Audit (half weight) |
+| Headroom | Is there room above today's best models? | Public scores |
+| Reliable | Are scores precise enough to rank today's models? | Public scores |
+| Novelty | Does it tell you something other benchmarks don't? | Public scores |
+| Adoption | Do labs and evaluators use it? | Audit with web search, OpenAlex citations |
+| Leak-proof | Are its answers unlikely to be in training data? | Audit (half weight) |
 
-**Audit.** An agent reads the paper and the grading code and marks each checklist item pass, fail, not applicable, or unverifiable. Pass and fail require a citation. The checklist (`benchbench/checklist.yaml`) adapts the Agentic Benchmark Checklist (Zhu et al., NeurIPS 2025), BetterBench (Reuel et al., NeurIPS 2024), and the construct-validity checklist from Bean et al. (2025). An axis score is the share of applicable items that pass. Unverifiable items count as not passing, because a check earns credit only when public evidence shows it passes. Every benchmark faces at least seven applicable items on each audited axis.
+An audited part's score is the share of its checks that pass. A check marked not shown (no public evidence either way) counts as not passing. Checks that almost every benchmark passes or fails are audited but left out of scores. The checklist (`benchbench/checklist.yaml`, 87 checks) adapts the Agentic Benchmark Checklist (Zhu et al., NeurIPS 2025), BetterBench (Reuel et al., NeurIPS 2024) and Bean et al. (2025).
 
-**Exploit probes.** Agents that make no model calls (empty answers, refusals, "N/A", listing every option, echoing the prompt, random guessing) are run through the benchmark's own grader. Any probe that beats the random baseline by more than two standard errors is a measured flaw, and it lowers outcome validity by the share of the score range it captured. Anyone can submit a new exploit (see `exploits/README.md`).
+The Rating is the weighted mean of the parts, multiplied by a shortcut factor between 0.5 and 1. The factor drops below 1 when fewer than 80% of the shortcut checks pass or a probe scores well without solving anything. Missing documentation does not trigger it.
 
-**Discrimination** combines headroom below the ceiling, the share of top-model pairs that are statistically separable, and months until the frontier reaches the ceiling at its current pace.
+Probes are model-free answers (empty, refusal, "N/A", every option, the longest option, doing nothing) run through the benchmark's own grader. A probe that beats chance by at least 5 points and its error bar is an exploit.
 
-**Novelty** is 1 minus the larger of two numbers. The first is the share of the benchmark's variance across models explained by a general-capability factor fitted on every other benchmark. The second is the squared correlation with its nearest benchmark, using a 95% lower bound and at least 20 shared models. Scores come from Epoch AI's public benchmark data (CC BY 4.0).
-
-**Composite** is the weighted mean of the axes that have a score. If outcome or task validity is below 0.8, the composite is scaled down in proportion, so a broken grader caps the result. Axes that could not be assessed are left empty and excluded, and the scorecard reports how much of the total weight was covered.
+The full method is on the site's Method page and in `web/app/method/page.tsx`.
 
 ## Usage
 
 ```bash
 uv sync
-uv run benchbench data            # Epoch AI scores
-uv run benchbench metrics         # discrimination and novelty
-uv run benchbench audit tau-bench # headless Claude Code session on your Claude login
-uv run benchbench audit-all --parallel 4   # every benchmark, four sessions at a time
-uv run benchbench audit tau-bench --via api  # same audit through the API instead
-uv run benchbench probe SLUG      # exploit probes, needs an adapter
-uv run benchbench score           # scorecards and results/leaderboard.json
-uv run benchbench watch --run     # re-audit only what changed
+uv run benchbench data              # Epoch AI scores
+uv run benchbench metrics           # Headroom, Reliable, Novelty
+uv run benchbench audit tau-bench   # headless Claude Code audit
+uv run benchbench audit-all --parallel 4
+uv run benchbench probe SLUG        # needs an adapter in benchbench/adapters/
+uv run benchbench score             # scorecards and results/leaderboard.json
 uv run pytest -q
+
+cd web && npm install && npm run dev  # site, reads results/leaderboard.json
 ```
 
-The site lives in `web/` and reads `results/leaderboard.json` at build time:
+Audits run through Claude Code (`claude -p`) on a Claude login, so no API key is needed. Each session runs in a fresh folder outside the project that holds only the benchmark's repository copy, its paper text and the audit file, so it cannot read earlier audits or the second-audit verdicts. The audit is then validated: every check has a verdict, pass and fail cite evidence, every cited file and line range exists, and a shortcut check marked not applicable shows evidence too. Each audit records the Claude Code version, the models used, a hash of the paper text and the cost.
 
-```bash
-cd web && npm install && npm run dev
-```
-
-Audits run through Claude Code by default (`claude -p`), so they use a Claude subscription and need no API key. Each session can read the repository and paper, search the web, run the validator, and write only `results/<slug>/audit.json`. After it finishes, the audit is validated, including a check that every cited file and line range exists, and one repair session runs if anything fails. The same protocol is written out in `AGENTS.md` for any other coding agent.
-
-## Keeping It Current
-
-`.github/workflows/refresh.yml` runs weekly. It downloads Epoch's data only when it has changed. It re-audits a benchmark only when its repository has new commits, capped at three audits per run. It needs a `CLAUDE_CODE_OAUTH_TOKEN` secret, created with `claude setup-token`. Benchmarks that haven't changed cost nothing to keep.
-
-## Adding a Benchmark
-
-Add `benchmarks/<slug>.yaml` with the name, paper, repo, evaluation methods, and access level. Add an `epoch:` source if Epoch AI tracks it. Then run `metrics`, `audit`, and `score` for that slug.
+`AGENTS.md` describes the same protocol for other coding agents.
 
 ## Layout
 
 ```
-benchbench/          engine: checklist, audit agent, probes, metrics, scoring
-benchbench/adapters/ per-benchmark connectors for exploit probes
-benchmarks/          one card per benchmark
-results/             audits, probe runs, metrics, scorecards, leaderboard.json
-exploits/            community exploit submissions
-web/                 Next.js site
+benchbench/           checklist, audit runner, probes, metrics, scoring
+benchbench/adapters/  per-benchmark connectors for probes
+benchmarks/           one card per benchmark
+self/                 Bench-Bench's own card, audited but not listed
+results/              audits, probes, metrics, scorecards, leaderboard.json
+review/               blind second audit by Codex and the adjudication of disagreements
+research/             candidate vetting, category research, score files
+exploits/             exploit submissions
+web/                  Next.js site
 ```
+
+## Data and limits
+
+See `DATASHEET.md` for sources, collection, intended use and maintenance, and `CHANGELOG.md` for changes that move scores. Code is MIT (`LICENSE`). Data is CC BY 4.0 (`LICENSE-DATA.md`). Please don't train models on the audit verdicts; the data carries the canary string `BENCH-BENCH CANARY f82a03b8-54a4-4853-8561-8aed075498d1`.

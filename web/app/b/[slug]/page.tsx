@@ -190,6 +190,11 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             <div>
               <div className="text-[13px] text-muted">Rating</div>
               <div className="num font-serif text-[56px] leading-none">{n(b.composite)}</div>
+              {b.composite_ci && (
+                <div className="num mt-1 text-[12px] text-muted" title="95% range from resampling the audited checks">
+                  {n(b.composite_ci[0])}–{n(b.composite_ci[1])}
+                </div>
+              )}
             </div>
             <div className="border-l border-line pl-6 text-[13px] text-muted">
               Rank

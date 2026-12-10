@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import epoch, metrics, probes, store
 from .models import BenchmarkCard, ProbeReport
-from .rubric import RESULTS_DIR, ROOT, load_card, load_cards
+from .rubric import RESULTS_DIR, ROOT, SHORTCUT_CHECKS, load_card, load_cards
 from .scoring import build_scorecard
 
 DOCKER_IMAGE = "benchbench-sandbox"
@@ -243,10 +243,12 @@ def cmd_validate_audit(args) -> int:
 
     card = load_card(args.slug)
     repo = None
-    if card.repo_url:
+    if args.repo:
+        repo = Path(args.repo).resolve()
+    elif card.repo_url:
         name = _re.sub(r"[^A-Za-z0-9_.-]", "_", card.repo_url.rstrip("/").split("github.com/")[-1])
         repo = REPOS_DIR / name if (REPOS_DIR / name).exists() else None
-    problems = validate(card, repo)
+    problems = validate(card, repo, Path(args.file).resolve() if args.file else None)
     for p in problems:
         print(p)
     print("OK" if not problems else f"{len(problems)} problem(s)")
@@ -282,6 +284,41 @@ def cmd_resolve_gaps(args) -> int:
                 print(f"{futs[f][0]}/{futs[f][1]}: done")
             except Exception as e:
                 print(f"{futs[f][0]}/{futs[f][1]}: failed: {e}", file=sys.stderr)
+    return 0
+
+
+def cmd_fix_na(args) -> int:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from .audit_cc import fix_items
+    from .models import Status
+
+    why = (
+        "These shortcut checks are marked na without evidence. A shortcut check that is na drops out of the shortcut "
+        "gate, so na needs evidence that its condition does not hold, the same as a pass. Look again:"
+    )
+    jobs = []
+    for card in _cards(args.slugs):
+        audit = store.load_audit(card.slug)
+        if not audit:
+            continue
+        ids = [r.id for r in audit.items if r.status == Status.NA and r.id in SHORTCUT_CHECKS and not any(e.strip() for e in r.evidence)]
+        if ids:
+            jobs.append((card, ids))
+    print(f"{len(jobs)} benchmarks, {sum(len(i) for _, i in jobs)} items")
+
+    def one(card, ids):
+        audit = fix_items(card, ids, why)
+        store.save(audit, card.slug, "audit")
+        return {r.id: r.status.value for r in audit.items if r.id in ids}
+
+    with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+        futs = {pool.submit(one, c, i): c.slug for c, i in jobs}
+        for f in as_completed(futs):
+            try:
+                print(f"{futs[f]}: {f.result()}")
+            except Exception as e:
+                print(f"{futs[f]}: failed: {e}", file=sys.stderr)
     return 0
 
 
@@ -389,7 +426,20 @@ def cmd_score(args) -> int:
             )
         )
     # Composites depend on cohort medians, so every scorecard is refreshed together.
-    for sc in rescore_with_cohort(cards):
+    from .scoring import cohort_medians, rating_interval, weight_stability
+
+    cards = rescore_with_cohort(cards)
+    med = cohort_medians(cards)
+    by_slug = {c.slug: c for c in every}
+    for sc in cards:
+        card = by_slug[sc.slug]
+        mpath = RESULTS_DIR / card.slug / "metrics.json"
+        m = json.loads(mpath.read_text()) if mpath.exists() else {}
+        metrics = {k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift")}
+        if sc.composite is not None:
+            sc.composite_ci = rating_interval(card, store.load_audit(card.slug), store.load_probes(card.slug), metrics, med)
+    (RESULTS_DIR / "stability.json").write_text(json.dumps(weight_stability(cards, med), indent=2) + "\n")
+    for sc in cards:
         store.save(sc, sc.slug, "scorecard")
         if sc.slug in wanted:
             comp = f"{sc.composite:.2f}" if sc.composite is not None else "–"
@@ -457,7 +507,15 @@ def main(argv: list[str] | None = None) -> int:
     for name, fn in (("prepare", cmd_prepare), ("checklist", cmd_checklist), ("validate-audit", cmd_validate_audit)):
         s = sub.add_parser(name)
         s.add_argument("slug")
+        if name == "validate-audit":
+            s.add_argument("--file", help="audit file to check instead of results/SLUG/audit.json")
+            s.add_argument("--repo", help="repository copy that repo: citations point into")
         s.set_defaults(fn=fn)
+
+    s = sub.add_parser("fix-na", help="re-examine shortcut checks marked na without evidence")
+    s.add_argument("slugs", nargs="*")
+    s.add_argument("--parallel", type=int, default=3)
+    s.set_defaults(fn=cmd_fix_na)
 
     s = sub.add_parser("citations", help="measure checklist item U.7 from OpenAlex citation counts")
     s.add_argument("slugs", nargs="*")

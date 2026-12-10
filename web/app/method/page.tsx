@@ -234,6 +234,34 @@ export default function MethodPage() {
           When a rubric part can&apos;t be measured for a benchmark, the Rating uses the median of the other benchmarks on
           that part in its place, so a missing number moves the Rating as little as possible.
         </p>
+        <p>
+          The small range under each Rating comes from resampling the benchmark&apos;s audited checks 400 times with
+          replacement. It shows how much the Rating depends on which checks happened to be asked. Scores from public
+          model results are held fixed.
+        </p>
+        {(data.weight_stability ?? []).length > 0 && (
+          <>
+            <p>The weights are a judgment call. Rankings change little under other choices:</p>
+            <table className="w-full text-[14px]">
+              <thead>
+                <tr className="border-b border-line text-left text-muted">
+                  <th className="py-1.5 font-normal">Weights</th>
+                  <th className="py-1.5 text-right font-normal">Rank correlation</th>
+                  <th className="py-1.5 text-right font-normal">Top 10 kept</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.weight_stability!.map((w) => (
+                  <tr key={w.variant} className="border-b border-line/60">
+                    <td className="py-1.5">{w.variant}</td>
+                    <td className="num py-1.5 text-right">{w.spearman.toFixed(2)}</td>
+                    <td className="num py-1.5 text-right">{w.top10_kept} of 10</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
       </Block>
 
       <section id="coverage-score" className="scroll-mt-8">
@@ -452,7 +480,18 @@ export default function MethodPage() {
         <p>
           Claude Code reads each benchmark&apos;s code and paper and marks every checklist item pass, fail, not shown or
           not applicable. Each pass or fail cites a file and line range, a paper section or a web page, and a script
-          confirms that every cited file and line exists. Benchmarks are re-audited when their code changes.
+          confirms that every cited file and line exists. A shortcut check marked not applicable needs evidence too,
+          since it would otherwise drop out of the shortcut penalty. Benchmarks are re-audited when their code changes.
+        </p>
+        <p>
+          Each audit runs in an empty folder holding only that benchmark&apos;s repository, paper and audit file, so the
+          auditor can&apos;t see earlier verdicts or other benchmarks&apos; results. The audit records the Claude Code
+          version, the models used, a hash of the paper text and the cost. An audit that stops before every check has a
+          verdict is discarded. Code and verdicts are public on{" "}
+          <a href="https://github.com/karthikcsq/bench-bench" className="underline underline-offset-4">
+            GitHub
+          </a>
+          , where issues are the place to dispute a verdict.
         </p>
       </Block>
 
@@ -466,6 +505,16 @@ export default function MethodPage() {
           {data.checklist_quality?.agreement != null ? Math.round(data.checklist_quality.agreement * 100) : "–"}% of{" "}
           {data.checklist_quality?.agreement_n ?? 0} verdicts.
         </p>
+        {data.disagreement_causes && (
+          <p>
+            Of the {Object.values(data.disagreement_causes.causes).reduce((a, b) => a + b, 0)} first-round
+            disagreements, {data.disagreement_causes.causes.wording ?? 0} came from wording that allowed both readings,{" "}
+            {data.disagreement_causes.causes.evidence ?? 0} from one auditor missing evidence the other found, and{" "}
+            {data.disagreement_causes.causes.strictness ?? 0} from one auditor applying a check more strictly. The
+            reviewer sided with Claude {data.disagreement_causes.right.auditor_1 ?? 0} times and Codex{" "}
+            {data.disagreement_causes.right.auditor_2 ?? 0} times.
+          </p>
+        )}
         <p>
           Two reading rules came out of this. Checks about what was done, measured or reported credit only the
           benchmark&apos;s own paper, documentation, repository, or official site or leaderboard; outside studies can show a

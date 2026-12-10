@@ -72,6 +72,8 @@ def applicable_items(card: BenchmarkCard) -> list[ChecklistItem]:
 
 def load_card(slug: str, benchmarks_dir: Path = BENCHMARKS_DIR) -> BenchmarkCard:
     path = benchmarks_dir / f"{slug}.yaml"
+    if not path.exists() and (ROOT / "self" / f"{slug}.yaml").exists():
+        path = ROOT / "self" / f"{slug}.yaml"  # Bench-Bench's own card, audited but not listed
     if not path.exists():
         raise FileNotFoundError(f"no benchmark card at {path}")
     return _check_category(BenchmarkCard(**yaml.safe_load(path.read_text())))

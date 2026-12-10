@@ -115,7 +115,8 @@ def build_scorecard(
     )
 
 
-def composite(axes: list[AxisScore], impute: dict[str, float] | None = None) -> dict:
+def composite(axes: list[AxisScore], impute: dict[str, float] | None = None,
+              weights: dict[str, float] | None = None, penalty: bool = True) -> dict:
     """Weighted mean of axis scores, multiplied by a shortcut factor between 0.5 and 1.
 
     The factor comes from the shortcut checks (see rubric.SHORTCUT_CHECKS) and probes, stored on
@@ -126,14 +127,15 @@ def composite(axes: list[AxisScore], impute: dict[str, float] | None = None) -> 
     axes are listed in `imputed`, and coverage counts only real scores.
     """
     impute = impute or {}
+    wt_of = weights or {k: v["weight"] for k, v in AXES.items()}
     total_w = sum(AXES[a.axis]["weight"] for a in axes)
     real_w = sum(AXES[a.axis]["weight"] for a in axes if a.score is not None)
     values, imputed = [], []
     for a in axes:
         if a.score is not None:
-            values.append((a.score, AXES[a.axis]["weight"]))
+            values.append((a.score, wt_of[a.axis]))
         elif a.axis in impute:
-            values.append((impute[a.axis], AXES[a.axis]["weight"]))
+            values.append((impute[a.axis], wt_of[a.axis]))
             imputed.append(a.axis)
     required = [a for a in axes if AXES[a.axis].get("gate")]
     if any(a.score is None for a in required) or not required:
@@ -146,8 +148,10 @@ def composite(axes: list[AxisScore], impute: dict[str, float] | None = None) -> 
     if not real_w:
         return {"composite": None, "coverage": 0.0, "gate": gate, "imputed": []}
     w = sum(wt for _, wt in values)
+    if not w:
+        return {"composite": None, "coverage": coverage, "gate": gate, "imputed": imputed}
     mean = sum(v * wt for v, wt in values) / w
-    factor = 0.5 + 0.5 * min(1.0, gate / GATE_THRESHOLD) if gate is not None else 1.0
+    factor = 0.5 + 0.5 * min(1.0, gate / GATE_THRESHOLD) if (gate is not None and penalty) else 1.0
     return {"composite": mean * factor, "coverage": coverage, "gate": gate, "imputed": imputed}
 
 
@@ -168,3 +172,66 @@ def rescore_with_cohort(cards: list[Scorecard]) -> list[Scorecard]:
         for k, v in composite(c.axes, med).items():
             setattr(c, k, v)
     return cards
+
+
+def rating_interval(card: BenchmarkCard, audit: AuditResult | None, probes: ProbeReport | None, metrics: dict,
+                    impute: dict[str, float], n: int = 400, seed: int = 0) -> list[float] | None:
+    """95% interval of the Rating from resampling the audit's checks with replacement.
+
+    Data-measured parts (Headroom, Reliable, Novelty) and probes stay fixed, so this covers the
+    uncertainty from which checks happened to be asked, not the uncertainty in public scores."""
+    import random
+
+    if audit is None:
+        return None
+    rng = random.Random(seed)
+    items = list(audit.items)
+    out = []
+    for _ in range(n):
+        sample = audit.model_copy(update={"items": [rng.choice(items) for _ in items]})
+        sc = build_scorecard(card, audit=sample, probes=probes, **metrics)
+        c = composite(sc.axes, impute)["composite"]
+        if c is not None:
+            out.append(c)
+    if len(out) < n * 0.9:
+        return None
+    out.sort()
+    return [out[int(0.025 * len(out))], out[int(0.975 * len(out)) - 1]]
+
+
+WEIGHT_VARIANTS = {
+    "Equal weights": {k: 1.0 for k in AXES},
+    "Checklist parts only": {k: (v["weight"] if "audit" in v["measured_by"] else 0.0) for k, v in AXES.items()},
+    "Score-data parts doubled": {k: v["weight"] * (2 if v["measured_by"] == ["data"] else 1) for k, v in AXES.items()},
+}
+
+
+def weight_stability(cards: list[Scorecard], impute: dict[str, float]) -> list[dict]:
+    """Rank agreement between the Rating and the same Rating under other weights or without the
+    shortcut penalty: Spearman correlation and how many of the top 10 stay in the top 10."""
+    base = {c.slug: c.composite for c in cards if c.composite is not None}
+    variants = {name: dict(weights=w) for name, w in WEIGHT_VARIANTS.items()}
+    variants["No shortcut penalty"] = dict(penalty=False)
+    rows = []
+    for name, kw in variants.items():
+        alt = {c.slug: composite(c.axes, impute, **kw)["composite"] for c in cards if c.slug in base}
+        slugs = [s for s in base if alt.get(s) is not None]
+        rows.append({"variant": name, "spearman": _spearman([base[s] for s in slugs], [alt[s] for s in slugs]),
+                     "top10_kept": len(set(sorted(slugs, key=lambda s: -base[s])[:10]) & set(sorted(slugs, key=lambda s: -alt[s])[:10]))})
+    return rows
+
+
+def _spearman(a: list[float], b: list[float]) -> float:
+    def ranks(x):
+        order = sorted(range(len(x)), key=lambda i: x[i])
+        r = [0.0] * len(x)
+        for pos, i in enumerate(order):
+            r[i] = pos
+        return r
+    ra, rb = ranks(a), ranks(b)
+    n = len(a)
+    ma, mb = sum(ra) / n, sum(rb) / n
+    cov = sum((x - ma) * (y - mb) for x, y in zip(ra, rb))
+    va = sum((x - ma) ** 2 for x in ra) ** 0.5
+    vb = sum((y - mb) ** 2 for y in rb) ** 0.5
+    return cov / (va * vb) if va and vb else 0.0

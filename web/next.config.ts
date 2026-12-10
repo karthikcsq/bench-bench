@@ -7,8 +7,8 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   turbopack: { root: path.resolve(__dirname) },
   agentRules: false,
-  // Let the dev server answer pages and hot reload when opened over Tailscale or the LAN.
-  allowedDevOrigins: ["m5", "localhost", "127.0.0.1", "127.0.0.1"],
+  // Hosts other than localhost that may open the dev server, comma-separated in DEV_ORIGINS (set in .env.local).
+  allowedDevOrigins: (process.env.DEV_ORIGINS ?? "").split(",").filter(Boolean),
   experimental: { agentUpgrade: false },
 };
 

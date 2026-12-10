@@ -80,3 +80,23 @@ def test_missing_axes_are_imputed_from_cohort():
     assert gap.imputed == ["discriminative_power", "novelty"]
     assert abs(gap.composite - full.composite) < 1e-9  # no reward for missing data
     assert gap.coverage < full.coverage
+
+
+def test_all_na_audit_earns_no_score():
+    # An auditor that marks everything na must not raise any axis above zero or produce a Rating.
+    sc = build_scorecard(CARD, audit=_audit(Status.NA))
+    assert all(a.score in (None, 0.0) for a in sc.axes if a.verifiability == "audited")
+    assert sc.composite is None
+
+
+def test_validator_rejects_na_shortcut_without_evidence(tmp_path):
+    from benchbench.audit_cc import validate
+    from benchbench.models import AuditResult, ItemResult
+    from benchbench.rubric import applicable_items
+
+    items = [ItemResult(id=i.id, status=Status.PASS, evidence=["paper:Section 1"]) for i in applicable_items(CARD)]
+    items[[i.id for i in items].index("O.x.1")] = ItemResult(id="O.x.1", status=Status.NA, note="No such tasks.")
+    p = tmp_path / "audit.json"
+    p.write_text(AuditResult(slug=CARD.slug, model="t", items=items).model_dump_json())
+    problems = validate(CARD, None, p)
+    assert any("O.x.1" in x and "shortcut" in x for x in problems)
