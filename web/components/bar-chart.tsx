@@ -38,7 +38,30 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
 
   // Visible window of ranks [lo, hi], zero-based and inclusive. Defaults to the top 30.
   const [range, setRange] = useState<[number, number]>([0, Math.min(29, n - 1)]);
-  useEffect(() => setRange([0, Math.min(29, n - 1)]), [m.key, group, n]);
+  const [selected, setSelected] = useState<string | null>(null);
+  // Reset the window when the view changes, centering on the selected benchmark if it's in view.
+  useEffect(() => {
+    const width = Math.min(30, n);
+    const i = selected ? ranked.findIndex((b) => b.slug === selected) : -1;
+    if (i < 0) {
+      setRange([0, Math.max(0, width - 1)]);
+      return;
+    }
+    setRange(([a, b]) => {
+      const w = Math.max(1, Math.min(b - a + 1, MAX_SHOWN, n));
+      const start = Math.max(0, Math.min(n - w, i - Math.floor(w / 2)));
+      return [start, start + w - 1];
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [m.key, group, n, selected]);
+
+  const select = (slug: string) => {
+    const bar = m.bars.find((b) => b.slug === slug);
+    if (group && bar && bar.group !== group) setGroup(null);
+    setSelected(slug);
+  };
+  const selectedBar = selected ? m.bars.find((b) => b.slug === selected) : undefined;
+  const selectedMissing = selectedBar && selectedBar.value === null;
   // Clamp to the data and to the widest allowed window.
   const set = (a: number, b: number, keep: "lo" | "hi" = "lo") => {
     a = Math.max(0, Math.min(a, n - 1));
@@ -60,6 +83,13 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
           <h2 className="font-serif text-[26px] leading-tight sm:text-[30px]">{m.title}</h2>
           {m.subtitle && <p className="mt-1.5 text-[14px] leading-snug text-muted">{m.subtitle}</p>}
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+        <SearchBox
+          bars={m.bars}
+          selected={selected}
+          onSelect={select}
+          onClear={() => setSelected(null)}
+        />
         <label className="relative">
           <span className="sr-only">Metric</span>
           <select
@@ -75,6 +105,7 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
           </select>
           <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-fg-2">▾</span>
         </label>
+        </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-2 text-[13px]">
@@ -104,9 +135,151 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
         </span>
       </div>
 
-      <Columns bars={shown} total={n} onZoom={(a, b) => set(a, b)} lo={lo} hi={hi} />
+      {selectedMissing && (
+        <p className="mt-4 rounded-lg bg-[#f6f6f7] px-3 py-2 text-[13px] text-fg-2">
+          {selectedBar?.name} has no {m.key === "composite" ? "Rating" : `${m.label} score`} yet, so it isn&apos;t on this chart.
+        </p>
+      )}
+      <Columns bars={shown} total={n} onZoom={(a, b) => set(a, b)} lo={lo} hi={hi} selected={selected} />
       {n > 1 && <RangeSlider n={n} lo={lo} hi={hi} onChange={set} />}
 
+    </div>
+  );
+}
+
+function SearchBox({
+  bars,
+  selected,
+  onSelect,
+  onClear,
+}: {
+  bars: Bar[];
+  selected: string | null;
+  onSelect: (slug: string) => void;
+  onClear: () => void;
+}) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const sel = selected ? bars.find((b) => b.slug === selected) : undefined;
+
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const matches = useMemo(() => {
+    const k = norm(q);
+    const scored = bars
+      .map((b) => {
+        const n = norm(b.name);
+        const c = norm(b.categoryLabel ?? "");
+        const rank = !k ? 2 : n.startsWith(k) ? 0 : n.includes(k) ? 1 : c.includes(k) ? 2 : -1;
+        return { b, rank };
+      })
+      .filter((x) => x.rank >= 0)
+      .sort((a, b) => a.rank - b.rank || (b.b.value ?? -1) - (a.b.value ?? -1));
+    return scored.slice(0, 8).map((x) => x.b);
+  }, [q, bars]);
+
+  // "/" focuses the search from anywhere on the page.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key === "/" && t.tagName !== "INPUT" && t.tagName !== "TEXTAREA" && t.tagName !== "SELECT") {
+        e.preventDefault();
+        input.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const choose = (b: Bar) => {
+    onSelect(b.slug);
+    setQ("");
+    setOpen(false);
+    input.current?.blur();
+  };
+
+  return (
+    <div className="relative w-72">
+      <div className="chip flex items-center gap-2 rounded-xl px-3 py-2.5 focus-within:border-fg">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" className="shrink-0 text-muted" aria-hidden>
+          <circle cx="7" cy="7" r="4.5" />
+          <path d="m10.5 10.5 3 3" strokeLinecap="round" />
+        </svg>
+        {sel && !open ? (
+          <button
+            onClick={() => {
+              setOpen(true);
+              setTimeout(() => input.current?.focus(), 0);
+            }}
+            className="min-w-0 flex-1 truncate text-left text-[14px] font-medium"
+          >
+            {sel.name}
+          </button>
+        ) : (
+          <input
+            ref={input}
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setOpen(true);
+              setCursor(0);
+            }}
+            onFocus={() => setOpen(true)}
+            onBlur={() => setTimeout(() => setOpen(false), 120)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setCursor((c) => Math.min(c + 1, matches.length - 1));
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setCursor((c) => Math.max(c - 1, 0));
+              } else if (e.key === "Enter" && matches[cursor]) {
+                e.preventDefault();
+                choose(matches[cursor]);
+              } else if (e.key === "Escape") {
+                setOpen(false);
+                input.current?.blur();
+              }
+            }}
+            placeholder="Find a benchmark"
+            aria-label="Find a benchmark"
+            role="combobox"
+            aria-expanded={open}
+            className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-faint"
+          />
+        )}
+        {sel ? (
+          <button onClick={onClear} aria-label="Clear selection" className="shrink-0 rounded-full px-1 text-[15px] leading-none text-muted hover:text-fg">
+            ×
+          </button>
+        ) : (
+          <kbd className="shrink-0 rounded border border-line px-1.5 font-mono text-[11px] text-faint">/</kbd>
+        )}
+      </div>
+      {open && matches.length > 0 && (
+        <ul role="listbox" className="card absolute right-0 top-[calc(100%+6px)] z-30 w-80 overflow-hidden p-1.5">
+          {matches.map((b, i) => (
+            <li key={b.slug} role="option" aria-selected={i === cursor}>
+              <button
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setCursor(i)}
+                onClick={() => choose(b)}
+                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left ${i === cursor ? "bg-[#f3f3f5]" : ""}`}
+              >
+                <CatIcon group={b.group} size={18} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-medium">{b.name}</span>
+                  <span className="block truncate text-[12px] text-muted">{b.categoryLabel}</span>
+                </span>
+                <span className={`num text-[14px] ${b.value === null ? "text-faint" : "font-semibold"}`}>
+                  {b.value === null ? "–" : Math.round(b.value * 100)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -208,9 +381,11 @@ function Columns({
   lo,
   hi,
   onZoom,
+  selected,
 }: {
   bars: Bar[];
   total: number;
+  selected?: string | null;
   lo: number;
   hi: number;
   onZoom: (lo: number, hi: number) => void;
@@ -268,7 +443,9 @@ function Columns({
 
         <div className="relative ml-9 flex items-end gap-[8px] border-b border-line-2" style={{ height: H + 32, paddingTop: 32 }}>
           {sorted.map((b, i) => {
-            const active = hover === b.slug;
+            const isSel = selected === b.slug;
+            const active = hover === b.slug || (hover === null && isSel);
+            const dim = !!selected && !isSel && hover !== b.slug;
             const v = b.value ?? 0;
             const h = Math.max(4, y(v));
             const inside = h >= 34;
@@ -291,7 +468,14 @@ function Columns({
                     className={`bar-depth relative flex w-full justify-center rounded-t-[6px] transition-[transform,filter] duration-150 ${
                       b.private ? "checker" : ""
                     } ${active ? "-translate-y-0.5 brightness-110" : ""}`}
-                    style={{ height: h, backgroundColor: groupColor(b.group) }}
+                    style={{
+                      height: h,
+                      backgroundColor: groupColor(b.group),
+                      opacity: dim ? 0.28 : 1,
+                      outline: isSel ? "2px solid var(--fg)" : undefined,
+                      outlineOffset: 3,
+                      transition: "opacity 200ms, transform 150ms, filter 150ms",
+                    }}
                   >
                     {inside && (
                       <span className={`num mt-2 font-semibold text-white ${dense ? "text-[11px]" : "text-[14px]"}`}>
@@ -331,7 +515,7 @@ function Columns({
                 href={`/b/${b.slug}/`}
                 title={b.name}
                 className={`absolute right-1/2 top-10 origin-top-right -rotate-45 whitespace-nowrap text-[13px] hover:text-fg ${
-                  hover === b.slug ? "font-medium text-fg" : "text-fg-2"
+                  hover === b.slug || selected === b.slug ? "font-semibold text-fg" : selected ? "text-faint" : "text-fg-2"
                 }`}
               >
                 {short(b.name)}
