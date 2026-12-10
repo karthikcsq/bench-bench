@@ -19,9 +19,9 @@ export default function Home() {
   const metrics: Metric[] = [
     {
       key: "composite",
-      label: "Bench-Bench Rating",
-      title: "Bench-Bench Rating",
-      subtitle: `Overall rating of ${bs.length} AI benchmarks across eight measures of quality, out of 100.`,
+      label: "Rating",
+      title: "Rating",
+      subtitle: `Overall Rating of ${bs.length} AI benchmarks, combining the eight-part rubric. Out of 100.`,
       bars: bs.map((b) => ({ ...base(b), value: b.composite })),
     },
     ...data.axes.map((ax) => ({

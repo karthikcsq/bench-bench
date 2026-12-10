@@ -29,30 +29,57 @@ export default function MethodPage() {
       <section className="pb-8 pt-10 sm:pt-14">
         <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">Method</h1>
         <p className="mt-4 max-w-xl text-[16px] text-fg-2">
-          Each benchmark gets eight scores out of 100. Six come from reading its paper and code against a checklist. Two
-          come from public model results.
+          Each benchmark is scored on an eight-part rubric, each part out of 100. Six parts come from reading its paper and
+          code against a checklist. Two come from public model results.
         </p>
       </section>
 
-      <Block title="The eight scores">
-        <dl className="divide-y divide-line">
-          {data.axes.map((ax) => (
-            <div key={ax.key} id={ax.key} className="scroll-mt-8 py-4 first:pt-0">
-              <dt className="font-semibold text-fg">{ax.label}</dt>
-              <dd className="mt-1">{AXIS_DOCS[ax.key]?.what} {AXIS_DOCS[ax.key]?.how}</dd>
-            </div>
-          ))}
-        </dl>
+      <Block title="Rubric">
+        <div className="divide-y divide-line border-y border-line">
+          {data.axes.map((ax) => {
+            const items = checklist.filter((i) => i.axis === ax.key);
+            return (
+              <details key={ax.key} id={ax.key} className="group scroll-mt-8">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-4">
+                  <span>
+                    <span className="block font-semibold text-fg">{ax.label}</span>
+                    <span className="mt-1 block">
+                      {AXIS_DOCS[ax.key]?.what} {AXIS_DOCS[ax.key]?.how}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 shrink-0 text-[13px] text-faint group-open:text-fg">
+                    {items.length ? `${items.length} checks` : "From data"}
+                    <span className="ml-1.5 inline-block transition-transform group-open:rotate-90">›</span>
+                  </span>
+                </summary>
+                <div className="pb-5">
+                  {items.length ? (
+                    <ul className="space-y-2 text-[14px]">
+                      {items.map((i) => (
+                        <li key={i.id} className="grid grid-cols-[3.5rem_1fr] gap-2">
+                          <span className="font-mono text-[12px] leading-6 text-faint">{i.id}</span>
+                          <span className="text-fg">{i.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-[14px]">No checklist. This score is computed from public model results.</p>
+                  )}
+                </div>
+              </details>
+            );
+          })}
+        </div>
       </Block>
 
-      <Block title="The rating">
+      <Block title="Rating">
         <p>
-          The rating is the average of the eight scores, with Reproducible and Leak-proof at half weight. If Grading or
-          Tasks is below 80, the rating is scaled down by up to half, so a benchmark that gives credit for wrong answers
+          The Rating is the average of the eight rubric scores, with Reproducible and Leak-proof at half weight. If Grading or
+          Tasks is below 80, the Rating is scaled down by up to half, so a benchmark that gives credit for wrong answers
           can&apos;t rank well.
         </p>
         <p>
-          When a score can&apos;t be measured yet, the rating uses the median of the other benchmarks in its place, so a
+          When a score can&apos;t be measured yet, the Rating uses the median of the other benchmarks in its place, so a
           gap neither helps nor hurts.
         </p>
       </Block>
@@ -63,34 +90,6 @@ export default function MethodPage() {
           applicable. Each pass or fail cites a file and lines, a paper section or a web page, and every cited line is
           checked to exist. Benchmarks are rechecked when their code changes.
         </p>
-      </Block>
-
-      <Block title="Checklist">
-        <div className="divide-y divide-line border-y border-line">
-          {data.axes
-            .filter((ax) => checklist.some((i) => i.axis === ax.key))
-            .map((ax) => {
-              const items = checklist.filter((i) => i.axis === ax.key);
-              return (
-                <details key={ax.key} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-fg hover:text-muted">
-                    <span>
-                      {ax.label} <span className="text-faint">{items.length}</span>
-                    </span>
-                    <span className="text-faint transition-transform group-open:rotate-45">+</span>
-                  </summary>
-                  <ul className="space-y-2 pb-4 text-[14px]">
-                    {items.map((i) => (
-                      <li key={i.id} className="grid grid-cols-[3.5rem_1fr] gap-2">
-                        <span className="font-mono text-[12px] leading-6 text-faint">{i.id}</span>
-                        <span>{i.text}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              );
-            })}
-        </div>
       </Block>
 
       <Block title="Limits">

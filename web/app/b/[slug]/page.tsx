@@ -47,6 +47,8 @@ function Cite({ e, b }: { e: string; b: Benchmark }) {
   );
 }
 
+const ORDER: Record<Finding["status"], number> = { fail: 0, unverifiable: 1, pass: 2, na: 3 };
+
 const STATUS: Record<Finding["status"], { word: string; cls: string }> = {
   fail: { word: "Fail", cls: "text-fail" },
   unverifiable: { word: "Unclear", cls: "text-warn" },
@@ -132,31 +134,66 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       </section>
 
       <section className="card px-6 py-6 sm:px-8">
-        <h2 className="font-serif text-[24px]">Scores</h2>
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-serif text-[24px]">Rubric</h2>
+          <span className="text-[13px] text-muted">Select a row to see its checks</span>
+        </div>
         <div className="mt-4">
           {data.axes.map((ax) => {
             const s = axisOf(b, ax.key)?.score ?? null;
+            const items = b.findings
+              .filter((f) => f.axis === ax.key)
+              .sort((x, y) => ORDER[x.status] - ORDER[y.status]);
             return (
-              <div
-                key={ax.key}
-                className="grid items-start gap-x-6 gap-y-1 border-t border-line py-4 sm:grid-cols-[10rem_1fr_3rem]"
-              >
-                <Link href={`/method/#${ax.key}`} title={ax.short} className="text-[15px] font-semibold hover:underline">
-                  {ax.label}
-                </Link>
-                <div>
-                  <div className="relative mt-[5px] h-3 overflow-hidden rounded-full bg-[#ececef] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]">
-                    {s !== null && (
-                      <div
-                        className={`bar-depth absolute inset-y-0 left-0 rounded-full ${b.access !== "open" ? "checker" : ""}`}
-                        style={{ width: `${Math.max(1, s * 100)}%`, backgroundColor: catColor(b.category) }}
-                      />
-                    )}
+              <details key={ax.key} id={ax.key} className="group border-t border-line">
+                <summary className="grid cursor-pointer list-none items-start gap-x-6 gap-y-1 rounded-lg py-4 transition-colors hover:bg-[#fafafb] sm:grid-cols-[10rem_1fr_3rem_1rem]">
+                  <span className="text-[15px] font-semibold" title={ax.short}>
+                    {ax.label}
+                  </span>
+                  <div>
+                    <div className="relative mt-[5px] h-3 rounded-full bg-[#ececef] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]">
+                      {s !== null && (
+                        <div
+                          className={`bar-depth absolute inset-y-0 left-0 rounded-full ${b.access !== "open" ? "checker" : ""}`}
+                          style={{ width: `${Math.max(1, s * 100)}%`, backgroundColor: catColor(b.category) }}
+                        />
+                      )}
+                    </div>
+                    <p className="mt-2 text-[13px] text-muted">{explainAxis(b, ax.key)}</p>
                   </div>
-                  <p className="mt-2 text-[13px] text-muted">{explainAxis(b, ax.key)}</p>
+                  <div className={`num text-[20px] font-semibold sm:text-right ${s === null ? "text-faint" : ""}`}>{n(s)}</div>
+                  <span className="hidden pt-1 text-[14px] text-faint transition-transform group-open:rotate-90 sm:block">›</span>
+                </summary>
+                <div className="pb-5 sm:pl-[calc(10rem+1.5rem)]">
+                  {items.length ? (
+                    <ul className="space-y-3">
+                      {items.map((f) => (
+                        <li key={f.id} className="grid grid-cols-[4.5rem_1fr] gap-3 text-[14px]">
+                          <span className={`text-[13px] font-medium ${STATUS[f.status].cls}`}>{STATUS[f.status].word}</span>
+                          <div>
+                            <p className="text-fg">{f.text}</p>
+                            {f.note && f.status !== "pass" && <p className="mt-0.5 text-[13px] text-muted">{f.note}</p>}
+                            {f.evidence.length > 0 && f.status !== "na" && (
+                              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                                {f.evidence.map((e, i) => (
+                                  <Cite key={i} e={e} b={b} />
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-[14px] text-muted">
+                      Computed from public model scores, not a checklist.{" "}
+                      <Link href={`/method/#${ax.key}`} className="text-fg underline underline-offset-4">
+                        How
+                      </Link>
+                    </p>
+                  )}
                 </div>
-                <div className={`num text-[20px] font-semibold sm:text-right ${s === null ? "text-faint" : ""}`}>{n(s)}</div>
-              </div>
+              </details>
             );
           })}
         </div>
@@ -191,24 +228,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       )}
 
       <section className="mt-6 space-y-3">
-        <Disclosure title={<span>All {b.findings.length} checks</span>}>
-          {data.axes.map((ax) => {
-            const items = b.findings.filter((f) => f.axis === ax.key);
-            if (!items.length) return null;
-            return (
-              <div key={ax.key} className="mt-4 first:mt-0">
-                <div className="mb-1 text-[13px] text-muted">{ax.label}</div>
-                {items.map((f) => (
-                  <div key={f.id} className="grid grid-cols-[4.5rem_1fr] gap-3 py-1 text-[14px]">
-                    <span className={`text-[13px] ${STATUS[f.status].cls}`}>{STATUS[f.status].word}</span>
-                    <span>{f.text}</span>
-                  </div>
-                ))}
-              </div>
-            );
-          })}
-        </Disclosure>
-        <Disclosure title="How the rating is calculated">
+        <Disclosure title="How the Rating is calculated">
           <table className="num w-full max-w-md text-[14px]">
             <tbody>
               {bd.rows.map((r) => (
