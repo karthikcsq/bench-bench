@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from enum import Enum
 from typing import Literal
 
@@ -47,6 +47,7 @@ class BenchmarkCard(BaseModel):
     category: Literal["coding", "agents", "reasoning"] = "reasoning"  # what the benchmark tests
     eval_methods: list[EvalMethod] = Field(default_factory=list)
     access: Access = "open"
+    released: date | None = None  # first public release; falls back to Epoch's metadata
     random_baseline: float | None = None
     score_ceiling: float | None = None
     epoch: EpochSource | None = None

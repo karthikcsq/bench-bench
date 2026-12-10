@@ -54,28 +54,32 @@ const DATA_DETAIL: Record<string, React.ReactNode> = {
   ),
   novelty: (
     <>
-      <p>These scores come from public model results collected by Epoch AI, not from a checklist.</p>
+      <p>
+        These scores come from public model results collected by Epoch AI, not from a checklist. The question is
+        whether the benchmark adds information that earlier benchmarks don&apos;t already give.
+      </p>
       <ol className="list-decimal space-y-3 pl-5">
         <li>
-          <span className="font-medium text-fg">Overall strength.</span> We give each model one number for how strong
-          it is in general, fitted from its results on every other benchmark. A model that does well on math tends to
-          do well on coding and science too, and this number captures that.
+          <span className="font-medium text-fg">Remove overall strength.</span> We give each model one number for how
+          strong it is in general, fitted from every other benchmark. Stronger models do better almost everywhere, so
+          two benchmarks can line up just because both reward a stronger model. We take that shared part out of both.
         </li>
         <li>
-          <span className="font-medium text-fg">How much that predicts.</span> We check how much of the variation in
-          this benchmark&apos;s results the overall-strength number already explains. If sorting models by overall
-          strength gets you 92% of the way to sorting them by this benchmark, it adds little.
+          <span className="font-medium text-fg">Look for leftover agreement.</span> If two benchmarks still agree
+          after that, they test the same specific skill, usually in the same way. GPQA Diamond and MMLU, both
+          multiple-choice science and knowledge tests, still agree at 40% once overall strength is removed. ARC-AGI-2
+          and VPCT agree at 79% overall but only 4% after: they line up only because both reward stronger models.
         </li>
         <li>
-          <span className="font-medium text-fg">Closest benchmark.</span> We also find the single benchmark whose
-          results track this one most closely, among those with at least 20 models in common. We use a cautious
-          estimate of the match, so two benchmarks that share only a few models don&apos;t look like copies by chance.
+          <span className="font-medium text-fg">Only earlier benchmarks with room left count.</span> The benchmark
+          that came first keeps the credit, so tracking a later benchmark costs nothing. A benchmark that tracks a
+          saturated predecessor is its replacement, not a copy, so that costs nothing either.
         </li>
       </ol>
       <p>
-        Novelty is 100 minus the larger of the two overlaps. GPQA Diamond&apos;s results are 92% explained by overall
-        strength, so its Novelty is 8. Most benchmarks land below 20, because a model&apos;s overall strength predicts
-        most of its scores.
+        Novelty is 100 minus the overlap with the closest earlier benchmark, using a cautious estimate so small
+        samples don&apos;t look like copies. How strongly the benchmark tracks overall strength is shown but not
+        penalized. If no other benchmark shares at least ten models with it, Novelty is left unmeasured.
       </p>
     </>
   ),

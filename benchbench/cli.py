@@ -41,6 +41,14 @@ def _bounds(card: BenchmarkCard, data: epoch.EpochData) -> tuple[float, float]:
     return (rb or 0.0), (ceil or 1.0)
 
 
+def _released(card: BenchmarkCard, data: epoch.EpochData):
+    if card.released:
+        return card.released
+    if card.epoch and card.epoch.benchmark:
+        return epoch._date((data.meta.get(card.epoch.benchmark) or {}).get("release_date"))
+    return None
+
+
 def cmd_data(args) -> int:
     r = epoch.download()
     print("Epoch data updated." if r["changed"] else "Epoch data unchanged.")
@@ -58,7 +66,7 @@ def cmd_metrics(args) -> int:
         target_name = card.epoch.benchmark or card.name
         out = {
             "discrimination": metrics.discriminative_power(scores, rb, ceil),
-            "novelty": metrics.novelty(data, target_name, scores),
+            "novelty": metrics.novelty(data, target_name, scores, _released(card, data)),
             "n_scores": len(scores),
         }
         path = RESULTS_DIR / card.slug / "metrics.json"

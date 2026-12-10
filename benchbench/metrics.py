@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 import numpy as np
 
-from .epoch import EpochData, Score
+from .epoch import EpochData, Score, _date
 
 MIN_MODELS = 10
 MIN_OVERLAP = 8
@@ -102,6 +102,8 @@ def _fit_general_factor(
     alternating least squares on observed entries, leaving out `exclude`.
     Returns theta per model. Similar in spirit to Epoch's Capabilities Index."""
     benches = [b for b in matrix if b != exclude and len(matrix[b]) >= MIN_OVERLAP]
+    if not benches:
+        return {}
     models = sorted({m for b in benches for m in matrix[b]})
     mi = {m: i for i, m in enumerate(models)}
     obs = [(mi[m], j, v) for j, b in enumerate(benches) for m, v in matrix[b].items()]
@@ -148,42 +150,102 @@ def _r_lower_bound(r: float, n: int, z_crit: float = 1.645) -> float:
     return max(0.0, math.tanh(z))
 
 
-def novelty(data: EpochData, target_name: str, target: list[Score]) -> dict | None:
-    """1 - max(R^2 against general factor, lower-bound r^2 against the nearest benchmark)."""
+PRIOR_MIN_OVERLAP = 10  # small overlaps are discounted by the lower confidence bound
+SATURATED_HEADROOM = 0.10  # an earlier benchmark with less room than this no longer counts as a source
+
+
+def _residual_corr(a: np.ndarray, b: np.ndarray, g: np.ndarray) -> float:
+    """Correlation of a and b after regressing each on g (a partial correlation)."""
+    if len(g) < 4 or np.std(g) == 0:
+        return float("nan")
+    X = np.stack([np.ones_like(g), g], 1)
+    ra = a - X @ np.linalg.lstsq(X, a, rcond=None)[0]
+    rb = b - X @ np.linalg.lstsq(X, b, rcond=None)[0]
+    if np.std(ra) == 0 or np.std(rb) == 0:
+        return float("nan")
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def _headroom_of(data: EpochData, name: str, vals: dict[str, float]) -> float | None:
+    meta = data.meta.get(name) or {}
+    try:
+        rb = float(meta.get("random_baseline") or 0.0)
+        ceil = float(meta.get("score_ceiling") or 1.0)
+    except ValueError:
+        return None
+    if ceil <= rb or not vals:
+        return None
+    return (ceil - max(vals.values())) / (ceil - rb)
+
+
+def novelty(
+    data: EpochData, target_name: str, target: list[Score], released: date | None = None
+) -> dict | None:
+    """Does this benchmark tell you something that earlier, still-useful benchmarks don't?
+
+    Redundancy is agreement with an earlier benchmark *beyond* overall model strength: both
+    score series have the general factor regressed out, and the residuals are correlated.
+    Two benchmarks that use different methods but both track capability leave unrelated
+    residuals and are not redundant; two that test the same specific skill the same way are.
+
+    Novelty = 1 - r_low^2 against the most redundant earlier benchmark that still has headroom.
+    Tracking a later benchmark or a saturated predecessor costs nothing. How well overall
+    strength predicts the benchmark (r2_general) is reported, not penalized.
+    """
     tvals = {s.model: s.value for s in target}
     if len(tvals) < MIN_MODELS:
         return None
 
     theta = _fit_general_factor(data.matrix, exclude=target_name)
     shared = [m for m in tvals if m in theta]
-    if len(shared) < MIN_MODELS:
-        return None
-    y = _logit(np.array([tvals[m] for m in shared]))
-    r2_general = _r2(y, np.array([theta[m] for m in shared]))
+    y = _logit(np.array([tvals[m] for m in shared])) if shared else np.array([])
+    r2_general = _r2(y, np.array([theta[m] for m in shared])) if len(shared) >= MIN_MODELS else None
 
-    nearest, nearest_r, nearest_low, nearest_n = None, 0.0, 0.0, 0
+    nearest, considered, skipped_saturated, skipped_later = None, 0, 0, 0
     for b, vals in data.matrix.items():
         if b == target_name:
             continue
-        common = [m for m in tvals if m in vals]
-        if len(common) < NEAREST_MIN_OVERLAP:
+        common = [m for m in tvals if m in vals and m in theta]
+        if len(common) < PRIOR_MIN_OVERLAP:
             continue
-        r = float(
-            np.corrcoef(
-                _logit(np.array([tvals[m] for m in common])),
-                _logit(np.array([vals[m] for m in common])),
-            )[0, 1]
-        )
-        if math.isnan(r):
+        b_released = _date((data.meta.get(b) or {}).get("release_date"))
+        if released and b_released and b_released >= released:
+            skipped_later += 1
             continue
-        r_low = _r_lower_bound(r, len(common))
-        if r_low > nearest_low:
-            nearest, nearest_r, nearest_low, nearest_n = b, r, r_low, len(common)
+        hr = _headroom_of(data, b, vals)
+        if hr is not None and hr < SATURATED_HEADROOM:
+            skipped_saturated += 1
+            continue
+        considered += 1
+        g = np.array([theta[m] for m in common])
+        ya = _logit(np.array([tvals[m] for m in common]))
+        yb = _logit(np.array([vals[m] for m in common]))
+        r_raw = float(np.corrcoef(ya, yb)[0, 1])
+        # Agreement beyond overall strength: correlate what's left after removing the general
+        # factor from both. Different methods that both track capability leave unrelated residuals.
+        r = _residual_corr(ya, yb, g)
+        if math.isnan(r) or r <= 0:
+            continue
+        r_low = _r_lower_bound(r, len(common) - 1)
+        if nearest is None or r_low > nearest["r_low"]:
+            nearest = {
+                "name": b,
+                "r": r,
+                "r_raw": r_raw,
+                "r_low": r_low,
+                "n": len(common),
+                "released": b_released.isoformat() if b_released else None,
+            }
 
-    explained = max(r2_general, nearest_low**2)
+    if nearest is None and not (skipped_saturated or skipped_later):
+        # No other benchmark shares enough models to compare against: unknown, not novel.
+        return None
     return {
-        "score": 1.0 - explained,
+        "score": 1.0 - (nearest["r_low"] ** 2 if nearest else 0.0),
         "r2_general": r2_general,
-        "nearest": {"name": nearest, "r": nearest_r, "r_low": nearest_low, "n": nearest_n} if nearest else None,
-        "n_models": len(shared),
+        "nearest": nearest,
+        "considered": considered,
+        "skipped_saturated": skipped_saturated,
+        "skipped_later": skipped_later,
+        "n_models": len(tvals),
     }

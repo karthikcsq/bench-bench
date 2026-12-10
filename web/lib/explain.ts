@@ -23,8 +23,8 @@ export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
     how: "We compare the best published score with the highest score possible, and check how fast that gap is closing.",
   },
   novelty: {
-    what: "Does it tell you something other benchmarks don't?",
-    how: "We guess each model's overall strength from every other benchmark. Novelty is how much this benchmark's results differ from that guess.",
+    what: "Does it tell you something earlier benchmarks don't?",
+    how: "We compare it with earlier benchmarks that still have room left, after removing what overall model strength explains. Only agreement that remains counts as overlap.",
   },
   usefulness: {
     what: "Do labs and evaluators actually use it?",
@@ -75,9 +75,9 @@ export function explainAxis(b: Benchmark, key: string): string {
   if (!a) return "";
   const d = a.detail ?? {};
   if (key === "novelty") {
-    if (a.score === null) return "Not enough public model scores yet.";
-    const near = d.nearest ? ` Closest match: ${d.nearest.name}.` : "";
-    return `Overall model strength predicts ${pct(d.r2_general)} of its results.${near}`;
+    if (a.score === null) return "No other benchmark shares enough models with it to compare.";
+    if (!d.nearest) return "No earlier benchmark with room left overlaps with it.";
+    return `Closest earlier benchmark: ${d.nearest.name}. Beyond overall strength, they agree ${Math.round(Math.max(0, d.nearest.r) * 100)}%.`;
   }
   if (key === "discriminative_power") {
     if (a.score === null) return "Not enough public model scores yet.";
