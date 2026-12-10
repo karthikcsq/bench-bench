@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { loadLeaderboard } from "@/lib/data";
 import { AXIS_DOCS } from "@/lib/explain";
-import { PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Method · Bench-Bench" };
 
@@ -12,12 +11,12 @@ const SOURCES = [
   { name: "Benchmark data", by: "Epoch AI, CC BY 4.0", href: "https://epoch.ai/benchmarks" },
 ];
 
-function H2({ children }: { children: React.ReactNode }) {
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-4 text-[20px] font-semibold tracking-tight">
-      {children}
-      <span className="h-px flex-1 bg-line" />
-    </h2>
+    <section className="grid gap-x-10 gap-y-3 border-t border-line-strong py-10 md:grid-cols-[12rem_1fr]">
+      <h2 className="text-[15px] font-medium">{title}</h2>
+      <div className="max-w-2xl space-y-4 text-[15px] text-muted">{children}</div>
+    </section>
   );
 }
 
@@ -27,66 +26,63 @@ export default function MethodPage() {
 
   return (
     <>
-    <PageHeader eyebrow="Method" title="How benchmarks are rated" />
-    <article className="mx-auto max-w-6xl px-5 pt-10">
-      <div className="max-w-2xl">
-      <p className="text-[17px] text-muted">
-        Each benchmark gets eight scores out of 100. Six come from reading its paper and code against a checklist. Two
-        come from public model results.
-      </p>
+      <section className="pb-14 pt-20 sm:pt-28">
+        <h1 className="text-[32px] font-medium leading-[1.15] tracking-[-0.025em] sm:text-[40px]">Method</h1>
+        <p className="mt-3 max-w-xl text-[15px] text-muted">
+          Each benchmark gets eight scores out of 100. Six come from reading its paper and code against a checklist. Two
+          come from public model results.
+        </p>
+      </section>
 
-      <div className="panel mt-10 divide-y divide-line overflow-hidden">
-        {data.axes.map((ax, i) => (
-          <section key={ax.key} id={ax.key} className="grid scroll-mt-20 gap-x-5 px-6 py-5 sm:grid-cols-[2.5rem_1fr]">
-            <span className="num pt-0.5 font-mono text-[12px] text-faint">{String(i + 1).padStart(2, "0")}</span>
-            <div>
-              <h3 className="font-semibold">{ax.label}</h3>
-              <p className="mt-1">{AXIS_DOCS[ax.key]?.what}</p>
-              <p className="mt-1 text-[14px] text-muted">{AXIS_DOCS[ax.key]?.how}</p>
+      <Block title="The eight scores">
+        <dl className="divide-y divide-line">
+          {data.axes.map((ax) => (
+            <div key={ax.key} id={ax.key} className="scroll-mt-8 py-4 first:pt-0">
+              <dt className="font-medium text-fg">{ax.label}</dt>
+              <dd className="mt-1">{AXIS_DOCS[ax.key]?.what} {AXIS_DOCS[ax.key]?.how}</dd>
             </div>
-          </section>
-        ))}
-      </div>
+          ))}
+        </dl>
+      </Block>
 
-      <section className="mt-14 space-y-3">
-        <H2>The overall score</H2>
-        <p className="text-muted">
-          It&apos;s the average of the eight, with Reproducible and Leak-proof counting half. If grading or tasks score
-          below 80, the result is scaled down, by up to half. A benchmark that gives credit for wrong answers can&apos;t
-          rank well, however good the rest is.
+      <Block title="The rating">
+        <p>
+          The rating is the average of the eight scores, with Reproducible and Leak-proof at half weight. If Grading or
+          Tasks is below 80, the rating is scaled down by up to half, so a benchmark that gives credit for wrong answers
+          can&apos;t rank well.
         </p>
-        <p className="text-muted">
-          When we can&apos;t measure something yet, usually because too few models have published scores, it takes the
-          middle value of the other benchmarks. That way a gap neither helps nor hurts.
+        <p>
+          When a score can&apos;t be measured yet, the rating uses the median of the other benchmarks in its place, so a
+          gap neither helps nor hurts.
         </p>
-      </section>
+      </Block>
 
-      <section className="mt-14 space-y-3">
-        <H2>Who does the checking</H2>
-        <p className="text-muted">
+      <Block title="Checking">
+        <p>
           Claude reads each benchmark&apos;s code and paper and marks every checklist item pass, fail, unclear or not
-          applicable. A pass or fail has to cite the exact file and lines, paper section or web page. We then check that
-          every cited file and line exists. Benchmarks are rechecked when their code changes.
+          applicable. Each pass or fail cites a file and lines, a paper section or a web page, and every cited line is
+          checked to exist. Benchmarks are rechecked when their code changes.
         </p>
-      </section>
+      </Block>
 
-      <section className="mt-14">
-        <H2>The checklist</H2>
-        <div className="mt-4 space-y-2">
+      <Block title="Checklist">
+        <div className="divide-y divide-line border-y border-line">
           {data.axes
             .filter((ax) => checklist.some((i) => i.axis === ax.key))
             .map((ax) => {
               const items = checklist.filter((i) => i.axis === ax.key);
               return (
-                <details key={ax.key} className="panel group">
-                  <summary className="cursor-pointer list-none px-5 py-3 text-[14px] font-medium">
-                    {ax.label} <span className="text-muted">({items.length})</span>
-                    <span className="float-right text-muted transition-transform group-open:rotate-90">›</span>
+                <details key={ax.key} className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-fg hover:text-muted">
+                    <span>
+                      {ax.label} <span className="text-faint">{items.length}</span>
+                    </span>
+                    <span className="text-faint transition-transform group-open:rotate-45">+</span>
                   </summary>
-                  <ul className="space-y-2 border-t border-line px-5 py-4 text-[14px]">
+                  <ul className="space-y-2 pb-4 text-[14px]">
                     {items.map((i) => (
-                      <li key={i.id} className="flex gap-3">
-                        <span className="w-12 shrink-0 font-mono text-[12px] leading-6 text-faint">{i.id}</span>
+                      <li key={i.id} className="grid grid-cols-[3.5rem_1fr] gap-2">
+                        <span className="font-mono text-[12px] leading-6 text-faint">{i.id}</span>
                         <span>{i.text}</span>
                       </li>
                     ))}
@@ -95,32 +91,26 @@ export default function MethodPage() {
               );
             })}
         </div>
-      </section>
+      </Block>
 
-      <section className="mt-14 space-y-3">
-        <H2>Limits</H2>
-        <ul className="list-disc space-y-1.5 pl-5 text-muted">
-          <li>The checks are made by a model. People should spot-check a sample.</li>
-          <li>Headroom and novelty need public results for at least 10 models, which many agentic benchmarks don&apos;t have.</li>
-          <li>Novelty spans models from 2023 to today. Among frontier models alone, benchmarks may differ more.</li>
-        </ul>
-      </section>
+      <Block title="Limits">
+        <p>Checks are made by a model, and a sample should be reviewed by people.</p>
+        <p>Headroom and Novelty need public results for at least ten models, which many agentic benchmarks lack.</p>
+        <p>Novelty compares models from 2023 to today. Among frontier models alone, benchmarks may disagree more.</p>
+      </Block>
 
-      <section className="mt-14">
-        <H2>Sources</H2>
-        <ul className="mt-4 space-y-2 text-[14px]">
+      <Block title="Sources">
+        <ul className="space-y-1.5">
           {SOURCES.map((s) => (
             <li key={s.href}>
-              <a href={s.href} className="font-medium hover:text-accent">
+              <a href={s.href} className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">
                 {s.name}
-              </a>{" "}
-              <span className="text-muted">{s.by}</span>
+              </a>
+              <span className="text-faint"> · {s.by}</span>
             </li>
           ))}
         </ul>
-      </section>
-      </div>
-    </article>
+      </Block>
     </>
   );
 }
