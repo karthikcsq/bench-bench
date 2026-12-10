@@ -10,26 +10,27 @@ from .models import AuditResult, BenchmarkCard, ProbeReport, Scorecard
 from .rubric import AXES, RESULTS_DIR, checklist
 from .scoring import GATE_THRESHOLD, cohort_medians
 
+# Plain names for the site. Keys match rubric.AXES.
 AXIS_ABBR = {
-    "outcome_validity": "Outcome",
-    "task_validity": "Task",
-    "construct_validity": "Construct",
-    "reporting": "Reporting",
-    "discriminative_power": "Discrim.",
+    "outcome_validity": "Grading",
+    "task_validity": "Tasks",
+    "construct_validity": "Claim",
+    "reporting": "Reproducible",
+    "discriminative_power": "Headroom",
     "novelty": "Novelty",
-    "usefulness": "Usefulness",
-    "contamination": "Contam.",
+    "usefulness": "Adoption",
+    "contamination": "Leak-proof",
 }
 
 AXIS_LABELS = {
-    "outcome_validity": ("Outcome validity", "A high score means the task was solved."),
-    "task_validity": ("Task validity", "Tasks are solvable and set up correctly."),
-    "construct_validity": ("Construct validity", "Success reflects the claimed capability."),
-    "reporting": ("Reporting", "Open, reproducible, with uncertainty and baselines."),
-    "discriminative_power": ("Discrimination", "Separates current models with room to grow."),
-    "novelty": ("Novelty", "Measures something other benchmarks miss."),
-    "usefulness": ("Usefulness", "Used for real decisions and predicts real outcomes."),
-    "contamination": ("Contamination", "Resists leakage into training data."),
+    "outcome_validity": ("Grading", "A pass means the task was actually solved."),
+    "task_validity": ("Tasks", "The tasks are correct and solvable."),
+    "construct_validity": ("Claim", "It measures the skill it says it measures."),
+    "reporting": ("Reproducible", "Others can rerun it and read the results."),
+    "discriminative_power": ("Headroom", "It still separates today's best models."),
+    "novelty": ("Novelty", "It tells you something other benchmarks don't."),
+    "usefulness": ("Adoption", "Labs and evaluators use it."),
+    "contamination": ("Leak-proof", "Its answers are unlikely to be in training data."),
 }
 
 
