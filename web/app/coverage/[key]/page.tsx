@@ -49,11 +49,12 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
               <Status s={c.status} size="md" />
             </div>
           </div>
-          <div className="card grid grid-cols-3 divide-x divide-line px-2 py-4 text-center">
+          <div className="card grid grid-cols-4 divide-x divide-line px-2 py-4 text-center">
             {[
               ["Coverage", Math.round(g.coverage * 100)],
               ["Benchmarks", st.bs.length],
               ["Best Rating", st.best ? Math.round((st.best.composite ?? 0) * 100) : "–"],
+              ["Most Headroom", st.roomiest ? Math.round(st.roomiest.h * 100) : "–"],
             ].map(([label, v]) => (
               <div key={label as string} className="px-5">
                 <div className="text-[12px] text-muted">{label}</div>
@@ -82,7 +83,12 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
           </Link>
         </p>
         <div className="mt-4 grid gap-3 border-t border-line pt-4 text-[13px] text-muted sm:grid-cols-2">
-          <span>Source: {c.source}</span>
+          <span>
+            {st.roomiest
+              ? <>Most room left: <Link href={`/b/${st.roomiest.b.slug}/`} className="text-fg underline underline-offset-4">{st.roomiest.b.name}</Link>, Headroom {Math.round(st.roomiest.h * 100)}</>
+              : "No public score data to measure room left."}
+          </span>
+          <span className="sm:text-right">Source: {c.source}</span>
         </div>
       </section>
 
