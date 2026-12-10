@@ -27,7 +27,7 @@ export function ChartCard({ metrics }: { metrics: Metric[] }) {
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="max-w-2xl">
           <h2 className="font-serif text-[26px] leading-tight sm:text-[30px]">{m.title}</h2>
-          <p className="mt-1.5 text-[14px] leading-snug text-muted">{m.subtitle}</p>
+          {m.subtitle && <p className="mt-1.5 text-[14px] leading-snug text-muted">{m.subtitle}</p>}
         </div>
         <label className="relative">
           <span className="sr-only">Metric</span>

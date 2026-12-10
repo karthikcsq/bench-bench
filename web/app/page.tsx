@@ -21,7 +21,7 @@ export default function Home() {
       key: "composite",
       label: "Rating",
       title: "Rating",
-      subtitle: `Overall Rating of ${bs.length} AI benchmarks, combining the eight-part rubric. Out of 100.`,
+      subtitle: "",
       bars: bs.map((b) => ({ ...base(b), value: b.composite })),
     },
     ...data.axes.map((ax) => ({
