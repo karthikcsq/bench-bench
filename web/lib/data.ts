@@ -9,7 +9,8 @@ const SAMPLE = path.join(process.cwd(), "fixtures", "sample.json");
 let cache: { data: Leaderboard; sample: boolean } | null = null;
 
 export function loadLeaderboard(): { data: Leaderboard; sample: boolean } {
-  if (cache) return cache;
+  // In development, re-read on every request so `benchbench score` shows up without a restart.
+  if (cache && process.env.NODE_ENV === "production") return cache;
   const sample = !fs.existsSync(REAL);
   const raw = fs.readFileSync(sample ? SAMPLE : REAL, "utf8");
   cache = { data: JSON.parse(raw) as Leaderboard, sample };

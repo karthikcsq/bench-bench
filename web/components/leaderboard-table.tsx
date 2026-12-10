@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { Axis, Benchmark } from "@/lib/types";
 import { fmt, heat } from "@/lib/format";
-import { AccessBadge, VerifMark } from "./badges";
+import { VerifMark } from "./badges";
 
 type SortKey = "name" | "composite" | "coverage" | "access" | string;
 type Dir = "asc" | "desc";
@@ -72,11 +72,13 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
     children,
     className = "",
     title,
+    info,
   }: {
     k: SortKey;
     children: React.ReactNode;
     className?: string;
     title?: string;
+    info?: string;
   }) {
     const active = sort.key === k;
     return (
@@ -84,7 +86,7 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
         scope="col"
         title={title}
         aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
-        className={`sticky top-0 bg-bg px-2 py-2 font-medium ${className}`}
+        className={`whitespace-nowrap bg-card px-1.5 py-2 font-medium ${className}`}
       >
         <button
           type="button"
@@ -94,17 +96,27 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
           }`}
         >
           {children}
-          <span className={`text-[9px] ${active ? "opacity-100" : "opacity-0"}`} aria-hidden>
+          <span className={`text-[9px] ${active ? "" : "hidden"}`} aria-hidden>
             {sort.dir === "asc" ? "▲" : "▼"}
           </span>
         </button>
+        {info && (
+          <Link
+            href={info}
+            title="What this measures"
+            aria-label="What this measures"
+            className="ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-line align-middle text-[9px] leading-none text-muted hover:border-fg/50 hover:text-fg"
+          >
+            ?
+          </Link>
+        )}
       </th>
     );
   }
 
   return (
     <div className="overflow-x-auto rounded-lg border border-line">
-      <table className="num w-full min-w-[960px] border-collapse text-[13px]">
+      <table className="num w-full min-w-[800px] border-collapse text-[13px]">
         <thead className="border-b border-line text-xs">
           <tr>
             <th scope="col" className="w-10 px-2 py-2 text-right font-medium text-muted">
@@ -113,21 +125,18 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
             <Th k="name" className="text-left">
               Benchmark
             </Th>
-            <Th k="composite" className="text-right">
+            <Th k="composite" info="/method/#composite" className="text-right">
               Score
             </Th>
-            <Th k="coverage" className="text-right" title="Share of axis weight with a score">
+            <Th k="coverage" info="/method/#provisional" className="text-right" title="Share of axis weight with a score">
               Cov.
             </Th>
             {axes.map((a) => (
-              <Th key={a.key} k={a.key} className="text-center whitespace-nowrap" title={`${a.label}: ${a.short} Weight ${a.weight}.`}>
+              <Th key={a.key} k={a.key} info={`/method/#axis-${a.key}`} className="text-center whitespace-nowrap" title={`${a.label}: ${a.short} Weight ${a.weight}.`}>
                 {a.abbr ?? a.label}
                 {a.gate && <span className="text-accent">*</span>}
               </Th>
             ))}
-            <Th k="access" className="text-left">
-              Access
-            </Th>
           </tr>
         </thead>
         <tbody>
@@ -140,7 +149,12 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
                 className="cursor-pointer border-b border-line last:border-b-0 hover:bg-subtle"
               >
                 <td className="px-2 py-1.5 text-right text-muted">{rank.get(b.slug) ?? "–"}</td>
-                <td className="px-2 py-1.5">
+                <td className="whitespace-nowrap px-2 py-1.5">
+                  <span
+                    className="mr-2 inline-block h-2.5 w-2.5 rounded-[2px] align-middle"
+                    style={{ background: b.kind === "agentic" ? "var(--series-agentic)" : "var(--series-static)" }}
+                    title={b.kind === "agentic" ? "Agentic benchmark" : "Static benchmark"}
+                  />
                   <Link
                     href={href}
                     onClick={(e) => e.stopPropagation()}
@@ -148,7 +162,6 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
                   >
                     {b.name}
                   </Link>
-                  <span className="ml-2 text-[11px] text-faint">{b.kind}</span>
                 </td>
                 <td className="whitespace-nowrap px-2 py-1.5 text-right">
                   <span
@@ -172,7 +185,7 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
                   return (
                     <td key={a.key} className="px-1 py-1">
                       <div
-                        className={`relative mx-auto flex h-7 w-14 items-center justify-center rounded ${
+                        className={`relative mx-auto flex h-7 w-11 items-center justify-center rounded ${
                           score === null ? "border border-dashed border-line text-faint" : ""
                         }`}
                         style={heat(score)}
@@ -186,9 +199,6 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
                     </td>
                   );
                 })}
-                <td className="px-2 py-1.5">
-                  <AccessBadge access={b.access} />
-                </td>
               </tr>
             );
           })}

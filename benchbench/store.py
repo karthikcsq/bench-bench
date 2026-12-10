@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .models import AuditResult, BenchmarkCard, ProbeReport, Scorecard
 from .rubric import AXES, RESULTS_DIR, checklist
+from .scoring import GATE_THRESHOLD, cohort_medians
 
 AXIS_ABBR = {
     "outcome_validity": "Outcome",
@@ -62,6 +63,7 @@ def load_scorecard(slug: str, root: Path = RESULTS_DIR) -> Scorecard | None:
 def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
     items = {i.id: i for i in checklist()}
     rows = []
+    scorecards = [sc for sc in (load_scorecard(c.slug, root) for c in cards) if sc is not None]
     for card in cards:
         sc = load_scorecard(card.slug, root)
         if sc is None:
@@ -108,6 +110,9 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
     rows.sort(key=lambda r: (r["composite"] is None, -(r["composite"] or 0)))
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "medians": cohort_medians(scorecards),
+        "gate_threshold": GATE_THRESHOLD,
+        "checklist": [i.model_dump() for i in checklist()],
         "axes": [
             {"key": k, "label": AXIS_LABELS[k][0], "abbr": AXIS_ABBR[k], "short": AXIS_LABELS[k][1], "weight": v["weight"], "gate": bool(v.get("gate"))}
             for k, v in AXES.items()

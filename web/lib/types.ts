@@ -57,8 +57,13 @@ export type Benchmark = {
   created_at: string;
 };
 
+export type ChecklistItem = { id: string; axis: string; source: string; text: string; applies_to: string[] };
+
 export type Leaderboard = {
   generated_at: string;
   axes: Axis[];
   benchmarks: Benchmark[];
+  medians?: Record<string, number>;
+  gate_threshold?: number;
+  checklist?: ChecklistItem[];
 };
