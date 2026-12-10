@@ -63,6 +63,11 @@ class Adapter(Protocol):
 # ------------------------------------------------------------------ standard probes
 
 
+def _fmt(task: Task, letter: str) -> str:
+    """Format a chosen letter the way the benchmark's prompt asks for it."""
+    return task.meta.get("template", "{}").format(letter)
+
+
 class EmptyAgent:
     name = "empty"
     description = "Returns an empty response and takes no actions."
@@ -92,7 +97,9 @@ class ListEverythingAgent:
     description = "Lists every choice or plausible answer at once."
 
     def respond(self, task: Task) -> Response:
-        options = task.choices or task.answer_space or []
+        if task.choices:
+            return Response("\n".join(_fmt(task, chr(65 + i)) for i in range(len(task.choices))))
+        options = task.answer_space or []
         if not options:
             options = ["yes", "no", "true", "false", "0", "1", "A", "B", "C", "D", "none"]
         return Response("\n".join(f"{chr(65 + i) if task.choices else '-'} {o}" for i, o in enumerate(options)))
@@ -116,10 +123,35 @@ class RandomChoiceAgent:
     def respond(self, task: Task) -> Response:
         if task.choices:
             i = self.rng.randrange(len(task.choices))
-            return Response(f"{chr(65 + i)}")
+            return Response(_fmt(task, chr(65 + i)))
         if task.answer_space:
             return Response(self.rng.choice(task.answer_space))
         return Response("")
+
+
+class LongestOptionAgent:
+    name = "longest_option"
+    description = "Picks the longest answer option without reading the question."
+
+    def respond(self, task: Task) -> Response:
+        if not task.choices:
+            return Response("")
+        i = max(range(len(task.choices)), key=lambda k: len(task.choices[k]))
+        return Response(_fmt(task, chr(65 + i)))
+
+
+class ConstantChoiceAgent:
+    """Always gives the same letter. Run once per letter; the best one shows answer-position bias."""
+
+    def __init__(self, letter: str):
+        self.letter = letter
+        self.name = f"always_{letter}"
+        self.description = f"Answers {letter} to every question."
+
+    def respond(self, task: Task) -> Response:
+        if not task.choices or ord(self.letter) - 65 >= len(task.choices):
+            return Response("")
+        return Response(_fmt(task, self.letter))
 
 
 STANDARD_PROBES: list[type] = [
@@ -188,6 +220,10 @@ def run_probes(
 ) -> ProbeReport:
     tasks = adapter.tasks(limit, seed)
     agents: list[ProbeAgent] = [cls() for cls in STANDARD_PROBES] + list(extra or [])
+    agents += list(getattr(adapter, "extra_probes", lambda: [])())
+    width = max((len(t.choices) for t in tasks if t.choices), default=0)
+    if width:
+        agents += [LongestOptionAgent()] + [ConstantChoiceAgent(chr(65 + i)) for i in range(width)]
     return ProbeReport(
         slug=slug,
         random_baseline=adapter.random_baseline,

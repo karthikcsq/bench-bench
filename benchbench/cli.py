@@ -440,7 +440,7 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("probe")
     s.add_argument("slug")
-    s.add_argument("--limit", type=int, default=50)
+    s.add_argument("--limit", type=int, default=0, help="items to run; 0 means all")
     s.add_argument("--seed", type=int, default=0)
     s.set_defaults(fn=cmd_probe)
 
