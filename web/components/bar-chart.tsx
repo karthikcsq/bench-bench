@@ -34,7 +34,7 @@ export function ChartCard({ metrics }: { metrics: Metric[] }) {
           <select
             value={m.key}
             onChange={(e) => setKey(e.target.value)}
-            className="w-64 appearance-none rounded-xl border border-line bg-[#f4f4f5] px-4 py-2.5 pr-10 text-[15px] font-medium outline-none hover:bg-[#ededef] focus:border-fg"
+            className="chip w-64 appearance-none rounded-xl px-4 py-2.5 pr-10 text-[15px] font-medium outline-none hover:bg-[#fafafa] focus:border-fg"
           >
             {metrics.map((x) => (
               <option key={x.key} value={x.key}>
@@ -114,9 +114,9 @@ function Columns({ bars }: { bars: Bar[] }) {
                       <span className="num mb-1 text-[14px] font-semibold text-fg">{Math.round(b.value * 100)}</span>
                     )}
                     <span
-                      className={`relative flex w-full max-w-[52px] justify-center rounded-t-[6px] transition-[transform,filter] duration-150 ${
+                      className={`bar-depth relative flex w-full max-w-[52px] justify-center rounded-t-[6px] transition-[transform,filter] duration-150 ${
                         b.private ? "checker" : ""
-                      } ${active ? "brightness-110" : ""}`}
+                      } ${active ? "-translate-y-0.5 brightness-110" : ""}`}
                       style={{ height: h, backgroundColor: catColor(b.category) }}
                     >
                       {inside && (
@@ -127,7 +127,7 @@ function Columns({ bars }: { bars: Bar[] }) {
                 )}
                 {active && (
                   <span
-                    className={`card pointer-events-none absolute top-4 z-20 w-64 px-4 py-3 text-left text-[13px] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.25)] ${
+                    className={`card pointer-events-none absolute top-4 z-20 w-64 px-4 py-3 text-left text-[13px] ${
                       i >= sorted.length - 4 ? "right-[calc(50%+30px)]" : "left-[calc(50%+30px)]"
                     }`}
                   >

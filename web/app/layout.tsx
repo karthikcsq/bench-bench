@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${serif.variable}`}>
       <body className="font-sans text-[15px] leading-[1.6]">
         <header className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2 rounded-full bg-fg px-4 py-2 font-serif text-[17px] leading-none text-white">
+          <Link href="/" className="flex items-center gap-2 rounded-full bg-fg px-4 py-2 font-serif text-[17px] leading-none text-white shadow-[0_1px_2px_rgba(0,0,0,0.2),0_6px_16px_-6px_rgba(0,0,0,0.35)]">
             <span className="grid grid-cols-2 gap-[2px]" aria-hidden>
               <span className="h-[5px] w-[5px] rounded-[1px] bg-coding" />
               <span className="h-[5px] w-[5px] rounded-[1px] bg-agents" />
@@ -28,12 +28,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </span>
             Bench-Bench
           </Link>
-          <nav className="flex items-center gap-1 rounded-full bg-[#e8e8ea] p-1 text-[14px]">
+          <nav className="chip flex items-center gap-1 rounded-full p-1 text-[14px]">
             {sample && <span className="px-3 text-warn">Sample data</span>}
-            <Link href="/" className="rounded-full px-4 py-1.5 text-fg-2 hover:bg-white">
+            <Link href="/" className="rounded-full px-4 py-1.5 text-fg-2 hover:bg-[#f2f2f4]">
               Ratings
             </Link>
-            <Link href="/method/" className="rounded-full px-4 py-1.5 text-fg-2 hover:bg-white">
+            <Link href="/method/" className="rounded-full px-4 py-1.5 text-fg-2 hover:bg-[#f2f2f4]">
               Method
             </Link>
           </nav>

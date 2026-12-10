@@ -56,7 +56,7 @@ const STATUS: Record<Finding["status"], { word: string; cls: string }> = {
 
 function Disclosure({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
-    <details className="card group">
+    <details className="card card-lift group">
       <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-4 font-serif text-[20px] hover:text-fg-2">
         {title}
         <span className="text-faint transition-transform group-open:rotate-45">+</span>
@@ -94,22 +94,22 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
               <span
-                className="rounded-full px-3 py-1 font-medium text-white"
+                className="rounded-full px-3 py-1 font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.15),0_4px_10px_-4px_rgba(0,0,0,0.25)]"
                 style={{ background: catColor(b.category) }}
               >
                 {catLabel(b.category)}
               </span>
-              <span className="rounded-full border border-line-2 bg-card px-3 py-1 capitalize text-fg-2">{b.kind}</span>
-              <span className="rounded-full border border-line-2 bg-card px-3 py-1 text-fg-2">
+              <span className="chip rounded-full px-3 py-1 capitalize text-fg-2">{b.kind}</span>
+              <span className="chip rounded-full px-3 py-1 text-fg-2">
                 {b.access === "open" ? "Open data" : b.access === "partial" ? "Private test set" : "Closed"}
               </span>
               {b.paper_url && (
-                <a href={b.paper_url} className="rounded-full border border-line-2 bg-card px-3 py-1 text-fg-2 hover:border-fg">
+                <a href={b.paper_url} className="chip rounded-full px-3 py-1 text-fg-2 hover:border-fg">
                   Paper ↗
                 </a>
               )}
               {b.repo_url && (
-                <a href={b.repo_url} className="rounded-full border border-line-2 bg-card px-3 py-1 text-fg-2 hover:border-fg">
+                <a href={b.repo_url} className="chip rounded-full px-3 py-1 text-fg-2 hover:border-fg">
                   Code ↗
                 </a>
               )}
@@ -145,10 +145,10 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                   {ax.label}
                 </Link>
                 <div>
-                  <div className="relative mt-[5px] h-3 overflow-hidden rounded-full bg-[#ececef]">
+                  <div className="relative mt-[5px] h-3 overflow-hidden rounded-full bg-[#ececef] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]">
                     {s !== null && (
                       <div
-                        className={`absolute inset-y-0 left-0 rounded-full ${b.access !== "open" ? "checker" : ""}`}
+                        className={`bar-depth absolute inset-y-0 left-0 rounded-full ${b.access !== "open" ? "checker" : ""}`}
                         style={{ width: `${Math.max(1, s * 100)}%`, backgroundColor: catColor(b.category) }}
                       />
                     )}

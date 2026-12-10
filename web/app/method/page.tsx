@@ -13,7 +13,7 @@ const SOURCES = [
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="card mt-4 grid gap-x-10 gap-y-3 px-6 py-7 sm:px-8 md:grid-cols-[13rem_1fr]">
+    <section className="card mt-5 grid gap-x-10 gap-y-3 px-6 py-7 sm:px-8 md:grid-cols-[13rem_1fr]">
       <h2 className="font-serif text-[22px] leading-tight">{title}</h2>
       <div className="max-w-2xl space-y-4 text-[15px] text-fg-2">{children}</div>
     </section>
