@@ -17,7 +17,7 @@ export type Bar = {
   note?: string;
   href?: string; // where clicking the bar goes; defaults to the benchmark page
 };
-export type Metric = { key: string; label: string; title: string; subtitle: string; bars: Bar[] };
+export type Metric = { key: string; label: string; title: string; bars: Bar[] };
 
 const H = 330;
 const MAX_SHOWN = 40; // widest window the slider and zoom allow, so bars never overflow the card
@@ -88,11 +88,8 @@ export function ChartCard({
   return (
     <div className="card px-5 pb-4 pt-6 sm:px-8 sm:pt-7">
       <div className="flex flex-wrap items-start justify-between gap-5">
-        <div className="max-w-2xl">
-          <h2 className="font-serif text-[26px] leading-tight sm:text-[30px]">{m.title}</h2>
-          {m.subtitle && <p className="mt-1.5 text-[14px] leading-snug text-muted">{m.subtitle}</p>}
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <h2 className="font-serif text-[26px] leading-tight sm:text-[30px]">{m.title}</h2>
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
         <SearchBox
           bars={m.bars}
           selected={selected}
@@ -100,12 +97,12 @@ export function ChartCard({
           onClear={() => setSelected(null)}
           placeholder={searchLabel}
         />
-        <label className="relative">
+        <label className="relative w-full sm:w-64">
           <span className="sr-only">Metric</span>
           <select
             value={m.key}
             onChange={(e) => setKey(e.target.value)}
-            className="chip w-64 appearance-none rounded-xl px-4 py-2.5 pr-10 text-[15px] font-medium outline-none hover:bg-[#fafafa] focus:border-fg"
+            className="chip w-full appearance-none rounded-xl px-4 py-2.5 pr-10 text-[15px] font-medium outline-none hover:bg-[#fafafa] focus:border-fg"
           >
             {metrics.map((x) => (
               <option key={x.key} value={x.key}>
@@ -145,13 +142,13 @@ export function ChartCard({
             Private test set
           </span>
         )}
+        {selectedMissing && (
+          <span className="text-fg-2 sm:ml-auto">
+            {selectedBar?.name} has no {m.label} score.
+          </span>
+        )}
       </div>
 
-      {selectedMissing && (
-        <p className="mt-4 rounded-lg bg-[#f6f6f7] px-3 py-2 text-[13px] text-fg-2">
-          {selectedBar?.name} has no {m.key === "composite" ? "Rating" : `${m.label} score`} yet, so it isn&apos;t on this chart.
-        </p>
-      )}
       <Columns bars={shown} total={n} onZoom={(a, b) => set(a, b)} lo={lo} hi={hi} selected={selected} />
       {n > 1 && <RangeSlider n={n} lo={lo} hi={hi} onChange={set} />}
 
@@ -214,7 +211,7 @@ function SearchBox({
   };
 
   return (
-    <div className="relative w-72">
+    <div className="relative w-full sm:w-72">
       <div className="chip flex items-center gap-2 rounded-xl px-3 py-2.5 focus-within:border-fg">
         <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" className="shrink-0 text-muted" aria-hidden>
           <circle cx="7" cy="7" r="4.5" />
@@ -272,7 +269,7 @@ function SearchBox({
         )}
       </div>
       {open && matches.length > 0 && (
-        <ul role="listbox" className="card absolute right-0 top-[calc(100%+6px)] z-30 w-80 overflow-hidden p-1.5">
+        <ul role="listbox" className="card absolute right-0 top-[calc(100%+6px)] z-30 w-[min(20rem,100%)] overflow-hidden sm:w-80 p-1.5">
           {matches.map((b, i) => (
             <li key={b.slug} role="option" aria-selected={i === cursor}>
               <button
@@ -357,14 +354,13 @@ function RangeSlider({
 
   return (
     <div className="mt-5 flex items-center gap-4">
-      <span className="num w-36 shrink-0 text-[13px] text-fg-2">
-        Showing {lo + 1}–{hi + 1} of {n}
+      <span className="num w-24 shrink-0 text-[13px] text-fg-2">
+        {lo + 1}–{hi + 1} of {n}
       </span>
       <div ref={track} className="dual-range relative h-6 flex-1 touch-none">
         <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#e6e6ea] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]" />
         <div
           onPointerDown={startDrag}
-          title="Drag to move the window"
           className="absolute top-1/2 z-[1] h-3 -translate-y-1/2 cursor-grab rounded-full bg-fg active:cursor-grabbing"
           style={{ left: `${pct(lo)}%`, width: `${Math.max(pct(hi) - pct(lo), 1)}%` }}
         />

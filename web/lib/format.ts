@@ -14,18 +14,6 @@ export function fmt(score: number | null | undefined, digits = 0): string {
   return (score * 100).toFixed(digits);
 }
 
-// Sequential scale: low scores pale, high scores saturated accent.
-// Uses CSS custom properties so light and dark mode both read well.
-export function heat(score: number | null | undefined): React.CSSProperties {
-  if (score === null || score === undefined) return {};
-  const s = Math.max(0, Math.min(1, score));
-  const pct = Math.round(8 + s * 72);
-  return {
-    backgroundColor: `color-mix(in oklab, var(--heat) ${pct}%, var(--heat-base))`,
-    color: s > 0.74 ? "var(--heat-fg-strong)" : "var(--fg)",
-  };
-}
-
 export const VERIF_LABEL: Record<Verifiability, string> = {
   measured: "Measured",
   audited: "Audited",

@@ -9,11 +9,7 @@ import { CatIcon } from "./cat-icon";
 
 type Dir = "asc" | "desc";
 
-function scoreText(s: number | null) {
-  if (s === null) return "text-faint";
-  if (s < 0.25) return "text-fail";
-  return "text-fg";
-}
+const scoreText = (s: number | null) => (s === null ? "text-faint" : "text-fg");
 
 export function LeaderboardTable({
   axes,

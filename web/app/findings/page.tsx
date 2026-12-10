@@ -49,10 +49,6 @@ function CheckRow({ s }: { s: CheckStat }) {
         </span>
       </summary>
       <div className="space-y-1.5 pb-4 pl-[4.25rem] text-[13px] text-fg-2">
-        <p className="text-muted">
-          Applies to {s.n} benchmark{s.n === 1 ? "" : "s"}
-          {s.na > 0 && `; doesn't apply to ${s.na}`}.
-        </p>
         {s.pass.length > 0 && (
           <p>
             <span className="text-pass">Pass ({s.pass.length}):</span> <Names bs={s.pass} />
@@ -81,7 +77,7 @@ export default function FindingsPage() {
   const shortcut = withShortcut(data);
   const q = data.checklist_quality;
   const headline = [
-    { value: shortcut.length / total, label: "have a shown shortcut: a way to score without solving the task" },
+    { value: shortcut.length / total, label: "have a working shortcut to score without solving the task" },
     { value: byId["R.10"]?.share ?? 0, label: "report error bars or confidence intervals" },
     { value: byId["O.x.6"]?.share ?? 0, label: "measured how often their grader is wrong" },
     { value: byId["K.4"]?.share ?? 0, label: "measured training-data contamination in any model" },
@@ -91,9 +87,6 @@ export default function FindingsPage() {
     <>
       <section className="pb-8 pt-10 sm:pt-14">
         <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">Findings</h1>
-        <p className="mt-4 max-w-xl text-[16px] text-fg-2">
-          What the audits of {total} AI benchmarks found, check by check.
-        </p>
       </section>
 
       <section className="card grid grid-cols-2 divide-line px-2 py-5 md:grid-cols-4 md:divide-x">
@@ -109,7 +102,6 @@ export default function FindingsPage() {
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-pass" />Pass</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-fail" />Fail</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-warn/70" />Not shown</span>
-        <span className="text-muted">Share of benchmarks each check applies to. Least met first. Click a check to see the benchmarks.</span>
       </div>
 
       {data.axes

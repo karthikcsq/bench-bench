@@ -123,7 +123,7 @@ function MethodRow({ label, count, children, bs }: { label: string; count: numbe
         <span className="num shrink-0 text-[13px] text-muted">{count} benchmarks</span>
       </div>
       <p className="mt-1">{children}</p>
-      {bs && bs.length > 0 && bs.length <= 30 && (
+      {bs && bs.length > 0 && (
         <p className="mt-2 text-[13px]">
           <Names bs={bs} />
         </p>
@@ -155,7 +155,7 @@ export default function MethodPage() {
       .map((a) => ({
         b,
         label: data.axes.find((x) => x.key === a.axis)?.label ?? a.axis,
-        why: b.decisions?.find((d) => d.topic === (data.axes.find((x) => x.key === a.axis)?.label ?? ""))?.text ?? "No data.",
+        why: b.decisions?.find((d) => d.topic === (data.axes.find((x) => x.key === a.axis)?.label ?? ""))?.text ?? null,
       })),
   );
 
@@ -163,10 +163,6 @@ export default function MethodPage() {
     <>
       <section className="pb-8 pt-10 sm:pt-14">
         <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">Method</h1>
-        <p className="mt-4 max-w-xl text-[16px] text-fg-2">
-          Bench-Bench scores each benchmark from 0 to 100 on nine rubric parts. Six come from reading its paper and code
-          against a checklist and three from public model results. The Rating combines them.
-        </p>
       </section>
 
       <Block title="Rubric">
@@ -382,8 +378,8 @@ export default function MethodPage() {
 
       <Block title="Scales">
         <p>
-          Ratings assume a score between 0 and 1 where higher is better. Percentages are divided by 100. Scores where
-          lower is better, such as a harm or cheating rate, are flipped: <Names bs={flipped} />. Net scores from −1 to 1
+          Ratings assume a score between 0 and 1 where higher is better. Percentages are divided by 100. Scores that
+          count failures, such as a harm or cheating rate, are flipped so that higher is better: <Names bs={flipped} />. Net scores from −1 to 1
           are mapped onto 0 to 1: <Names bs={netScored} />. Elo ratings use the arena methods above.
         </p>
       </Block>
@@ -443,7 +439,7 @@ export default function MethodPage() {
                 <Link href={`/b/${b.slug}/`} className="font-medium text-fg underline decoration-line-2 underline-offset-2">
                   {b.name}
                 </Link>{" "}
-                ({label}): {why}
+                ({label}){why && `: ${why}`}
               </li>
             ))}
           </ul>

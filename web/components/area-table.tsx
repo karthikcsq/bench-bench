@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { STATUS_LABEL, groupColor } from "@/lib/categories";
+import { groupColor } from "@/lib/categories";
 import type { Group } from "@/lib/types";
 import { CatIcon } from "./cat-icon";
 import { Status } from "./status";
@@ -140,12 +140,6 @@ export function AreaTable({ rows, groups }: { rows: AreaRow[]; groups: Group[] }
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-[13px] text-muted">
-        Coverage: higher means more fully covered.{" "}
-        {Object.entries(STATUS_LABEL)
-          .map(([k, v]) => `${rows.filter((r) => r.status === k).length} ${v.toLowerCase()}`)
-          .join(" · ")}
-      </p>
     </div>
   );
 }

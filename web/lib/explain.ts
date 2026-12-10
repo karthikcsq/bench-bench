@@ -100,8 +100,5 @@ export function explainAxis(b: Benchmark, key: string): string {
     if (d.stderr_source === "estimated from item count") parts.push("Error bars estimated from the number of questions.");
     return parts.join(" ");
   }
-  const passN = d.pass ?? 0;
-  const counted = passN + (d.fail ?? 0) + (d.unverifiable ?? 0);
-  if (!counted) return "Couldn't be checked from public information.";
-  return `${passN} of ${counted} checks pass.`;
+  return "";
 }

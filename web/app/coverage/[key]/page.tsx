@@ -45,18 +45,18 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
               <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">{c.label}</h1>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
-              <span className="chip rounded-full px-3 py-1 text-fg-2">{group?.label}</span>
+              <span className="px-1.5 text-fg-2">{group?.label}</span>
               <Status s={c.status} size="md" />
             </div>
           </div>
-          <div className="card grid grid-cols-4 divide-x divide-line px-2 py-4 text-center">
+          <div className="card grid grid-cols-2 gap-y-3 px-2 py-4 text-center sm:grid-cols-4 sm:divide-x sm:divide-line">
             {[
               ["Coverage", Math.round(g.coverage * 100)],
               ["Benchmarks", st.bs.length],
               ["Best Rating", st.best ? Math.round((st.best.composite ?? 0) * 100) : "–"],
               ["Most Headroom", st.roomiest ? Math.round(st.roomiest.h * 100) : "–"],
             ].map(([label, v]) => (
-              <div key={label as string} className="px-5">
+              <div key={label as string} className="px-4 sm:px-5">
                 <div className="text-[12px] text-muted">{label}</div>
                 <div className="num font-serif text-[34px] leading-tight">{v}</div>
               </div>
@@ -65,7 +65,17 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
         </div>
       </section>
 
-      <section className="card px-6 py-6 sm:px-8">
+      {st.bs.length > 0 && (
+        <>
+          <ChartCard metrics={chartMetrics(data, st.bs)} groups={[]} />
+          <section className="mt-10">
+            <h2 className="mb-4 font-serif text-[26px]">Benchmarks</h2>
+            <LeaderboardTable axes={data.axes} benchmarks={st.bs} groups={[]} categories={data.categories ?? []} />
+          </section>
+        </>
+      )}
+
+      <section className={`card px-6 py-6 sm:px-8 ${st.bs.length > 0 ? "mt-10" : ""}`}>
         <h2 className="font-serif text-[24px]">Assessment</h2>
         <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-fg-2">{c.detail ?? c.note}</p>
         {c.missing && (
@@ -74,35 +84,42 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
             <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-fg-2">{c.missing.charAt(0).toUpperCase() + c.missing.slice(1)}</p>
           </>
         )}
-        <p className="mt-6 text-[14px] text-fg-2">
-          Coverage {Math.round(g.coverage * 100)}, where higher means more fully covered: room left {Math.round(g.room * 100)},
-          quality {Math.round(g.quality * 100)}, depth {Math.round(g.depth * 100)} ({g.roomy} benchmark
-          {g.roomy === 1 ? "" : "s"} with Headroom of 20 or more).{" "}
-          <Link href="/method/#coverage-score" className="underline underline-offset-4">
-            How it&apos;s calculated
+        <h3 className="mt-6 font-serif text-[20px]">Coverage</h3>
+        <table className="num mt-2 w-full max-w-md text-[14px]">
+          <tbody>
+            <tr>
+              <td className="py-1 text-muted">
+                Room left
+                {st.roomiest && (
+                  <>
+                    {" "}
+                    (<Link href={`/b/${st.roomiest.b.slug}/`} className="text-fg underline underline-offset-4">{st.roomiest.b.name}</Link>)
+                  </>
+                )}
+              </td>
+              <td className="py-1 text-right">{Math.round(g.room * 100)}</td>
+            </tr>
+            <tr>
+              <td className="py-1 text-muted">Quality (best Rating)</td>
+              <td className="py-1 text-right">{Math.round(g.quality * 100)}</td>
+            </tr>
+            <tr>
+              <td className="py-1 text-muted">Depth ({g.roomy} with Headroom 20+)</td>
+              <td className="py-1 text-right">{Math.round(g.depth * 100)}</td>
+            </tr>
+            <tr className="border-t border-line-2">
+              <td className="pt-2 font-medium">Coverage (average)</td>
+              <td className="pt-2 text-right font-medium">{Math.round(g.coverage * 100)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div className="mt-4 flex flex-wrap justify-between gap-3 border-t border-line pt-4 text-[13px] text-muted">
+          <Link href="/method/#coverage-score" className="underline underline-offset-4 hover:text-fg">
+            How Coverage is calculated
           </Link>
-        </p>
-        <div className="mt-4 grid gap-3 border-t border-line pt-4 text-[13px] text-muted sm:grid-cols-2">
-          <span>
-            {st.roomiest
-              ? <>Most room left: <Link href={`/b/${st.roomiest.b.slug}/`} className="text-fg underline underline-offset-4">{st.roomiest.b.name}</Link>, Headroom {Math.round(st.roomiest.h * 100)}</>
-              : "No public score data to measure room left."}
-          </span>
-          <span className="sm:text-right">Source: {c.source}</span>
+          {c.source && <span>Source: {c.source.replace(/\s*\(.*\)$/, "")}</span>}
         </div>
       </section>
-
-      {st.bs.length > 0 && (
-        <>
-          <div className="mt-6">
-            <ChartCard metrics={chartMetrics(data, st.bs)} groups={[]} />
-          </div>
-          <section className="mt-10">
-            <h2 className="mb-4 font-serif text-[26px]">Benchmarks</h2>
-            <LeaderboardTable axes={data.axes} benchmarks={st.bs} groups={[]} categories={data.categories ?? []} />
-          </section>
-        </>
-      )}
 
       {siblings.length > 0 && (
         <section className="mt-12">

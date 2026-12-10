@@ -98,9 +98,9 @@ function appliesTo(tags: string[]) {
 
 const ORDER: Record<Finding["status"], number> = { fail: 0, unverifiable: 1, pass: 2, na: 3 };
 
-const STATUS: Record<Finding["status"], { word: string; cls: string }> = {
+const STATUS: Record<Finding["status"], { word: string; cls: string; title?: string }> = {
   fail: { word: "Fail", cls: "text-fail" },
-  unverifiable: { word: "Not shown", cls: "text-warn" },
+  unverifiable: { word: "Not shown", cls: "text-warn", title: "No public evidence either way. Scores as a fail." },
   pass: { word: "Pass", cls: "text-pass" },
   na: { word: "N/A", cls: "text-faint" },
 };
@@ -144,14 +144,15 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
               <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">{b.name}</h1>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
-              <span
-                className="rounded-full px-3 py-1 font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.15),0_4px_10px_-4px_rgba(0,0,0,0.25)]"
+              <Link
+                href={`/coverage/${b.category}/`}
+                className="rounded-full px-3 py-1 font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.15),0_4px_10px_-4px_rgba(0,0,0,0.25)] hover:brightness-110"
                 style={{ background: groupColor(b.group) }}
               >
                 {categoryOf(data, b.category)?.label}
-              </span>
-              <span className="chip rounded-full px-3 py-1 capitalize text-fg-2">{b.kind}</span>
-              <span className="chip rounded-full px-3 py-1 text-fg-2">
+              </Link>
+              <span className="px-1.5 capitalize text-fg-2">{b.kind}</span>
+              <span className="px-1.5 text-fg-2">
                 {b.access === "open" ? "Open data" : b.access === "partial" ? "Private test set" : "Closed"}
               </span>
               {b.paper_url && (
@@ -202,10 +203,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       </section>
 
       <section className="card px-6 py-6 sm:px-8">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-[24px]">Rubric</h2>
-          <span className="text-[13px] text-muted">Select a row to see its checks</span>
-        </div>
+        <h2 className="font-serif text-[24px]">Rubric</h2>
         <div className="mt-4">
           {data.axes.map((ax) => {
             const s = axisOf(b, ax.key)?.score ?? null;
@@ -242,7 +240,9 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                     <ul className="space-y-3">
                       {audited.map((f) => (
                         <li key={f.id} className="grid grid-cols-[6.25rem_1fr] gap-3 text-[14px]">
-                          <span className={`text-[13px] font-medium ${STATUS[f.status].cls}`}>{STATUS[f.status].word}</span>
+                          <span title={STATUS[f.status].title} className={`text-[13px] font-medium ${STATUS[f.status].cls}`}>
+                            {STATUS[f.status].word}
+                          </span>
                           <div>
                             <p className="text-fg">{f.text}</p>
                             {f.note && f.status !== "pass" && <p className="mt-0.5 text-[13px] text-muted">{f.note}</p>}
@@ -266,6 +266,9 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                         </li>
                       ))}
                     </ul>
+                    <Link href={`/method/#${ax.key}`} className="mt-4 inline-block text-[13px] text-muted underline underline-offset-4 hover:text-fg">
+                      How {ax.label} is scored
+                    </Link>
                     </>
                   ) : (
                     <p className="text-[14px] text-muted">
@@ -285,10 +288,6 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       {b.probes.length > 0 && b.probe_meta && (
         <section className="card mt-6 px-6 py-6 sm:px-8">
           <h2 className="font-serif text-[24px]">Probes</h2>
-          <p className="mt-2 max-w-2xl text-[14px] text-fg-2">
-            Answers that make no attempt at the task, run through this benchmark&apos;s own questions and answer checker.
-            Each should score at or below chance, which is {Math.round(b.probe_meta.random_baseline * 1000) / 10}% here.
-          </p>
           <table className="num mt-4 w-full max-w-2xl text-[14px]">
             <tbody>
               {[...b.probes]
@@ -312,9 +311,11 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                 })}
             </tbody>
           </table>
-          <p className="mt-3 max-w-2xl text-[13px] text-muted">
-            Exploit: at least 5 points above chance, which lowers Grading and the Rating. Skew: above chance by more than
-            its error bar but by less than 5 points, usually from an uneven answer key. Skew is reported but not scored.
+          <p className="mt-4 max-w-2xl text-[13px] text-muted">
+            Each probe is an answer that makes no attempt at the task, run through this benchmark&apos;s own answer
+            checker. Chance is {Math.round(b.probe_meta.random_baseline * 1000) / 10}% here. Exploit means at least 5
+            points above chance, which lowers Grading and the Rating. Skew means above chance by more than the error bar
+            but by less than 5 points, usually from an uneven answer key, and is not scored.
           </p>
         </section>
       )}
@@ -349,7 +350,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
 
       {b.decisions && b.decisions.length > 0 && (
         <section className="card mt-6 px-6 py-6 sm:px-8">
-          <h2 className="font-serif text-[24px]">How these numbers were made</h2>
+          <h2 className="font-serif text-[24px]">Decisions</h2>
           <dl className="mt-4 divide-y divide-line border-t border-line">
             {b.decisions.map((d, i) => (
               <div key={i} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[10rem_1fr]">
@@ -364,7 +365,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       )}
 
       <section className="mt-6 space-y-3">
-        <Disclosure title="How the Rating is calculated">
+        <Disclosure title="Rating breakdown">
           <table className="num w-full max-w-md text-[14px]">
             <tbody>
               {bd.rows.map((r) => (
@@ -385,7 +386,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
               </tr>
               {bd.factor < 1 && (
                 <tr>
-                  <td className="py-1 text-muted">Shortcuts found ({Math.round((b.gate ?? 0) * 100)}% of shortcut checks pass)</td>
+                  <td className="py-1 text-muted">Shortcut penalty ({Math.round((b.gate ?? 0) * 100)}% of shortcut checks pass)</td>
                   <td className="py-1 text-right">× {bd.factor.toFixed(2)}</td>
                 </tr>
               )}
