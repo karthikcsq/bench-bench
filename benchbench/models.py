@@ -44,6 +44,7 @@ class BenchmarkCard(BaseModel):
     paper_url: str | None = None
     repo_url: str | None = None
     kind: Literal["static", "agentic"] = "static"
+    category: Literal["coding", "agents", "reasoning"] = "reasoning"  # what the benchmark tests
     eval_methods: list[EvalMethod] = Field(default_factory=list)
     access: Access = "open"
     random_baseline: float | None = None

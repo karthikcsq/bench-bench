@@ -5,6 +5,8 @@ import { getBenchmark, loadLeaderboard } from "@/lib/data";
 import { evidenceHref } from "@/lib/format";
 import { axisOf, breakdown, explainAxis } from "@/lib/explain";
 import type { Benchmark, Finding } from "@/lib/types";
+import { catColor, catLabel } from "@/lib/categories";
+import { CatIcon } from "@/components/cat-icon";
 
 export const dynamicParams = false;
 
@@ -33,9 +35,9 @@ function citeLabel(e: string) {
 
 function Cite({ e, b }: { e: string; b: Benchmark }) {
   const href = evidenceHref(e, b.repo_url, b.repo_commit);
-  const cls = "font-mono text-[12px] text-faint";
+  const cls = "font-mono text-[12px] text-muted";
   return href ? (
-    <a href={href} title={e} className={`${cls} underline decoration-line-strong underline-offset-2 hover:text-fg`}>
+    <a href={href} title={e} className={`${cls} underline decoration-line-2 underline-offset-2 hover:text-fg`}>
       {citeLabel(e)}
     </a>
   ) : (
@@ -54,12 +56,12 @@ const STATUS: Record<Finding["status"], { word: string; cls: string }> = {
 
 function Disclosure({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
-    <details className="group border-b border-line">
-      <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[15px] hover:text-muted">
+    <details className="card group">
+      <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-4 font-serif text-[20px] hover:text-fg-2">
         {title}
         <span className="text-faint transition-transform group-open:rotate-45">+</span>
       </summary>
-      <div className="pb-6">{children}</div>
+      <div className="border-t border-line px-6 py-5">{children}</div>
     </details>
   );
 }
@@ -80,75 +82,102 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
 
   return (
     <>
-      <section className="pb-12 pt-14 sm:pt-20">
+      <section className="pb-8 pt-8 sm:pt-10">
         <Link href="/" className="text-[14px] text-muted hover:text-fg">
-          ← Ratings
+          ← All ratings
         </Link>
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h1 className="text-[32px] font-medium leading-[1.15] tracking-[-0.025em] sm:text-[40px]">{b.name}</h1>
-            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14px] text-muted">
-              <span className="capitalize">{b.kind}</span>
-              <span>{b.access === "open" ? "Open data" : b.access === "partial" ? "Partly private" : "Closed"}</span>
+            <div className="flex items-center gap-4">
+              <CatIcon category={b.category} size={40} />
+              <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">{b.name}</h1>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
+              <span
+                className="rounded-full px-3 py-1 font-medium text-white"
+                style={{ background: catColor(b.category) }}
+              >
+                {catLabel(b.category)}
+              </span>
+              <span className="rounded-full border border-line-2 bg-card px-3 py-1 capitalize text-fg-2">{b.kind}</span>
+              <span className="rounded-full border border-line-2 bg-card px-3 py-1 text-fg-2">
+                {b.access === "open" ? "Open data" : b.access === "partial" ? "Private test set" : "Closed"}
+              </span>
               {b.paper_url && (
-                <a href={b.paper_url} className="hover:text-fg">
+                <a href={b.paper_url} className="rounded-full border border-line-2 bg-card px-3 py-1 text-fg-2 hover:border-fg">
                   Paper ↗
                 </a>
               )}
               {b.repo_url && (
-                <a href={b.repo_url} className="hover:text-fg">
+                <a href={b.repo_url} className="rounded-full border border-line-2 bg-card px-3 py-1 text-fg-2 hover:border-fg">
                   Code ↗
                 </a>
               )}
-            </p>
+            </div>
           </div>
-          <div className="text-right">
-            <div className="num text-[56px] font-medium leading-none tracking-[-0.04em]">{n(b.composite)}</div>
-            <div className="mt-2 text-[13px] text-muted">
-              Rank {rank} of {ranked.length}
+          <div className="card flex items-center gap-6 px-6 py-4">
+            <div>
+              <div className="text-[13px] text-muted">Rating</div>
+              <div className="num font-serif text-[56px] leading-none">{n(b.composite)}</div>
+            </div>
+            <div className="border-l border-line pl-6 text-[13px] text-muted">
+              Rank
+              <div className="num text-[22px] font-semibold text-fg">
+                {rank}
+                <span className="text-[14px] font-normal text-muted"> / {ranked.length}</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="border-t border-line-strong">
-        {data.axes.map((ax) => {
-          const s = axisOf(b, ax.key)?.score ?? null;
-          return (
-            <div
-              key={ax.key}
-              className="grid items-start gap-x-6 gap-y-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr_2.5rem]"
-            >
-              <Link href={`/method/#${ax.key}`} title={ax.short} className="text-[14px] font-medium hover:text-muted">
-                {ax.label}
-              </Link>
-              <div>
-                <div className="relative mt-[8px] h-2 overflow-hidden rounded-[2px] bg-track">
-                  {s !== null && (
-                    <div className="absolute inset-y-0 left-0 rounded-[2px] bg-ink" style={{ width: `${Math.max(0.5, s * 100)}%` }} />
-                  )}
+      <section className="card px-6 py-6 sm:px-8">
+        <h2 className="font-serif text-[24px]">Scores</h2>
+        <div className="mt-4">
+          {data.axes.map((ax) => {
+            const s = axisOf(b, ax.key)?.score ?? null;
+            return (
+              <div
+                key={ax.key}
+                className="grid items-start gap-x-6 gap-y-1 border-t border-line py-4 sm:grid-cols-[10rem_1fr_3rem]"
+              >
+                <Link href={`/method/#${ax.key}`} title={ax.short} className="text-[15px] font-semibold hover:underline">
+                  {ax.label}
+                </Link>
+                <div>
+                  <div className="relative mt-[5px] h-3 overflow-hidden rounded-full bg-[#ececef]">
+                    {s !== null && (
+                      <div
+                        className={`absolute inset-y-0 left-0 rounded-full ${b.access !== "open" ? "checker" : ""}`}
+                        style={{ width: `${Math.max(1, s * 100)}%`, backgroundColor: catColor(b.category) }}
+                      />
+                    )}
+                  </div>
+                  <p className="mt-2 text-[13px] text-muted">{explainAxis(b, ax.key)}</p>
                 </div>
-                <p className="mt-2 text-[13px] text-muted">{explainAxis(b, ax.key)}</p>
+                <div className={`num text-[20px] font-semibold sm:text-right ${s === null ? "text-faint" : ""}`}>{n(s)}</div>
               </div>
-              <div className={`num text-[15px] sm:text-right ${s === null ? "text-faint" : "font-medium"}`}>{n(s)}</div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
 
       {fails.length > 0 && (
-        <section className="mt-20">
-          <h2 className="text-[18px] font-medium tracking-[-0.01em]">
-            Problems <span className="text-faint">{fails.length}</span>
+        <section className="card mt-6 px-6 py-6 sm:px-8">
+          <h2 className="font-serif text-[24px]">
+            Problems found <span className="text-muted">{fails.length}</span>
           </h2>
-          <ol className="mt-6 border-t border-line-strong">
+          <ol className="mt-4">
             {fails.map((f) => (
-              <li key={f.id} className="grid gap-x-6 gap-y-1 border-b border-line py-4 sm:grid-cols-[10rem_1fr]">
-                <span className="text-[13px] text-muted">{label(f.axis)}</span>
+              <li key={f.id} className="grid gap-x-6 gap-y-1 border-t border-line py-4 sm:grid-cols-[10rem_1fr]">
+                <span className="flex items-center gap-2 self-start pt-0.5 text-[13px] font-medium text-fg-2">
+                  <span className="h-2 w-2 rounded-full bg-fail" />
+                  {label(f.axis)}
+                </span>
                 <div>
-                  <p className="text-[15px]">{f.note || f.text}</p>
+                  <p className="text-[15px] text-fg">{f.note || f.text}</p>
                   {f.evidence.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                       {f.evidence.map((e, i) => (
                         <Cite key={i} e={e} b={b} />
                       ))}
@@ -161,7 +190,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
         </section>
       )}
 
-      <section className="mt-20 border-t border-line-strong">
+      <section className="mt-6 space-y-3">
         <Disclosure title={<span>All {b.findings.length} checks</span>}>
           {data.axes.map((ax) => {
             const items = b.findings.filter((f) => f.axis === ax.key);
@@ -194,7 +223,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                   </td>
                 </tr>
               ))}
-              <tr className="border-t border-line">
+              <tr className="border-t border-line-2">
                 <td className="pt-2 text-muted">Weighted average</td>
                 <td className="pt-2 text-right">{Math.round(bd.base * 100)}</td>
               </tr>

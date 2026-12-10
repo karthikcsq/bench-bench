@@ -13,9 +13,9 @@ const SOURCES = [
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-x-10 gap-y-3 border-t border-line-strong py-10 md:grid-cols-[12rem_1fr]">
-      <h2 className="text-[15px] font-medium">{title}</h2>
-      <div className="max-w-2xl space-y-4 text-[15px] text-muted">{children}</div>
+    <section className="card mt-4 grid gap-x-10 gap-y-3 px-6 py-7 sm:px-8 md:grid-cols-[13rem_1fr]">
+      <h2 className="font-serif text-[22px] leading-tight">{title}</h2>
+      <div className="max-w-2xl space-y-4 text-[15px] text-fg-2">{children}</div>
     </section>
   );
 }
@@ -26,9 +26,9 @@ export default function MethodPage() {
 
   return (
     <>
-      <section className="pb-14 pt-20 sm:pt-28">
-        <h1 className="text-[32px] font-medium leading-[1.15] tracking-[-0.025em] sm:text-[40px]">Method</h1>
-        <p className="mt-3 max-w-xl text-[15px] text-muted">
+      <section className="pb-8 pt-10 sm:pt-14">
+        <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">Method</h1>
+        <p className="mt-4 max-w-xl text-[16px] text-fg-2">
           Each benchmark gets eight scores out of 100. Six come from reading its paper and code against a checklist. Two
           come from public model results.
         </p>
@@ -38,7 +38,7 @@ export default function MethodPage() {
         <dl className="divide-y divide-line">
           {data.axes.map((ax) => (
             <div key={ax.key} id={ax.key} className="scroll-mt-8 py-4 first:pt-0">
-              <dt className="font-medium text-fg">{ax.label}</dt>
+              <dt className="font-semibold text-fg">{ax.label}</dt>
               <dd className="mt-1">{AXIS_DOCS[ax.key]?.what} {AXIS_DOCS[ax.key]?.how}</dd>
             </div>
           ))}
@@ -103,7 +103,7 @@ export default function MethodPage() {
         <ul className="space-y-1.5">
           {SOURCES.map((s) => (
             <li key={s.href}>
-              <a href={s.href} className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">
+              <a href={s.href} className="text-fg underline decoration-line-2 underline-offset-4 hover:decoration-fg">
                 {s.name}
               </a>
               <span className="text-faint"> · {s.by}</span>

@@ -77,6 +77,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
                 "name": card.name,
                 "access": card.access,
                 "kind": card.kind,
+                "category": card.category,
                 "eval_methods": card.eval_methods,
                 "paper_url": card.paper_url,
                 "repo_url": card.repo_url,

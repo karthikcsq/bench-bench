@@ -1,15 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { Axis, Benchmark } from "@/lib/types";
+import { catColor } from "@/lib/categories";
+import { CatIcon } from "./cat-icon";
 
 type Dir = "asc" | "desc";
 
-/** Single-hue shading: darker means higher. */
-function shade(s: number | null): React.CSSProperties {
-  if (s === null) return {};
-  return { background: `color-mix(in oklab, var(--ink) ${Math.round(2 + s * 8)}%, white)` };
+function scoreText(s: number | null) {
+  if (s === null) return "text-faint";
+  if (s < 0.25) return "text-fail";
+  return "text-fg";
 }
 
 export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmarks: Benchmark[] }) {
@@ -36,24 +39,24 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
   const toggle = (key: string) =>
     setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "name" ? "asc" : "desc" }));
 
-  const head = (k: string, label: string, title?: string, align = "text-right") => (
-    <th key={k} scope="col" title={title} className={`whitespace-nowrap px-2 pb-3 font-normal ${align}`}>
-      <button onClick={() => toggle(k)} className={sort.key === k ? "text-fg" : "text-faint hover:text-muted"}>
+  const head = (k: string, label: string, title?: string, cls = "text-center") => (
+    <th key={k} scope="col" title={title} className={`whitespace-nowrap px-3 py-3.5 text-[12.5px] font-semibold ${cls}`}>
+      <button onClick={() => toggle(k)} className="inline-flex items-center gap-1 text-fg hover:text-fg-2">
         {label}
-        <span className={`ml-1 inline-block w-2 text-[9px] ${sort.key === k ? "" : "invisible"}`}>
-          {sort.dir === "asc" ? "↑" : "↓"}
+        <span className={`text-[10px] ${sort.key === k ? "text-fg" : "text-faint"}`}>
+          {sort.key === k ? (sort.dir === "asc" ? "▲" : "▼") : "↕"}
         </span>
       </button>
     </th>
   );
 
   return (
-    <div className="overflow-x-auto">
-      <table className="num w-full min-w-[760px] text-[13px]">
-        <thead className="border-b border-line-strong">
+    <div className="card overflow-x-auto">
+      <table className="num w-full min-w-[900px] text-[14px]">
+        <thead className="border-b border-line bg-[#fafafa]">
           <tr>
-            {head("name", "Benchmark", undefined, "pl-0 text-left")}
-            {head("composite", "Overall")}
+            {head("name", "Benchmark", undefined, "pl-5 text-left")}
+            {head("composite", "Rating", "Overall rating out of 100", "border-x border-line text-center")}
             {axes.map((a) => head(a.key, a.abbr ?? a.label, a.short))}
           </tr>
         </thead>
@@ -62,22 +65,27 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
             <tr
               key={b.slug}
               onClick={() => router.push(`/b/${b.slug}/`)}
-              className="cursor-pointer border-b border-line transition-colors hover:bg-hover"
+              className="cursor-pointer border-b border-line last:border-0 hover:bg-hover"
             >
-              <td className="whitespace-nowrap py-2.5 pr-2 text-[14px] font-medium">{b.name}</td>
-              <td className="px-2 py-2.5 text-right text-[14px] font-semibold">
+              <td className="relative py-3 pl-5 pr-3">
+                <span className="absolute inset-y-2 left-0 w-[3px] rounded-r" style={{ background: catColor(b.category) }} />
+                <Link
+                  href={`/b/${b.slug}/`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex items-center gap-2.5 whitespace-nowrap font-semibold hover:underline"
+                >
+                  <CatIcon category={b.category} size={18} />
+                  {b.name}
+                </Link>
+              </td>
+              <td className="border-x border-line px-3 py-3 text-center text-[16px] font-semibold">
                 {b.composite === null ? "–" : Math.round(b.composite * 100)}
               </td>
               {axes.map((a) => {
                 const s = b.axes.find((x) => x.axis === a.key)?.score ?? null;
                 return (
-                  <td key={a.key} className="px-1 py-1.5 text-right">
-                    <span
-                      className={`inline-block w-10 rounded-[3px] px-1.5 py-1 text-right ${s === null ? "text-faint" : ""}`}
-                      style={shade(s)}
-                    >
-                      {s === null ? "–" : Math.round(s * 100)}
-                    </span>
+                  <td key={a.key} className={`px-3 py-3 text-center ${scoreText(s)}`}>
+                    {s === null ? "–" : Math.round(s * 100)}
                   </td>
                 );
               })}

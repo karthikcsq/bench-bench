@@ -42,6 +42,7 @@ export type Benchmark = {
   name: string;
   access: "open" | "partial" | "closed";
   kind: "static" | "agentic";
+  category?: "coding" | "agents" | "reasoning";
   eval_methods: string[];
   paper_url: string | null;
   repo_url: string | null;
