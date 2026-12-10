@@ -172,12 +172,12 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             const total = audited.length + skipped.length;
             return (
               <details key={ax.key} id={ax.key} className="group border-t border-line">
-                <summary className="grid cursor-pointer list-none items-start gap-x-6 gap-y-1 rounded-lg py-4 transition-colors hover:bg-[#fafafb] sm:grid-cols-[10rem_1fr_3rem_1rem]">
+                <summary className="grid cursor-pointer list-none items-center gap-x-6 gap-y-1 rounded-lg py-4 transition-colors hover:bg-[#fafafb] sm:grid-cols-[10rem_1fr_3rem_1rem]">
                   <span className="text-[15px] font-semibold" title={ax.short}>
                     {ax.label}
                   </span>
                   <div>
-                    <div className="relative mt-[5px] h-3 rounded-full bg-[#ececef] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]">
+                    <div className="relative h-3 rounded-full bg-[#ececef] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]">
                       {s !== null && (
                         <div
                           className={`bar-depth absolute inset-y-0 left-0 rounded-full ${b.access !== "open" ? "checker" : ""}`}
@@ -185,18 +185,13 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                         />
                       )}
                     </div>
-                    <p className="mt-2 text-[13px] text-muted">{explainAxis(b, ax.key)}</p>
                   </div>
                   <div className={`num text-[20px] font-semibold sm:text-right ${s === null ? "text-faint" : ""}`}>{n(s)}</div>
-                  <span className="hidden pt-1 text-[14px] text-faint transition-transform group-open:rotate-90 sm:block">›</span>
+                  <span className="hidden text-[14px] text-faint transition-transform group-open:rotate-90 sm:block">›</span>
                 </summary>
                 <div className="pb-5 sm:pl-[calc(10rem+1.5rem)]">
                   {total ? (
                     <>
-                    <p className="mb-3 text-[13px] text-muted">
-                      All {total} checks for {ax.label.toLowerCase()}.
-                      {skipped.length > 0 && ` ${skipped.length} only apply to other kinds of benchmark.`}
-                    </p>
                     <ul className="space-y-3">
                       {audited.map((f) => (
                         <li key={f.id} className="grid grid-cols-[6.25rem_1fr] gap-3 text-[14px]">
@@ -227,7 +222,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                     </>
                   ) : (
                     <p className="text-[14px] text-muted">
-                      Computed from public model scores, not a checklist.{" "}
+                      {explainAxis(b, ax.key)}{" "}
                       <Link href={`/method/#${ax.key}`} className="text-fg underline underline-offset-4">
                         How
                       </Link>
