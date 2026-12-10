@@ -4,6 +4,7 @@ import { Source_Serif_4 } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { loadLeaderboard } from "@/lib/data";
+import { Nav } from "@/components/nav";
 import "./globals.css";
 
 const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600"] });
@@ -30,12 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </Link>
           <nav className="chip flex items-center gap-1 rounded-full p-1 text-[14px]">
             {sample && <span className="px-3 text-warn">Sample data</span>}
-            <Link href="/" className="rounded-full px-4 py-1.5 text-fg-2 hover:bg-[#f2f2f4]">
-              Ratings
-            </Link>
-            <Link href="/method/" className="rounded-full px-4 py-1.5 text-fg-2 hover:bg-[#f2f2f4]">
-              Method
-            </Link>
+            <Nav />
           </nav>
         </header>
         <main className="mx-auto max-w-[1240px] px-6">{children}</main>

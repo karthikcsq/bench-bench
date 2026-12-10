@@ -45,7 +45,9 @@ export default function Home() {
         </p>
       </section>
 
-      <ChartCard metrics={metrics} />
+      <div id="ratings" className="scroll-mt-6">
+        <ChartCard metrics={metrics} />
+      </div>
 
       <section className="mt-10">
         <h2 className="mb-4 font-serif text-[26px]">All scores</h2>
