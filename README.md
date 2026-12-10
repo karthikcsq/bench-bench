@@ -31,7 +31,9 @@ Bench-Bench rates AI benchmarks on how well they measure what they claim to. Eac
 uv sync
 uv run benchbench data            # Epoch AI scores
 uv run benchbench metrics         # discrimination and novelty
-uv run benchbench audit tau-bench # auditor agent, needs Anthropic API credentials
+uv run benchbench audit tau-bench # headless Claude Code session on your Claude login
+uv run benchbench audit-all --parallel 4   # every benchmark, four sessions at a time
+uv run benchbench audit tau-bench --via api  # same audit through the API instead
 uv run benchbench probe SLUG      # exploit probes, needs an adapter
 uv run benchbench score           # scorecards and results/leaderboard.json
 uv run benchbench watch --run     # re-audit only what changed
@@ -44,11 +46,11 @@ The site lives in `web/` and reads `results/leaderboard.json` at build time:
 cd web && npm install && npm run dev
 ```
 
-Without API credentials, a coding agent can run the same audit by following `AGENTS.md`.
+Audits run through Claude Code by default (`claude -p`), so they use a Claude subscription and need no API key. Each session can read the repository and paper, search the web, run the validator, and write only `results/<slug>/audit.json`. After it finishes, the audit is validated, including a check that every cited file and line range exists, and one repair session runs if anything fails. The same protocol is written out in `AGENTS.md` for any other coding agent.
 
 ## Keeping It Current
 
-`.github/workflows/refresh.yml` runs weekly. It downloads Epoch's data only when it has changed. It re-audits a benchmark only when its repository has new commits, capped at three audits per run. Benchmarks that haven't changed cost nothing to keep.
+`.github/workflows/refresh.yml` runs weekly. It downloads Epoch's data only when it has changed. It re-audits a benchmark only when its repository has new commits, capped at three audits per run. It needs a `CLAUDE_CODE_OAUTH_TOKEN` secret, created with `claude setup-token`. Benchmarks that haven't changed cost nothing to keep.
 
 ## Adding a Benchmark
 

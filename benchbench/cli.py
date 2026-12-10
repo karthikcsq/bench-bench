@@ -2,7 +2,8 @@
 
     benchbench data                 fetch Epoch AI score data (skips if unchanged)
     benchbench metrics [SLUG...]    compute discrimination and novelty from score data
-    benchbench audit SLUG           run the auditor agent (needs Anthropic credentials)
+    benchbench audit SLUG           audit with a headless Claude Code session (or --via api)
+    benchbench audit-all [SLUG...]  audit many benchmarks in parallel Claude Code sessions
     benchbench prepare SLUG         clone the repo and fetch the paper for a manual or coding-agent audit
     benchbench checklist SLUG       print the checklist items that apply to a benchmark
     benchbench validate-audit SLUG  check results/SLUG/audit.json against the checklist and evidence rules
@@ -69,24 +70,55 @@ def cmd_metrics(args) -> int:
     return 0
 
 
-def cmd_audit(args) -> int:
-    from .audit import run_audit
+def _audit_one(slug: str, via: str = "claude-code", model: str | None = None, budget: float | None = None,
+               effort: str = "high", no_web: bool = False, log=print):
+    card = load_card(slug)
+    if via == "api":
+        from .audit import run_audit
 
-    card = load_card(args.slug)
-    pr = store.load_probes(card.slug)
-    summary = (
-        "\n".join(f"- {o.probe}: mean {o.mean:.3f} over {o.n} items, exploit={o.exploit}" for o in pr.outcomes)
-        + f"\n(random baseline {pr.random_baseline})"
-        if pr
-        else None
-    )
-    result = run_audit(card, effort=args.effort, web_search=not args.no_web, probe_summary=summary)
+        pr = store.load_probes(card.slug)
+        summary = (
+            "\n".join(f"- {o.probe}: mean {o.mean:.3f} over {o.n} items, exploit={o.exploit}" for o in pr.outcomes)
+            + f"\n(random baseline {pr.random_baseline})"
+            if pr
+            else None
+        )
+        result = run_audit(card, effort=effort, web_search=not no_web, probe_summary=summary, log=log)
+        cost = f"{result.input_tokens} in / {result.output_tokens} out tokens"
+    else:
+        from .audit_cc import run_audit_cc
+
+        result, meta = run_audit_cc(card, model=model, budget_usd=budget, log=log)
+        cost = f"{meta.get('num_turns', '?')} turns"
     path = store.save(result, card.slug, "audit")
     counts: dict[str, int] = {}
     for i in result.items:
         counts[i.status.value] = counts.get(i.status.value, 0) + 1
-    print(f"wrote {path}: {counts}, {result.input_tokens} in / {result.output_tokens} out tokens")
+    log(f"{slug}: wrote {path.relative_to(ROOT)} {counts} ({cost})")
+    return result
+
+
+def cmd_audit(args) -> int:
+    _audit_one(args.slug, via=args.via, model=args.model, budget=args.budget, effort=args.effort, no_web=args.no_web)
     return 0
+
+
+def cmd_audit_all(args) -> int:
+    """Audit several benchmarks at once, each in its own Claude Code session."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    slugs = args.slugs or [c.slug for c in load_cards()]
+    failed = []
+    with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+        futs = {pool.submit(_audit_one, s, args.via, args.model, args.budget): s for s in slugs}
+        for f in as_completed(futs):
+            try:
+                f.result()
+            except Exception as e:  # one failed audit should not stop the rest
+                failed.append(futs[f])
+                print(f"{futs[f]}: audit failed: {e}", file=sys.stderr)
+    print(f"{len(slugs) - len(failed)} of {len(slugs)} audits written" + (f"; failed: {failed}" if failed else ""))
+    return 1 if failed else 0
 
 
 def cmd_prepare(args) -> int:
@@ -117,24 +149,15 @@ def cmd_checklist(args) -> int:
 
 
 def cmd_validate_audit(args) -> int:
-    from .models import AuditResult, Status
-    from .rubric import applicable_items
+    from .audit_cc import REPOS_DIR, validate
+    import re as _re
 
     card = load_card(args.slug)
-    path = RESULTS_DIR / card.slug / "audit.json"
-    audit = AuditResult.model_validate_json(path.read_text())
-    want = {i.id for i in applicable_items(card)}
-    got = [i.id for i in audit.items]
-    problems = []
-    if missing := want - set(got):
-        problems.append(f"missing items: {sorted(missing)}")
-    if extra := set(got) - want:
-        problems.append(f"items that do not apply: {sorted(extra)}")
-    if len(got) != len(set(got)):
-        problems.append("duplicate item ids")
-    for i in audit.items:
-        if i.status in (Status.PASS, Status.FAIL) and not any(e.strip() for e in i.evidence):
-            problems.append(f"{i.id}: {i.status.value} without evidence")
+    repo = None
+    if card.repo_url:
+        name = _re.sub(r"[^A-Za-z0-9_.-]", "_", card.repo_url.rstrip("/").split("github.com/")[-1])
+        repo = REPOS_DIR / name if (REPOS_DIR / name).exists() else None
+    problems = validate(card, repo)
     for p in problems:
         print(p)
     print("OK" if not problems else f"{len(problems)} problem(s)")
@@ -251,7 +274,7 @@ def cmd_watch(args) -> int:
         cmd_metrics(argparse.Namespace(slugs=[]))
     for s in stale[: args.max_audits]:
         try:
-            cmd_audit(argparse.Namespace(slug=s.slug, effort="high", no_web=False))
+            _audit_one(s.slug, via=args.via)
         except Exception as e:  # one failed audit should not stop the rest
             print(f"{s.slug}: audit failed: {e}", file=sys.stderr)
     return cmd_score(argparse.Namespace(slugs=[]))
@@ -267,11 +290,24 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("slugs", nargs="*")
     s.set_defaults(fn=cmd_metrics)
 
+    def audit_opts(s):
+        s.add_argument("--via", default="claude-code", choices=["claude-code", "api"],
+                       help="claude-code runs `claude -p` on your Claude login; api uses ANTHROPIC_API_KEY")
+        s.add_argument("--model", default=None, help="Claude Code model override, e.g. opus or sonnet")
+        s.add_argument("--budget", type=float, default=None, help="per-session spend cap in USD (claude-code)")
+
     s = sub.add_parser("audit")
     s.add_argument("slug")
-    s.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
-    s.add_argument("--no-web", action="store_true", help="disable web search for usefulness items")
+    audit_opts(s)
+    s.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"], help="api only")
+    s.add_argument("--no-web", action="store_true", help="api only: disable web search")
     s.set_defaults(fn=cmd_audit)
+
+    s = sub.add_parser("audit-all")
+    s.add_argument("slugs", nargs="*", help="default: every card")
+    audit_opts(s)
+    s.add_argument("--parallel", type=int, default=4, help="concurrent Claude Code sessions")
+    s.set_defaults(fn=cmd_audit_all)
 
     for name, fn in (("prepare", cmd_prepare), ("checklist", cmd_checklist), ("validate-audit", cmd_validate_audit)):
         s = sub.add_parser(name)
@@ -304,6 +340,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("watch")
     s.add_argument("--run", action="store_true", help="refresh data, re-audit stale benchmarks, rescore")
     s.add_argument("--max-audits", type=int, default=3, help="cap on audits per run, to bound cost")
+    s.add_argument("--via", default="claude-code", choices=["claude-code", "api"])
     s.set_defaults(fn=cmd_watch)
 
     args = p.parse_args(argv)

@@ -256,8 +256,8 @@ score     = base · factor`}
                 so on) brings its own outcome items.
               </p>
               <p>
-                The auditor is a Claude model, run either through the Claude API (<code className="font-mono text-[12px]">benchbench audit</code>)
-                or as a coding agent following the same written protocol. It reads code and documents but never runs
+                The auditor is Claude running in a headless Claude Code session (<code className="font-mono text-[12px]">benchbench audit</code>).
+                It can read the repository and paper, search the web and write a single results file. It never runs
                 benchmark code. Each item gets one of four statuses:
               </p>
             </div>

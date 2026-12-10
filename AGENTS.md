@@ -15,7 +15,7 @@ cd web && npm install && npm run build   # static site in web/out
 
 ## Auditing a Benchmark as a Coding Agent
 
-`benchbench audit SLUG` runs the auditor through the Claude API. Without API credentials, a coding agent can do the same audit by hand and write the same file.
+`benchbench audit SLUG` starts a headless Claude Code session that follows this protocol (`--via api` uses the Claude API instead). Any other coding agent can follow it by hand and write the same file.
 
 1. `uv run benchbench prepare SLUG` clones the repo and downloads the paper. It prints `repo_path`, `repo_commit`, and `paper_pdf`.
 2. `uv run benchbench checklist SLUG` prints the items that apply. Record every one of them, no more.

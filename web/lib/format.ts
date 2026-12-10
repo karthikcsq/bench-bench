@@ -3,10 +3,10 @@ import type { Verifiability } from "./types";
 /** Turn "repo:path:12-30" into a GitHub link at the audited commit. */
 export function evidenceHref(e: string, repoUrl: string | null, commit?: string | null): string | null {
   if (/^https?:\/\//.test(e)) return e;
-  const m = /^repo:([^:\s]+)(?::(\d+)(?:-(\d+))?)?/.exec(e);
+  const m = /^repo:(.+?)(?::(\d+)(?:-(\d+))?)?$/.exec(e.trim());
   if (!m || !repoUrl || !commit || !repoUrl.includes("github.com")) return null;
   const lines = m[2] ? `#L${m[2]}${m[3] ? `-L${m[3]}` : ""}` : "";
-  return `${repoUrl.replace(/\/$/, "")}/blob/${commit}/${m[1]}${lines}`;
+  return `${repoUrl.replace(/\/$/, "")}/blob/${commit}/${m[1].split("/").map(encodeURIComponent).join("/")}${lines}`;
 }
 
 export function fmt(score: number | null | undefined, digits = 0): string {
