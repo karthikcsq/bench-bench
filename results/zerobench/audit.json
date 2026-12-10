@@ -264,9 +264,10 @@
       "id": "U.2",
       "status": "unverifiable",
       "evidence": [
-        "https://ukgovernmentbeis.github.io/inspect_evals/evals/multimodal/zerobench"
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/multimodal/zerobench",
+        "https://evalscope.readthedocs.io/en/latest/benchmarks/zerobench.html"
       ],
-      "note": "UK AISI's inspect_evals implements ZeroBench, but I found no score tracking by Epoch AI, HELM or Artificial Analysis."
+      "note": "UK AISI inspect_evals and EvalScope implement ZeroBench but publish no scores. Web searches of Epoch AI, HELM, Artificial Analysis and Vals AI found no ZeroBench tracking, and llm-stats lists only self-reported results."
     },
     {
       "id": "U.3",
@@ -280,7 +281,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no organization that uses ZeroBench for a deployment, safety or procurement decision."
+      "note": "I searched lab model cards (Meta Muse Spark, Seed1.8, Qwen3.5), the Meta Muse Spark safety and preparedness report, government AI institute pages and the leaderboard, and found ZeroBench used only as a capability score, never tied to a deployment, safety or procurement decision."
     },
     {
       "id": "T.11",
@@ -293,11 +294,12 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 3.1"
+        "paper:Section 3.1",
+        "repo:README.md:196-200"
       ],
-      "note": "Questions are bespoke and leakage seems unlikely, but no check for answer leakage in the prompts is described."
+      "note": "The review checked that questions were answerable, correctly formatted, difficult and concise, but no check that the question text gives away the answer is described. Adversarial filtering would only catch leaks that some model exploited."
     },
     {
       "id": "T.13",
@@ -430,6 +432,125 @@
         "https://zerobench.github.io"
       ],
       "note": "The leaderboard accepts externally reported scores without stated rules on disclosing all runs or limiting repeated submissions."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.1",
+        "repo:README.md:161-174"
+      ],
+      "note": "Each question scores 0 or 1 by exact match on the last curly-brace span, partial credit is explicitly ruled out, and a missing or unparseable answer is scored as incorrect."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:161-174",
+        "paper:Section 4.2"
+      ],
+      "note": "The parsing and exact-match code is public in the README. The LLM fallback parser used for o1 pro and QVQ is described but not released."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5.2"
+      ],
+      "note": "No empty, constant or refusal submission was run through the grader. A near-zero random baseline is implied by the open answer space but not measured."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.1"
+      ],
+      "note": "Responses that hit the token limit, return no completion tokens, or break the answer format are all scored as incorrect, and the paper states this rule."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:44-48",
+        "paper:Section 4.2"
+      ],
+      "note": "Red teaming the protocol with Fable 5 corrected 0.71% of gradings, but no human re-check of a graded sample is reported. The LLM fallback parser was not validated either."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.1",
+        "repo:README.md:163-174"
+      ],
+      "note": "The length check stops listing several answers, but no review of transcripts for answers that game the grader is reported. Appendix C.1 classifies only format compliance and refusals."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 3.1"
+      ],
+      "note": "Every question was made by hand for ZeroBench by a pool of more than 20 creators rather than collected from existing sources."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://zerobench.github.io",
+        "paper:Section 4.1"
+      ],
+      "note": "The official leaderboard lists 73 officially evaluated models plus externally reported results, and the paper alone evaluates over 40 models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://zerobench.github.io",
+        "repo:README.md:44-48",
+        "https://benchlm.ai/benchmarks/zerobench"
+      ],
+      "note": "The maintainers updated leaderboard scores in August 2026, and Meta's Muse Spark Open result appears on aggregators as of October 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [
+        "https://api.openalex.org/works?search=ZeroBench%20An%20Impossible%20Visual%20Benchmark"
+      ],
+      "note": "OpenAlex counts 83 citations, below 100, but the Semantic Scholar API returned rate-limit errors and Google Scholar could not be fetched. Google Scholar counts often run higher, so the threshold could not be settled."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://seed.bytedance.com/en/blog/official-release-of-seed1-8-a-generalized-agentic-model",
+        "https://www.alibabacloud.com/blog/qwen3-5-towards-native-multimodal-agents_602894",
+        "https://ai.meta.com/static-resource/muse-spark-eval-methodology"
+      ],
+      "note": "ByteDance (Seed1.8, December 2025), Alibaba (Qwen3.5) and Meta (Muse Spark) report ZeroBench scores in their release materials."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://www.alphaxiv.org/abs/2604.01569",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/multimodal/zerobench"
+      ],
+      "note": "A Peking University team built VideoZeroBench, a video counterpart modeled on ZeroBench, and UK AISI reimplemented it in inspect_evals."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:44-61",
+        "https://zerobench.github.io"
+      ],
+      "note": "The v3 question fixes from community feedback came in December 2025 and the grading update in August 2026, and the leaderboard keeps adding models."
     }
   ],
   "cost_estimate_usd": null,

@@ -42,11 +42,13 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "repo:ERRATA.md:20-21"
+        "repo:ERRATA.md:20-21",
+        "paper:Section 7",
+        "paper:Appendix A.2"
       ],
-      "note": "The errata mention problems no model can solve, but neither the paper nor repo describes a systematic review of all-fail or all-pass items."
+      "note": "The errata mention problems no model can solve, found from user reports after release, but neither the paper nor the repo describes inspecting all-fail or all-pass items from pilot runs."
     },
     {
       "id": "O.d.1",
@@ -268,13 +270,13 @@
       "evidence": [
         "paper:Section 7"
       ],
-      "note": "The paper only compares against HumanEval and notes contest problems may not represent real-world usage; no predictive validity evidence was found."
+      "note": "The paper only compares against HumanEval and notes contest problems may not represent real-world usage. Searches of the paper, the repo, LiveCodeBench Pro (arXiv:2506.11928) and user studies such as RealHumanEval (arXiv:2404.02806) found no study linking LiveCodeBench scores to real-world coding outcomes or human judgments."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found that ties a stated deployment or safety decision to this benchmark."
+      "note": "Searches of model cards (DeepSeek V4, Kimi K2.6), Vals AI, Artificial Analysis and the repo found the benchmark used only for capability comparison, with no organization tying a deployment, safety or procurement decision to it."
     },
     {
       "id": "T.11",
@@ -417,6 +419,122 @@
         "repo:README.md:174-175"
       ],
       "note": "Leaderboard submissions are pull requests with no stated rules on disclosing all runs or withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:lcb_runner/utils/extraction_utils.py:4-17"
+      ],
+      "note": "The paper states that a program must pass all tests and Pass@1 is the fraction correct over 10 samples, with no partial credit. How code is extracted and that a response without a code block becomes an empty program is only in the code, not documented."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:lcb_runner/evaluation/testing_util.py:192-281",
+        "repo:lcb_runner/evaluation/compute_code_generation_metrics.py:29-105",
+        "repo:lcb_runner/evaluation/pass_k_utils.py:26-53"
+      ],
+      "note": "The full grader, including test execution, timeouts and the pass@k computation, is public in the repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "repo:README.md:81-98"
+      ],
+      "note": "No empty, constant or refusal submission is reported as run through the grader."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "repo:lcb_runner/evaluation/compute_code_generation_metrics.py:45-50",
+        "repo:lcb_runner/evaluation/compute_code_generation_metrics.py:83-91",
+        "repo:lcb_runner/evaluation/pass_k_utils.py:30-37"
+      ],
+      "note": "Pass@1 is defined over all problems and a program counts only if it passes every test; in code, global timeouts mark all tests -1 and runner exceptions keep -2, both scored as failures."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:ERRATA.md:1-32"
+      ],
+      "note": "No sample of graded outputs was re-checked by people and no grader disagreement rate is reported; judge bugs surface only through errata and user issues."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "The only output analysis is a comment-token count; no review of transcripts for hardcoded tests or other grader gaming is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Problems are collected from public LeetCode, AtCoder and Codeforces contests rather than written for the benchmark."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://www.vals.ai/benchmarks/livecodebench"
+      ],
+      "note": "Vals AI lists LiveCodeBench scores for 143 models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://www.vals.ai/benchmarks/livecodebench"
+      ],
+      "note": "Vals AI's LiveCodeBench leaderboard was last updated on 1 September 2026, within the past 6 months."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2403.07974?fields=citationCount"
+      ],
+      "note": "Semantic Scholar reports 2821 citations for the paper."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+        "https://build.nvidia.com/moonshotai/kimi-k2.6/modelcard"
+      ],
+      "note": "DeepSeek's V4 model card (April 2026) and Moonshot's Kimi K2.6 model card (2026) both report LiveCodeBench pass@1."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2506.11928",
+        "https://github.com/LiveCodeBench/LiveCodeBench/issues/160"
+      ],
+      "note": "LiveCodeBench Pro is a follow-up by a different group with olympiad medalists analyzing failures, and outside users have filed judge-bug analyses such as issue 160."
+    },
+    {
+      "id": "U.10",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/LiveCodeBench/LiveCodeBench/commits/main",
+        "https://huggingface.co/datasets/livecodebench/code_generation_lite/commits/main",
+        "https://github.com/LiveCodeBench/LiveCodeBench/issues/160"
+      ],
+      "note": "The last repo commit is 16 July 2025 and the last dataset commit is 5 June 2025, and 2026 judge-bug issues such as 160 have no maintainer reply."
     }
   ],
   "cost_estimate_usd": null,

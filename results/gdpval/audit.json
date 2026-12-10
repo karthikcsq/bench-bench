@@ -14,23 +14,29 @@
     },
     {
       "id": "T.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "OpenAI models ran with web search enabled and Claude through its UI, but the paper says nothing about managing availability or rate limits of these tools."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "OpenAI models ran with web search and code interpreter and Claude through its UI, but the paper does not describe managing availability or rate limits of these tools."
     },
     {
       "id": "T.3",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
+        "paper:Section 3.1",
         "paper:Appendix A.6.2"
       ],
-      "note": "Automated grader system errors are excluded rather than scored, but the paper does not say how API failures during model sampling were handled."
+      "note": "Automated grader system errors are excluded rather than scored, but the paper does not describe detecting or retrying API failures during model sampling."
     },
     {
       "id": "T.4",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The paper does not describe whether containers or UI sessions were reset between tasks."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.6.4"
+      ],
+      "note": "The paper describes the container packages and Claude UI sampling but not whether containers or UI sessions were reset between tasks."
     },
     {
       "id": "T.5",
@@ -79,9 +85,11 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No per-task review of items that all models win or all models lose is reported."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.2"
+      ],
+      "note": "Results are broken down by sector, occupation, file type, and duration, but no review of tasks that every model wins or every model loses is reported."
     },
     {
       "id": "O.c.1",
@@ -94,9 +102,11 @@
     },
     {
       "id": "O.c.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No test of how the automated grader treats empty, refusing, or off-topic deliverables is reported."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.6"
+      ],
+      "note": "The automated grader section reports agreement and limitations but no test of how it treats empty, refusing, or off-topic deliverables."
     },
     {
       "id": "O.i.1",
@@ -324,7 +334,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found stating that a deployment, safety, or procurement decision depends on GDPval."
+      "note": "Searched OpenAI and Anthropic release posts, the OpenAI GDPval page, and the web for government or company use; none states that a deployment, safety, or procurement decision depends on GDPval."
     },
     {
       "id": "T.11",
@@ -472,11 +482,128 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
+      "status": "na",
       "evidence": [
-        "https://openai.com/index/gdpval/"
+        "https://openai.com/index/gdpval/",
+        "paper:Section 4"
       ],
-      "note": "Scores are published by OpenAI, but no submission process or rules on disclosing or withdrawing runs are documented."
+      "note": "There is no official leaderboard that accepts submissions; OpenAI publishes its own results and offers only a hosted experimental grader for the public subset."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.6.1",
+        "paper:Section 3.1"
+      ],
+      "note": "Each comparison scores 1 for a model win, 0.5 for a tie and 0 for a loss, and the headline is the win or tie rate. The paper does not say how missing deliverables or failed samples are scored."
+    },
+    {
+      "id": "O.x.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.5",
+        "paper:Section 4"
+      ],
+      "note": "The expert grading instructions and the automated grader prompt and code are not published; the grader is available only as a hosted service."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.6"
+      ],
+      "note": "No empty, constant, or refusal submission was run through the expert or automated grader."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.6.2"
+      ],
+      "note": "Samples where the automated grader hit system errors are dropped from the metrics, and no rule is stated for model crashes or missing deliverables."
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.6.2",
+        "paper:Appendix A.2.6"
+      ],
+      "note": "Automated grader agreement with human experts (65.7%) is reported against human inter-rater agreement (70.8%), and a second expert disagreed with 23% of re-rated GPT-5 losses."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.6.2"
+      ],
+      "note": "Grader agreement is broken down by model, which shows lower agreement on OpenAI outputs consistent with self-preference. Length and formatting bias are not checked."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "Expert justifications were clustered into failure types, but no review of outputs for attempts to game the grader is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.3"
+      ],
+      "note": "Occupation experts wrote each request and deliverable for the benchmark, based on their own work products rather than material collected from the web."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/gdpval-aa"
+      ],
+      "note": "The Artificial Analysis GDPval-AA leaderboard lists scores for hundreds of models; Epoch AI has 11."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/gdpval-aa"
+      ],
+      "note": "Artificial Analysis lists GDPval-AA scores for models released as late as November 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The Semantic Scholar API returned rate-limit errors and Google Scholar could not be reached, and web search gave no citation count."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://www.anthropic.com/news/claude-opus-4-6"
+      ],
+      "note": "OpenAI reported GDPval for GPT-5.5 in April 2026 and Anthropic reported GDPval-AA for Claude Opus 4.6 in February 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/gdpval-aa",
+        "https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities"
+      ],
+      "note": "Artificial Analysis built the GDPval-AA variant with its own grader, and SemiAnalysis published a critique of GDPval with a successor benchmark, GDPx."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/openai/gdpval"
+      ],
+      "note": "The Hugging Face dataset was last modified in February 2026, within the past 12 months."
     }
   ],
   "cost_estimate_usd": null,

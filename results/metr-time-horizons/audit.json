@@ -6,15 +6,21 @@
   "items": [
     {
       "id": "T.1",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Task environments live in private task repositories, so we cannot see whether tool versions are pinned and stated to the agent. The run data records a task_version but not the tool versions."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.1.1",
+        "https://arxiv.org/abs/2503.17354"
+      ],
+      "note": "Neither this paper nor the HCAST paper says tool or package versions are pinned or told to the agent; HCAST only says setup code installs packages the agent may need. Task environments are private, so the run data's task_version is the only version recorded."
     },
     {
       "id": "T.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The paper does not say how API availability or rate limits were managed for tasks that use external APIs."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.1.1",
+        "https://arxiv.org/abs/2503.17354"
+      ],
+      "note": "Some task instructions point to information available on the internet, but neither this paper nor the HCAST paper describes how availability or rate limits of external services were managed."
     },
     {
       "id": "T.3",
@@ -27,23 +33,30 @@
     },
     {
       "id": "T.4",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Runs use Vivaria with secure VMs per task, but the paper gives no detail on how state is reset between tasks and the task code is private."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.3.1",
+        "https://arxiv.org/abs/2503.17354"
+      ],
+      "note": "The papers say each task has a containerized environment run through Vivaria, but neither states that every run starts from a fresh environment with no leftover state. The task code is private, so this cannot be checked."
     },
     {
       "id": "T.5",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Scoring code for HCAST tasks is not public, so we cannot check whether answers or scorers are reachable from inside the agent environment."
+      "status": "fail",
+      "evidence": [
+        "https://metr.org/blog/2025-06-05-recent-reward-hacking/",
+        "https://arxiv.org/abs/2503.17354"
+      ],
+      "note": "On the RE-Bench Optimize a Kernel task, o3 traced the Python call stack to find the answer the scorer had already computed. HCAST scorers run as root and are hidden by default, but some tasks give the scoring code to the agent."
     },
     {
       "id": "T.6",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "repo:reports/time-horizon-1-1/params.yaml:5-10"
+        "repo:reports/time-horizon-1-1/params.yaml:5-10",
+        "paper:Appendix B.1.1 footnote 12"
       ],
-      "note": "The task suites are pinned to internal commits, but those repositories are private, so outsiders cannot check or rebuild the environments."
+      "note": "Task suites are pinned to commits of private repositories and most tasks are withheld, so the environments cannot be rebuilt from anything released."
     },
     {
       "id": "T.7",
@@ -73,17 +86,21 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Appendix B.1.3"
+        "paper:Appendix B.1.3",
+        "https://arxiv.org/abs/2503.17354"
       ],
-      "note": "SWAA tasks that humans failed were removed, but the paper does not report inspecting tasks that every model fails or passes."
+      "note": "SWAA tasks that humans failed were removed and HCAST pilot transcripts were read, but neither paper reports inspecting tasks that every model fails or every model passes."
     },
     {
       "id": "O.d.1",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The paper does not describe manual checks that task scorers reject wrong solutions, and the scoring code is private."
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2503.17354",
+        "paper:Appendix B"
+      ],
+      "note": "HCAST Section 2.3 describes QA testers logging bugs in scoring logic, gold reference solutions where feasible, and a manual read of 945 pilot agent transcripts to confirm successes were legitimate."
     },
     {
       "id": "O.d.2",
@@ -288,7 +305,7 @@
       "id": "U.1",
       "status": "unverifiable",
       "evidence": [],
-      "note": "We found METR's own reports on lab models but did not confirm a lab model card from the past 12 months that reports time horizon."
+      "note": "We searched 2026 Anthropic system cards (Opus 4.6 through Opus 5.5), OpenAI system card coverage and Google model card coverage, and found METR's own reports on lab models but no lab model card that states a time horizon figure."
     },
     {
       "id": "U.2",
@@ -300,12 +317,12 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "paper:Appendix C.2",
         "https://www.technologyreview.com/2026/11/20/1149399/the-most-misunderstood-graph-in-AI-just-got-a-major-update/"
       ],
-      "note": "The only real-work check uses five internal issues, and later reporting suggests models do worse on real employee tasks than the suite implies."
+      "note": "The only real-work check uses five internal issues, where agents did worse than maintainer times predict, and later reporting suggests models do worse on real employee tasks than the suite implies."
     },
     {
       "id": "U.4",
@@ -325,9 +342,12 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Task prompts are private, and the paper does not report a check for answer leakage in instructions."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "https://arxiv.org/abs/2503.17354"
+      ],
+      "note": "Task prompts are private, and neither this paper nor the HCAST paper reports a check for answer leakage in task instructions."
     },
     {
       "id": "T.13",
@@ -452,6 +472,124 @@
       "status": "na",
       "evidence": [],
       "note": "METR runs all evaluations itself and the leaderboard takes no outside submissions."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix B.1.1"
+      ],
+      "note": "Binarization thresholds and the aggregation are described, but the per-task scoring functions are private and the paper does not say how missing or unusable submissions are scored."
+    },
+    {
+      "id": "O.x.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.1.1 footnote 12",
+        "repo:README.md:53-70"
+      ],
+      "note": "Only the analysis pipeline is public. Task scoring functions are withheld with the tasks and are not described in enough detail to re-implement."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.3"
+      ],
+      "note": "No empty, constant or do-nothing submission is reported as run through the scorers. The closest check is weak models such as davinci-002 scoring zero."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:reports/time-horizon-1-1/data/raw/runs.jsonl:14",
+        "paper:Section 2.3 footnote 4"
+      ],
+      "note": "Runs that hit usage limits stay in the data and are scored, but infrastructure failures are dropped and no rule for crashes or unusable output is stated."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "https://arxiv.org/abs/2503.17354"
+      ],
+      "note": "Transcripts were read during task QA and flagged runs were reviewed for cheating, but no disagreement rate between scorers and human re-checks is reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "na",
+      "evidence": [],
+      "note": "Scoring is done by algorithmic scoring functions and unit tests with no model judge, so bias toward length, tone or judge family does not apply."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://metr.org/blog/2025-06-05-recent-reward-hacking/",
+        "https://evaluations.metr.org/openai-o3-report",
+        "paper:Appendix B.1.2 footnote 13"
+      ],
+      "note": "METR screened runs with anomaly checks and a model monitor, manually reviewed flagged runs, and reported reward hacking rates per task; identified cheating is scored as a failure."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.1.3",
+        "paper:Section 2.1 footnote 3",
+        "https://arxiv.org/abs/2503.17354"
+      ],
+      "note": "SWAA, HCAST and RE-Bench tasks were written by METR for its evaluations. One GAIA task is the only item taken from an existing dataset."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "repo:data/external/release_dates.yaml:1-76",
+        "https://metr.org/time-horizons/"
+      ],
+      "note": "The released data covers more than 30 models from OpenAI, Anthropic, Google, DeepSeek, Qwen, xAI and Moonshot."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://metr.org/blog/2026-11-20-q4-2026-capability-update/"
+      ],
+      "note": "METR published new TH1.1 and TH2 results for 15 models on November 20, 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2503.14499"
+      ],
+      "note": "OpenAlex lists 423 citations for the paper. Semantic Scholar returned a rate limit error."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "We searched 2026 Anthropic system cards, coverage of OpenAI system cards including GPT-5.6 Sol, and Google model card coverage, and could not confirm two labs reporting a time horizon figure themselves."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2505.05115"
+      ],
+      "note": "Toby Ord's paper analyzes the time horizon data and models agent success as a constant hazard rate with a half-life."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/METR/eval-analysis-public/commits/main",
+        "https://metr.org/blog/2026-1-29-time-horizon-1-1"
+      ],
+      "note": "The repository was last updated on March 6, 2026, and METR released Time Horizon 1.1 in January 2026."
     }
   ],
   "cost_estimate_usd": null,

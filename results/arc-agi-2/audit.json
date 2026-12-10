@@ -34,11 +34,13 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 5"
+        "paper:Section 5",
+        "paper:Section 6",
+        "https://arxiv.org/html/2601.10904"
       ],
-      "note": "Human pilot outliers were handled, with too-easy tasks moved to training and tasks solved by fewer than two people dropped. No model pilot run or review of tasks all models pass or fail is described."
+      "note": "Only human pilot outliers were handled, by moving too-easy tasks to training and dropping tasks fewer than two people solved. Neither the paper nor the ARC Prize 2025 report reviews tasks that every model fails or passes."
     },
     {
       "id": "O.a.1",
@@ -238,9 +240,12 @@
     },
     {
       "id": "K.4",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The harness can run both public and semi-private sets, but no reported comparison of the two for any model was found in the paper or repo."
+      "status": "pass",
+      "evidence": [
+        "https://arcprize.org/policy",
+        "https://arxiv.org/html/2601.10904"
+      ],
+      "note": "The policy says verified scores must agree within 3 points between public and semi-private sets and that the gap is tracked for overfitting. The ARC Prize 2025 report (Section 4.1) cites Gemini 3 Deep Think using ARC color mappings unprompted as evidence of contamination, but does not quantify it."
     },
     {
       "id": "U.1",
@@ -260,9 +265,12 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No evidence was found that ARC-AGI-2 scores predict performance on real-world novel-problem tasks."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 9",
+        "https://arxiv.org/html/2601.10904"
+      ],
+      "note": "Neither the paper nor the ARC Prize 2025 report links ARC-AGI-2 scores to real-world task performance or human judgments; the 2025 report calls ARC-AGI a scientific indicator only. Web searches found no external study showing such a link."
     },
     {
       "id": "U.4",
@@ -283,9 +291,12 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The prompt holds only demonstration pairs and the test input, so the answer grid is not shown by design. No check for test outputs that duplicate a demonstration output was reported."
+      "status": "pass",
+      "evidence": [
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/prompts/prompt_manager.py#L18-L34",
+        "paper:Section 5"
+      ],
+      "note": "The prompt is built from demonstration pairs and test inputs only, so the reference grid cannot appear in it. Tasks most testers solved easily were moved out of the evaluation sets."
     },
     {
       "id": "T.13",
@@ -331,11 +342,14 @@
     },
     {
       "id": "R.15",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/prompts/prompt_manager.py#L18-L34"
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/prompts/prompt_manager.py#L18-L34",
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/models.yml",
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/main.py",
+        "https://arcprize.org/policy"
       ],
-      "note": "The baseline prompt and answer parser are public, but per-model sampling parameters were not confirmed here. The number of attempts is stated as 2 in one place and 3 in another."
+      "note": "The baseline repo publishes the prompt, parser, and per-model temperature, token limits and reasoning settings in models.yml, and main.py defaults to 2 attempts per test pair with no tools. The ARC-AGI-2 readme still says 3 trials in one place."
     },
     {
       "id": "R.16",
@@ -405,6 +419,124 @@
         "https://arcprize.org/policy"
       ],
       "note": "The policy bars sponsors from withholding or delaying results but does not require disclosure of all tested runs or cap repeated semi-private tests. It says not every submission may be verified."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "repo:readme.md:25",
+        "repo:readme.md:46",
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/scoring/scoring.py#L91-L127"
+      ],
+      "note": "The readme gives 2 trials in one place and 3 in another and requires all test pairs correct, while the scorer gives fractional per-pair credit. How missing or unparseable answers score is not stated anywhere in prose."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/scoring/scoring.py#L91-L127",
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/utils/parsing.py#L10-L106"
+      ],
+      "note": "The answer parser and exact-match scorer used for reported scores are open source."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "repo:readme.md:23-46"
+      ],
+      "note": "No run of an empty, constant or copy-the-input submission through the scorer is reported. Section 6 only reports model and past-winner baselines."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/main.py",
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/scoring/scoring.py#L91-L127",
+        "https://arcprize.org/policy"
+      ],
+      "note": "In code, attempts that fail after retries are saved as null and score zero, but tasks with no submission file are left out of the denominator. The rule is not stated in the readme, paper or policy."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/utils/parsing.py#L10-L106"
+      ],
+      "note": "Grid comparison is exact, but the parser picks a boxed grid or the last list of lists, which can grab the wrong grid. No human recheck of extracted answers or error rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "https://arxiv.org/html/2601.10904"
+      ],
+      "note": "No review of outputs for answers that exploit the parser or answer format is reported. The ARC Prize 2025 report quotes reasoning traces only to show self-correction and knowledge overfitting."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "repo:readme.md:31"
+      ],
+      "note": "Tasks were hand-authored by ARC Prize staff and partners or drawn from unused, unpublished ARC-AGI-1 reserves. Some previously public tasks were kept in the public evaluation set, and the training set reuses ARC-AGI-1 tasks."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://arcprize.org/leaderboard",
+        "https://epoch.ai/benchmarks/arc-agi-2"
+      ],
+      "note": "The ARC Prize leaderboard lists 129 models and systems, most with ARC-AGI-2 scores."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arcprize.org/leaderboard"
+      ],
+      "note": "The leaderboard has ARC-AGI-2 entries dated 2026-12-04, including the Fields Model submission."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?search=ARC-AGI-2%20A%20New%20Challenge%20for%20Frontier%20AI%20Reasoning%20Systems"
+      ],
+      "note": "OpenAlex records 290 citations of arXiv 2505.11831 as of December 2026. Semantic Scholar was rate limited."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-4/",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://www.anthropic.com/news/claude-opus-4-6"
+      ],
+      "note": "OpenAI (GPT-5.4, March 2026), Google DeepMind (Gemini 3.1 Pro, February 2026) and Anthropic (Claude Opus 4.6, February 2026) report ARC-AGI-2 scores."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2606.31543",
+        "https://www.lesswrong.com/posts/DX3EmhmwZjTYp9PBf/ai-performance-has-surpassed-a-human-baseline-on-arc-agi-2"
+      ],
+      "note": "An outside author built a multi-modal solver evaluated on ARC-AGI-2 public and semi-private sets, and a LessWrong analysis examines the human baseline data."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://arcprize.org/leaderboard",
+        "https://github.com/arcprize/ARC-AGI-2/commits/main"
+      ],
+      "note": "The leaderboard was updated in December 2026. The task repository's last commit is from May 2025 and the newest open issue (December 2025) has no maintainer reply."
     }
   ],
   "cost_estimate_usd": null,

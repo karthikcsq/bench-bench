@@ -23,11 +23,12 @@
     },
     {
       "id": "T.8",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 3.3"
+        "paper:Section 3.3",
+        "https://epoch.ai/benchmarks/healthbench-professional/review"
       ],
-      "note": "Reviewers resolved ambiguities and removed subjective criteria, but no check is reported that a full-score response is achievable for each rubric."
+      "note": "Reviewers resolved ambiguities, but no check is reported that a full-score response is achievable for each rubric. Epoch AI's review of 50 sampled tasks found 4 impossible or ill-posed."
     },
     {
       "id": "T.10",
@@ -264,7 +265,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "OpenAI cites the results alongside a product launch, but no stated deployment or procurement decision based on the benchmark was found."
+      "note": "Searched the paper, OpenAI's clinician launch post, OpenAI and xAI release posts and system cards, and Artificial Analysis and Epoch AI pages. Scores are reported beside launches, but none states a deployment, safety, or procurement decision based on the benchmark."
     },
     {
       "id": "T.11",
@@ -276,9 +277,11 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No check is described for whether rubric content appears in the conversation, and this cannot be checked without inspecting the data."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The review stages check rubric quality, realism, and difficulty, but no check is described for whether rubric content appears in or is given away by the conversation."
     },
     {
       "id": "T.13",
@@ -401,6 +404,128 @@
       "status": "na",
       "evidence": [],
       "note": "There is no official submission leaderboard; third-party trackers run models themselves."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 8"
+      ],
+      "note": "The per-criterion points, normalization, length adjustment, and clipping are stated. The paper does not say how empty, failed, or ungradable responses are scored."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 8",
+        "https://github.com/openai/simple-evals/blob/main/healthbench_eval.py#L40-L89"
+      ],
+      "note": "Rubrics ship with the public dataset, the grader prompt is in simple-evals, and the scoring formula is given in enough detail to re-implement."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://epoch.ai/benchmarks/healthbench-professional/review"
+      ],
+      "note": "No trivial submission was run. The length adjustment adds about 5.9 points to an empty answer, and Epoch AI found a task where declining the request earns 100%."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2"
+      ],
+      "note": "The paper gives no rule for crashed, timed-out, or ungradable responses. Artificial Analysis scores failures as 0, but that is its own rule."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The GPT-5.4 grader was not re-checked by physicians on this dataset. The paper cites the original HealthBench meta-evaluation of a different grader and dataset."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 5.4"
+      ],
+      "note": "Length bias is measured across verbosity settings and controlled with a fitted length adjustment. Self-preference of the GPT-5.4 grader toward OpenAI models is not checked."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.4"
+      ],
+      "note": "The paper notes long answers can inflate scores, but no review of model outputs for responses that game the rubric grader is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3"
+      ],
+      "note": "Conversations were written by physicians testing ChatGPT for Clinicians during development, and rubrics were written new for each example."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/healthbench-professional",
+        "https://llm-stats.com/benchmarks/healthbench-professional"
+      ],
+      "note": "Artificial Analysis shows scores for 37 models, and llm-stats lists 25."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/articles/healthbench-professional-health-conversations",
+        "https://x.ai/blog/grok-4-7"
+      ],
+      "note": "Artificial Analysis published its leaderboard on October 19, 2026, and xAI reported a Grok 4.7 score in October 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The Semantic Scholar API returned rate-limit errors and Google Scholar could not be fetched. Web search found few citing papers, such as MDIA (arXiv:2605.24699), for a paper released in April 2026."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-6",
+        "https://x.ai/blog/grok-4-7"
+      ],
+      "note": "OpenAI reports it in the GPT-5.6 system card and xAI in the Grok 4.7 release post, both in 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/healthbench-professional/review",
+        "https://arxiv.org/pdf/2605.24699"
+      ],
+      "note": "Epoch AI published an independent review rating it Flawed, and the MDIA paper builds a diagnostic pipeline on it."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 8",
+        "https://artificialanalysis.ai/evaluations/healthbench-professional"
+      ],
+      "note": "The dataset was released in April 2026 with a new simple-evals option, which is within the past 12 months. No public response to reported errors was found."
     }
   ],
   "cost_estimate_usd": null,

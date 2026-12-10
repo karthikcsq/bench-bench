@@ -18,20 +18,21 @@
     },
     {
       "id": "T.8",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "repo:data/creative_writing_prompts_v3.json:1-30"
+        "repo:README.md:5-26",
+        "https://eqbench.com/about.html"
       ],
-      "note": "Prompts are open-ended writing tasks that look feasible, but no solvability or consistency check of the 32 prompts and their seed modifiers is documented."
+      "note": "Neither the README nor the about page describes any check that the 32 prompts and their seed modifiers are feasible and free of contradictions."
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "https://eqbench.com/about.html",
-        "repo:core/elo_config_cw.py:14-16"
+        "repo:core/elo_config_cw.py:14-21"
       ],
-      "note": "The about page says prompts were picked by elimination to be discriminative and seven prompts are excluded from Elo, but no pilot inspection or rationale is published."
+      "note": "The about page only says prompts were chosen by elimination to be discriminative, and seven prompts are dropped from Elo with no published inspection of pilot results or reason."
     },
     {
       "id": "O.c.1",
@@ -231,13 +232,13 @@
       "id": "U.1",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Earlier open-model cards reported Creative Writing v3, but no primary frontier-lab model card or release post from the past 12 months citing it was found."
+      "note": "Qwen3-2507 and Qwen3-Next cards reported it in mid 2025, but the Qwen3.5, Kimi K2.5, Kimi K2.6, GLM-4.6, GLM-4.7 and MiniMax-M2 cards and web searches for 2026 release posts showed no frontier-lab report from the past 12 months."
     },
     {
       "id": "U.2",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Only the author's own eqbench.com leaderboard and aggregator sites were found; no Epoch, HELM, Artificial Analysis or government institute tracking was confirmed."
+      "note": "Epoch AI's benchmark list, Vals AI, Scale SEAL and Artificial Analysis do not list it and HELM did not render; only eqbench.com and community aggregator sites carry scores."
     },
     {
       "id": "U.3",
@@ -251,7 +252,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found stating a deployment or procurement decision based on this benchmark."
+      "note": "Searches of model cards, lab release posts, evaluator sites and news found no organization stating a deployment, safety or procurement decision based on this benchmark."
     },
     {
       "id": "T.11",
@@ -391,6 +392,134 @@
         "https://eqbench.com/about.html"
       ],
       "note": "Submission is by email or Twitter with no rules on disclosing all runs, limiting resubmissions or withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:5-16",
+        "repo:core/scoring.py:11-75",
+        "repo:core/elo_helpers_cw.py:18-59"
+      ],
+      "note": "The README gives only an outline of rubric and Elo scoring; that criteria are averaged with negatives inverted, scores above 20 are discarded, failed pieces are skipped and empty pairwise judgments count as ties appears only in code."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:data/creative_writing_judging_prompt.txt",
+        "repo:data/pairwise_prompt.txt",
+        "repo:data/creative_writing_criteria.txt:1-22",
+        "repo:core/scoring.py:11-75"
+      ],
+      "note": "The judge prompts, rubric criteria, score parser and Elo code are all public in the repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:117-153",
+        "repo:core/conversation.py:72-88"
+      ],
+      "note": "No trivial or refusal submission is reported as run through the grader, and outputs under 500 characters are discarded rather than scored."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:core/conversation.py:72-105",
+        "repo:core/conversation.py:165-205",
+        "repo:core/scoring.py:59-60",
+        "repo:core/elo_helpers_cw.py:185-193"
+      ],
+      "note": "Generations that fail or stay under 500 characters and judge errors get empty scores and are skipped in the average, errored pairwise comparisons are filtered out, and none of this is stated in the docs."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:145-148",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "No sample of judge scores was re-checked by people and no disagreement rate is reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:135-143",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "Length bias is controlled by truncating to 4000 characters and position bias by judging both orders, though judge self-preference is stated as uncontrolled."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:117-153",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "No review of model outputs for responses that game the judge is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "repo:data/creative_writing_prompts_v3.json:1-12",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The prompts are bespoke templated writing briefs with seed modifiers written for the EQ-Bench creative writing series, not drawn from an existing dataset or exam bank."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "repo:results/claude-3-7-sonnet-20250219.html",
+        "https://eqbench.com/creative_writing.html"
+      ],
+      "note": "The repository alone ships 31 per-model result pages, and aggregator sites report about 110 models on the live leaderboard."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://eqbench.com/about.html",
+        "https://github.com/EQ-bench/creative-writing-bench/commits/main"
+      ],
+      "note": "The maintainer updated canonical results on 2026-06-24 and posted a judge change for the leaderboard on 2026-10-25."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:155-168"
+      ],
+      "note": "There is no paper; the benchmark asks users to cite the GitHub repository, and searches found only a handful of papers citing it, far below 100."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Qwen cards from mid 2025 reported it, but checks of 2026 Qwen, Kimi, GLM and MiniMax cards and searches for release posts found no frontier lab reporting it in the past 12 months."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2606.04095",
+        "https://arxiv.org/pdf/2507.00769v1",
+        "https://github.com/EQ-bench/creative-writing-bench/pull/12"
+      ],
+      "note": "The POLARIS paper analyzes judge choice and bias on EQ-Bench Creative, LitBench discusses it, and an outside contributor filed a pull request reporting a pairwise tally bug."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/EQ-bench/creative-writing-bench/commits/main",
+        "https://eqbench.com/about.html"
+      ],
+      "note": "The repository was last updated on 2026-06-24 and the leaderboard posted a judge update on 2026-10-25."
     }
   ],
   "cost_estimate_usd": null,

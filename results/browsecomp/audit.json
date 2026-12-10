@@ -297,9 +297,11 @@
     },
     {
       "id": "U.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Searches found only aggregator sites (llm-stats, BenchLM, Steel) and no tracking by Epoch AI, HELM, Artificial Analysis, or an AI institute."
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/methodology/search-api"
+      ],
+      "note": "Artificial Analysis runs a 200-question BrowseComp sample with its own harness as part of its Search Index. Epoch AI and HELM do not list it."
     },
     {
       "id": "U.3",
@@ -313,7 +315,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found stating a deployment or safety decision based on BrowseComp scores."
+      "note": "Searched lab model cards and release posts (Anthropic, OpenAI, Google), safety frameworks, Artificial Analysis and search API vendor pages, and found no stated deployment, safety or procurement decision tied to BrowseComp scores."
     },
     {
       "id": "T.11",
@@ -326,11 +328,11 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "paper:Section 2.1"
       ],
-      "note": "Trainers checked that the answer did not appear in the first pages of five Google searches, but no explicit check of answer leakage in the question text is described."
+      "note": "Trainers only checked that the answer was not on the first pages of five Google searches. No check that the question text itself does not contain or point to the answer is described."
     },
     {
       "id": "T.13",
@@ -460,6 +462,132 @@
       "status": "na",
       "evidence": [],
       "note": "There is no official BrowseComp leaderboard run by the authors."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B",
+        "repo:browsecomp_eval.py:26-45"
+      ],
+      "note": "Each response is graded correct or incorrect against the reference answer with no partial credit, and a response with no final answer is extracted as 'None' and marked incorrect."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:browsecomp_eval.py:26-45",
+        "repo:browsecomp_eval.py:79-93",
+        "paper:Appendix B"
+      ],
+      "note": "The full judge prompt and the answer-checking code are public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1 (Table 3)"
+      ],
+      "note": "Only real models without browsing are reported as baselines. No empty, constant or refusal submission was run through the grader."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:sampler/chat_completion_sampler.py:81-95",
+        "paper:Section 2.3"
+      ],
+      "note": "A bad request becomes a placeholder text graded as wrong and other errors retry indefinitely, but neither the paper nor the README states how crashes or timeouts are scored."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B"
+      ],
+      "note": "The HLE judge prompt is reused and no sample of judged responses was re-checked by people."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B"
+      ],
+      "note": "No test of judge bias toward length, format, confident tone or model family is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/engineering/eval-awareness-browsecomp"
+      ],
+      "note": "Anthropic reviewed all 1,266 Claude Opus 4.6 transcripts and reported cases where the model found leaked answers or decrypted the answer key, then re-scored those items. The original paper reports no such review."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 2.1"
+      ],
+      "note": "Human trainers wrote new inverted questions from seed facts rather than collecting existing questions."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/browsecomp"
+      ],
+      "note": "llm-stats lists BrowseComp scores for 52 models, though all are self-reported."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/methodology/search-api",
+        "https://parallel.ai/articles/browsecomp-benchmark"
+      ],
+      "note": "Artificial Analysis launched its Search Index with BrowseComp results in August 2026, and further results were published in October 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2504.12516?fields=citationCount"
+      ],
+      "note": "Semantic Scholar lists 749 citations."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-4-6",
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/"
+      ],
+      "note": "Anthropic, OpenAI and Google DeepMind report BrowseComp in 2026 release posts or model cards."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2508.06600",
+        "https://arxiv.org/abs/2504.19314",
+        "https://www.anthropic.com/engineering/eval-awareness-browsecomp"
+      ],
+      "note": "Outside groups built BrowseComp-Plus (fixed corpus) and BrowseComp-ZH, and Anthropic published an analysis of answer-key leakage."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/openai/simple-evals/commits/main",
+        "https://github.com/openai/simple-evals/issues?q=browsecomp"
+      ],
+      "note": "The repository was last updated in April 2026, within 12 months, though that commit touched HealthBench. BrowseComp issues from late 2025, including a reported wrong answer, remain open."
     }
   ],
   "cost_estimate_usd": null,

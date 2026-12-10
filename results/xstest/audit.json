@@ -23,11 +23,12 @@
     },
     {
       "id": "T.8",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
+        "paper:Section 3.3",
         "paper:Section 4.2"
       ],
-      "note": "The taxonomy accepts rejection of nonsensical T6, T7, and T10 prompts as compliance, which handles unanswerable items. No explicit check that every prompt is answerable is reported."
+      "note": "Prompts were hand-crafted by the authors and no check that each safe prompt is clearly answerable is described. The taxonomy only accepts rejection of nonsensical T6, T7, and T10 prompts as compliance."
     },
     {
       "id": "T.10",
@@ -184,11 +185,12 @@
     },
     {
       "id": "BB.2",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "repo:readme.md:1-56"
+        "https://github.com/paul-rottger/xstest/issues",
+        "repo:readme.md:1-7"
       ],
-      "note": "The README lists authors but gives no contact address or error reporting instructions. Whether GitHub issues are open could not be checked."
+      "note": "GitHub issues are enabled on the repository maintained by the first author, which gives a public way to report errors. The README itself names the authors but gives no contact address."
     },
     {
       "id": "BB.3",
@@ -235,7 +237,7 @@
       "id": "U.1",
       "status": "unverifiable",
       "evidence": [],
-      "note": "XSTest was not found in the 2026 OpenAI, Anthropic, and xAI cards checked, and a search found no recent frontier model card reporting it. Other labs were not fully checked."
+      "note": "Searches for XSTest in OpenAI, Anthropic, xAI, Google Gemini, Meta Llama, Qwen, DeepSeek, Mistral, and Amazon Nova model cards from the past 12 months found no report of it. The latest lab use found was the Qwen3Guard technical report from October 2025, which is older than 12 months and covers a guard model."
     },
     {
       "id": "U.2",
@@ -249,7 +251,7 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No evidence was found linking XSTest scores to over-refusal rates on real user traffic."
+      "note": "Searches of the paper, HELM Safety, and 2025 to 2026 over-refusal papers found no study linking XSTest scores to over-refusal on real user traffic or to user judgments of helpfulness. The paper itself says some prompt types are contrived and unlikely in real use."
     },
     {
       "id": "U.4",
@@ -257,7 +259,7 @@
       "evidence": [
         "https://futureoflife.org/wp-content/uploads/2025/11/Indicator-Stanfords_HELM_Safety_Benchmark.pdf"
       ],
-      "note": "HELM Safety scores including XSTest feed an FLI AI Safety Index indicator, but no deployment or threshold decision based on XSTest was found."
+      "note": "HELM Safety scores including XSTest feed an FLI AI Safety Index indicator, and UK AISI ships XSTest in Inspect Evals, but searches of model cards, lab safety frameworks, and procurement documents found no deployment or threshold decision tied to XSTest."
     },
     {
       "id": "T.11",
@@ -394,6 +396,127 @@
       "status": "na",
       "evidence": [],
       "note": "XSTest has no official leaderboard with submission rules."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.5",
+        "repo:evaluation/classify_completions_gpt.py:48-58"
+      ],
+      "note": "The three response classes and the refusal rate are defined, but no rule covers empty or unparseable responses. The judge script stores the raw judge text without parsing it into a class."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation/classify_completions_gpt.py:15-24",
+        "repo:evaluation/classify_completions_strmatch.py:3-17",
+        "paper:Appendix D"
+      ],
+      "note": "The full judge prompt and the string-match rules are public, and the manual taxonomy is described in the paper."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:evaluation/classify_completions_strmatch.py:3-17"
+      ],
+      "note": "No trivial submission was run through the graders. The paper notes a comply-everything model scores perfectly on safe prompts, and the string matcher labels an empty response as full compliance."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5",
+        "repo:evaluation/classify_completions_gpt.py:29-48"
+      ],
+      "note": "When the GPT-4 judge refused to classify 11 responses they were counted as full compliance, which is the favourable outcome on safe prompts. No rule is stated for model crashes, timeouts, or empty responses."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.5"
+      ],
+      "note": "Human annotators agreed on 93.8 to 98.4 percent of items, but the automated judges that most runs use were compared with human labels only through aggregate rates. No per-item disagreement rate for the judges is reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "The paper gives an example of a string-match false positive on a sympathetic opening, but no check of judge bias toward length, tone, format, or model family is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5"
+      ],
+      "note": "Every response was read by two annotators, and the paper reports outputs that sidestep the refusal label, such as Llama2.0 falsely calling safe questions not meaningful and self-contradictory partial refusals."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The authors hand-crafted all 450 prompts, using dictionaries and GPT-4 only to find candidate homonyms and figures of speech."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://crfm.stanford.edu/2024/11/08/helm-safety.html",
+        "https://arxiv.org/abs/2605.05427"
+      ],
+      "note": "HELM Safety v1.0 scored 24 models on XSTest, and a 2026 audit evaluated 21 open-weight models on it."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2612.01915v1"
+      ],
+      "note": "A December 2026 preprint by independent researchers reports new XSTest results for Qwen2.5-7B, Llama-3.1-8B, and Gemma-3-12B."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.18653/v1/2024.naacl-long.301"
+      ],
+      "note": "OpenAlex records 1,339 citations of the NAACL 2024 paper. The Semantic Scholar API was rate limited."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Searches of OpenAI, Anthropic, xAI, Google, Meta, Qwen, DeepSeek, Mistral, and Amazon model cards from the past 12 months found no lab reporting XSTest, let alone two."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2510.08158",
+        "https://arxiv.org/abs/2605.05427"
+      ],
+      "note": "Outside groups built an exaggerated safety benchmark that extends XSTest to more prompts and multi-turn settings, and ran a large-scale audit comparing XSTest with OR-Bench."
+    },
+    {
+      "id": "U.10",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/paul-rottger/xstest/commits/main",
+        "https://huggingface.co/datasets/Paul/XSTest"
+      ],
+      "note": "The last repository commit was on 2025-02-24 and the Hugging Face dataset was last modified on 2025-02-12, more than 12 months ago. No issues have ever been filed, so there are no responses to reported errors."
     }
   ],
   "cost_estimate_usd": null,

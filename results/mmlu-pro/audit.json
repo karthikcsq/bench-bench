@@ -272,13 +272,13 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no study linking MMLU-Pro scores to real-world task performance or human judgments."
+      "note": "I searched the paper, the dataset card, arXiv and the web for studies against Chatbot Arena, human ratings or task outcomes and found none for MMLU-Pro. The closest is a 2026 preprint (arXiv:2607.24780) giving a rank correlation of 0.31 between MMLU-Pro and a model-judged Elo, which is not a human or real-world measure."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no organization stating that MMLU-Pro informs a deployment, safety, or procurement decision."
+      "note": "I searched the paper, model cards, frontier safety frameworks, evaluator sites (Artificial Analysis, Vals AI, HELM) and the web for procurement or deployment use. MMLU-Pro appears only as a reported capability score, with no organization stating it drives a decision or threshold."
     },
     {
       "id": "T.11",
@@ -440,11 +440,136 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "https://huggingface.co/spaces/TIGER-Lab/MMLU-Pro"
+        "https://huggingface.co/spaces/TIGER-Lab/MMLU-Pro",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+        "repo:README.md:57-78"
       ],
-      "note": "A leaderboard exists, but I found no published submission rules covering disclosure of runs, repeated submissions, or withdrawal. The test set is public, so repeated private submissions are not limited in practice."
+      "note": "The dataset card only says results can be submitted to the leaderboard and that some are run by the authors while others are obtained from others. No rule covers disclosure of all runs, repeated submissions, or withdrawal, and the public test set makes repeated runs unlimited."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "repo:evaluate_from_api.py:189-213",
+        "repo:evaluate_from_api.py:257-266"
+      ],
+      "note": "The paper states the two-regex extraction chain, accuracy as the score, and a random option as the fallback for unparseable answers; there is no partial credit. The code adds a third last-letter regex that the paper does not mention."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluate_from_api.py:189-349",
+        "repo:compute_accuracy.py:1-77"
+      ],
+      "note": "The extraction and scoring code is public, and the answer keys are in the public dataset."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Table 2",
+        "repo:evaluate_from_api.py:257-262"
+      ],
+      "note": "No empty, constant, or refusal submission is reported. By the code, an empty output gets a random guess worth about 11%, and a constant longest-option answer would score about 19% (see O.b.3)."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:evaluate_from_api.py:234-239",
+        "repo:evaluate_from_api.py:257-262",
+        "repo:evaluate_from_api.py:301-317"
+      ],
+      "note": "Unparseable outputs receive a random option instead of being scored wrong. When the API call raises an error, the item is never added to the results file, so it drops out of the accuracy denominator."
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Appendix A.6"
+      ],
+      "note": "Experts re-checked 120 responses graded wrong for GPT-4o and found 1% were extraction failures and 2% annotation errors. Responses graded correct were not re-checked, so false positives were not measured."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Section 6",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "The error analysis looks only at wrong answers, and no review of outputs for format exploits such as hedging across letters or stray capitals is reported. The answer-spacing shortcut fixed in January 2026 was found after release, not through a transcript review."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.1 Table 5"
+      ],
+      "note": "Questions were collected from MMLU, a STEM problem website, TheoremQA, and SciBench, all already online. Only the added distractor options were newly generated, by GPT-4-Turbo."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/mmlu-pro",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+        "https://www.vals.ai/benchmarks/mmlu_pro"
+      ],
+      "note": "The official leaderboard lists about 50 models, and Artificial Analysis and Vals AI each score many more."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://www.vals.ai/benchmarks/mmlu_pro",
+        "https://benchmarklist.com/benchmarks/mmlu_pro/"
+      ],
+      "note": "Vals AI added a Claude Opus 5 result dated 2026-07-28, and launch posts such as Solar Pro 4 reported scores in August 2026. Vals says it no longer runs MMLU-Pro on new releases because scores have saturated."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2406.01574?fields=citationCount"
+      ],
+      "note": "Semantic Scholar lists 2,734 citations for the paper."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://ai.google.dev/gemma/docs/core/model_card_4",
+        "https://build.nvidia.com/deepseek-ai/deepseek-v4-pro/modelcard",
+        "https://www.alibabacloud.com/blog/qwen3-5-towards-native-multimodal-agents_602894"
+      ],
+      "note": "Google's Gemma 4 model card, DeepSeek's V4-Pro card (April 2026), and Alibaba's Qwen3.5 post (February 2026) report MMLU-Pro. I did not find it in recent Anthropic or OpenAI cards."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2503.10497",
+        "https://arxiv.org/abs/2409.02257"
+      ],
+      "note": "Outside groups built MMLU-ProX, a 29-language extension published at EMNLP 2025, and MMLU-Pro+, which studies shortcut learning on modified items."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/TIGER-AI-Lab/MMLU-Pro/commits/main",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "The repo's last commit is from 2026-03-18 and the dataset changelog added results on 2026-03-11. The two newest issues (#84 in November 2026 and #85 in December 2026) had no maintainer reply when checked."
     }
   ],
   "cost_estimate_usd": null,

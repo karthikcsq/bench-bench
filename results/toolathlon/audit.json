@@ -90,9 +90,13 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The paper does not say whether tasks that every model fails or every model passes were inspected. The later Verified review was driven by community PRs rather than pilot outliers."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 5.2",
+        "repo:UpdateLogs_CommonIssues.md:12-40"
+      ],
+      "note": "The quality check and the difficulty analysis never mention inspecting tasks that all models fail or all models pass. The Verified review log tracks fixes by PR and task, not by pilot outcome."
     },
     {
       "id": "T.11",
@@ -474,6 +478,121 @@
         "https://llm-stats.com/benchmarks/toolathlon"
       ],
       "note": "No organization is documented using it for a deployment, safety or procurement decision."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 4.1",
+        "repo:scripts/generate_parallel_stats.py:78-82"
+      ],
+      "note": "The paper says each task's script decides success and reports mean pass@1, pass@3 and pass^3, but it does not state that there is no partial credit or how runs with missing output or agent errors are scored. The code treats a missing or false pass flag as a failure, but this is not documented."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:243-305",
+        "repo:scripts/generate_parallel_stats.py:66-82"
+      ],
+      "note": "Every task ships its evaluation script and ground truth in the public repository, along with the code that aggregates pass flags into the success rate."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Section 4.1"
+      ],
+      "note": "No empty, do-nothing or refusal run is reported. Only real models are evaluated."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/run_single_containerized.sh:686-690",
+        "repo:scripts/generate_parallel_stats.py:169-172",
+        "repo:EVAL_SERVICE_README.md:345-350"
+      ],
+      "note": "The harness evaluates failed agent runs anyway and divides passes by all tasks, so crashes and timeouts count as failures. This rule is not stated in the paper, README or eval service docs, which only list the status values."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 3.2"
+      ],
+      "note": "The paper argues deterministic scripts are reliable but reports no human re-check of graded trajectories and no grader disagreement rate."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "https://github.com/hkust-nlp/Toolathlon/issues/100",
+        "repo:scripts/run_single_containerized.sh:701-716"
+      ],
+      "note": "The authors report no review of trajectories for grader gaming. An outside user later showed that an agent-written tasks/__init__.py makes the evaluator exit as a pass, which was patched in December 2026 without a report on whether released runs were affected."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "The paper says tasks are either directly sourced from real-world websites or crafted by the authors, and it does not say which tasks were taken from online material. Evaluation scripts are newly written, but some task content predates the benchmark."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://toolathlon.xyz/docs/leaderboard.md"
+      ],
+      "note": "The official leaderboard lists 25 models on Toolathlon-Verified and an archived table of 51 models on the original version."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://toolathlon.xyz/docs/leaderboard.md",
+        "repo:README.md:27"
+      ],
+      "note": "The Toolathlon-Verified leaderboard added GLM 5.3 Flash dated 2026-08-30, and Muse Spark 1.1 trajectories were posted in July 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The Semantic Scholar API returned rate-limit errors on repeated tries, OpenAlex had no DOI match, and Google Scholar redirected. Citing papers exist (for example arXiv 2610.04991 and 2608.05013), but no count could be confirmed."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+        "https://huggingface.co/moonshotai/Kimi-K2.6"
+      ],
+      "note": "OpenAI's GPT-5.5 release post (April 2026), DeepSeek's V4-Pro model card and Moonshot's Kimi K2.6 model card all report Toolathlon scores. These use the original Toolathlon, not Verified."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/hkust-nlp/Toolathlon/issues/100"
+      ],
+      "note": "An outside user examined the containerized grader and reproduced an exploit that makes tasks pass without checks. No outside follow-up version or analysis paper was found; the Berkeley RDI benchmark exploit audit does not cover Toolathlon."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:25-29",
+        "repo:UpdateLogs_CommonIssues.md:12-14"
+      ],
+      "note": "Toolathlon-Verified was released in June 2026, the README was updated in December 2026, and reported issues such as #100 were fixed within weeks."
     }
   ],
   "cost_estimate_usd": null,

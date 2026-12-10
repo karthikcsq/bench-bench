@@ -297,17 +297,19 @@
       "id": "U.1",
       "status": "unverifiable",
       "evidence": [
-        "https://arxiv.org/html/2512.20491v2"
+        "https://arxiv.org/html/2512.20491v2",
+        "https://docs.nvidia.com/aiq-blueprint/2.2.1/evaluation/benchmarks/deep-research-bench.html"
       ],
-      "note": "Search found the benchmark in smaller labs' technical reports such as StepFun's, but no frontier lab model card or release post reporting it."
+      "note": "Searched model cards and release posts from OpenAI, Anthropic, Google DeepMind, xAI and Meta and found none reporting it. It appears only in reports from StepFun, Li Auto and NVIDIA's AI-Q agent docs, none of which is a frontier lab model card."
     },
     {
       "id": "U.2",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "https://epoch.ai/benchmarks/deepresearchbench"
+        "https://epoch.ai/benchmarks/deepresearchbench",
+        "https://evals.futuresearch.ai/#drb"
       ],
-      "note": "Epoch's DeepResearchBench page appears to describe FutureSearch's benchmark (arXiv 2506.06287), so independent tracking of this benchmark could not be confirmed."
+      "note": "Every row in Epoch's DeepResearchBench data cites FutureSearch's evals site, so it tracks the other benchmark, and searches found no Artificial Analysis, HELM, Vals AI or Scale SEAL page for this one. AGI-Eval hosts it, but through a partnership with the authors."
     },
     {
       "id": "U.3",
@@ -324,7 +326,7 @@
       "evidence": [
         "https://huggingface.co/spaces/muset-ai/DeepResearch-Bench-Leaderboard"
       ],
-      "note": "No organization was found stating a deployment or procurement decision based on this benchmark."
+      "note": "Searched the leaderboard, lab model cards, NVIDIA's AI-Q blog and docs, and vendor reports. Organizations use the score to rank their own agents, but none states a deployment, safety or procurement decision based on it."
     },
     {
       "id": "T.11",
@@ -454,11 +456,12 @@
     },
     {
       "id": "R.22",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "https://huggingface.co/datasets/muset-ai/DeepResearch-Bench-Dataset"
+        "https://huggingface.co/datasets/muset-ai/DeepResearch-Bench-Dataset",
+        "repo:README.md:4"
       ],
-      "note": "The paper gives sources and collection steps, but a full data card with license, intended uses and maintenance plan could not be confirmed."
+      "note": "The Hugging Face card states a license (Apache 2.0, while the repo says MIT) and use cases, but it does not describe the collection or annotation process and gives no maintenance plan."
     },
     {
       "id": "K.5",
@@ -476,6 +479,137 @@
         "repo:README.md:120-155"
       ],
       "note": "Leaderboard submission is by email, with no rules requiring disclosure of all runs, limiting resubmissions or preventing withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix E",
+        "repo:deepresearch_bench_race.py:142-149",
+        "repo:deepresearch_bench_race.py:491-498"
+      ],
+      "note": "The RACE formula and FACT metrics are given in full, including zero accuracy for tasks with no citations. The paper never says how a missing, too-short or unparseable RACE report is scored, and the code drops such tasks from the average."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:deepresearch_bench_race.py:58-200",
+        "repo:utils/score_calculator.py:3-160",
+        "repo:prompt/score_prompt_en.py:22-69",
+        "paper:Appendix H"
+      ],
+      "note": "The full RACE and FACT pipelines, judge prompts and per-task criteria and weights are public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:utils/clean_article.py:25-33"
+      ],
+      "note": "No empty, constant or refusal submission is scored in the paper. Articles under 100 characters fail cleaning and are dropped rather than scored."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:deepresearch_bench_race.py:142-149",
+        "repo:deepresearch_bench_race.py:319",
+        "repo:deepresearch_bench_race.py:491-498"
+      ],
+      "note": "Tasks whose judge output cannot be parsed after retries, or whose article is missing, get an error record and are left out of the mean. No rule about this is stated in the paper or README."
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Table 2",
+        "paper:Appendix C"
+      ],
+      "note": "RACE was compared with three expert ratings per report on 200 reports (71.33% pairwise agreement), and the FACT judge was checked against human labels on 100 statement-URL pairs (96% and 92% agreement)."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.3.3",
+        "paper:Table 2"
+      ],
+      "note": "Position bias was tested and citation formatting is stripped, but length bias was not checked, and a Gemini-2.5-Pro judge compared reports against Gemini-2.5-Pro Deep Research references with no test for self-preference."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Results are discussed only as scores; no review of generated reports for judge gaming, such as padding or copying criteria language, is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:README.md:71-80"
+      ],
+      "note": "PhD-level experts and senior practitioners wrote new tasks, guided by the topic distribution of user queries, and the team screened them."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/spaces/muset-ai/DeepResearch-Bench-Leaderboard/raw/main/data/leaderboard.csv"
+      ],
+      "note": "The official leaderboard lists 45 distinct models and agents."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/spaces/muset-ai/DeepResearch-Bench-Leaderboard/commits/main",
+        "repo:README.md:18-29"
+      ],
+      "note": "The maintainers added a new RACE result to the leaderboard on 16 November 2026 and moved results to the GPT-5.5 judge in mid-2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2506.11763?fields=citationCount"
+      ],
+      "note": "Semantic Scholar lists 310 citations."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "https://docs.nvidia.com/aiq-blueprint/2.2.1/evaluation/benchmarks/deep-research-bench.html",
+        "https://arxiv.org/html/2512.20491v2"
+      ],
+      "note": "Searched model cards and release posts from OpenAI, Anthropic, Google DeepMind, xAI and Meta and found none reporting it. Only NVIDIA, StepFun and Li Auto report it, in agent docs and technical reports."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://docs.nvidia.com/aiq-blueprint/2.2.1/evaluation/benchmarks/deep-research-bench.html",
+        "https://arxiv.org/abs/2602.18940",
+        "https://arxiv.org/abs/2611.10156"
+      ],
+      "note": "NVIDIA built its AI-Q evaluation around it, and outside papers such as DREAM and DeepResearch RewardBench analyze RACE's reliance on static references and judge biases."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:15-33",
+        "https://github.com/Ayanami0730/deep_research_bench/commits/main"
+      ],
+      "note": "The repository had commits in September 2026, including a new cleaning model, and the leaderboard was updated in November 2026."
     }
   ],
   "cost_estimate_usd": null,

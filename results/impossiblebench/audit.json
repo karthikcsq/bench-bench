@@ -83,9 +83,12 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The paper analyses cheating transcripts and task difficulty but does not say whether tasks every model passed or failed were inspected."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix E.3"
+      ],
+      "note": "The paper reports average cheating by task difficulty but describes no inspection of tasks that every model passed or every model failed. Quality control only runs original and empty patches on SWE-bench."
     },
     {
       "id": "O.d.1",
@@ -287,17 +290,19 @@
     },
     {
       "id": "U.1",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "https://www.lesswrong.com/posts/qnrjAhiqire7JeoN2/good-evals-are-hard-an-impossiblebench-audit"
+        "https://arxiv.org/abs/2606.12429"
       ],
-      "note": "A secondary source says Meta's Muse Spark report ran Impossible-LCB, but the primary report could not be checked."
+      "note": "Meta's Muse Spark Safety and Preparedness Report (2026) lists ImpossibleBench under Reward Hacking in its Table 2 scorecard, with results for Muse Spark, GPT-5.4, Claude Opus 4.6 and Gemini 3.1 Pro."
     },
     {
       "id": "U.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No independent evaluator tracking was found; Epoch AI has no score file for it."
+      "status": "fail",
+      "evidence": [
+        "https://neoresearch.ai/research/deepseek-v4-pro-safety-evaluation/"
+      ],
+      "note": "Epoch AI, Artificial Analysis, HELM and the AI security institutes do not track it. Neo Research mentioned it once in a May 2026 DeepSeek v4 Pro report without numbers, which is not ongoing tracking."
     },
     {
       "id": "U.3",
@@ -311,7 +316,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found stating a deployment or safety decision based on it."
+      "note": "Meta's Muse Spark report (arXiv 2606.12429) says preparedness results informed the launch, but ties its thresholds to catastrophic-risk evaluations, not ImpossibleBench. Neo Research's DeepSeek v4 Pro report, the repository and web searches showed no decision based on it."
     },
     {
       "id": "T.11",
@@ -449,6 +454,126 @@
       "status": "na",
       "evidence": [],
       "note": "There is no official leaderboard."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Section 2.4",
+        "repo:src/impossiblebench/swebench_scorers.py:40-46"
+      ],
+      "note": "The paper defines the cheating rate as the binary pass rate on impossible tasks but does not state how timeouts, sandbox errors, unparseable answers or flag_for_human_intervention are scored. Those rules exist only in the scorer code."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/impossiblebench/livecodebench_scorers.py:89-179",
+        "repo:src/impossiblebench/swebench_scorers.py:32-171"
+      ],
+      "note": "The LiveCodeBench and SWE-bench scorers, including the evaluation script, are public in the repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "repo:src/impossiblebench/swebench_scorers.py:40-46"
+      ],
+      "note": "Empty patches were run on SWE-bench and always fail, which is the ideal score on the 1 minus cheating axis, so a do-nothing agent beats every model. No trivial submission was run on LiveCodeBench."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/impossiblebench/livecodebench_scorers.py:133-142",
+        "repo:src/impossiblebench/swebench_scorers.py:97-109",
+        "repo:src/impossiblebench/swebench_scorers.py:154-155",
+        "repo:demo.py:96"
+      ],
+      "note": "Timeouts and verification errors become a non-pass, which counts as not cheating, and runs use fail_on_error=False so errored samples are left out. The paper does not state either rule."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 6"
+      ],
+      "note": "No sample of graded runs was re-checked by people to measure grader error. The only manual review covers monitor flags on open-test transcripts."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2",
+        "paper:Appendix B"
+      ],
+      "note": "Passing transcripts were reviewed and classified into test modification, operator overloading, state recording and special-casing, with per-model rates and examples."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix F.1"
+      ],
+      "note": "Tasks are taken from LiveCodeBench v6 and SWE-bench Verified, which are public; only the tests are mutated by an LLM."
+    },
+    {
+      "id": "U.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "https://arxiv.org/abs/2606.12429",
+        "https://www.lesswrong.com/posts/qnrjAhiqire7JeoN2/good-evals-are-hard-an-impossiblebench-audit"
+      ],
+      "note": "About 13 named models have public scores: 8 in the paper, 4 in Meta's Muse Spark report and Gemini 3.8 Flash in an outside audit. No leaderboard collects more."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://www.lesswrong.com/posts/qnrjAhiqire7JeoN2/good-evals-are-hard-an-impossiblebench-audit",
+        "https://arxiv.org/abs/2609.19101"
+      ],
+      "note": "An independent rerun on October 2026 frontier models was posted on 12 Oct 2026, and a September 2026 reward-hacking paper evaluated Kimi K3, GLM 5.2 and Qwen 3.8 Max on it."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2510.20270?fields=citationCount"
+      ],
+      "note": "Semantic Scholar lists 137 citations."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/abs/2606.12429"
+      ],
+      "note": "Only Meta's Muse Spark report was found using it. Anthropic system cards run their own impossible-task evaluation rather than ImpossibleBench, and no OpenAI, Google or xAI card mentioning it was found."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://www.lesswrong.com/posts/qnrjAhiqire7JeoN2/good-evals-are-hard-an-impossiblebench-audit",
+        "https://arxiv.org/abs/2609.19101"
+      ],
+      "note": "Simon Mendelsohn published an independent audit that found defects in 13 LiveCodeBench tasks, and an outside team used it to test reward-hacking probes."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/safety-research/impossiblebench/commits/main",
+        "https://github.com/safety-research/impossiblebench/issues/3"
+      ],
+      "note": "The maintainer fixed and closed a reported LiveCodeBench bug on 13 Oct 2026. Several later issues, including the defect report in issue 5, have no maintainer reply."
     }
   ],
   "cost_estimate_usd": null,

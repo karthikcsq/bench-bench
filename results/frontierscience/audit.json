@@ -41,9 +41,12 @@
     },
     {
       "id": "O.b.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The Olympiad judge prompt asks whether the answer fully matches the reference but does not say how to treat hedged answers listing several candidates. No test of this is reported."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "https://huggingface.co/datasets/openai/frontierscience"
+      ],
+      "note": "The Olympiad prompt asks the model not to give multiple answer attempts, but the judge prompt has no rule for answers that list several candidates. No test of such answers is reported."
     },
     {
       "id": "O.b.3",
@@ -65,15 +68,20 @@
     },
     {
       "id": "O.c.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The judge prompts do not mention empty, refusing or off-topic responses, and no test of these cases is reported. A rubric-based judge would likely give them zero."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 2.3"
+      ],
+      "note": "The judge prompts do not mention empty, refusing or off-topic responses, and the paper reports no test of how the judge scores them."
     },
     {
       "id": "O.h.1",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Only the judge prompts are published. The prompt shown to the model under test, including any final-answer format instructions, is not given."
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/openai/frontierscience"
+      ],
+      "note": "Each Olympiad problem text ends with an instruction to write the final answer on a new line starting with FINAL ANSWER, as a single number, expression or name. Research problems ask for a detailed response that the judge scores against the rubric, so no parser is involved."
     },
     {
       "id": "O.x.1",
@@ -266,9 +274,12 @@
     },
     {
       "id": "U.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No tracking by Epoch AI, HELM, Artificial Analysis or a government institute was found. Only aggregator sites list scores."
+      "status": "fail",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations",
+        "https://epoch.ai/benchmarks"
+      ],
+      "note": "Artificial Analysis does not list FrontierScience among its evaluations, and no Epoch AI, HELM or government institute results were found. Scores appear only in lab posts, aggregators such as llm-stats and a one-off ellamind blog run."
     },
     {
       "id": "U.3",
@@ -282,7 +293,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "OpenAI calls the benchmark a north star for scientific reasoning, but no specific deployment or safety decision tied to it was found."
+      "note": "The OpenAI announcement, the paper, OpenAI release posts for GPT-5.2, GPT-5.6 and GPT-6.2, and the Meta and ByteDance launch posts that report it were checked. None ties a deployment, safety threshold or procurement decision to the benchmark."
     },
     {
       "id": "T.11",
@@ -294,9 +305,12 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Items are self-contained problems written by experts. No explicit check that the prompt does not reveal the answer is described."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix C"
+      ],
+      "note": "Reviewers checked items for correctness and guideline compliance, but neither the review process nor the writer guidelines include a check that the problem text does not reveal the answer."
     },
     {
       "id": "T.13",
@@ -423,6 +437,134 @@
       "status": "na",
       "evidence": [],
       "note": "There is no official leaderboard or submission process."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 3.1",
+        "paper:Appendix B"
+      ],
+      "note": "Olympiad answers are judged correct or incorrect and Research answers count as correct at 7 or more of 10 rubric points. How missing answers, absent FINAL ANSWER lines or unparseable judge verdicts are scored is not stated."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "https://huggingface.co/datasets/openai/frontierscience"
+      ],
+      "note": "The exact judge prompts for both tracks are published, and the gold set includes the reference answers and the full points-based Research rubrics. No grading code is released, but the procedure can be re-implemented from these."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 4"
+      ],
+      "note": "No empty, constant or refusing submission was run through the judge. The paper reports no trivial or random baseline at all."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix B"
+      ],
+      "note": "The paper does not say how API errors, timeouts, truncated responses or judge outputs without a verdict line are handled across the 20 or 30 trials."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix C"
+      ],
+      "note": "The paper states that model judgments did not meaningfully differ from human grading and sets a 0.5-point tolerance, but reports no sample size or disagreement rate."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 3.1"
+      ],
+      "note": "The judge is GPT-5 grading OpenAI and other models, and no check for self-preference, response length or formatting bias is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Transcript review is reported only as a list of failure types such as reasoning and calculation errors. No review for answers that exploit the judge, such as hedged or rubric-padded responses, is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix C"
+      ],
+      "note": "All problems were written new by olympiad medalists and PhD scientists, and items inspired by published work had to be substantially modified, with originality checked in review."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "https://llm-stats.com/benchmarks/frontierscience-research",
+        "https://arxiv.org/pdf/2607.00248",
+        "https://www.ellamind.com/blog/frontier-science"
+      ],
+      "note": "The paper scores 9 models, llm-stats lists 5 more from ByteDance, Tencent and Meta, the Seed2.0 card adds Pro and Lite, and ellamind adds GPT-5.4, Claude Opus 4.6 and Gemini 3.1 Pro, about 20 in total."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2607.00248",
+        "https://llm-stats.com/benchmarks/frontierscience-olympiad"
+      ],
+      "note": "ByteDance reported FrontierScience-Olympiad scores in its Seed2.0 model card in June 2026, and later Seed 2.1 and Tencent Hy3 scores appear on llm-stats."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works?filter=doi:10.48550/arXiv.2601.21165"
+      ],
+      "note": "OpenAlex counts 72 citations as of December 2026. Semantic Scholar did not return a count."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/frontierscience/",
+        "https://ai.meta.com/blog/introducing-muse-spark-msl/",
+        "https://arxiv.org/pdf/2607.00248"
+      ],
+      "note": "OpenAI reported GPT-5.2 scores in December 2025, Meta reported 38% on the Research track for Muse Spark in April 2026, and ByteDance reported Olympiad scores in its Seed2.0 model card in June 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://www.ellamind.com/blog/frontier-science",
+        "https://arxiv.org/pdf/2604.15411"
+      ],
+      "note": "ellamind independently re-ran the Olympiad set on three frontier models in March 2026, and the PRL-Bench paper critiques its small physics research coverage."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/api/datasets/openai/frontierscience",
+        "https://huggingface.co/datasets/openai/frontierscience/discussions"
+      ],
+      "note": "The dataset was last modified on 16 December 2025, just inside the 12-month window, at release time. Reported issues such as a duplicate Research task and misordered instructions have no maintainer reply."
     }
   ],
   "cost_estimate_usd": null,

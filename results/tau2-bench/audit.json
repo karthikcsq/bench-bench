@@ -470,15 +470,17 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No published evidence was found that tau2-bench scores predict real customer-support outcomes or human judgments."
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/abs/2603.11245"
+      ],
+      "note": "No study links tau2-bench scores to real support outcomes. A 451-participant human run of the tau-bench airline and retail protocol found that the rule-based reward fails to capture human feedback, which is evidence against prediction."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found stating a deployment or procurement decision based on tau2-bench."
+      "note": "Searched lab release posts, the taubench.com leaderboard, the repository and the web for a deployment, procurement or safety decision tied to tau2-bench. Labs report scores, but none state a decision based on them."
     },
     {
       "id": "T.11",
@@ -490,11 +492,12 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Appendix B.2"
+        "paper:Appendix B.2",
+        "repo:CHANGELOG.md:496-558"
       ],
-      "note": "The review checked for overspecification, but no explicit check that user instructions do not leak the required actions is reported."
+      "note": "The task review looked for underspecification, overspecification and non-unique solutions, and the v1.0 audit lists its error types, but neither reports a check that user instructions do not reveal the required actions or values."
     },
     {
       "id": "T.13",
@@ -503,6 +506,131 @@
         "paper:Section 4.2"
       ],
       "note": "No item-level difficulty or discrimination analysis across models is reported, and unsolved items are not reviewed as a group."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/evaluation.md:8-61",
+        "repo:src/tau2/evaluator/evaluator.py:123-139"
+      ],
+      "note": "The reward is the product of the binary components in the task's reward_basis, with empty criteria scoring 1.0. Runs that end other than by agent or user stop, such as hitting the step or error limit, score 0."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator.py:202-293",
+        "repo:docs/evaluation.md:48-61"
+      ],
+      "note": "All evaluator code, task criteria and judge settings are public in the MIT-licensed repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:docs/evaluation.md:156-164"
+      ],
+      "note": "No do-nothing or constant agent was run through the grader. The docs reason that a do-nothing agent gets full reward on refusal tasks, which is the opposite of the required result."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:124-133",
+        "repo:src/tau2/metrics/agent_metrics.py:138-145"
+      ],
+      "note": "Step-limit and too-many-error terminations score 0, but runs ending in infrastructure_error are removed from the denominator. The rule is stated, but those crashes are dropped rather than counted as failures."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator.py:37-38",
+        "repo:docs/judge-validation.md:11-19"
+      ],
+      "note": "No human re-check of the reward-path communicate or NL-assertion judges is reported. Human validation covers only the post-hoc language diagnostics."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:docs/evaluation.md:63-84"
+      ],
+      "note": "The LLM communicate and NL-assertion judges are not tested for length, tone, formatting or same-family bias. The DB check is deterministic, which limits exposure on airline, retail and telecom."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "The paper reviews transcripts for user-simulator errors but does not report reviewing agent transcripts for grader gaming, such as listing many values to satisfy communicate checks."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.2"
+      ],
+      "note": "Telecom tasks are generated programmatically from purpose-built subtasks over a mock database, and airline and retail tasks were written for tau-bench over synthetic databases, not collected from online material."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://openrouter.ai/benchmarks/tau2-bench-airline",
+        "https://artificialanalysis.ai/evaluations/tau2-bench"
+      ],
+      "note": "OpenRouter lists 141 models on the airline domain and Artificial Analysis scores 27 models on telecom."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://openrouter.ai/benchmarks/tau2-bench-airline",
+        "repo:CHANGELOG.md:91"
+      ],
+      "note": "OpenRouter's last tau2-bench airline run is dated November 20, 2026, and the maintainers released version 2.0.0 on October 19, 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2506.07982"
+      ],
+      "note": "OpenAlex counts 1014 citing works as of December 2026. Semantic Scholar rate-limited the request."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-2/",
+        "https://huggingface.co/Qwen/Qwen3.5-397B-A17B"
+      ],
+      "note": "OpenAI reports tau2-bench Telecom and Retail for GPT-5.2 (December 11, 2025), and Alibaba's Qwen team reports it for Qwen3.5 (February 2026)."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/amazon-agi/tau2-bench-verified",
+        "https://arxiv.org/abs/2607.02577",
+        "https://arxiv.org/abs/2611.13336"
+      ],
+      "note": "Amazon AGI released a corrected tau2-bench-Verified, and independent papers audit its evaluator against human labels and its verifiers against no-op submissions."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:91",
+        "repo:CHANGELOG.md:341"
+      ],
+      "note": "Versions 1.0.1 (July 15, 2026) and 2.0.0 (October 19, 2026) were released with task-data and grading fixes, several tied to reported GitHub issues."
     }
   ],
   "cost_estimate_usd": null,

@@ -464,15 +464,18 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "A leaderboard exists but no submission rules on disclosure or repeat submissions were found."
+      "status": "fail",
+      "evidence": [
+        "https://github.com/TheAgentCompany/experiments",
+        "https://github.com/TheAgentCompany/experiments/commits/main"
+      ],
+      "note": "The leaderboard takes results by pull request with optional verification on a random subset, and its README says nothing about disclosing all runs or limiting repeat submissions. An IRIS-GraphAgent result added in June 2026 was reverted by its submitter in July 2026, so withdrawal is allowed."
     },
     {
       "id": "U.1",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No frontier lab model card or release post from the past 12 months reporting this benchmark was found."
+      "note": "Web searches for TheAgentCompany in model cards, system cards and release posts from OpenAI, Anthropic, Google, DeepSeek, Qwen and others found none from the past 12 months. Leaderboard entries for lab models were run by the authors or third parties, not reported by the labs."
     },
     {
       "id": "U.2",
@@ -494,7 +497,130 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found citing it for a deployment, safety, or procurement decision."
+      "note": "Searched model cards, lab release posts, the UK AISI Inspect Evals listing, news coverage and the project site; none cite it for a deployment, safety threshold or procurement decision."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:workspaces/base_image/scoring.py:65-156",
+        "repo:evaluation/summarise_results.py:162-178"
+      ],
+      "note": "The paper defines the full and partial completion formulas, but per-task bonus rules that award unearned checkpoint credit appear only in code. How crashed or missing runs are scored is not stated."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:workspaces/base_image/scoring.py:1-156",
+        "repo:workspaces/base_image/common.py:221-281",
+        "repo:workspaces/tasks/pm-assign-issues/evaluator.py:23-84"
+      ],
+      "note": "Every task's evaluator, the scoring strategies and the LLM judge prompt code are public in the repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix J",
+        "paper:Section 7.1"
+      ],
+      "note": "No empty or do-nothing agent was run through the evaluators, and no random or trivial baseline is reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/run_eval.py:177",
+        "repo:evaluation/run_eval.py:295-299",
+        "repo:evaluation/summarise_results.py:135-142",
+        "repo:evaluation/summarise_results.py:300"
+      ],
+      "note": "If the agent or evaluator crashes, no eval file is written, and the summary averages only over eval files that exist, so crashed tasks drop out of the denominator. No rule for crashes is stated."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E"
+      ],
+      "note": "Appendix E says LLM evaluators were reviewed by 3 to 5 contributors but reports no human re-check of graded outputs or disagreement rate."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E",
+        "paper:Section 7.1"
+      ],
+      "note": "No test for length, format or tone bias is reported, and the Claude-3.5-Sonnet judge also grades Claude agents without a same-family check."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7.3"
+      ],
+      "note": "Trajectory analysis reports agents creating fake shortcuts, such as renaming another user to the intended colleague's name to get past a step."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Section 5.3"
+      ],
+      "note": "All tasks, checkpoints and evaluators were written by coauthors for the benchmark, using O*NET task lists only as reference."
+    },
+    {
+      "id": "U.5",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/TheAgentCompany/experiments",
+        "https://epoch.ai/benchmarks"
+      ],
+      "note": "The official leaderboard has 19 submissions covering about 17 distinct models, and Epoch lists 13, mostly overlapping. No source reaching 20 distinct models was found."
+    },
+    {
+      "id": "U.6",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/TheAgentCompany/experiments/commits/main",
+        "https://epoch.ai/benchmarks"
+      ],
+      "note": "The only leaderboard submission since June 2026, IRIS-GraphAgent with GPT-5.4, was reverted, with the revert merged in August 2026, and Epoch results end in late 2025."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?search=TheAgentCompany%20Benchmarking%20LLM%20Agents%20on%20Consequential%20Real%20World%20Tasks"
+      ],
+      "note": "OpenAlex lists 579 citing works. Semantic Scholar was rate limited when checked."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web searches of model cards, system cards and release posts from major labs in the past 12 months found none reporting TheAgentCompany."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/theagentcompany"
+      ],
+      "note": "UK AISI's Inspect Evals includes an adaptation of TheAgentCompany contributed by a developer outside the authors' group."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/TheAgentCompany/experiments/commits/main",
+        "https://github.com/TheAgentCompany/TheAgentCompany/commits/main"
+      ],
+      "note": "A maintainer merged leaderboard pull requests in June and August 2026. The main repository's last commit is from November 2025 and recent fix pull requests have no maintainer replies."
     }
   ],
   "cost_estimate_usd": null,

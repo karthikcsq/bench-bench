@@ -48,11 +48,13 @@
     },
     {
       "id": "T.6",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "repo:bird/llm/data/README.md:1"
+        "repo:bird/llm/data/README.md:1",
+        "paper:Appendix A.7",
+        "https://bird-bench.github.io/"
       ],
-      "note": "Databases and data are downloaded from the project website with no checksum or version pin in the repo, so I could not confirm the evaluated files are frozen."
+      "note": "The dev set is an unversioned dev.zip with no checksum that was replaced in place in September 2023 and re-released as bird_sql_dev_20251106, and the datasheet says older versions will not be maintained, so the evaluated data is not frozen."
     },
     {
       "id": "T.7",
@@ -83,9 +85,13 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Neither the paper nor the repo describes inspecting items that every model fails or passes; only one anecdote (dev_1388) appears in the README."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "paper:Appendix B.1",
+        "repo:bird/README.md:133-162"
+      ],
+      "note": "Neither the paper nor the repo describes inspecting items that every model fails or passes; the only item-level discussion is one GPT-4 anecdote (dev_1388) in the README."
     },
     {
       "id": "O.d.1",
@@ -107,12 +113,13 @@
     },
     {
       "id": "O.x.1",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 3.4",
-        "repo:bird/llm/src/evaluation.py:26"
+        "repo:bird/llm/src/evaluation.py:17-28",
+        "repo:bird/llm/src/evaluation.py:57-60",
+        "https://arxiv.org/abs/2408.11062"
       ],
-      "note": "Annotation policy requires non-NULL gold results, which would block empty-set matches, but the data is not in the repo, so I could not check for gold queries returning empty sets that a trivial empty query would match."
+      "note": "Despite the non-NULL rule, an error analysis of 100 sampled BIRD dev cases found 4 whose gold SQL returns no rows (Section 4.9, Table 11). The grader compares set(pred) == set(gold), so an empty or always-empty query scores 1 on such items."
     },
     {
       "id": "C.1",
@@ -254,9 +261,12 @@
     },
     {
       "id": "BB.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The repo README has no changelog or dataset version history; the project website may track updates but I did not verify it."
+      "status": "pass",
+      "evidence": [
+        "https://bird-bench.github.io/",
+        "https://github.com/bird-bench/mini_dev"
+      ],
+      "note": "The site's news log dates each data change (cleaner dev set in September 2023, bird_sql_dev_20251106 in November 2025, Mini-Dev updates in 2024 to 2026) and the Mini-Dev README describes what each update changed; there is no checksum or item-level diff."
     },
     {
       "id": "K.1",
@@ -315,18 +325,20 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "https://arxiv.org/abs/2601.08778",
-        "https://aclanthology.org/2026.findings-emnlp.1971/"
+        "https://arxiv.org/abs/2503.21602",
+        "https://www.scitepress.org/Papers/2024/125552/125552.pdf",
+        "https://aclanthology.org/2026.findings-emnlp.1971/",
+        "https://arxiv.org/abs/2601.08778"
       ],
-      "note": "The paper, the BIRD site and searches for enterprise validation found no study correlating BIRD scores with real-world text-to-SQL results; an enterprise rework (BIRD-Ent) drops top scores to 39.1% EX without measuring rank agreement. Label correction moved leaderboard agents by -7% to 31% relative and up to 9 rank positions, which argues against validity but does not settle predictiveness."
+      "note": "No study links BIRD scores to real-world results, and the available evidence points the other way: tools score well below their BIRD numbers on industrial databases, GenEdit reports a higher-BIRD system failing enterprise queries, and BIRD-Ent drops top scores to 39.1% EX. Correcting labels on a dev subset cut the rank correlation with the original board to 0.32."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Searches of vendor blogs (Google Cloud, Gemini-SQL2 coverage), research papers and news found BIRD used only for state-of-the-art claims and teacher-model selection in research, not for a stated deployment, procurement or safety decision. Such decisions are usually internal, so their absence from public sources cannot be confirmed."
+      "note": "Searches of vendor blogs (Google Cloud, Gemini-SQL2, Huawei DataGallery coverage), enterprise text-to-SQL papers and news found BIRD used for state-of-the-art claims and research model selection, not for a stated deployment, procurement or safety decision. Such decisions are usually internal, so their absence from public sources cannot be confirmed."
     },
     {
       "id": "T.11",
@@ -466,11 +478,128 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
+      "status": "fail",
+      "evidence": [
+        "https://bird-bench.github.io/",
+        "https://docs.google.com/document/d/1Rs6d_pcs2vfqW4Ymub7Wb1XtBNlrc-WfH3T7U1ktuBo/edit"
+      ],
+      "note": "The submission guideline limits teams to 1-2 test submissions per two months with up to 2 checkpoints each, but lets them pick at most 2 preferred results to post and does not require disclosing all runs or address withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "repo:bird/llm/src/evaluation.py:17-48",
+        "repo:bird/llm/src/evaluation.py:57-60"
+      ],
+      "note": "The paper defines EX as identical result sets but never says how execution errors, timeouts or missing predictions are scored. The code scores these 0 and substitutes a blank query on the financial database for non-string predictions, which is undocumented."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:1-152",
+        "paper:Section 5"
+      ],
+      "note": "The EX and VES checking scripts are public and the metric is defined in the paper; only the hidden test answers are withheld."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "repo:bird/llm/src/evaluation.py:17-28"
+      ],
+      "note": "No empty, constant or refusal submission is reported as run through the grader, and an empty query would match items whose gold result is empty."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:32-48",
+        "paper:Section 5"
+      ],
+      "note": "Timeouts and execution errors are caught and scored 0, and EX divides by the full count of evaluation examples; the paper states that queries failing to fetch the correct values are invalid."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.7"
+      ],
+      "note": "No sample of graded outputs was re-checked by people to measure grader disagreement; the authors only estimate that order-sensitive questions are under 1%."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6.6",
+        "paper:Appendix B.6"
+      ],
+      "note": "The error analysis classifies failures such as schema linking and knowledge misuse, but no review of outputs for grader gaming, such as queries that exploit set-based matching, is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 3.4"
+      ],
+      "note": "Questions, evidence and gold SQL were written new by crowdsourced and expert annotators; only the underlying databases come from Kaggle, CTU Prague and open tables."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
       "evidence": [
         "https://bird-bench.github.io/"
       ],
-      "note": "The leaderboard page states no limits on test submissions, disclosure of all runs, or withdrawal, and I did not read the linked submission guideline document."
+      "note": "The official leaderboard lists roughly 85 or more systems on the main EX board plus a separate single-trained-model track with entries for many base models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://bird-bench.github.io/",
+        "https://technologymagazine.com/news/huawei-datagallery-tops-benchmark-for-enterprise-text2sql-ai"
+      ],
+      "note": "The leaderboard has entries dated December 2 to 5, 2026, and Huawei reported a top BIRD result in September 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2305.03111"
+      ],
+      "note": "OpenAlex records 1,697 citations to the BIRD paper as of December 2026."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://the-decoder.com/google-researchs-gemini-sql2-tops-text-to-sql-benchmarks-by-a-wide-margin/",
+        "https://bird-bench.github.io/"
+      ],
+      "note": "Google's Gemini-SQL2 announcement (June 2026) is the only frontier lab release post found reporting BIRD; an OpenAI GPT-5.5 entry appears on the leaderboard, but no OpenAI, Anthropic, Qwen, DeepSeek or Mistral model card from the past 12 months reports it."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2601.08778",
+        "https://arxiv.org/abs/2402.12243",
+        "https://aclanthology.org/2026.findings-emnlp.1971/"
+      ],
+      "note": "Outside groups audited its annotations (UIUC, PVLDB 2026; Wretblad et al. 2024) and built an enterprise variant, BIRD-Ent."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/bird-bench/mini_dev",
+        "https://bird-bench.github.io/"
+      ],
+      "note": "Mini-Dev received a corrected annotation update on 2026-10-28, and the leaderboard added entries in December 2026."
     }
   ],
   "cost_estimate_usd": null,

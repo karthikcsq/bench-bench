@@ -47,12 +47,13 @@
     },
     {
       "id": "T.6",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "repo:pyproject.toml:7-19",
-        "paper:Section 3.5.1"
+        "https://epoch.ai/benchmarks/arc-agi-3/review",
+        "https://arcprize.org/blog/arc-agi-3-human-dataset"
       ],
-      "note": "The engine is deterministic and replays are tested, but scored environments are served remotely with no published version identifier, and the arc-agi dependency is only lower-bounded."
+      "note": "Game IDs carry versions, but Epoch reports the harness, prompt and leaderboard entries are unversioned and the system prompt changed on 2026-05-20 without re-running older results. Scoring also changed after launch, and the arc-agi dependency is only lower-bounded."
     },
     {
       "id": "T.7",
@@ -407,11 +408,13 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 1.3.1"
+        "paper:Section 1.3.1",
+        "https://arcprize.org/blog/arc-agi-3-gpt-5-5-opus-4-7-analysis",
+        "https://epoch.ai/benchmarks/arc-agi-3/review"
       ],
-      "note": "The predictive-power argument covers ARC-AGI-1 and 2 only; no evidence links ARC-AGI-3 scores to real-world agent performance."
+      "note": "The predictive-power evidence covers ARC-AGI-1 and 2 only, and ARC Prize posts only assert that the games reflect real-world agent demands. Neither they nor Epoch's review report any measured link between ARC-AGI-3 scores and real-world performance."
     },
     {
       "id": "U.4",
@@ -462,6 +465,123 @@
         "paper:Section 5.3.2"
       ],
       "note": "Every level carries an upper-median human action count from first-time players, and scores are defined relative to it."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://docs.arcprize.org/methodology"
+      ],
+      "note": "The RHAE formula, partial credit and zero for uncompleted levels are stated in full, but neither the paper nor the docs say how a reply with no valid action is scored."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://github.com/arcprize/ARC-AGI/blob/main/arc_agi/scorecard.py"
+      ],
+      "note": "The paper gives the full formulas, and the public toolkit's scorecard.py implements the squared, capped, level-weighted RHAE score."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.5.1",
+        "paper:Section 3.5.2"
+      ],
+      "note": "Random agents are run on every environment for up to 1,000,000 steps as a sanity check against trivial reward paths, and non-tutorial levels must stay unbeaten. Doing nothing cannot complete a level, so it scores 0."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://arcprize.org/policy",
+        "https://github.com/arcprize/arc-agi-3-benchmarking/blob/main/benchmarking/agent.py"
+      ],
+      "note": "No rule for crashes, timeouts or unparseable replies is stated; the benchmarking harness retries unparseable replies and then raises an error, and the policy allows omitting configurations hit by API timeouts."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.5.1",
+        "paper:Section 4.1"
+      ],
+      "note": "Win states are checked programmatically and replays are tested, but no sample of graded runs was re-checked by people and no grader error rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "https://arcprize.org/blog/arc-agi-3-gpt-5-5-opus-4-7-analysis"
+      ],
+      "note": "The paper only caps scores against a hypothetical exploit, and ARC Prize's replay analysis looked at capability failure modes, not at runs that game the scoring."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2"
+      ],
+      "note": "All environments were designed and built new by an in-house game studio on a custom engine."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://arcprize.org/leaderboard"
+      ],
+      "note": "The official leaderboard lists ARC-AGI-3 scores for 33 distinct models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arcprize.org/leaderboard",
+        "https://openai.com/index/gpt-6-astra/"
+      ],
+      "note": "ARC Prize added verified results through December 2026, including Claude Fable 5.2 on 2026-11-09 and Tufa Labs on 2026-12-04."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?search=ARC-AGI-3%20A%20New%20Challenge%20for%20Frontier%20Agentic%20Intelligence"
+      ],
+      "note": "OpenAlex lists 112 citations for arXiv:2603.24621. The Semantic Scholar API was rate-limited, so its count could not be checked."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/gpt-6-astra/",
+        "https://www.anthropic.com/news/claude-opus-5"
+      ],
+      "note": "OpenAI's GPT-6 Astra post (September 2026) reports 99.9% on ARC-AGI-3, and Anthropic's Claude Opus 5 post (July 2026) reports its ARC-AGI-3 result."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/arc-agi-3/review",
+        "https://arxiv.org/pdf/2611.06793",
+        "https://arxiv.org/pdf/2607.15439"
+      ],
+      "note": "Epoch AI published an independent review, and outside analysis papers study what limits agents on ARC-AGI-3."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/arcprize/ARC-AGI-3-Agents/commits/main",
+        "https://arcprize.org/leaderboard"
+      ],
+      "note": "The harness repo was last updated on 2026-08-03 and the leaderboard on 2026-12-04."
     }
   ],
   "cost_estimate_usd": null,

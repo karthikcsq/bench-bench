@@ -24,9 +24,12 @@
     },
     {
       "id": "T.8",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Synthetic tasks are solvable by construction, but there is no documented solvability check for subjective tasks such as NYCC, SARC Triples and the causal judgement items with crowd-majority labels."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.12",
+        "paper:Appendix A.15"
+      ],
+      "note": "NYCC labels come from crowd ratings of captions ranked 1000-1009 and SARC labels from Reddit authors' own /s tags, and the paper documents no check that these items have a determinable answer. Synthetic tasks are solvable by construction."
     },
     {
       "id": "T.10",
@@ -370,7 +373,7 @@
       "id": "U.2",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Searches found no Epoch AI, HELM, Artificial Analysis or AI institute tracking of BBEH, only aggregators of self-reported numbers."
+      "note": "Searched Epoch AI, HELM, Artificial Analysis, Vals AI, Scale SEAL and AI institute reports again and found no BBEH tracking. Only aggregators of self-reported numbers (llm-stats.com, benchmarklist.com) list it."
     },
     {
       "id": "U.3",
@@ -385,7 +388,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no organization that uses BBEH for a deployment, safety or procurement decision."
+      "note": "Searched model cards, release posts, the repository and the web again. BBEH appears only as a reported capability score, for example in the Gemma 4 model card, and no organization states a deployment, safety or procurement decision based on it."
     },
     {
       "id": "T.11",
@@ -411,6 +414,125 @@
         "paper:Table 2"
       ],
       "note": "The analysis is at the task level only. There is no item-level difficulty or discrimination analysis."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C",
+        "paper:Section 5.2",
+        "repo:bbeh/evaluate.py:31-98"
+      ],
+      "note": "Appendix C and the grader give the full rule: extract the text after the answer prefix, clean it, and score 1 or 0 by fuzzy match with no partial credit. Section 5.2 states that degenerate outputs with no extractable answer are scored as wrong."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:bbeh/evaluate.py:19-98",
+        "paper:Appendix C"
+      ],
+      "note": "The answer extraction and matching code is public and the paper describes the same rules in prose."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 5.2"
+      ],
+      "note": "Only a random-guess baseline is reported. No empty, constant or refusal submission was run through the grader."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "repo:bbeh/evaluate.py:95-98"
+      ],
+      "note": "The paper says below-random scores come from outputs with no extractable final answer, so these count as wrong rather than being dropped. A footnoted sub-analysis clamps such tasks to random chance, but the headline numbers do not."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C"
+      ],
+      "note": "The grading rules are described, but no sample of graded responses was re-checked by people and no grader error rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix C"
+      ],
+      "note": "Traces were inspected for solving shortcuts such as Python on Boolean Expressions, but there is no reported review of outputs that exploit the answer format or the fuzzy matcher."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Appendix A.9",
+        "paper:Appendix A.12",
+        "paper:Appendix A.15"
+      ],
+      "note": "Many tasks are generated new, but several are built from existing public material: Linguini from International Linguistic Olympiad problems, NYCC from public caption contest ratings, SARC Triples from Reddit, and tasks from BoardgameQA, SportQA and LiveBench."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "https://huggingface.co/google/gemma-4-31B-it",
+        "https://llm-stats.com/benchmarks/big-bench-extra-hard"
+      ],
+      "note": "The paper scores 12 models, the Gemma 4 card adds five Gemma 4 models, and self-reported scores for Gemma 3 1B, Gemini Diffusion and DiffusionGemma bring the total to at least 20."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/google/gemma-4-31B-it",
+        "https://arxiv.org/abs/2609.13770"
+      ],
+      "note": "The Gemma 4 card reports BigBench Extra Hard scores alongside a technical report posted in July 2026, and an independent September 2026 paper evaluates its models on BBEH."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2502.19187?fields=citationCount"
+      ],
+      "note": "Semantic Scholar reports 162 citations."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/big-bench-extra-hard",
+        "https://huggingface.co/google/gemma-4-31B-it"
+      ],
+      "note": "Only Google reports BBEH in recent model cards. No OpenAI, Anthropic, Meta, Qwen, DeepSeek, xAI or Mistral release from the past 12 months reporting it was found."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://cs.nyu.edu/~davise/Benchmarks/BBEH.html",
+        "https://arxiv.org/abs/2609.13770"
+      ],
+      "note": "An NYU page critiques the DisambiguationQA, NYCC and SARC Triples items and judges the sampled DisambiguationQA items flawed. Researchers outside Google also use BBEH as an evaluation set."
+    },
+    {
+      "id": "U.10",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/google-deepmind/bbeh/commits/main",
+        "https://github.com/google-deepmind/bbeh/issues"
+      ],
+      "note": "The last commit is from May 2025 and the repository was archived on July 10, 2026. Five issues remain open, including a May 2026 issue with no reply."
     }
   ],
   "cost_estimate_usd": null,

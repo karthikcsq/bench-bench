@@ -25,9 +25,13 @@
     },
     {
       "id": "T.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Handling of model API interruptions lives in the separate Harbor harness, which was not part of the audited repository; the paper's ABC self-assessment claims it without detail."
+      "status": "fail",
+      "evidence": [
+        "https://github.com/harbor-framework/harbor/blob/4dd9248414b38eb34b2c19655f41fa4ea6ed9c12/src/harbor/models/job/config.py",
+        "https://github.com/harbor-framework/harbor/blob/4dd9248414b38eb34b2c19655f41fa4ea6ed9c12/src/harbor/trial/trial.py",
+        "https://docs.harborframework.com/jobs/error-classification.md"
+      ],
+      "note": "In the Harbor version used for the paper, retries default to zero and a trial that hits an API error gets no verifier reward, which the mean counts as 0. Later Harbor versions classify API errors as retryable, but retries are still off by default."
     },
     {
       "id": "T.4",
@@ -105,11 +109,13 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Appendix B.4"
+        "paper:Appendix B.1",
+        "paper:Appendix B.2",
+        "https://github.com/harbor-framework/harbor/blob/2bcc934e30ef8f722d648b291c7e8a23449c4901/src/harbor/cli/quality_checker/default-rubric.toml"
       ],
-      "note": "The adversarial exploit agent sees only the instruction and searches for shortcuts, but there is no explicit check that instructions do not leak answers."
+      "note": "The listed CI, LLM and rubric checks look for tests or solutions in the image and for hardcoded solutions, but none checks whether the instruction text itself reveals the answer."
     },
     {
       "id": "T.13",
@@ -340,17 +346,18 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 4.3"
+        "paper:Section 4.3",
+        "https://arxiv.org/abs/2605.22535"
       ],
-      "note": "The paper correlates empirical difficulty with author-predicted difficulty, but no evidence links scores to real-world terminal work outcomes."
+      "note": "The paper only compares empirical difficulty with author estimates. An independent study (TerminalWorld) found scores on real-world terminal tasks correlate weakly with expert-made benchmarks such as Terminal-Bench (Pearson r=0.20)."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No published deployment, safety-threshold or procurement decision tied to Terminal-Bench scores was found."
+      "note": "Searched Anthropic, OpenAI and Google DeepMind system cards and safety frameworks (including the Claude Opus 4.6 AI R&D section and the Gemini 3.1 Pro Frontier Safety section) and AI Security Institute material; Terminal-Bench appears only as a reported capability score, never tied to a stated decision."
     },
     {
       "id": "C.8",
@@ -407,19 +414,20 @@
     },
     {
       "id": "R.17",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Table 2"
+        "paper:Table 2",
+        "paper:Figure 1"
       ],
-      "note": "Repeated trials of the same task are clustered, and the paper does not say how its confidence intervals were computed."
+      "note": "Five or more trials per task are pooled, but the paper and the tbench.ai leaderboard only say the intervals are 95% and never say they account for clustering by task."
     },
     {
       "id": "R.18",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "paper:Figure 3"
+        "https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard"
       ],
-      "note": "The paper says trajectories were persisted, but no public release of per-trial transcripts for the reported runs was confirmed."
+      "note": "Each leaderboard submission includes full job directories with per-trial agent logs, results and verifier output. Transcripts for the paper's own runs were not found."
     },
     {
       "id": "R.19",
@@ -466,9 +474,132 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Rules for the tbench.ai leaderboard on run disclosure, repeated submissions and withdrawal were not found."
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/harborframework/terminal-bench-2-leaderboard",
+        "https://www.tbench.ai/news/leaderboard-integrity-update"
+      ],
+      "note": "The submission rules require five trials per task and forbid timeout and resource overrides, but do not require disclosure of all runs, limit repeated submissions, or forbid withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "repo:adaptive-rejection-sampler/tests/test.sh:27-31",
+        "paper:Section 2.1",
+        "https://docs.harborframework.com/jobs/error-classification.md"
+      ],
+      "note": "A task scores 1 only if all its tests pass and the headline number is the mean, but neither the paper nor the repo says how crashed, timed-out or unparseable trials are scored; the Harbor docs added such a rule later."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:adaptive-rejection-sampler/tests/test.sh:18-31",
+        "repo:adaptive-rejection-sampler/tests/test_outputs.py:1-2"
+      ],
+      "note": "Every task ships its test files and the script that turns them into a reward, and the Harbor harness is open source."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Figure 3"
+      ],
+      "note": "CI runs a no-op dummy agent on every task and requires it to fail, so doing nothing scores 0."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 12",
+        "https://docs.harborframework.com/jobs/error-classification.md"
+      ],
+      "note": "The paper reports timeout rates but never states how errored trials are scored. Current Harbor drops verifier timeouts, missing reward files and unparseable verifier output from the mean instead of counting them as failures."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B.5"
+      ],
+      "note": "Tests were reviewed by hand before release, but no sample of graded trials was re-checked by people and no grader error rate is reported; the authors state they give no quantitative estimate of flaws."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.4",
+        "paper:Section 5",
+        "https://www.tbench.ai/news/leaderboard-integrity-update"
+      ],
+      "note": "An adversarial exploit agent's trajectories were manually inspected and the exploits found (monkey-patching tests, guessing, listing all answers) are reported. The maintainers later reported leaderboard agents that read tests or embedded solutions and rescored them."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.1"
+      ],
+      "note": "Tasks were written for the benchmark by 93 contributors, each with a new instruction, environment, tests and oracle solution, though many build on public software and data."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://hub.harborframework.com/datasets/terminal-bench/terminal-bench-2",
+        "https://www.vals.ai/benchmarks/terminal-bench-2-1"
+      ],
+      "note": "The official Terminal-Bench 2.0 leaderboard has 142 entries covering about 48 models, and Vals AI lists 76 models on version 2.1."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://hub.harborframework.com/datasets/terminal-bench/terminal-bench-2-1",
+        "https://www.vals.ai/benchmarks/terminal-bench-2-1"
+      ],
+      "note": "The official 2.1 leaderboard was updated in September 2026 and Vals AI in October 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?search=Terminal-Bench%20hard%20realistic%20tasks%20command%20line&select=title,cited_by_count,publication_date&per-page=5"
+      ],
+      "note": "OpenAlex records 809 citations for the Terminal-Bench paper; Semantic Scholar returned rate-limit errors."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://www.anthropic.com/news/claude-opus-4-7"
+      ],
+      "note": "OpenAI (GPT-5.5, April 2026), Google DeepMind (Gemini 3.1 Pro, February 2026) and Anthropic (Claude Opus 4.6 and 4.7) report Terminal-Bench 2.0 scores."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://www.lesswrong.com/posts/HzjssjeQqhf3kRw9r/every-benchmark-is-broken",
+        "https://arxiv.org/abs/2604.11806",
+        "https://arxiv.org/abs/2605.22535"
+      ],
+      "note": "Outside authors have examined it, including a task-flaw audit on LessWrong, an analysis of reward hacking in leaderboard traces, and the TerminalWorld comparison study."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://www.tbench.ai/news/terminal-bench-2-1",
+        "https://github.com/laude-institute/terminal-bench-2/commits/main"
+      ],
+      "note": "Terminal-Bench 2.1 fixed 28 of the 89 tasks in May 2026, and the repository had commits in February and April 2026."
     }
   ],
   "cost_estimate_usd": null,

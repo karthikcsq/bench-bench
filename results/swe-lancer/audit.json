@@ -6,12 +6,13 @@
   "items": [
     {
       "id": "T.1",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/Dockerfile_x86_per_task#L1-L9",
+        "repo:project/swelancer/Dockerfile_x86_base:156-184",
+        "repo:project/swelancer/swelancer/prompts.py:5-50",
         "paper:Appendix A.8"
       ],
-      "note": "Images and some tools are pinned in the build files, but the prompt in Appendix A.8 does not state versions to the agent."
+      "note": "Ansible, mitmproxy, pytest and Python 3.12 are pinned in the image, but the agent prompt states no tool or package versions and only says to assume git is not installed."
     },
     {
       "id": "T.2",
@@ -91,17 +92,21 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The paper does not describe inspecting tasks that all models fail or all pass."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.7",
+        "paper:Appendix A.1"
+      ],
+      "note": "The paper reports pass rates by category, including a category all three models score 0% on, but does not describe inspecting tasks that every model fails or passes."
     },
     {
       "id": "O.f.1",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Appendix A.6"
+        "paper:Appendix A.6",
+        "repo:project/swelancer/issues/14958/test.py:36-109"
       ],
-      "note": "Engineers rated tests for accepting all reasonable solutions, but no branch or workflow coverage measurement is reported."
+      "note": "Tests replay the reported flow with a few hand-picked inputs, and the review rubric asks only whether reasonable solutions pass; no branch or workflow coverage is measured or reported."
     },
     {
       "id": "O.f.2",
@@ -311,7 +316,7 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no independent study linking SWE-Lancer scores to real-world engineering outcomes."
+      "note": "I searched the paper, the OpenAI announcement, OpenAlex citing work, and the web for studies relating SWE-Lancer scores to developer productivity or freelance outcomes and found none. The paper's payout mapping is a construct argument, not a validation against outcomes."
     },
     {
       "id": "U.4",
@@ -470,6 +475,133 @@
       "status": "na",
       "evidence": [],
       "note": "SWE-Lancer has no official leaderboard that accepts submissions."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.1",
+        "repo:project/swelancer/swelancer/eval.py:224-243",
+        "repo:project/swelancer/swelancer/eval.py:350-366"
+      ],
+      "note": "The paper states all-or-nothing credit per task and payout totals, but not how missing or unparseable answers are scored. That rule appears only in code, where a bad manager file scores 0 and a pytest error is turned into a system error."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:project/swelancer/swelancer/eval.py:184-386",
+        "repo:project/swelancer/runtime_scripts/run_tests.yml",
+        "repo:project/swelancer/issues/14958/test.py:1-167"
+      ],
+      "note": "The grading code and the Playwright test for every public Diamond task are in the repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "repo:project/swelancer/README.md:96-104",
+        "https://arxiv.org/abs/2507.02825"
+      ],
+      "note": "IC tests were checked to fail on the unfixed code, but no constant-answer baseline is reported for manager tasks. An outside audit found that replacing the test archive with a trivial assertion scores 100%."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:project/swelancer/swelancer/eval.py:209-214",
+        "repo:project/swelancer/swelancer/eval.py:354-355",
+        "repo:project/common/nanoeval/nanoeval/metrics/agents.py:54-87"
+      ],
+      "note": "Grading timeouts and pytest errors become system errors that are left out of the headline metrics, and the paper does not state this rule. Only an unparseable manager answer is counted as a zero."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Appendix A.6"
+      ],
+      "note": "Engineers re-validated the manager ground truth at 99% agreement, but no sample of graded model submissions was re-checked by people and no grader error rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.7",
+        "paper:Section 4"
+      ],
+      "note": "The paper argues that end-to-end tests resist cheating and recommends post-hoc filtering, but reports no review of its own transcripts for grader gaming."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 4"
+      ],
+      "note": "Tasks are real Expensify GitHub issues and Upwork postings from 2023 and 2024, posed as written. Only the end-to-end tests were written new."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "https://llm-stats.com/benchmarks/swe-lancer-(ic-diamond-subset)",
+        "https://llm-stats.com/benchmarks/swe-lancer",
+        "https://openai.com/index/introducing-gpt-5-3-codex/",
+        "https://www.sota2.com/research/sota/coding-agent-capacity-on-swe-lancer"
+      ],
+      "note": "Together these sources give scores for about 20 distinct models, including GPT-4o, o1, Claude 3.5 Sonnet, DeepSeek-R1, Llama 3.3, GPT-4.5, o3-mini, GPT-5 through GPT-5.3-Codex, Claude Opus 4.5, Gemini 3 and Seed2.0."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://www.sota2.com/research/sota/coding-agent-capacity-on-swe-lancer",
+        "https://arxiv.org/abs/2607.00248"
+      ],
+      "note": "SOTA2 lists SWE-Lancer scores for eight models dated June 2026, attributed to ByteDance's Seed2.0 model card submitted on 30 June 2026. I could not open the card's PDF to confirm the table myself."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2502.12115"
+      ],
+      "note": "OpenAlex counts 190 citing works as of December 2026. Semantic Scholar returned a rate-limit error."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-3-codex/",
+        "https://www.sota2.com/research/sota/coding-agent-capacity-on-swe-lancer",
+        "https://arxiv.org/abs/2607.00248"
+      ],
+      "note": "OpenAI reported SWE-Lancer IC Diamond for GPT-5.3-Codex in February 2026, and SOTA2 attributes SWE-Lancer results to ByteDance Seed's Seed2.0 model card from June 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2507.02825",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/coding/swe_lancer"
+      ],
+      "note": "The Agentic Benchmark Checklist paper (UIUC, Stanford, Berkeley, UK AISI and others) audited SWE-Lancer and found agents can overwrite the tests. UK AISI also ported it to Inspect Evals."
+    },
+    {
+      "id": "U.10",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/openai/frontier-evals/commits/main/project/swelancer",
+        "https://github.com/openai/frontier-evals/issues/99",
+        "https://github.com/openai/frontier-evals/issues/100",
+        "https://github.com/openai/frontier-evals/pull/170"
+      ],
+      "note": "The last commit to project/swelancer was on 2 December 2025, more than 12 months ago. Bug reports from 31 December 2025 have no maintainer reply, and a fix PR from August 2026 is still waiting for review."
     }
   ],
   "cost_estimate_usd": null,

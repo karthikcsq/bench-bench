@@ -349,9 +349,12 @@
     },
     {
       "id": "U.1",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Aggregators attribute DeepSWE scores to some lab reports, but no frontier lab model card reporting it could be confirmed."
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-8-flash/",
+        "https://openai.com/index/gpt-6-astra/"
+      ],
+      "note": "Google DeepMind's Gemini 3.8 Flash model card (September 2026) and OpenAI's GPT-6 Astra release post both report DeepSWE v1.1 scores."
     },
     {
       "id": "U.2",
@@ -363,15 +366,18 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No evidence was found linking DeepSWE scores to real-world engineering outcomes or human judgments."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6.1",
+        "paper:Section 8"
+      ],
+      "note": "The paper says its wider score spread is not a capability claim it measures and that passing shows functional correctness, not code a maintainer would merge. No study linking scores to real-world outcomes or human judgments was found on the web."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Secondary sources say Artificial Analysis added it to its indices, but no stated deployment or safety decision based on it was found."
+      "note": "DataCamp says Artificial Analysis put DeepSWE in its indices, but the Artificial Analysis methodology and evaluations pages list no DeepSWE component. Lab model cards, Epoch AI and the Datacurve site show it only as a reported score, with no stated deployment, safety or procurement decision."
     },
     {
       "id": "R.13",
@@ -459,6 +465,119 @@
         "repo:PROVENANCE.md:1-8"
       ],
       "note": "PROVENANCE.md lists upstream sources and licenses, but there is no datasheet covering collection process, intended uses, and maintenance."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:24-52",
+        "paper:Section 5.3",
+        "paper:Section 5.6"
+      ],
+      "note": "Reward is 1 only if every fail-to-pass test passes and no pass-to-pass test fails, with missing tests and unapplied patches scored 0, and pass@1 is the mean per-task pass fraction. The paper states the binary rule with no partial credit and which outcomes are scored as failures or excluded."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:1-361",
+        "repo:tasks/abs-module-cache-flags/tests/test.sh:1-77"
+      ],
+      "note": "The full verifier script, per-task test commands and whitelists are public in every task directory."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:8-12",
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:28-29"
+      ],
+      "note": "Fail-to-pass whitelists come from running the tests against an oracle and a no-op patch, so the no-op submission was run through the tests and fails every task by construction."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.6",
+        "repo:tasks/abs-module-cache-flags/tests/test.sh:7"
+      ],
+      "note": "Timeouts and context exhaustion count as failures, but rollouts ended by provider, verifier or network errors are dropped from numerator and denominator (up to 5.3% per configuration) and not resampled."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Section 7"
+      ],
+      "note": "The verifier audit used a GPT-5.5 judge on 735 DeepSWE rollouts and reports 1.4% disagreement, but no people re-checked graded responses."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "repo:tasks/abs-module-cache-flags/tests/test.sh:24-27"
+      ],
+      "note": "The trajectory audit tags rollouts as cheated (hardcoding, stubs, edited tests, copied solutions) and reports which model families did so, and the verifier records test-hijack signals such as an added TestMain. The detailed cheating rates are given for SWE-Bench Pro rather than DeepSWE."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "Tasks and reference solutions are written from scratch rather than taken from existing pull requests, and are never merged upstream."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://deepswe.datacurve.ai/"
+      ],
+      "note": "The official leaderboard lists 28 models across 70 configurations."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-4-argon/",
+        "https://openai.com/index/gpt-6-astra/"
+      ],
+      "note": "Google reported new DeepSWE v1.1 scores in its Gemini 4 Argon model card in October 2026 and OpenAI in its GPT-6 Astra post in September 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The Semantic Scholar API returned rate-limit errors, its arXiv page returned 404, and Google Scholar redirected without results, so no citation count for arXiv:2607.07946 could be read. One citing paper (arXiv:2611.13246) was found."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-8-flash/",
+        "https://openai.com/index/gpt-5-6/"
+      ],
+      "note": "Google DeepMind and OpenAI both report DeepSWE v1.1 in 2026 model cards and release posts."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/deepswe/review",
+        "https://arxiv.org/abs/2611.13246"
+      ],
+      "note": "Epoch AI published an independent review of v1.1 that rates it flawed, and the outside ExpertCrowd-SWE paper cites it and its leaderboard."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/datacurve-ai/deep-swe/commits/main",
+        "https://deepswe.datacurve.ai/"
+      ],
+      "note": "The repository was last updated on August 26, 2026 and the leaderboard on September 22, 2026. Reported defects such as issue #105 have no maintainer reply."
     }
   ],
   "cost_estimate_usd": null,

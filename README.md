@@ -15,7 +15,7 @@ Bench-Bench rates AI benchmarks on how well they measure what they claim to. Eac
 | Usefulness | Is it used for real decisions? | Audit with web search |
 | Contamination | Does it resist leaking into training data? | Audit |
 
-**Audit.** An agent reads the paper and the grading code and marks each checklist item pass, fail, not applicable, or unverifiable. Pass and fail require a citation. The checklist (`benchbench/checklist.yaml`) adapts the Agentic Benchmark Checklist (Zhu et al., NeurIPS 2025), BetterBench (Reuel et al., NeurIPS 2024), and the construct-validity checklist from Bean et al. (2025). An axis score is the share of decided items that pass.
+**Audit.** An agent reads the paper and the grading code and marks each checklist item pass, fail, not applicable, or unverifiable. Pass and fail require a citation. The checklist (`benchbench/checklist.yaml`) adapts the Agentic Benchmark Checklist (Zhu et al., NeurIPS 2025), BetterBench (Reuel et al., NeurIPS 2024), and the construct-validity checklist from Bean et al. (2025). An axis score is the share of applicable items that pass. Unverifiable items count as not passing, because a check earns credit only when public evidence shows it passes. Every benchmark faces at least seven applicable items on each audited axis.
 
 **Exploit probes.** Agents that make no model calls (empty answers, refusals, "N/A", listing every option, echoing the prompt, random guessing) are run through the benchmark's own grader. Any probe that beats the random baseline by more than two standard errors is a measured flaw, and it lowers outcome validity by the share of the score range it captured. Anyone can submit a new exploit (see `exploits/README.md`).
 

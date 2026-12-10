@@ -255,15 +255,19 @@
     },
     {
       "id": "U.1",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Searches found MMAU-Pro scores only on third-party aggregators; the Qwen3.5-Omni report (April 2026) uses MMAU rather than MMAU-Pro, and no frontier lab model card citing it was found."
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct",
+        "https://arxiv.org/abs/2604.15804",
+        "https://sonalkum.github.io/mmau-pro/results.json"
+      ],
+      "note": "The Qwen3-Omni model card and the Qwen3.5-Omni report (April 2026) report MMAU but not MMAU-Pro, and searches found no Google, OpenAI or other frontier lab release post citing it. The owner leaderboard lists Gemini 3.x scores but gives no source link for them."
     },
     {
       "id": "U.2",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No tracking by Epoch AI, HELM, Artificial Analysis or a government institute was found; only community aggregators list it."
+      "note": "Searched Epoch AI (no score file), HELM, Artificial Analysis, Vals AI, Scale SEAL and government AI institute pages and found no tracking; BenchLM only mirrors the owner leaderboard (https://benchlm.ai/voice-benchmarks/mmau-pro)."
     },
     {
       "id": "U.3",
@@ -277,7 +281,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found using it for a deployment, safety or procurement decision."
+      "note": "Searched model cards, release posts, the project page, GitHub repo and web results for MMAU-Pro and found no organization citing it for a deployment, safety or procurement decision."
     },
     {
       "id": "T.11",
@@ -437,6 +441,125 @@
         "https://sonalkum.github.io/mmau-pro/"
       ],
       "note": "The project page leaderboard has no published submission rules on disclosure, repeated submissions or withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Experimental Setup",
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "The paper describes embedding argmax for MCQs and a 1 to 5 judge score converted to a percentage, but never says how empty or unparseable answers are scored. The code silently maps empty outputs to an option and gives unparsed judge criteria 3.0."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py",
+        "paper:Appendix C"
+      ],
+      "note": "The full scoring script, including the embedding matcher, judge prompt and regex instruction-following checks, is public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Results and Discussion",
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+      ],
+      "note": "No empty, constant or refusal submission was run through the grader. The code maps an empty string to an argmax option and gives any open-ended reply at least 20%, so a trivial submission would likely score above zero."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py",
+        "paper:Experimental Setup"
+      ],
+      "note": "No rule is stated. In the code, missing outputs are scored as empty strings, unparseable judge output defaults to 3 out of 5 rather than a failure, and MCQ rows with missing choices are dropped from the denominator."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "Judge agreement with humans was measured only on MMAU test-mini and MMAR responses, not on MMAU-Pro, and the NV-Embed answer matcher was never checked against human reading of outputs."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C",
+        "paper:Appendix D"
+      ],
+      "note": "No test for length, formatting, tone or self-preference bias is reported, and the judge prompt includes a Clarity criterion that rewards structure independent of correctness."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Results and Discussion"
+      ],
+      "note": "The paper does not report reviewing model outputs for answers that exploit the embedding matcher, such as listing every option, or the lenient judge."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Data Curation, Annotation and Validation",
+        "paper:Appendix A"
+      ],
+      "note": "Most QA pairs were written by the author experts, but the Voice STEM questions are taken from JEE question banks and converted to speech, so part of the set was collected from material already online."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://sonalkum.github.io/mmau-pro/results.json"
+      ],
+      "note": "The owner leaderboard lists scores for 32 models plus random and human baselines."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2605.27741",
+        "https://sonalkum.github.io/mmau-pro/results.json"
+      ],
+      "note": "A Johns Hopkins and Tencent Hunyuan paper (v2, October 2026) reports new MMAU-Pro results including Qwen3-Omni and its own MAPO model, and the owner leaderboard now includes Gemini 3.x entries."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?filter=doi:10.48550/arXiv.2508.13992"
+      ],
+      "note": "OpenAlex reports 131 citations for the AAAI 2026 version linked to arXiv 2508.13992; the Semantic Scholar API was rate limited."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct",
+        "https://arxiv.org/abs/2604.15804"
+      ],
+      "note": "No frontier lab model card or release post reporting MMAU-Pro was found; Qwen's recent omni reports use MMAU instead."
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Searched arXiv, Semantic Scholar and the web for follow-up versions, audits or analysis papers. Outside groups use it as an evaluation set (arXiv 2605.27741), but none was found that examines or extends the benchmark itself."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://sonalkum.github.io/mmau-pro/results.json",
+        "https://github.com/sonalkum/MMAUPro/issues/2"
+      ],
+      "note": "The leaderboard now lists Gemini 3.5, 3.6 and 3.7 Flash, models released after the paper, so it has been updated recently, though the repo's last commit is September 2025 and the one open issue has no reply."
     }
   ],
   "cost_estimate_usd": null,

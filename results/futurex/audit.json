@@ -14,12 +14,12 @@
     },
     {
       "id": "T.2",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "paper:Section 3.2.3",
         "paper:Section 3.4.2"
       ],
-      "note": "The paper mentions strict error handling and a 30 minute per-question cap, and admits API instability, but says nothing about rate-limit management."
+      "note": "The paper admits API instability causes missing predictions that cannot be retried later, and describes no rate-limit or availability management beyond a 30 minute per-question cap."
     },
     {
       "id": "T.3",
@@ -296,7 +296,7 @@
       "evidence": [
         "https://arxiv.org/pdf/2607.00248"
       ],
-      "note": "No frontier-lab release post reporting FutureX was found. The Seed2.0 model card from the benchmark's own lab could not be checked in full."
+      "note": "Searches of Kimi K3 release coverage, Hugging Face model cards and the web found no frontier-lab release reporting FutureX. The Seed2.0 model card PDF on arXiv and GitHub exceeds 10 MB and could not be fetched, and its abstract does not mention FutureX."
     },
     {
       "id": "U.2",
@@ -465,6 +465,115 @@
         "https://huggingface.co/datasets/futurex-ai/Futurex-Online"
       ],
       "note": "Submitters may choose to keep results private, which allows selective withdrawal, and there are no disclosure or submission-count rules."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4.2",
+        "paper:Section 3.4.3",
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/eval.py"
+      ],
+      "note": "The paper gives per-type metrics but never says how unparseable answers are scored, and it says missing predictions are dropped while the public scorer counts them as zero."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/eval.py",
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/llm_judge_level_34.py"
+      ],
+      "note": "The scoring code, including the LLM answer-extraction and judge prompts, is public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No empty, constant or refusal submission is run through the scorer, and no random baseline is reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4.2",
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/run_weekly_leaderboard.py"
+      ],
+      "note": "The paper states that missing predictions, including refusals and API failures, are dropped from the average. The scorer instead counts them as zero, so the stated rule does not match the code."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4.3",
+        "https://github.com/Futurex-ai/Futurex-Eval/blob/main/llm_judge_level_34.py"
+      ],
+      "note": "An LLM extracts every answer and judges Level 3 and 4 string and ranking matches, but no human re-check of its decisions or disagreement rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "Transcript analysis covers planning and search behavior only. No review for outputs that exploit the answer format or the LLM judge is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "na",
+      "evidence": [],
+      "note": "Some events are crawled from prediction markets such as Polymarket, but every answer resolves after the question is posed, so the source of the question text cannot leak answers."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "The paper reports scores for 25 models and agents, and the live leaderboard adds weekly submissions."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://futurex.live/",
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online/commits/main"
+      ],
+      "note": "The weekly leaderboard shows results for 2026 November Week 4, and a new round was published on the dataset on 2026-12-06."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2508.11987?fields=citationCount",
+        "https://api.openalex.org/works?search=FutureX%20An%20Advanced%20Live%20Benchmark%20for%20LLM%20Agents"
+      ],
+      "note": "Semantic Scholar reports 63 citations and OpenAlex 94 as of December 2026, below 100."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Searches of the Kimi K3 release coverage, Hugging Face model cards and the web found no frontier-lab release reporting FutureX. The Seed2.0 model card (arXiv 2607.00248) from the benchmark's own lab was too large to fetch and check."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2610.40940v1",
+        "https://www.sota2.com/research/sota/forecasting-on-futurex-past-official-test"
+      ],
+      "note": "FABench, from Raven Labs and Zhejiang University, compares itself with FutureX in Section 2.3 and Table 1, and SOTA2 runs an independent FutureX-Past leaderboard."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/futurex-ai/Futurex-Online/commits/main",
+        "https://github.com/Futurex-ai/Futurex-Eval/commits/main"
+      ],
+      "note": "Weekly question rounds were committed through December 2026, and the scoring repo was last fixed on 2026-08-24."
     }
   ],
   "cost_estimate_usd": null,

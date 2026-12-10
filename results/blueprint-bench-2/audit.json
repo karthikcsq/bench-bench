@@ -15,23 +15,30 @@
     },
     {
       "id": "T.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Neither the v1 paper nor the v2 page says how model API availability or rate limits are handled."
+      "status": "fail",
+      "evidence": [
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/config.py",
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/utils.py",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The v1 harness only caps workers at 10 and retries up to 20 times with no backoff or rate-limit handling, and API errors are logged and swallowed. The v2 page says nothing about API availability or rate limits."
     },
     {
       "id": "T.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Nothing says whether API errors are retried or scored as failures. The paper says unparseable outputs score as failures, which suggests errors may be scored too."
+      "status": "fail",
+      "evidence": [
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/agent_predict.py",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The v1 agent harness has no retry or error handling, so a failed run simply produces no output. The v2 page does not say how API interruptions are detected or handled."
     },
     {
       "id": "T.4",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "https://andonlabs.com/evals/blueprint-bench-2"
       ],
-      "note": "The notepad carries state across apartments by design. Whether any other state is reset between apartments is not documented."
+      "note": "The notepad carries state across apartments by design, and the v2 page does not document resetting any other state between apartments. The v2 harness is not public, so cleanup cannot be checked."
     },
     {
       "id": "T.5",
@@ -39,7 +46,7 @@
       "evidence": [
         "paper:Section 2.2"
       ],
-      "note": "In v1 the agent container holds only the interior images. The v2 container setup is not published, so this cannot be confirmed for v2."
+      "note": "In v1, agent_predict.py copies only the imgs folder into the sandbox, not floorplan.png or ground_truth.png. The v2 container setup is not on the Andon page or GitHub, so this cannot be confirmed for v2."
     },
     {
       "id": "T.6",
@@ -51,34 +58,38 @@
     },
     {
       "id": "T.7",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "paper:Section 2.1",
         "paper:Acknowledgments"
       ],
-      "note": "Ground-truth plans were redrawn from listing floor plans by annotators. No second annotator or review of those redrawings is described."
+      "note": "Annotators redrew the ground-truth plans from listing floor plans. No second annotator or review of those redrawings is described in the paper or on the v2 page."
     },
     {
       "id": "T.8",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "paper:Section 3"
       ],
-      "note": "The paper does not check that about 20 photos are enough to recover each layout. The human got connectivity right on a 12-apartment subset, which is only partial evidence."
+      "note": "There is no check that about 20 photos are enough to recover each layout. The human run covered only 12 of the 50 apartments."
     },
     {
       "id": "T.9",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 2.3"
+        "paper:Section 2.3",
+        "paper:Section 3"
       ],
       "note": "No result is reported for scoring the ground-truth plans against themselves or for any other oracle run."
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No per-apartment analysis of items that all models pass or all models fail is reported."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "No per-apartment analysis of apartments that every model passes or every model fails is reported in v1 or v2."
     },
     {
       "id": "O.i.1",
@@ -302,11 +313,12 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 2.1"
+        "paper:Section 2.1",
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/tree/main/dataset/example_house"
       ],
-      "note": "Listing photo sets often include the floor plan image, and the paper does not say whether such images were removed from the inputs."
+      "note": "The public sample keeps floorplan.png outside the imgs folder, but no check that listing floor-plan images were removed from all 50 input sets is reported."
     },
     {
       "id": "T.13",
@@ -427,6 +439,134 @@
         "https://github.com/AndonLabs/Blueprint-Bench-generation"
       ],
       "note": "Submissions go by email, and no rules govern run disclosure, repeated submissions, or withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 3",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The six components, their weights and the random-to-perfect normalization are stated. The score given to missing outputs or plans the extractor cannot parse is not stated."
+    },
+    {
+      "id": "O.x.3",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/AndonLabs/Blueprint-Bench-generation",
+        "paper:Section 2.3",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "The public repo has generation code only and no extraction or scoring code. The text names the components but not how degree correlation, orientation similarity, D4 matching or normalization are computed, so the grader cannot be re-implemented."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/random_baseline.py"
+      ],
+      "note": "The baseline is a typical floor plan generated without photos. No empty, blank, or constant submission is reported as run through the grader."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/predict.py",
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/utils.py",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "In v1 code, failed generations are only logged and no output is saved, and no rule says how they enter the mean. The v2 page does not state a rule."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 2.4"
+      ],
+      "note": "The computer-vision extractor is not checked against human reading of the plans. Only the rejected LLM extractor is described as making errors."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 3"
+      ],
+      "note": "The grader depends on strict formatting, and the paper says rule-breaking plans may not score as intended. This formatting effect is discussed but not measured or controlled."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "https://andonlabs.com/evals/blueprint-bench-2"
+      ],
+      "note": "v1 traces were read only for working style, and v2 shows two reasoning excerpts. No review for outputs that game the extractor or the notepad is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The photos and floor plans come from public apartment listings. Only the ground-truth redrawings were made for the benchmark."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2",
+        "https://benchlm.ai/benchmarks/blueprintbench2"
+      ],
+      "note": "The Andon leaderboard lists 41 models plus a human row."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+        "https://www.orcarouter.ai/blog/gpt-6-2-astra-blueprint-bench-2"
+      ],
+      "note": "The Gemini 4 Carbon model card from November 2026 reports a score, and Andon posted GPT-6.2 Astra's result on 20 November 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2509.25229/citations?fields=title,authors,year&limit=100"
+      ],
+      "note": "Semantic Scholar lists 6 citing papers for the v1 paper, far below 100."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+        "https://deepmind.google/models/model-cards/gemini-3-5-flash/",
+        "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+        "https://llm-stats.com/blog/research/claude-fable-5-review"
+      ],
+      "note": "Google reports it in Gemini model cards from 2026, and Anthropic reported 38.6% for Claude Fable 5 in its June 2026 launch materials."
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2509.25229/citations?fields=title,authors,year&limit=100"
+      ],
+      "note": "Outside groups cite it and aggregators list scores, but web and Semantic Scholar searches found no outside follow-up version, audit, or analysis. Blueprint-Bench 2 itself is by Andon Labs."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://andonlabs.com/evals/blueprint-bench-2",
+        "https://www.orcarouter.ai/blog/gpt-6-2-astra-blueprint-bench-2"
+      ],
+      "note": "v2 was released in May 2026 and the leaderboard added GPT-6.2 Astra in November 2026. The v1 repo was archived in November 2026."
     }
   ],
   "cost_estimate_usd": null,

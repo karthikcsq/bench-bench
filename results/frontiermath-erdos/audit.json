@@ -71,11 +71,13 @@
     },
     {
       "id": "T.8",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 1"
+        "paper:Section 1",
+        "paper:Section 3.2",
+        "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:47-58"
       ],
-      "note": "Prove-or-disprove makes every statement solvable unless it is independent of Lean's axioms, and the paper says this cannot be ruled out (footnote 3)."
+      "note": "The paper says a statement may be independent of Lean's axioms (footnote 3), and footnote 6 says this is possible for the three Hadwiger-Nelson items. Only the 18 autoformalized statements were reviewed, and two shipped statements were later found wrong."
     },
     {
       "id": "T.9",
@@ -294,11 +296,11 @@
     },
     {
       "id": "U.1",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "https://openai.com/index/gpt-6-astra/"
+        "https://deploymentsafety.openai.com/gpt-6-2-astra-sol"
       ],
-      "note": "Search found no lab model card or release post that reports this benchmark. The GPT-6 Astra post appears to cover other FrontierMath tiers only, but I did not read it directly."
+      "note": "OpenAI's GPT-6.2 Astra and Sol system card, published November 17, 2026, reports that GPT-6.2 Astra solved 7 of 68 FrontierMath Erdős problems at $300 per question (Section 2.1.3.2.2)."
     },
     {
       "id": "U.2",
@@ -318,9 +320,11 @@
     },
     {
       "id": "U.4",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "I found no stated deployment or policy decision based on this benchmark."
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-6-2-astra-sol"
+      ],
+      "note": "OpenAI cites the FrontierMath Erdős result as external evidence in the AI self-improvement section of its Preparedness assessment, which decides whether GPT-6.2 crosses its tracked capability thresholds."
     },
     {
       "id": "T.11",
@@ -464,6 +468,121 @@
         "https://epoch.ai/benchmarks/frontiermath-erdos"
       ],
       "note": "Epoch runs every evaluation itself, and there is no submission leaderboard."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:apn/scorer.py:142-173",
+        "repo:apn/checker.py:264-269"
+      ],
+      "note": "The score is the percentage of the 68 conjectures resolved, with each attempt CORRECT only if Comparator accepts it and no partial credit. A sample with no submit call defaults to a proof claim and is scored INCORRECT, as is an oversize or unparseable submission."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:apn/checker.py:255-368",
+        "repo:apn/scorer.py:46-62",
+        "paper:Section 3.3"
+      ],
+      "note": "The scorer, the checker that runs Comparator, and the Dockerfile are public, and Comparator itself is an open-source Lean FRO tool."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "repo:tests/test_proof_acceptance.py:47-48",
+        "repo:tests/test_proof_acceptance.py:274-280"
+      ],
+      "note": "A test runs an empty submission through the checker and asserts it is rejected, which matches the random baseline of zero."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:apn/checker.py:264-269",
+        "repo:apn/checker.py:343-368",
+        "repo:configs/bloom68.yaml:22-26",
+        "paper:Section 4.1"
+      ],
+      "note": "Checker timeouts, output overflows, killed builds and attempts that hit the budget all score INCORRECT, and the checker docstring states the rule. Infrastructure errors are retried rather than dropped, and the score divides by all 68 items."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 3.3"
+      ],
+      "note": "No sample of graded attempts was re-checked by people and no disagreement rate is reported. The paper relies on the Lean kernel and only informally summarizes the 5 accepted proofs."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 4",
+        "repo:apn/redteam.py:1-25"
+      ],
+      "note": "The paper lists attack classes the design defeats but does not report reviewing model transcripts for cheating attempts. The repo has a red-team task against Comparator, but no results from it are published."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2"
+      ],
+      "note": "The problems were selected from the public erdosproblems.com list, and 50 of the 68 Lean statements were taken from the public Formal Conjectures repository."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/frontiermath-erdos"
+      ],
+      "note": "Epoch's published data for this benchmark has scores for 21 models from OpenAI, Anthropic, Google DeepMind, xAI and Moonshot."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/frontiermath-erdos",
+        "https://deploymentsafety.openai.com/gpt-6-2-astra-sol"
+      ],
+      "note": "Epoch's data includes runs started in November 2026, such as gpt-6.2-sol at 11.8% on November 27, and OpenAI reported a score in its November 17, 2026 system card."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The Semantic Scholar API returned rate-limit errors on repeated tries, its arXiv lookup page returned 404, and the arXiv citations panel did not load. The paper was posted on September 6, 2026, so it is about three months old."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-6-2-astra-sol",
+        "https://deepmind.google/models/model-cards/gemini-4-neon/"
+      ],
+      "note": "Only OpenAI reports it, in the GPT-6.2 system card. The Gemini 4 Neon model card does not mention it, and search found no mention in Anthropic or xAI posts."
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web and arXiv searches found news coverage and a Manifold prediction market, but no follow-up version, independent audit or analysis paper by people outside Epoch AI and the authors."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/frontiermath-erdos",
+        "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:33-58"
+      ],
+      "note": "Epoch updated the benchmark page on October 29, 2026 and added model runs through late November 2026. The repo documents fixes to statements found to be wrong."
     }
   ],
   "cost_estimate_usd": null,

@@ -14,23 +14,31 @@
     },
     {
       "id": "T.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Agents call external APIs (gpt-image-1, tts-1, Veo 3, Scrapybara), and the paper does not say how availability or rate limits were handled."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.6",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
+      ],
+      "note": "Agents call external APIs (gpt-image-1, tts-1, Veo 3, Scrapybara), and neither the paper nor the July 2026 CAIS update says how availability or rate limits were handled."
     },
     {
       "id": "T.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Nothing describes detecting API or VM failures and retrying them. Corrupt or empty deliverables are counted as failures (Section 4.3), so an infrastructure fault could be scored as a model failure."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.6",
+        "paper:Section 4.3",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
+      ],
+      "note": "No source describes detecting API or VM failures and retrying them. Corrupt or empty deliverables are counted as failures, so an infrastructure fault could be scored as a model failure."
     },
     {
       "id": "T.4",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Appendix B.6"
+        "paper:Appendix B.6",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
       ],
-      "note": "The computer-use agent ran in remote VM instances, but the paper does not say whether each project got a fresh instance or how state was cleared."
+      "note": "Agents run in remote Linux VMs, but neither the paper nor the CAIS update says whether each project gets a fresh instance or how state is cleared."
     },
     {
       "id": "T.5",
@@ -280,11 +288,11 @@
     },
     {
       "id": "U.1",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "https://i10x.ai/news/remote-labor-index-41-percent-fable-5-2-freelance-tasks"
+        "https://www.anthropic.com/claude-fable-and-mythos-5-2"
       ],
-      "note": "Secondary sources say a recent Anthropic system card reports an RLI score, but I could not reach a lab model card to confirm it."
+      "note": "Anthropic's November 2026 release post for Claude Fable 5.2 reports a Remote Labor Index score of 41.3%."
     },
     {
       "id": "U.2",
@@ -298,13 +306,13 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Scores are judgments of real client work, but I found no external evidence that they predict how AI is actually adopted for freelance work."
+      "note": "Scores are judgments of real client work, but searches of the paper, the CAIS and Epoch AI write-ups and freelance labor studies (Brookings, OpenAI and Upwork) found no study linking RLI scores to real freelance automation or earnings."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no organization that states RLI informs a deployment, safety or procurement decision."
+      "note": "Searches of lab release posts, safety frameworks and news coverage found no organization stating that RLI informs a deployment, safety or procurement decision."
     },
     {
       "id": "T.11",
@@ -448,6 +456,132 @@
         "https://labs.scale.com/leaderboard/rli"
       ],
       "note": "The official leaderboard publishes no rules on submissions, repeated private-set evaluations or withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix B.4"
+      ],
+      "note": "Each deliverable gets a 3-point rating by majority of three evaluators, and the automation rate is the share of projects rated 2 or 3, with no partial credit. Evaluators are told to fail any deliverable with a critical flaw that makes it unusable, which covers empty or corrupt output."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.4",
+        "paper:Section 3.4",
+        "https://github.com/centerforaisafety/rli_evaluation_platform"
+      ],
+      "note": "The rating scale, evaluator instructions, time limits and voting rule are given in full, and the review platform is open source. The training videos are not public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix B.5"
+      ],
+      "note": "No empty, constant or do-nothing submission was put through the human grading process."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.6",
+        "paper:Section 3.3"
+      ],
+      "note": "Corrupt or empty files are judged as failures, but the paper does not state whether runs that crashed or hit the one-hour timeout stay in the denominator."
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.5",
+        "paper:Section 3.4"
+      ],
+      "note": "Every positive judgment was audited, and two co-authors re-graded 50 random projects with no disagreements, bounding the false negative rate at 5.8%. Inter-annotator agreement is 94.4%."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix B.2"
+      ],
+      "note": "Model order is randomized in pairwise Elo comparisons, but evaluators are not tested for bias toward length, polish or file format, and they know which deliverable is the human reference."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
+      ],
+      "note": "Evaluator justifications were clustered into failure modes, but no review of agent transcripts for gaming the graders is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Most projects are existing freelancer work samples rather than newly written tasks, and 33 long-tail projects were drawn from digital work already published online, which the paper mitigates with a domain blocklist."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/rli"
+      ],
+      "note": "The Scale Labs leaderboard lists automation rates for 26 models and agent setups."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/rli",
+        "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
+      ],
+      "note": "CAIS published new results in July 2026, and the leaderboard and Anthropic reported Claude Fable 5.2 in November 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2510.26787"
+      ],
+      "note": "OpenAlex counts 58 citations. Semantic Scholar and Google Scholar did not respond to automated requests."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+        "https://deepmind.google/models/model-cards/gemini-4-neon/",
+        "https://openai.com/index/gpt-6-astra/"
+      ],
+      "note": "Only Anthropic reports RLI in a release post. The Gemini 4 Neon and Argon model cards and the GPT-6 Astra release post do not mention it."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/publications/what-do-economic-value-benchmarks-tell-us",
+        "https://blog.pebblous.ai/report/remote-labor-index-denominator-2026-11/en/"
+      ],
+      "note": "Epoch AI examined RLI's task sourcing, grading and scaffolds, and Pebblous analyzed a mismatch between the stated 230-project private set and leaderboard scores that divide by 240."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/rli",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
+      ],
+      "note": "The leaderboard added new models through November 2026, and CAIS published an updated evaluation setup in July 2026 with a correction note."
     }
   ],
   "cost_estimate_usd": null,

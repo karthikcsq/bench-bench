@@ -64,12 +64,13 @@
     },
     {
       "id": "T.8",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Appendix C.1",
-        "paper:Section 4"
+        "repo:balrog/environments/textworld/base.py:110-127",
+        "repo:balrog/environments/textworld/__init__.py:14-31",
+        "https://github.com/balrog-ai/BALROG/issues/69"
       ],
-      "note": "TreasureHunter instances are filtered by optimal solution length, which implies they are solvable. Solvability is not shown for the other generated instances, such as Boxoban and Quest, which no model ever solved."
+      "note": "In Treasure Hunter the wrapper strips the objective text from every observation, including the reply to the goal command, and the prompt never names the target object, so the task is missing the information needed to know what to find. Solvability of Boxoban and Quest instances, which no model solved, is also not shown."
     },
     {
       "id": "T.9",
@@ -286,7 +287,7 @@
       "evidence": [
         "https://www.datalearner.com/en/benchmarks/balrog"
       ],
-      "note": "Searches found recent frontier models on the BALROG leaderboard but no model card or release post from a frontier lab that reports it."
+      "note": "Frontier models appear on the BALROG leaderboard, but those runs are in the maintainers' submissions folder. Web searches for OpenAI, Anthropic, Google DeepMind and xAI model cards and release posts that mention BALROG found none."
     },
     {
       "id": "U.2",
@@ -300,13 +301,13 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no study linking BALROG scores to real-world agent performance or to human judgments."
+      "note": "The paper reports no human scores or validation against real tasks, and web searches for follow-up studies, leaderboards and citing work found nothing that links BALROG scores to real-world agent performance or human judgments."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no organization that uses BALROG for a deployment, safety or procurement decision."
+      "note": "Searches of lab model cards, safety frameworks, Epoch AI and the BALROG site and repo found no organization that uses BALROG for a deployment, safety or procurement decision."
     },
     {
       "id": "T.11",
@@ -392,11 +393,12 @@
     },
     {
       "id": "R.18",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "repo:balrog/evaluator.py:282-340"
+        "repo:balrog/evaluator.py:282-340",
+        "https://github.com/balrog-ai/experiments/tree/main/submissions/LLM/20260918_naive_gpt-6-astra-max/crafter/default"
       ],
-      "note": "The harness saves per-step trajectories, but I could not confirm that trajectories for the reported models were released."
+      "note": "The balrog-ai/experiments repository holds per-episode JSON results and CSV trajectories for leaderboard models, for example default_run_00.json and default_run_00.csv for GPT-6 Astra Max on Crafter."
     },
     {
       "id": "R.19",
@@ -447,6 +449,128 @@
         "paper:Section 2.2"
       ],
       "note": "The leaderboard submission rules list the accepted submission types but say nothing about disclosing all runs or limiting repeated submissions."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:balrog/environments/env_wrapper.py:82-89",
+        "repo:balrog/utils.py:60-76"
+      ],
+      "note": "The paper gives the 0 to 100 score for each environment, with binary success for BabyAI, MiniHack and Baba Is AI and partial progress for Crafter, TextWorld and NetHack. Invalid action strings are replaced by a default action and play continues."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:balrog/utils.py:13-145",
+        "repo:balrog/environments/nle/progress.py:48-60",
+        "repo:balrog/environments/textworld/base.py:125-131"
+      ],
+      "note": "The per-environment progress functions and the aggregation into the overall score are public in the MIT-licensed repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "repo:balrog/agents/dummy.py:19-41",
+        "paper:Table 2"
+      ],
+      "note": "The repo has a dummy agent that always outputs wait, but no score for it or for a random agent is reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:balrog/evaluator.py:140-147",
+        "repo:balrog/utils.py:46-69",
+        "paper:Appendix C.4"
+      ],
+      "note": "In parallel runs an episode that raises an error is logged and left out of the average, which is taken over completed episodes only. Gemini refusals were set to 0% by hand, and no general rule for crashes is stated."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "https://github.com/balrog-ai/BALROG/issues/68"
+      ],
+      "note": "Scores come from wrapper code that turns simulator state into progress, and a user reports that MiniHack wins can score 0. No check of computed scores against replayed episodes is reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no model or human judge. Scores come from simulator state, so response length, formatting and tone cannot affect them."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The trajectory analysis looks at failure modes such as poor spatial reasoning and planning. It does not look for strategies that inflate the score, such as descending NetHack stairs without playing well."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:balrog/scripts/post_install.py:23-31"
+      ],
+      "note": "All six environments are existing public games, and fixed content such as the Boxoban levels, the TextWorld game files and the Baba Is AI puzzles comes from earlier public work. Only the procedurally generated instances are new."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://balrogai.com",
+        "https://epoch.ai/benchmarks/balrog"
+      ],
+      "note": "The official leaderboard lists 39 models and Epoch AI has scores for 40."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://balrogai.com",
+        "https://github.com/balrog-ai/experiments/tree/main/submissions/LLM"
+      ],
+      "note": "The maintainers added leaderboard results dated 2026-09-18 and 2026-09-20, including GPT-6 Astra Max and Claude Opus 5 Max."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arxiv.2411.13543"
+      ],
+      "note": "OpenAlex counts 258 citations of the BALROG paper. Semantic Scholar was rate limited when checked."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web searches for OpenAI, Anthropic, Google DeepMind and xAI model cards and release posts from the past 12 months found none that report BALROG. Frontier model scores come from the maintainers' own leaderboard runs."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://www.mintlify.com/facebookresearch/HyperAgents/domains/balrog",
+        "https://mosaic-platform.readthedocs.io/en/latest/documents/architecture/workers/integrated_workers/BALROG_Worker/index.html",
+        "https://github.com/balrog-ai/BALROG/issues/69"
+      ],
+      "note": "Outside projects such as Meta's HyperAgents and the MOSAIC platform integrate BALROG as an evaluation domain. Outside users have also filed issues that examine its scoring and task setup."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/balrog-ai/BALROG/commits/main",
+        "https://github.com/balrog-ai/experiments/tree/main/submissions/LLM"
+      ],
+      "note": "The main repository was last updated on 2026-04-09 and new leaderboard results were added in September 2026. The two issues opened in October 2026 have no maintainer reply yet."
     }
   ],
   "cost_estimate_usd": null,

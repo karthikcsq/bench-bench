@@ -235,10 +235,11 @@ export default function MethodPage() {
           quiz) are left out.
         </p>
         <p>
-          Every benchmark faces at least seven checks on each part read from its paper and code. Some checks depend on
-          how answers are graded, so a benchmark graded by unit tests and one graded by a model judge face partly
-          different lists. Before a check is marked Not shown, the auditor searches the code, the paper and the web a
-          second time.
+          Each part read from the paper and code has at least seven checks that apply to every benchmark, plus checks
+          for particular grading methods, so a benchmark graded by unit tests and one graded by a model judge face
+          partly different lists. A few benchmarks end up with fewer: writing and arena benchmarks have no answer keys,
+          so checks about answer keys don&apos;t apply, and live forecasting questions have no answers yet to leak.
+          Before a check is marked Not shown, the auditor searches the code, the paper and the web a second time.
         </p>
       </Block>
 

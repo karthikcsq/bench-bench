@@ -239,9 +239,11 @@
       "status": "unverifiable",
       "evidence": [
         "https://llm-stats.com/benchmarks/artifacts-bench",
+        "https://microsoft.ai/news/introducingmai-code-1-flash/",
+        "https://huggingface.co/inclusionAI/Ling-1T",
         "repo:README.md:35-38"
       ],
-      "note": "Scores appear in releases from MiniMax, inclusionAI and reportedly a Microsoft MAI model card, but I could not confirm a primary model card from a frontier lab in the past 12 months."
+      "note": "Aggregators (llm-stats, benchmarklist) attribute a 36.4 score to the June 2026 Microsoft MAI-Code-1-Flash model card, but the card PDF at microsoft.ai returned 404 and the Microsoft announcement post does not mention the benchmark. Confirmed primary reports come only from MiniMax and inclusionAI, and the ByteDance Seed 2.1 pages I read did not mention it."
     },
     {
       "id": "U.2",
@@ -262,9 +264,12 @@
     },
     {
       "id": "U.4",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No public evidence was found of an organization using the benchmark for a deployment, safety, or procurement decision."
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:33-39",
+        "https://llm-stats.com/benchmarks/artifacts-bench"
+      ],
+      "note": "Public uses are score reports in model releases and research papers. I searched the repository, the leaderboard, aggregators and model release posts and found no organization stating a deployment, safety or procurement decision based on it."
     },
     {
       "id": "T.11",
@@ -407,6 +412,136 @@
         "repo:README.md:268-270"
       ],
       "note": "The leaderboard has no documented submission rules and the README relays vendor self-reported scores without disclosure requirements."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:src/infer_gemini.py:308-325",
+        "repo:src/extract_ans.py:43-60"
+      ],
+      "note": "Partial credit is defined as ten checklist dimensions scored out of 10 each, but neither the paper nor the README says how empty, non-rendering or unscorable answers are scored. In the code, items with no parsed judge score are dropped from the average."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/infer_gemini.py:126-240",
+        "repo:src/prompts/prompt_mllm_check.py:5-41",
+        "repo:src/utils.py:86-189",
+        "repo:dataset/artifacts_bench.json"
+      ],
+      "note": "The rendering harness, judge prompt, score parser and every per-task checklist are public. The Gemini judge call goes through an internal request format, but the prompt and inputs are enough to re-implement it."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Section 4.1"
+      ],
+      "note": "No empty, constant or refusal submission was run through the judge, and the judge prompt has no rule that would force such answers to zero."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/utils.py:101-130",
+        "repo:src/infer_gemini.py:201-212",
+        "repo:src/infer_gemini.py:313-325"
+      ],
+      "note": "Artifacts that fail to render are still judged from code alone with no zero rule, and items where the judge call fails or its score cannot be parsed are counted as errors and left out of the average. No rule for this is stated in the paper or README."
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.3",
+        "paper:Table 4"
+      ],
+      "note": "Front-end engineers scored 280 queries from 6 models double-blind, and pairwise agreement with the Gemini judge was 90.95%, so about 9% of pairs disagree."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Table 3",
+        "paper:Table 7"
+      ],
+      "note": "The length analysis only plots model-level score against response length and does not test whether the judge rewards length itself. Gemini judges its own model family and ranks it first, while the Qwen judge puts it below Claude 4.0 Sonnet, and this self-preference is not examined."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 4.2"
+      ],
+      "note": "Task construction removes items solvable by brittle hacks, but model outputs were not reviewed for answers that game the judge, such as text addressed to the judge or code comments claiming features, and no findings are reported."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "Candidates are aggregated from expert showcases, open SVG and web-snippet datasets, web case studies and queries generated from screenshots, then rewritten. Many items therefore derive from material already online."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Table 6",
+        "repo:dataset/release_data_20250725/release.py:12-21"
+      ],
+      "note": "The paper reports scores for more than 30 models and the repository releases per-item results for 20 models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/artifacts-bench"
+      ],
+      "note": "The llm-stats leaderboard, last updated December 2026, lists self-reported scores for Seed 2.1 Pro and Turbo (released June 23, 2026) and Ling 3.0 Flash. I could not find these numbers on the vendors' own pages, so this rests on the aggregator."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2507.04952"
+      ],
+      "note": "OpenAlex lists 73 citations as of December 2026. The Semantic Scholar API returned rate-limit errors and Google Scholar could not be fetched, so the count there was not checked."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/artifacts-bench",
+        "https://microsoft.ai/news/introducingmai-code-1-flash/"
+      ],
+      "note": "Reported scores come from MiniMax, inclusionAI, ByteDance and at most Microsoft, whose model card I could not confirm. No release post from two frontier labs in the past 12 months reports it."
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/abs/2510.23538",
+        "https://arxiv.org/abs/2608.10567",
+        "https://arxiv.org/abs/2510.11498"
+      ],
+      "note": "Outside groups use it as an evaluation set (JanusCoder) or cite it as related work (DashArena), and ReLook is largely by the same Tencent authors. I found no follow-up version, independent audit or analysis paper by others."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/Tencent-Hunyuan/ArtifactsBenchmark/commits/main",
+        "https://github.com/Tencent-Hunyuan/ArtifactsBenchmark/issues/13"
+      ],
+      "note": "The last commit is from December 30, 2025, and a reported mismatch between paper and code got a maintainer reply and README fix the next day."
     }
   ],
   "cost_estimate_usd": null,

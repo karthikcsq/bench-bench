@@ -412,6 +412,137 @@
         "repo:README.md:22-26"
       ],
       "note": "A leaderboard exists but no rules on submission disclosure, repeated submissions or withdrawal are documented."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:prompt.py:8-24",
+        "repo:calculate_scores.py:36-50"
+      ],
+      "note": "Each criterion gets an integer from 1 to 10 and the overall score is the mean over criteria, but no rule says how missing or empty responses or unparseable judge outputs are scored."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:prompt.py:1-57",
+        "repo:evaluate_benchmark.py:24-66",
+        "repo:calculate_scores.py:21-51",
+        "repo:benchmark_query/benchmark_all.jsonl"
+      ],
+      "note": "The judge prompt, per-query criteria with rubrics, judge-output parsing and score aggregation are all public, and the critic model weights are released."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "repo:prompt.py:24"
+      ],
+      "note": "No empty, constant or refusal response was scored, and the 1-point floor means such a response would still earn 10% of the scale."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluate_benchmark.py:49-66",
+        "repo:calculate_scores.py:28-50",
+        "repo:calculate_scores.py:128-131"
+      ],
+      "note": "A judge parse failure after three retries raises an error, and queries absent from the score file are silently left out of the averages instead of counted as zero; no rule is stated."
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Table 4",
+        "paper:Appendix A.3"
+      ],
+      "note": "On 300 held-out queries, judge and critic preferences were compared with five linguists' pairwise choices, giving 84% to 87% agreement."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "repo:prompt.py:18",
+        "paper:Section 4.3",
+        "paper:Appendix A.4"
+      ],
+      "note": "The judge prompt only tells the judge not to be misled by format or length; no test measures length, formatting or self-preference bias in the judge's scores."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix A.5"
+      ],
+      "note": "Case studies cover length failures and criteria generation, but no review of responses for judge exploitation is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1.1",
+        "paper:Section 3.1.2"
+      ],
+      "note": "Queries and criteria were generated and revised for the benchmark; only supporting reference materials such as public financial statements were collected from the web."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3",
+        "https://llm-stats.com/benchmarks/writingbench"
+      ],
+      "note": "The paper scores 17 models and llm-stats lists 16 mostly newer models such as Qwen3 2507 and Kimi K2, giving more than 20 distinct models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2611.24005v1",
+        "https://arxiv.org/pdf/2608.25826"
+      ],
+      "note": "Independent papers from August and November 2026 report new WritingBench scores, though the official leaderboard was last updated in November 2025."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?filter=doi:10.48550/arxiv.2503.05244"
+      ],
+      "note": "OpenAlex counts 179 citations as of December 2026; the Semantic Scholar API was rate limited when checked."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/writingbench",
+        "https://huggingface.co/Qwen/Qwen3.5-397B-A17B"
+      ],
+      "note": "Only Qwen reported it, in July 2025 model cards; no lab model card or release post from the past 12 months was found."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2506.00103",
+        "https://arxiv.org/html/2604.27453"
+      ],
+      "note": "Writing-Zero reports that WritingBench is susceptible to reward hacking, and other groups build reward models and benchmarks on it."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/api/spaces/WritingBench/WritingBench",
+        "https://github.com/X-PLUG/WritingBench/issues/25"
+      ],
+      "note": "The leaderboard was updated on 2025-11-27 and a maintainer answered an issue in March 2026."
     }
   ],
   "cost_estimate_usd": null,

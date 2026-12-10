@@ -247,13 +247,13 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No study found linking MMMU-Pro scores to real-world multimodal task performance or human judgments."
+      "note": "Searched the paper, the MMMU-Pro leaderboard, the VisionArena paper and web results for correlations with arena rankings or user studies. None relate MMMU-Pro scores to real-world multimodal performance or human judgments."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found that ties a stated decision to MMMU-Pro results."
+      "note": "Searched model cards, Vals.ai, Artificial Analysis and web results. The only related decision found is Vals.ai archiving the benchmark as saturated, and no deployment, procurement or safety decision cites MMMU-Pro results."
     },
     {
       "id": "T.11",
@@ -293,7 +293,7 @@
       "evidence": [
         "paper:Figure 3"
       ],
-      "note": "Text-only LLMs were run on the final set, but exact accuracies relative to the 10% chance rate are only shown as an unlabeled bar chart."
+      "note": "Text-only LLMs were run on the final set, but the paper, Hugging Face card and leaderboard give no exact accuracies. Closeness to the 10% chance rate cannot be confirmed from the unlabeled Figure 3 bars."
     },
     {
       "id": "C.8",
@@ -378,9 +378,11 @@
     },
     {
       "id": "R.22",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The repo has no datasheet; the Hugging Face dataset card was not reviewed."
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/MMMU/MMMU_Pro/raw/main/README.md"
+      ],
+      "note": "The Hugging Face card gives the license, the MMMU source, the filtering steps and a changelog, but not annotator details, intended and out-of-scope uses, or a maintenance plan."
     },
     {
       "id": "K.5",
@@ -397,6 +399,123 @@
         "repo:README.md:3"
       ],
       "note": "An official leaderboard exists, but no rules on run disclosure, submission limits, or withdrawal are documented."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:mmmu-pro/README.md:39-51",
+        "repo:mmmu-pro/evaluate.py:268-269"
+      ],
+      "note": "The paper and README say only that accuracy is reported. The rule that unparseable responses get a random letter exists only in code and is not documented."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:mmmu-pro/evaluate.py:16-33",
+        "repo:mmmu-pro/evaluate.py:215-291"
+      ],
+      "note": "The answer parser and exact-match scoring are public in evaluate.py."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "A frequent-choice baseline that always outputs the same option scores 12.1% on the 10-option and vision settings, below the 12.4 to 12.8% random-choice baseline."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:mmmu-pro/infer/infer_gpt.py:156-157",
+        "repo:mmmu-pro/evaluate.py:17-19",
+        "repo:mmmu-pro/evaluate.py:268-269"
+      ],
+      "note": "API errors are saved as an error dict, turned into an empty response and then given a random letter, so crashes and unparseable outputs earn chance-level credit instead of counting as wrong. The rule is not stated in the paper or README."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "repo:mmmu-pro/README.md:39-51"
+      ],
+      "note": "No sample of parsed answers was re-checked by people, and no parser error rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.5",
+        "paper:Section 3.6"
+      ],
+      "note": "The qualitative and error analyses look at reasoning and perception failures, not at outputs that exploit the answer parser or format."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2"
+      ],
+      "note": "Questions are taken from MMMU, which was collected from college exams, quizzes and textbooks. Only the added distractor options and the screenshots are new."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/mmmu-pro"
+      ],
+      "note": "llm-stats lists MMMU-Pro scores for 78 models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/moonshotai/Kimi-K3.1-PRO",
+        "https://artificialanalysis.ai/models/gemini-4-carbon-medium"
+      ],
+      "note": "The Kimi K3.1 Pro model card (about October 2026) reports 84.1, and Artificial Analysis lists Gemini 4 Carbon, released 2026-10-28, at 89%."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2409.02813?fields=citationCount"
+      ],
+      "note": "Semantic Scholar counts 725 citations."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-5-flash/",
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "Google's Gemini 3.5 Flash model card (May 2026) and OpenAI's GPT-5.4 release post (March 2026) both report MMMU-Pro."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2512.14620",
+        "https://arxiv.org/abs/2509.03986",
+        "https://arxiv.org/abs/2412.08687"
+      ],
+      "note": "Outside groups built JMMMU-Pro, a Japanese follow-up, studied MMMU-Pro prompt sensitivity, and measured its overlap with VisionArena chat data."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/MMMU-Benchmark/MMMU/commits/main",
+        "https://huggingface.co/datasets/MMMU/MMMU_Pro"
+      ],
+      "note": "The repo was last updated on 2026-11-13 and the dataset on 2026-10-05, including a changelog entry that fixes incorrect answer labels."
     }
   ],
   "cost_estimate_usd": null,

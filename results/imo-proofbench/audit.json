@@ -50,11 +50,13 @@
     },
     {
       "id": "O.c.2",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Appendix B.5"
+        "paper:Appendix B.5",
+        "paper:Section 5.3",
+        "https://imobench.github.io"
       ],
-      "note": "The grader prompt gives 0 points to irrelevant or flawed solutions, but no test on empty or refusing outputs is reported and no grading code is released."
+      "note": "The grader prompt gives 0 points to solutions without substantial progress, but neither the paper, the repository nor the leaderboard reports testing ProofAutoGrader on empty, refusing or off-topic responses."
     },
     {
       "id": "O.x.1",
@@ -252,9 +254,13 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Grader agreement with humans is shown, but no evidence links benchmark scores to real-world mathematical performance beyond the developer's own IMO 2025 anecdote."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3",
+        "https://imobench.github.io",
+        "https://arxiv.org/pdf/2602.16793"
+      ],
+      "note": "The paper, the leaderboard and follow-up work validate the grader against human grades, but none shows that benchmark scores predict mathematical performance outside the benchmark beyond the developer's own IMO 2025 anecdote."
     },
     {
       "id": "U.4",
@@ -274,11 +280,12 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "repo:imobench/proofbench_v2.csv:1"
+        "paper:Section 3.1",
+        "repo:imobench/README.md:12-31"
       ],
-      "note": "Problem statements are stored separately from solutions, but no leakage check is described."
+      "note": "Problem statements are stored in a separate column from solutions, but neither the paper nor the README describes any check that statements do not reveal or link to the reference proof."
     },
     {
       "id": "T.13",
@@ -402,6 +409,130 @@
         "https://imobench.github.io"
       ],
       "note": "The leaderboard lists curated results and no submission rules on disclosure or repeated submissions are documented."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 6",
+        "paper:Appendix B.5"
+      ],
+      "note": "Each proof gets 0, 1, 6 or 7 points under the rubric and per-problem guidelines, the subset score is the percentage of total points, and responses that fail to return after 3 queries score 0."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:imobench/proofbench_v2.csv:1",
+        "paper:Appendix B.5"
+      ],
+      "note": "Reference solutions and per-problem grading guidelines are public, and the full grader prompt with its output format is printed in the paper."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Table 6"
+      ],
+      "note": "No empty, constant or refusal submission was run through the human or automatic grader."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 6"
+      ],
+      "note": "The Table 6 footnote states that problems with repeated query failures were scored 0, and marks which models were affected."
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Figure 5"
+      ],
+      "note": "ProofAutoGrader was compared with expert human grades on 840 solutions from 14 models, with the confusion matrix and correlations reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.6"
+      ],
+      "note": "The Gemini 2.5 Pro grader scores Gemini models with no check for self-preference, and length or style bias is not tested; only anecdotal overestimation and formatting penalties are noted."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.4",
+        "paper:Appendix B.6"
+      ],
+      "note": "Outputs were reviewed for common mathematical mistakes and grader misses, but no review for responses that deliberately game the grader is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:imobench/proofbench_v2.csv:1"
+      ],
+      "note": "Only 18 of 60 problems are new; the basic set rephrases existing contest problems and 12 advanced problems come from IMO 2024 and USAMO 2025."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://imobench.github.io",
+        "https://llmlearner.com/rankings/imo-proof-bench-advanced"
+      ],
+      "note": "The official leaderboard lists about 26 distinct systems across its September 2025 and latest tables."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/fieldsmodelorg/FM-Pochi-32B-IMO26",
+        "https://finance.yahoo.com/technology/ai/articles/modelbests-minicpm5-15b-a2-5b-130000570.html"
+      ],
+      "note": "ModelBest reported 64.1 for MiniCPM5 on Dec 9, 2026, and FM-Pochi-32B-IMO26, trained after July 2026, reports 66.4% on IMO-ProofBench v2."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/W4416035005"
+      ],
+      "note": "OpenAlex counts 123 citations for the EMNLP 2025 version of the paper and 44 more for the arXiv record."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://blog.google/products/gemini/gemini-3-deep-think/",
+        "https://openai.com/index/introducing-gpt-5-5/"
+      ],
+      "note": "Google's Gemini 3 Deep Think post and OpenAI's GPT-5.5 post do not report it, and DeepSeekMath-V2 (Nov 2025) is older than 12 months; frontier lab scores appear only on the developer's leaderboard."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2602.16793",
+        "https://arxiv.org/html/2604.04898"
+      ],
+      "note": "Outside groups evaluate on it and re-examine its autograder against human graders, for example QED-Nano and Escaping the Cognitive Well."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:imobench/README.md:16-53"
+      ],
+      "note": "The IMO-Bench README records fixes in February and August 2026 in response to errors reported by outside users, and the leaderboard has entries from May 2026."
     }
   ],
   "cost_estimate_usd": null,

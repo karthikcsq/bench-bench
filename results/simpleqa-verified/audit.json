@@ -175,11 +175,12 @@
     },
     {
       "id": "BB.1",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "https://www.kaggle.com/code/nanliao7/simpleqa-verified-benchmark-starter-code"
+        "https://www.kaggle.com/code/nanliao7/simpleqa-verified-benchmark-starter-code",
+        "paper:Section 4"
       ],
-      "note": "A starter notebook exists, but its contents could not be read to confirm it reproduces the reported numbers."
+      "note": "The official starter notebook grades only the first 10 items of one model as a demo and makes no claim to reproduce the paper's Table 7. No script reproduces the reported scores."
     },
     {
       "id": "BB.2",
@@ -234,12 +235,12 @@
     },
     {
       "id": "U.1",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "https://deepmind.google/blog/facts-benchmark-suite-systematically-evaluating-the-factuality-of-large-language-models/",
-        "https://deepmind.google/models/model-cards/gemini-3-1-pro/"
+        "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_flash_model_evaluation.pdf",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
       ],
-      "note": "Google reported a Gemini 3 Pro score in a December 9, 2025 post, just outside the 12-month window; the Gemini 3.1 Pro model card does not list it and its evaluation PDF could not be read."
+      "note": "Google's Gemini 3 Flash evaluation document from December 2025 reports SimpleQA Verified (68.7%), and the 2026 DeepSeek-V4 model card reports it as well."
     },
     {
       "id": "U.2",
@@ -354,11 +355,13 @@
     },
     {
       "id": "R.18",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "https://www.kaggle.com/benchmarks/deepmind/simpleqa-verified"
+        "paper:Table 7",
+        "https://huggingface.co/datasets/google/simpleqa-verified",
+        "https://www.kaggle.com/code/nanliao7/simpleqa-verified-benchmark-starter-code"
       ],
-      "note": "The paper releases no per-item outputs, and the Kaggle leaderboard content could not be read to check."
+      "note": "The paper, data card and starter notebook give only aggregate scores; no per-item responses or grades are released for the reported models. The Kaggle leaderboard page renders only by script and showed no output downloads."
     },
     {
       "id": "R.19",
@@ -396,7 +399,131 @@
       "evidence": [
         "https://www.kaggle.com/benchmarks/deepmind/simpleqa-verified"
       ],
-      "note": "The official Kaggle leaderboard exists but its submission rules could not be read."
+      "note": "The Kaggle leaderboard and its /leaderboard page return only a title without a browser, and neither the paper, the Hugging Face data card nor the starter notebook states submission or withdrawal rules."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Appendix A"
+      ],
+      "note": "Each response is graded CORRECT, INCORRECT or NOT_ATTEMPTED with no partial credit, and the score is the F1 of accuracy and accuracy given attempted. Non-answers and uncommitted hedges are NOT_ATTEMPTED, and numeric answers use stated acceptable ranges."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A",
+        "https://www.kaggle.com/code/nanliao7/simpleqa-verified-benchmark-starter-code"
+      ],
+      "note": "The full grader prompt and judge model are published, and a public notebook implements the grading and F1 computation."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 7"
+      ],
+      "note": "No empty, constant or refusal submission was run through the grader; only real model results are reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4"
+      ],
+      "note": "The paper does not say how API errors, timeouts or unparseable judge outputs are scored. The starter notebook defaults unparseable grades to NOT_ATTEMPTED, but this rule is not documented."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "https://epoch.ai/benchmarks/simple-qa-verified/review"
+      ],
+      "note": "The authors manually reviewed only high-disagreement grades to revise the prompt and report no human agreement rate for the final grader. Epoch also notes the grader error rate was not measured."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4"
+      ],
+      "note": "The prompt tells the judge to ignore extra information, but no bias toward length, tone or the judge's family was measured, even though GPT-4.1 grades several OpenAI models."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Table 4"
+      ],
+      "note": "The authors reviewed model responses that confused the grader and report patterns such as listing several candidate answers, then changed the prompt so that guessing multiple answers is graded NOT_ATTEMPTED."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "All items are filtered and lightly edited from OpenAI's SimpleQA, a public dataset released in 2024."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/simpleqa-verified",
+        "https://pydantic.dev/models/benchmarks/simpleqa/"
+      ],
+      "note": "Epoch AI's runs cover more than 80 models, as mirrored by the Pydantic registry."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://pydantic.dev/models/benchmarks/simpleqa/",
+        "https://epoch.ai/benchmarks/simpleqa-verified"
+      ],
+      "note": "Epoch AI results were added through December 2026, with the most recent model evaluated on December 3, 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2509.07968?fields=citationCount,title"
+      ],
+      "note": "Semantic Scholar lists 63 citations."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_flash_model_evaluation.pdf",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
+      ],
+      "note": "Google reports it for Gemini 3 Flash (December 2025) and DeepSeek reports it for DeepSeek-V4 (2026)."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/simple-qa-verified/review",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/simpleqa/index.html"
+      ],
+      "note": "Epoch AI published an independent review that re-annotated 50 items, and UK AISI's Inspect Evals includes an implementation."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/google/simpleqa-verified/commits/main"
+      ],
+      "note": "The dataset was updated on March 9, 2026 to fix an error, and the official starter notebook was last run in December 2026."
     }
   ],
   "cost_estimate_usd": null,

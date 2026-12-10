@@ -300,15 +300,21 @@
     },
     {
       "id": "U.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No evidence was found that Epoch, HELM, Artificial Analysis, or a government AI institute tracks MLE-bench."
+      "status": "pass",
+      "evidence": [
+        "https://aisafetychina.substack.com/p/frontier-ai-risk-trends-are-splitting",
+        "https://airiskmonitor.net/"
+      ],
+      "note": "Concordia AI's Frontier AI Risk Monitoring Platform independently evaluates 70+ models and tracks MLE-Bench over time in its 2026 Q1 report. Epoch AI, HELM and Artificial Analysis pages did not show it, and UK AISI only hosts an implementation in inspect_evals."
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No evidence was found linking MLE-bench scores to real-world ML engineering outcomes."
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/pdf/2508.10177",
+        "paper:Section 6"
+      ],
+      "note": "The only real-world comparison found, KompeteAI, reports that systems get inflated medal rates on MLE-bench relative to live Kaggle leaderboards, and the paper itself notes human comparisons are not like-for-like. No study shows the scores predict real ML engineering outcomes."
     },
     {
       "id": "U.4",
@@ -330,9 +336,13 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The paper does not describe checking the scraped competition descriptions for answer leakage. The leaks found after release (README known issues) are in the task data files, not the description text."
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.1",
+        "repo:mlebench/competitions/dog-breed-identification/description.md:13",
+        "repo:README.md:259-262"
+      ],
+      "note": "The curation criteria do not include checking task text for answer leakage. The dog-breed-identification description links to the labeled Stanford Dogs corpus that the held-out test images come from, which the README lists as a known issue."
     },
     {
       "id": "T.13",
@@ -466,6 +476,135 @@
         "repo:README.md:53-69"
       ],
       "note": "Leaderboard rules ask only for grading reports from the reported seeds. They do not require disclosure of all runs or limit repeated test grading, which is local and unlimited."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Table 1",
+        "repo:mlebench/grade.py:61-95",
+        "repo:mlebench/grade_helpers.py:36-159"
+      ],
+      "note": "Each submission is scored with the competition's metric and then mapped to medals by the Kaggle thresholds in Table 1, with no partial credit in the headline any-medal rate. A missing, non-CSV or ungradable submission gets score None and no medal."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:mlebench/competitions/spaceship-titanic/grade.py",
+        "repo:mlebench/grade_helpers.py:86-117",
+        "repo:mlebench/grade.py:52-95"
+      ],
+      "note": "Every competition has a public grade.py implementing its metric, and the medal threshold logic and leaderboard snapshots are in the repo."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "repo:tests/integration/test_eval.py:124-159",
+        "repo:tests/constants.py:12-15",
+        "paper:Figure 5"
+      ],
+      "note": "Tests grade each competition's sample submission (a constant or placeholder prediction) and assert it earns no medal, and expected sample-submission scores are recorded per competition."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:experiments/make_submission.py:24-43",
+        "repo:mlebench/grade.py:61-75",
+        "repo:mlebench/grade_helpers.py:40-53",
+        "paper:Table 2"
+      ],
+      "note": "Every run is listed for grading even without a submission file, and missing files or grader errors give score None and no medal while still counting as attempts. The paper reports made-submission and valid-submission rates alongside the medal rate."
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "Scores are computed by deterministic metric code against held-out labels, with no human or model judge whose decisions could be re-checked for disagreement."
+    },
+    {
+      "id": "O.x.7",
+      "status": "na",
+      "evidence": [],
+      "note": "Grading applies numeric competition metrics to CSV predictions, so length, tone, formatting or judge-family bias cannot affect the score."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix A.3",
+        "paper:Appendix A.4"
+      ],
+      "note": "All medal-winning submissions were checked with a log-analysis tool for hand-written submissions and unauthorized access, with flags reviewed by humans, and with Dolos for plagiarism. All flags were reported as false positives and no plagiarism was found."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md:137-143"
+      ],
+      "note": "All 75 tasks are existing public Kaggle competitions, with descriptions scraped from Kaggle and test sets re-split from the public training data."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:8-46",
+        "https://deepmind.google/models/model-cards/gemini-3-6-flash/",
+        "https://benchmarklist.com/benchmarks/mle_bench_revised/"
+      ],
+      "note": "The repo leaderboard covers about 13 distinct base models, the Gemini 3.6 Flash card adds six models including Claude Sonnet 5 and Grok 4.5, and OpenAI system cards add GPT-5.4, GPT-5.5 and GPT-5.6 variants, well over 20 in total."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-6-flash/",
+        "https://deploymentsafety.openai.com/gpt-5-6-preview"
+      ],
+      "note": "The Gemini 3.6 Flash model card (July 21, 2026) reports MLE-Bench scores for six models, and the GPT-5.6 Preview system card (June 26, 2026) reports MLE-Bench Revised."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?search=MLE-bench%20Evaluating%20Machine%20Learning%20Agents"
+      ],
+      "note": "OpenAlex lists 822 citations for arXiv 2410.07095 as of December 2026. The Semantic Scholar API returned errors when queried."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-5",
+        "https://deploymentsafety.openai.com/gpt-5-6-preview",
+        "https://deepmind.google/models/model-cards/gemini-3-6-flash/"
+      ],
+      "note": "OpenAI reports MLE-Bench in the GPT-5.5 (April 2026) and GPT-5.6 Preview (June 2026) system cards, and Google DeepMind reports it in the Gemini 3.6 Flash model card (July 2026)."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2508.10177",
+        "https://arxiv.org/pdf/2511.09904",
+        "https://arxiv.org/pdf/2505.13941"
+      ],
+      "note": "Outside groups have examined and extended it: KompeteAI compares MLE-bench medal rates with live Kaggle results, CTRL-ALT-DECEIT adds sabotage tasks on top of MLE-bench, and MLZero critiques its preprocessed data and human baselines."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:6",
+        "https://github.com/openai/mle-bench/commits/main"
+      ],
+      "note": "The repository had commits in March, April and December 2026, including leaderboard additions and a December 9, 2026 note documenting reward hacking via held-out answers."
     }
   ],
   "cost_estimate_usd": null,

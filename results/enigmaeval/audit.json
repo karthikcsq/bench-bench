@@ -8,7 +8,7 @@
       "id": "T.5",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Official solutions are public on the puzzle sites and the paper says web-search models could find them by puzzle name. Neither the paper nor the leaderboard states whether tools or browsing were disabled during evaluation."
+      "note": "Official solutions are public on the puzzle sites and the paper says web-search models could find them by puzzle name. Section 3.1 and Appendix B of the paper, the Scale leaderboard methodology, the Hugging Face card and Epoch AI's page were checked again and none says whether tools or browsing were disabled."
     },
     {
       "id": "T.7",
@@ -44,7 +44,7 @@
         "paper:Section 3.1",
         "paper:Appendix B.4"
       ],
-      "note": "Grading is string matching on the extracted 'Answer:' line, but normalization and whether extra candidates in the answer are rejected are not published and there is no code to check."
+      "note": "Grading is string matching on the extracted 'Answer:' line, but normalization and whether extra candidates are rejected are not published. The paper, the Scale leaderboard page, the Hugging Face card and Epoch AI's page were rechecked and none gives the matching rule or code."
     },
     {
       "id": "O.b.3",
@@ -253,9 +253,12 @@
     },
     {
       "id": "U.1",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Searches found no frontier lab model card or release post from the past year that reports EnigmaEval, but absence could not be confirmed."
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/enigmaeval",
+        "https://labs.scale.com/leaderboard/enigma_eval"
+      ],
+      "note": "All published scores come from Scale's own leaderboard, which Epoch AI mirrors. Web searches for EnigmaEval in Anthropic, OpenAI, Google DeepMind and xAI model cards and release posts found none."
     },
     {
       "id": "U.2",
@@ -267,15 +270,18 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No study links EnigmaEval scores to real-world performance or human judgments."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Table 2"
+      ],
+      "note": "The paper reports only model accuracies with no human scores or external criterion, and searches of the leaderboard, Epoch AI and citing work found no study linking EnigmaEval scores to real-world performance or human judgments."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found citing EnigmaEval for a deployment, safety or procurement decision."
+      "note": "Web searches of model cards, safety frameworks, the Scale and CAIS release posts, Epoch AI and third-party leaderboards found no organization citing EnigmaEval for a deployment, safety or procurement decision. Absence cannot be confirmed for non-public decisions."
     },
     {
       "id": "T.11",
@@ -420,6 +426,119 @@
         "https://labs.scale.com/leaderboard/enigma_eval"
       ],
       "note": "Scale runs models on request through a form, and no rules on disclosure of runs, repeated submissions or withdrawal are published."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix B.4",
+        "https://labs.scale.com/leaderboard/enigma_eval"
+      ],
+      "note": "The paper and leaderboard say only that extracted answers are compared to the key by string matching. Normalization, multi-answer ordering, and the score for a missing or unparseable 'Answer:' line are not stated."
+    },
+    {
+      "id": "O.x.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "https://huggingface.co/datasets/ScaleAI/EnigmaEval"
+      ],
+      "note": "No grading or answer-extraction code is released, and the one-line description of string matching is not enough to re-implement the grader."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Table 2"
+      ],
+      "note": "No empty, constant or refusal submission was run through the grader. Only real model results are reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "https://labs.scale.com/leaderboard/enigma_eval"
+      ],
+      "note": "Neither the paper nor the leaderboard says how API errors, timeouts or responses without an 'Answer:' line are counted."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2"
+      ],
+      "note": "No sample of graded responses was re-checked by people to measure string-matching errors. The only manual review covered transcriptions and flagged plagiarism cases."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.3"
+      ],
+      "note": "O1's correct answers were audited for plagiarism of official solutions, but no review looked for grader gaming such as listing several candidate answers."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Table 1"
+      ],
+      "note": "Puzzles and solutions were scraped from public online archives of existing puzzle hunts such as PuzzledPint and the MIT Mystery Hunt rather than written for the benchmark."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/enigmaeval"
+      ],
+      "note": "Epoch AI's EnigmaEval data, sourced from Scale's leaderboard, has scores for 46 models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://x.com/CAIS/status/2080344746699170214",
+        "https://labs.scale.com/leaderboard/enigma_eval"
+      ],
+      "note": "Scale and CAIS posted new results for Claude Fable 5 and GPT-5.6 Sol with the July 23, 2026 dataset release, within the past 6 months."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2502.08859"
+      ],
+      "note": "OpenAlex counts 29 citations as of December 2026. The Semantic Scholar API was rate limited."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/enigmaeval",
+        "https://labs.scale.com/leaderboard/enigma_eval"
+      ],
+      "note": "All public scores come from Scale's leaderboard. Searches found no frontier lab model card or release post from the past 12 months that reports EnigmaEval."
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Searches of arXiv, OpenAlex citing works and the web found no outside follow-up version, audit or analysis paper. Epoch AI and BenchLM only mirror Scale's scores, and a ScreamingFace pull request (#1833) only ports the dataset into a harness."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/enigma_eval",
+        "https://huggingface.co/datasets/ScaleAI/EnigmaEval"
+      ],
+      "note": "Scale released the 1161-puzzle dataset on Hugging Face on July 23, 2026 and has added recent models such as claude-fable-5 to the leaderboard."
     }
   ],
   "cost_estimate_usd": null,

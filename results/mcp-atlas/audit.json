@@ -500,6 +500,138 @@
         "https://labs.scale.com/leaderboard/mcp_atlas"
       ],
       "note": "The Scale leaderboard page publishes no submission rules on run disclosure, repeated private-split submissions or score withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix C",
+        "repo:services/scoring/score_claims.py:479-519",
+        "repo:services/scoring/score_claims.py:551-561"
+      ],
+      "note": "Each claim is judged fulfilled (1.0), partially fulfilled (0.5) or not fulfilled (0.0), task coverage is the mean, and a task passes at coverage 0.75. Empty and ERROR responses get 0 on every claim, and a claim whose judge call fails is scored not fulfilled."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C",
+        "repo:services/scoring/score_claims.py:421-530",
+        "https://huggingface.co/datasets/ScaleAI/MCP-Atlas"
+      ],
+      "note": "The full judge prompt is printed in the paper, the claim scorer is released under Apache 2.0, and the public split's claims are on Hugging Face."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix G"
+      ],
+      "note": "Only the 20 real models are scored. No empty, refusal or no-tool submission is run through the judge and reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:run_eval.py:181-200",
+        "repo:services/scoring/score_claims.py:569-571",
+        "repo:services/scoring/score_claims.py:630-655"
+      ],
+      "note": "Harness timeouts and HTTP errors become ERROR responses scored 0, but a row whose scoring raises gets a null coverage that is dropped from the pass-rate denominator. Neither the paper nor the README states how crashes and timeouts are counted."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix F",
+        "paper:Section 3.4"
+      ],
+      "note": "Judge quality is checked only by agreement among three LLM judges. No human re-grading of judged claims or human-judge disagreement rate is reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 4.4"
+      ],
+      "note": "The paper argues that claim-level scoring avoids verbosity bias and remarks that the Claude judge does not rank the newest Claude model higher, but no test for length, formatting or tone bias is run. Self-preference is discussed only from one ranking observation."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix E"
+      ],
+      "note": "Transcripts are diagnosed only for failed tasks with an 11-mode failure taxonomy. Passing transcripts are not reviewed for gaming such as hedging across values or looking up the public claims online."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix D",
+        "paper:Appendix D.1"
+      ],
+      "note": "Prompts, tool environments, reference trajectories and claims were written by paid expert annotators at about 4.6 hours per task rather than collected from existing datasets."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/mcp_atlas",
+        "https://llm-stats.com/benchmarks/mcp-atlas"
+      ],
+      "note": "The Scale leaderboard lists 37 scored models and LLM Stats lists 44."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/mcp_atlas",
+        "https://llm-stats.com/benchmarks/mcp-atlas",
+        "https://arxiv.org/abs/2602.00933"
+      ],
+      "note": "The Scale leaderboard was re-scored in April 2026 and shows newly added models, the paper's v3 results were posted in May 2026, and LLM Stats was updated in December 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works?filter=title.search:MCP-Atlas%20Large-Scale%20Benchmark%20Tool-Use&select=display_name,cited_by_count"
+      ],
+      "note": "OpenAlex reports 95 citations for the paper, below 100. The Semantic Scholar API was rate limited when checked."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://www.anthropic.com/news/claude-opus-4-6"
+      ],
+      "note": "OpenAI, Google DeepMind and Anthropic report MCP Atlas scores in 2026 release posts or model cards."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2609.23939"
+      ],
+      "note": "XYEval, a paper outside Scale, uses MCP-Atlas tasks as a test set with its own claim-coverage pass rule. Several other 2026 MCP benchmark papers cite it."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/scaleapi/mcp-atlas/commits/main",
+        "https://labs.scale.com/leaderboard/mcp_atlas"
+      ],
+      "note": "The repository's latest commit is from December 8, 2026, and the leaderboard was re-scored in April 2026."
     }
   ],
   "cost_estimate_usd": null,

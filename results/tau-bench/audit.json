@@ -122,13 +122,13 @@
     },
     {
       "id": "O.g.1",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 3 (Task instances)",
         "repo:tau_bench/envs/base.py:124-143",
-        "repo:README.md:3"
+        "https://hal.cs.princeton.edu/reliability/benchmark/taubench_airline_original/",
+        "https://arxiv.org/abs/2512.07850"
       ],
-      "note": "The grader accepts exactly one database hash; the paper says instructions force a unique outcome, but later task fixes suggest some annotations were wrong and I could not check each task."
+      "note": "The grader accepts exactly one database hash, and HAL reports that 24 of the 50 airline tasks have known grading or specification issues. The SABER paper re-audited both domains and corrected annotation errors and underspecified tasks."
     },
     {
       "id": "O.g.2",
@@ -346,15 +346,18 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "I found no study linking tau-bench scores to deployed customer-service outcomes or human ratings."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 4.2 (Faithful rule-based evaluation)"
+      ],
+      "note": "The paper reports no comparison of scores with human ratings or deployed customer-service outcomes, and web searches found no such study for the original tau-bench."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no documented deployment or procurement decision based on tau-bench."
+      "note": "I searched the paper, the repo README, Sierra's blog, and the web for a named organization using tau-bench for a deployment, procurement, or safety decision and found none, only general vendor advice."
     },
     {
       "id": "T.11",
@@ -505,6 +508,123 @@
         "repo:README.md:11-37"
       ],
       "note": "The official README leaderboard has no stated submission rules on disclosing all runs, limiting repeated submissions, or withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3 (Reward)",
+        "repo:tau_bench/envs/base.py:124-164"
+      ],
+      "note": "Reward is the product of an exact database-hash match and a substring check for each required output, so it is binary with no partial credit. A missing answer simply fails the substring check and scores 0."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:tau_bench/envs/base.py:124-164",
+        "repo:tau_bench/run.py:180-203"
+      ],
+      "note": "The reward function and the pass^k aggregation are public in the repo."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1 (Table 2)",
+        "https://arxiv.org/abs/2507.02825"
+      ],
+      "note": "The authors never ran a trivial agent through the grader. An outside audit found that an agent returning empty responses passes 38% of airline tasks, well above zero."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:tau_bench/run.py:77-96",
+        "repo:tau_bench/agents/tool_calling_agent.py:27-80",
+        "paper:Section 5 (Methods)"
+      ],
+      "note": "In the code, exceptions and episodes that hit the 30-step cap get reward 0 and stay in the average. Neither the paper nor the README states this rule."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2 (Failure breakdown)"
+      ],
+      "note": "People re-checked only 40 failed retail trajectories, and no successful episodes. No grader error rate covering false positives was reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Section 3 (Reward)"
+      ],
+      "note": "The failure analysis looks only at failed episodes. Transcripts were not reviewed for gaming the grader, such as listing many numbers to satisfy the substring check or doing nothing on no-write tasks."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4 (Stage III)",
+        "paper:Section 4 (Stage II)"
+      ],
+      "note": "The authors wrote the task instructions and annotations by hand against synthetic databases generated for the benchmark."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/tau-bench-retail",
+        "https://hal.cs.princeton.edu/taubench_airline"
+      ],
+      "note": "llm-stats lists original tau-bench retail scores for 25 models, and HAL lists airline results for 15 models."
+    },
+    {
+      "id": "U.6",
+      "status": "fail",
+      "evidence": [
+        "https://hal.cs.princeton.edu/taubench_airline",
+        "https://llm-stats.com/benchmarks/tau-bench-airline"
+      ],
+      "note": "HAL says it has paused adding new models, and its newest tau-bench entries are from late 2025. The newest model on llm-stats is from September 2025, and I found no result for the original tau-bench published after June 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2406.12045"
+      ],
+      "note": "OpenAlex counts 2,049 citing works for the tau-bench paper."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://www.anthropic.com/system-cards",
+        "https://llm-stats.com/benchmarks/tau-bench-retail"
+      ],
+      "note": "The newest lab-reported scores for the original tau-bench are from September 2025 (Claude Sonnet 4.5, Qwen3-Next). Labs since then report tau2-bench or tau3-bench instead."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2512.07850",
+        "https://arxiv.org/abs/2507.02825",
+        "https://hal.cs.princeton.edu/reliability/benchmark/taubench_airline_original/"
+      ],
+      "note": "Outside groups audited it: SABER released a corrected tau-bench Verified, the Agentic Benchmark Checklist paper found the do-nothing flaw, and Princeton HAL flagged 24 problematic airline tasks."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:3-5",
+        "https://github.com/sierra-research/tau2-bench"
+      ],
+      "note": "This repo's README was updated in 2026 to point to tau3-bench, released February to March 2026. The maintainers fix airline and retail tasks there."
     }
   ],
   "cost_estimate_usd": null,

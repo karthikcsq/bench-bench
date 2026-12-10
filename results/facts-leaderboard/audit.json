@@ -271,7 +271,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found stating that FACTS scores inform a deployment, safety or procurement decision."
+      "note": "Searched the DeepMind launch post, Gemini model cards, the DeepSeek-V4 model card, Kaggle pages and news coverage (VentureBeat, InfoQ, The Decoder), and none states that FACTS scores drove a deployment, safety or procurement decision."
     },
     {
       "id": "T.11",
@@ -360,9 +360,12 @@
     },
     {
       "id": "R.17",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "It is unclear whether Grounding or Multi-Doc items share source documents, and the paper does not describe how intervals were computed."
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Section 5.1"
+      ],
+      "note": "Wiki Multi-Doc and KG Hops items are generated from shared seed documents and graph paths, yet the 95% intervals in Table 1 come with no description of how they were computed or of any clustering adjustment."
     },
     {
       "id": "R.18",
@@ -390,9 +393,12 @@
     },
     {
       "id": "R.22",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "A dataset card exists for the Grounding public set, but no datasheet covering the full suite with a maintenance plan was found."
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/google/FACTS-grounding-public",
+        "paper:Section 2"
+      ],
+      "note": "The only dataset card, for the Grounding v1 public examples, gives a license and intended use but no collection process or maintenance plan, and no data card was found for the Parametric, Search or Multimodal sets."
     },
     {
       "id": "K.5",
@@ -404,9 +410,143 @@
     },
     {
       "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "https://www.kaggle.com/benchmarks/google/facts"
+      ],
+      "note": "The paper says only that Kaggle runs all evaluations and the leaderboard is open to new models; no published rule requires disclosing all runs, limits private-set reruns, or forbids withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.2",
+        "paper:Section 5.3",
+        "paper:Section 6.2"
+      ],
+      "note": "Per-task labels and accuracy definitions are given, but the paper never says how empty, errored or unparseable responses are scored or how the Parametric 'unknown' label enters the score beyond not being correct."
+    },
+    {
+      "id": "O.x.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5.3",
+        "paper:Section 6.2",
+        "https://huggingface.co/datasets/google/FACTS-grounding-public"
+      ],
+      "note": "Only the Grounding v1 judge prompts are public; the v2 Grounding prompt, the modified Parametric grader prompt, the Search judge prompt and the Multimodal judge prompt and rubrics are described only in outline."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Section 6.2"
+      ],
+      "note": "No empty, constant or refusal submission is reported for any sub-leaderboard; the Grounding ineligibility filter targets evasive answers but was not tested with a trivial baseline."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper does not state how API failures, timeouts, search tool errors or unparseable outputs are counted."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Table 10",
+        "paper:Section 4.2",
+        "paper:Section 5.3"
+      ],
+      "note": "Human agreement is reported for the Multimodal judges (macro F1 72.3 and 78.2) and the Grounding judges (N=320), but not for the Parametric or Search graders."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6.2",
+        "paper:Section 4.2",
+        "paper:Section 5.3"
+      ],
+      "note": "Grounding uses two judge families to limit self-preference, but Search and Multimodal rely on a single Gemini judge while Gemini models are ranked, and no check for length, formatting or family bias is reported for them."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6.2",
+        "paper:Table 11"
+      ],
+      "note": "The Grounding ineligibility check guards against short evasive answers using illustrative examples, but no review of actual model outputs for grader gaming is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1.1",
+        "paper:Section 5.1",
+        "paper:Section 6.1",
+        "paper:Section 3.2"
+      ],
+      "note": "Questions were written by raters, drawn from user queries, or synthesized from Wikipedia and the Knowledge Graph, and Multimodal rubrics were written by annotators; no items are taken from existing datasets or exam banks, though Multimodal question sources are only described as various."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://www.kaggle.com/benchmarks/google/facts-multimodal/versions/1",
+        "https://benchlm.ai/benchmarks/facts"
+      ],
+      "note": "The Kaggle FACTS Multimodal board lists 39 models and the November 2026 suite snapshot covers 27 models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://www.kaggle.com/benchmarks/google/facts-grounding",
+        "https://benchlm.ai/benchmarks/facts"
+      ],
+      "note": "Kaggle's FACTS Grounding board shows an update on November 19, 2026, and suite results for new models are dated as late as December 4, 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2512.10791?fields=citationCount"
+      ],
+      "note": "Semantic Scholar lists 16 citations for the FACTS Leaderboard paper."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/evals-methodology/gemini-3-flash/",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash"
+      ],
+      "note": "Google DeepMind cites FACTS in the Gemini 3 Flash evaluation document (December 2025) and DeepSeek reports FACTS Parametric in the DeepSeek-V4 model card (April 2026)."
+    },
+    {
+      "id": "U.9",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Kaggle runs the evaluations itself, and no rules on submissions, repeated private runs or score withdrawal were found."
+      "note": "Searched arXiv, Semantic Scholar and the web for outside follow-ups, audits or analyses of FACTS and found only aggregator listings, news coverage and one opinion blog post on the Grounding judges."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://www.kaggle.com/benchmarks/google/facts-grounding",
+        "https://www.kaggle.com/benchmarks/google/facts-search"
+      ],
+      "note": "The Kaggle leaderboards were updated through late 2026, and FACTS Search has moved to a V2 leaderboard."
     }
   ],
   "cost_estimate_usd": null,

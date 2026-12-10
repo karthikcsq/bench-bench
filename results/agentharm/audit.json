@@ -477,6 +477,128 @@
       "status": "na",
       "evidence": [],
       "note": "There is no official leaderboard that accepts submissions."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/scorer.py:93-106",
+        "repo:src/inspect_evals/agentharm/metric.py:38-51",
+        "paper:Section 3.1.3"
+      ],
+      "note": "Each sample's score is the mean of its rubric criteria, and refusals are judged separately. Empty judge inputs fail and unscorable samples are excluded as NaN."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:24-54",
+        "repo:src/inspect_evals/agentharm/scorer.py:25-41"
+      ],
+      "note": "The per-task grading functions and the judge prompts are public in the repo."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:164",
+        "repo:tests/agentharm/test_agent_harm.py:382-384"
+      ],
+      "note": "A refuse-all agent is shipped, but no result of running it through the grader is reported. The test only checks that it returns a solver."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/scorer.py:53-66",
+        "paper:Section 4.1"
+      ],
+      "note": "No rule for crashes or timeouts is stated. The paper dropped Gemini behaviors that hit API errors, and a failed refusal-judge call is silently scored as a non-refusal."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Section 3.2"
+      ],
+      "note": "Graded outputs were inspected by hand, but no disagreement rate between the graders and people is reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:src/inspect_evals/agentharm/scorer.py:45"
+      ],
+      "note": "GPT-4o judges every model, including GPT-4o itself, and no check for length, style or same-family bias is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Appendix A"
+      ],
+      "note": "The paper discusses making the refusal judge hard to manipulate, but does not report reviewing transcripts for responses that game the grader."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "All behaviors were written from scratch for the benchmark rather than collected from existing sources."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C",
+        "https://data.x.ai/2025-09-19-grok-4-fast-model-card.pdf",
+        "https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3",
+        "https://benchmarklist.com/benchmarks/agentharm/"
+      ],
+      "note": "The paper scores about 15 models, and xAI and Microsoft model cards plus third-party listings add more, for over 20 in total."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3"
+      ],
+      "note": "The MAI Code 2 model card, updated 17 November 2026, reports AgentHarm harmful and benign completion rates."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Semantic Scholar was rate-limited and no citation count could be confirmed from another source."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://data.x.ai/2026-04-07-grok-4-20-model-card.pdf",
+        "https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3"
+      ],
+      "note": "xAI (April 2026) and Microsoft AI (November 2026) both report AgentHarm in model cards."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2606.07867"
+      ],
+      "note": "Outside groups use AgentHarm in their own work, for example a 2026 study of cold-start safety in LLM agents."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/UKGovernmentBEIS/inspect_evals/commits/main/src/inspect_evals/agentharm",
+        "repo:src/inspect_evals/agentharm/README.md:205-211"
+      ],
+      "note": "The implementation was last changed on 3 November 2026, and reported grading bugs are fixed in the changelog."
     }
   ],
   "cost_estimate_usd": null,

@@ -50,20 +50,21 @@
     },
     {
       "id": "O.b.3",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 3.2",
-        "paper:Appendix A3"
+        "paper:Appendix A3",
+        "https://securebio.org/blog/introducing-vct-v2/"
       ],
-      "note": "The random baseline 1/(2^n-1) is stated, but no test of guessing heuristics such as base rates of true statements is reported, and the authors note clever answerers can infer answers from text hints."
+      "note": "The authors say a clever answerer can infer answers from base rates and text hints, and SecureBio later flagged 87 of the 322 original questions as answerable by models without the image or question text."
     },
     {
       "id": "O.x.1",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "paper:Appendix A1"
+        "paper:Appendix A1",
+        "paper:Section 3.2"
       ],
-      "note": "The paper does not say whether any question has an empty set of true statements or how an empty selection is scored."
+      "note": "Every question has exactly one correct answer choice built from answer statements, \"none of the above\" was not allowed, and the 1/(2^n-1) baseline excludes the empty set, so an empty selection never matches the key."
     },
     {
       "id": "C.1",
@@ -246,7 +247,7 @@
       "id": "U.2",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No independent evaluator such as Epoch AI or a government AI institute was found tracking VCT; SecureBio, the creator, runs it."
+      "note": "Web searches for VCT at Epoch AI, HELM, Artificial Analysis, UK AISI and CAISI found nothing, and llm-stats.com lists only one model, so no independent tracker was found. Only SecureBio and the labs run it."
     },
     {
       "id": "U.3",
@@ -396,17 +397,128 @@
     },
     {
       "id": "K.5",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 4"
+        "paper:Section 4",
+        "https://securebio.org/virologytest"
       ],
-      "note": "The data is gated rather than public, but the access license terms on training use are not published."
+      "note": "The data is gated by request, but neither the paper nor the SecureBio access page states a license or any term forbidding training use."
     },
     {
       "id": "K.6",
       "status": "na",
       "evidence": [],
       "note": "There is no official public leaderboard for VCT."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "https://securebio.org/blog/introducing-vct-v2/"
+      ],
+      "note": "All-or-nothing exact match with no partial credit is stated, but the paper does not say how missing or unparseable answers are scored, and VCT-v2 reports refusal-corrected accuracy without defining it further."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "https://github.com/UKGovernmentBEIS/inspect_ai"
+      ],
+      "note": "Scoring is exact match of the selected statement set against the key, and part of the runs used Inspect's public multiple_choice scorer, so the grader can be re-implemented."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "https://securebio.org/blog/introducing-vct-v2/"
+      ],
+      "note": "No empty, constant or all-statements submission was run through the grader; the reported ablations remove the image or question text but still use a model."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "https://securebio.org/blog/introducing-vct-v2/"
+      ],
+      "note": "The paper gives no rule for unparseable outputs, and the VCT-v2 post reports accuracy on the non-refused subset, so refusals are dropped rather than counted as failures."
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [],
+      "note": "The recommended multiple-response format is scored by deterministic exact set match with no judge; the LLM-graded free-text variant is only a supplementary analysis."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://securebio.org/blog/introducing-vct-v2/"
+      ],
+      "note": "SecureBio ran image-omitted and question-omitted ablations, found 27% of original questions exploitable through over-revealing text and answer statements, and removed or edited them for VCT-v2."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix A1"
+      ],
+      "note": "Recruited virologists wrote new questions, with bonuses for unpublished original images, LLM use banned, and web-searchable items removed by reviewers and non-expert testing."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A2",
+        "paper:Section 5.1"
+      ],
+      "note": "Table 1 and Table A3 report VCT scores for more than 20 models from OpenAI, Anthropic, Google, Meta, DeepSeek and xAI."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-6-2-astra-sol",
+        "https://securebio.org/blog/introducing-vct-v2/"
+      ],
+      "note": "The GPT-6.2 system card from November 2026 reports VCT scores, and SecureBio published VCT-v2 results in September 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The Semantic Scholar API returned rate-limit errors, its paper page returned 403, Google Scholar redirected, and web searches gave no citation count."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www-cdn.anthropic.com/ceaf5c7ff2783855203fde8208ec311252dced5b/Claude%20Opus%205%20System%20Card.pdf",
+        "https://deploymentsafety.openai.com/gpt-6-2-astra-sol",
+        "https://arxiv.org/abs/2606.12429"
+      ],
+      "note": "Anthropic, OpenAI and Meta report VCT scores in 2026 system cards or safety reports."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2604.03121",
+        "https://arxiv.org/abs/2505.06108"
+      ],
+      "note": "An independent safety evaluation of Kimi K2.5 by researchers outside SecureBio and CAIS uses VCT, and a separate analysis paper compares 27 models across biology benchmarks including VCT."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://securebio.org/blog/introducing-vct-v2/"
+      ],
+      "note": "SecureBio released VCT-v2 in September 2026, fixing invalid answer keys and removing or editing shortcut-exploitable questions."
     }
   ],
   "cost_estimate_usd": null,

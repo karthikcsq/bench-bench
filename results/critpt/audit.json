@@ -33,12 +33,12 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "paper:Section 2.3",
         "paper:Section 4.1"
       ],
-      "note": "Most challenges are failed by every model, and the paper says experts jointly analyzed model responses during revision, but it does not report a review of tasks that no model solves."
+      "note": "Most challenges are failed by every model, and the paper describes analyzing model responses only during problem drafting. It reports no review of the challenges that no model solves in the evaluation runs."
     },
     {
       "id": "O.b.2",
@@ -272,7 +272,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found stating that CritPt informs a deployment, safety, or procurement decision."
+      "note": "Searched the paper, README, Epoch AI's review, Artificial Analysis, and web results for model cards and safety frameworks. Anthropic reports a corrected variant in a system card, but no organization states that CritPt informs a deployment, safety, or procurement decision."
     },
     {
       "id": "T.11",
@@ -420,6 +420,125 @@
         "paper:Section 3.3"
       ],
       "note": "The server limits each account to 10 full submissions per day, but no rule requires disclosing all runs or forbids selectively withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3",
+        "repo:evaluate_all_results.py:221-226"
+      ],
+      "note": "Scoring is binary per challenge, composite answers need every component right, and accuracy is the fraction solved. The paper does not say how missing, unparseable, or timed-out answers are scored, and the server reports a timeout rate separately from accuracy."
+    },
+    {
+      "id": "O.x.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:src/critpt/evaluation/eval_client.py:1-8",
+        "repo:evaluate_all_results.py:302-307"
+      ],
+      "note": "Grading runs only on the private Artificial Analysis server. The paper outlines numeric tolerances, SymPy checks, and test cases, but the per-problem tolerances, custom routines, and test cases are not public, so grading cannot be re-implemented."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Table 3"
+      ],
+      "note": "No empty, constant, or refusal submission is reported as run through the grader. Weak chat models scoring near zero is not a trivial-submission test."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:src/critpt/generation/solve_with_parse.py:165-172",
+        "repo:evaluate_all_results.py:119-127"
+      ],
+      "note": "Answers get a 30-second execution limit and API timeouts skip the parsing step, but no stated rule says crashes, timeouts, or unparseable code count as wrong. The grading script also drops files that fail to load and only warns."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3"
+      ],
+      "note": "The paper reports no human re-check of autograder verdicts and no grader disagreement rate. Artificial Analysis reproduced the scores with the same grader, which does not measure grader error."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 3.2"
+      ],
+      "note": "The paper says experts looked for loopholes in responses while drafting problems and that unsafe operations are filtered, but it reports no review of outputs for grader gaming and no findings."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.3"
+      ],
+      "note": "All problems were newly created by physics researchers from their own expertise, built so answers cannot be found by web search. Some are modified versions of published results rather than copies."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/critpt",
+        "https://artificialanalysis.ai/evaluations/critpt",
+        "https://artificialanalysis.ai/evaluations/critpt-v2"
+      ],
+      "note": "Epoch's data has 272 models, and Artificial Analysis lists 27 models on v1 and 31 on v2."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/critpt-v2",
+        "repo:README.md:18-32"
+      ],
+      "note": "Artificial Analysis lists v2 results for recent models such as Claude Fable 5.2 and GPT-6.2, and the maintainers posted a v2 leaderboard in an October 2026 commit."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works?filter=doi:10.48550/arXiv.2509.26574"
+      ],
+      "note": "OpenAlex counts 45 citations as of December 2026. Semantic Scholar's API was rate-limited and Google Scholar could not be fetched."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "https://epoch.ai/benchmarks/critpt/review"
+      ],
+      "note": "Epoch cites Anthropic's Fable 5.1 and Mythos 5.1 system card, which reports a corrected variant. Searches of OpenAI, Google, and xAI release material found only third-party coverage, so a second lab was not confirmed."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2609.13009",
+        "https://epoch.ai/benchmarks/critpt/review"
+      ],
+      "note": "An independent expert re-grading paper audited 56 challenges and found errors in 21, and Epoch AI published a review rating v1 Flawed."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/CritPt-Benchmark/CritPt/commits/main",
+        "repo:README.md:10"
+      ],
+      "note": "The repository released CritPt v2 on October 22, 2026 and was last updated on November 3, 2026."
     }
   ],
   "cost_estimate_usd": null,

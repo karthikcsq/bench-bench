@@ -49,7 +49,7 @@
       "evidence": [
         "repo:hle_eval/run_judge_results.py:24-30"
       ],
-      "note": "The judge prompt says to mark any ambiguity or inconsistency as incorrect, which should reject a list of candidates. No test of hedged or multi-answer responses is reported."
+      "note": "The judge prompt marks any ambiguity or inconsistency as incorrect, which should reject a list of candidates, but no test of hedged or multi-answer responses exists. The paper, the repo, the Epoch AI review, the HLE-Verified paper and a web search turned up no evidence either way."
     },
     {
       "id": "O.b.3",
@@ -92,7 +92,7 @@
       "id": "O.x.1",
       "status": "unverifiable",
       "evidence": [],
-      "note": "The dataset is gated and was not inspected. If any reference answer were literally None, an empty response extracted as None by the judge prompt could match it."
+      "note": "The Hugging Face dataset is gated and could not be inspected, and the paper, the repo change log, the Epoch AI review and HLE-Verified do not say whether any reference answer is empty or None. If one were, an empty response that the judge extracts as None could match it."
     },
     {
       "id": "C.1",
@@ -291,13 +291,13 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No study was found linking HLE scores to real-world expert task performance."
+      "note": "Searches of the paper, Epoch AI, Artificial Analysis and the wider web found no study linking HLE scores to real-world expert task performance or to human judgments. Commentary pieces discuss the gap but measure nothing."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "The paper claims policy relevance but no organization was found tying a deployment or safety decision to an HLE threshold."
+      "note": "The paper claims policy relevance, and safety reports cite HLE as a sign of progress. Searches of lab safety frameworks, UK AISI reports and the web found no organization tying a deployment, safety or procurement decision to HLE."
     },
     {
       "id": "T.11",
@@ -311,12 +311,13 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "paper:Section 3.2",
-        "paper:Appendix C.7.1"
+        "paper:Appendix C.7.1",
+        "paper:Appendix B.2"
       ],
-      "note": "Reviewers checked whether answers were searchable on the web, but no check for the answer appearing in the question text is described. The rule that questions must stump frontier models makes obvious in-prompt leakage unlikely."
+      "note": "Reviewers checked whether answers were searchable on the web, but neither the review rubrics nor the audits describe a check for the answer appearing in the question text. The rule that questions must stump frontier models makes obvious leakage unlikely but is not a documented check."
     },
     {
       "id": "T.13",
@@ -466,9 +467,144 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Results are published by the organizers rather than through an open submission process. No rules on run disclosure, private-set submission limits or score withdrawal were found."
+      "status": "fail",
+      "evidence": [
+        "https://lastexam.ai",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam",
+        "repo:README.md:1-66"
+      ],
+      "note": "Official leaderboards on lastexam.ai and Scale Labs list organizer-run results, but neither page nor the repo states rules on disclosing all runs, limiting private-set evaluations, or withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C.1.1",
+        "repo:hle_eval/run_judge_results.py:129-148"
+      ],
+      "note": "The paper gives the binary judge prompt, which scores a response with no extractable answer as incorrect. It does not state that missing predictions or failed judge calls count as wrong, which is only implied by the code dividing by the full question count."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:16-64",
+        "paper:Appendix C.1.1"
+      ],
+      "note": "The judge prompt, judge model version and scoring script are public and match the paper."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:README.md:31-54"
+      ],
+      "note": "No empty, constant or refusal submission is reported as having been run through the judge."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:hle_eval/run_model_predictions.py:42-48",
+        "repo:hle_eval/run_model_predictions.py:90-92",
+        "repo:hle_eval/run_judge_results.py:143-148",
+        "paper:Section 4.1"
+      ],
+      "note": "Failed API calls are left out of the predictions file and the code then counts them as wrong by dividing by the full question count, but the script suggests rerunning failures instead. Neither the paper nor the README states the rule."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C.1.1"
+      ],
+      "note": "The o3-mini judge is used without any reported human re-check of a sample of its verdicts or a measured disagreement rate."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C.1.1"
+      ],
+      "note": "No check of the judge for bias toward length, formatting, stated confidence or OpenAI models is reported. The OpenAI judge also grades OpenAI models with no control for this."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.7.1"
+      ],
+      "note": "Reviewers checked that models answered wrong during collection, but no review of evaluated model outputs for responses that game the judge is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix C.7.1",
+        "paper:Appendix B.2"
+      ],
+      "note": "Contributors had to submit original work or non-trivial syntheses, and reviewers discarded questions derived from textbooks or found by web search. A later search audit removed questions easily found online."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/humanitys_last_exam",
+        "https://artificialanalysis.ai/evaluations/humanitys-last-exam"
+      ],
+      "note": "The Scale Labs leaderboard lists 55 models and Artificial Analysis tracks HLE across hundreds of models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/humanitys_last_exam",
+        "https://lastexam.ai"
+      ],
+      "note": "Scale Labs posted an HLE-Rolling update on September 17, 2026, and lastexam.ai announced HLE-Diamond on September 22, 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?filter=doi:10.48550/arXiv.2501.14249"
+      ],
+      "note": "OpenAlex records 1,229 citations for the paper and its Nature version. The Semantic Scholar API was rate limited when checked."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-2/",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://www.anthropic.com/news/claude-opus-4-6"
+      ],
+      "note": "OpenAI (GPT-5.2, December 2025), Google DeepMind (Gemini 3.1 Pro, February 2026) and Anthropic (Claude Opus 4.6, February 2026) report HLE scores."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2602.13964",
+        "https://epoch.ai/benchmarks/hle/review",
+        "https://www.futurehouse.org/research/hle-exam"
+      ],
+      "note": "HLE-Verified is an outside revision of the dataset, and Epoch AI and FutureHouse published independent audits of its answer keys."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/centerforaisafety/hle/commits/main",
+        "repo:hle-rolling-changes.txt:202-224"
+      ],
+      "note": "The repository was last committed to on September 23, 2026, and the HLE-Rolling change log adds questions dated July 27, 2026."
     }
   ],
   "cost_estimate_usd": null,

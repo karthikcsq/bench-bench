@@ -81,9 +81,12 @@
     },
     {
       "id": "T.10",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No per-task inspection of items every model fails or passes is reported; Level 3 was 0% for all models without comment beyond difficulty."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix D.1 Table 4"
+      ],
+      "note": "Every model tested scored 0% on Level 3, and the paper attributes this to difficulty without reporting any inspection of those items or of items every system solved."
     },
     {
       "id": "O.b.2",
@@ -95,9 +98,12 @@
     },
     {
       "id": "O.b.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No random baseline is stated. Open-ended exact match makes guessing unlikely, but some questions have small answer spaces and private test answers prevent checking."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4"
+      ],
+      "note": "The paper states no random baseline and reports no guessing or constant-answer run, so the property is not shown even though open-ended exact match makes guessing unlikely."
     },
     {
       "id": "O.h.1",
@@ -114,7 +120,7 @@
       "evidence": [
         "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py#L40-L41"
       ],
-      "note": "The scorer maps a missing answer to the string 'None'; whether any private gold answer normalizes to that cannot be checked."
+      "note": "The scorer maps a missing answer to the string 'None', so it passes only if a gold answer normalizes to 'none'. Test answers are private and the validation split is gated, and neither the paper, the scorer code nor the dataset discussions say whether such answers exist."
     },
     {
       "id": "C.1",
@@ -295,9 +301,12 @@
     },
     {
       "id": "U.1",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Searches found GAIA results from agent vendors and leaderboards in 2026 but no frontier lab model card from the past 12 months."
+      "status": "fail",
+      "evidence": [
+        "https://benchlm.ai/benchmarks/gaia",
+        "https://hal.cs.princeton.edu/gaia"
+      ],
+      "note": "Searches of model cards and aggregators found GAIA results only from agent vendors, small labs and leaderboards since December 2025. BenchLM's compiled provider reports list only InternScience, and Meta's recent cards report Gaia2, a different benchmark."
     },
     {
       "id": "U.2",
@@ -311,13 +320,13 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No evidence found linking GAIA scores to real assistant usefulness or human judgments."
+      "note": "Searches of the paper, HAL, the Hugging Face leaderboard and the web found no study linking GAIA scores to real assistant usefulness or human judgments. The only human comparison is the 92% annotator score in the paper."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found using GAIA for a stated deployment or safety decision."
+      "note": "Searches of lab model cards, system cards, vendor blogs and HAL found GAIA used for marketing claims and leaderboards, but no organization stating a deployment, safety or procurement decision based on it."
     },
     {
       "id": "T.11",
@@ -475,6 +484,123 @@
         "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py"
       ],
       "note": "The leaderboard limits each user to one test submission per day and has no withdrawal function, but no rule requires disclosing all runs and daily resubmission is allowed."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py#L40-L81",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L218"
+      ],
+      "note": "The public scorer defines the full rule: type-dependent normalized exact match, no partial credit on lists, a missing answer becomes the string 'None', and unparseable numbers become infinity and score zero. The score divides by all 301 test questions."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py",
+        "paper:Section 3.2"
+      ],
+      "note": "The scoring function and the leaderboard submission code are public, as the paper states."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix D.1 Table 4"
+      ],
+      "note": "The baselines are GPT-4 variants, a search engine and humans. No empty, constant or refusal submission is reported as scored by the grader."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L183-L225",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/scorer.py#L14-L18"
+      ],
+      "note": "The leaderboard rejects any submission that does not answer all 301 test questions and divides by the full count, so failed items cannot be dropped and score zero. The rule lives in the public code and is not stated in the paper."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.4"
+      ],
+      "note": "Human validation checked the questions and gold answers, but no sample of scorer verdicts was re-checked by people and no grader disagreement rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py#L227-L228"
+      ],
+      "note": "The paper discusses memorization but reports no review of outputs for answers that game the scorer. The leaderboard only rejects submissions that score 100% on every level."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix C Table 3"
+      ],
+      "note": "All questions were newly crafted by the authors and annotators, combining information from web sources of truth rather than copying existing datasets or exam banks."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://hal.cs.princeton.edu/gaia",
+        "https://datasets-server.huggingface.co/rows?dataset=gaia-benchmark/results_public&config=2023&split=test&offset=4178&length=100"
+      ],
+      "note": "HAL alone scores 17 models, and the public leaderboard results hold 4,278 test submissions built on many more model families, including GPT-5 variants, Claude, Gemma and Qwen."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://datasets-server.huggingface.co/rows?dataset=gaia-benchmark/results_public&config=2023&split=test&offset=4178&length=100",
+        "https://huggingface.co/api/datasets/gaia-benchmark/results_public"
+      ],
+      "note": "The public leaderboard results were updated on 2026-12-10, with test submissions dated December 2026. Many recent entries look like test runs, but others name organizations and model families."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2311.12983?fields=citationCount"
+      ],
+      "note": "Semantic Scholar reports 1,523 citations as of 2026-12-10."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://benchlm.ai/benchmarks/gaia",
+        "https://hal.cs.princeton.edu/gaia"
+      ],
+      "note": "Searches of model cards, release posts and aggregators found no frontier lab reporting GAIA since December 2025."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/anivenu/gaia-verified",
+        "https://www.atla-ai.com/post/gaia"
+      ],
+      "note": "GAIA-Verified is an outside audit that flags 27 of 165 validation tasks as defective, and Atla published an independent failure analysis of agents on GAIA."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/api/spaces/gaia-benchmark/leaderboard",
+        "https://huggingface.co/api/datasets/gaia-benchmark/results_public"
+      ],
+      "note": "The leaderboard Space was updated on 2026-05-03 and its results dataset on 2026-12-10. Error reports on the dataset discussion board get few maintainer replies."
     }
   ],
   "cost_estimate_usd": null,

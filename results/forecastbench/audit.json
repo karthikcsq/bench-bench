@@ -402,6 +402,129 @@
         "repo:src/leaderboard/main.py:698-747"
       ],
       "note": "Public teams are limited to one submission per round, but anonymous teams are exempt and hidden, and only each team's most recent models are shown, so selective display is possible."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 3.3",
+        "repo:src/leaderboard/main.py:2408-2419",
+        "repo:src/resolve/_impute.py:15-44"
+      ],
+      "note": "Each forecast is scored by the Brier score against the outcome or the market crowd forecast, and the paper states how missing forecasts are imputed. The current code imputes 0.5 for all missing forecasts, which differs from the paper's market rule."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/leaderboard/main.py:2408-2419",
+        "repo:src/resolve/_impute.py:15-44",
+        "repo:src/llm_forecaster/parsing.py:81-128"
+      ],
+      "note": "Resolution, imputation, parsing and leaderboard scoring code are all public in the repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "repo:src/leaderboard/main.py:245-253",
+        "repo:src/leaderboard/main.py:3015"
+      ],
+      "note": "Always 0, Always 1, Always 0.5 and Random Uniform forecasters are scored by the same pipeline, and Always 0.5 is the anchor that defines the uninformed score."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:src/llm_forecaster/runner.py:344-350",
+        "repo:src/resolve/_impute.py:36-37",
+        "repo:src/leaderboard/main.py:783-794"
+      ],
+      "note": "Questions whose output fails to parse produce no forecast, and missing forecasts are imputed as 0.5 and scored. Submissions with more than 5 percent imputed forecasts are removed, and the paper states the imputation rule."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The score is computed from automatically fetched resolutions, and no human re-check of a sample of resolved and scored questions is reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "repo:src/leaderboard/main.py:2408-2419",
+        "repo:src/llm_forecaster/parsing.py:14-26"
+      ],
+      "note": "Only the extracted probability is scored against the outcome, so response length, formatting and tone cannot affect the score."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper limits the time window to reduce gaming but does not report reviewing submitted forecasts or rationales for gaming, such as copying live market prices."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1.1"
+      ],
+      "note": "Market questions are collected from public forecasting platforms, and dataset questions are generated from templates over public data sources, so items are not newly written."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/forecastbench"
+      ],
+      "note": "Epoch AI lists ForecastBench scores for about 98 models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://forecastingresearch.substack.com/p/ai-models-have-likely-reached-parity",
+        "repo:docs/kalshi-past-close-markets-2026-10-09.md:1-7"
+      ],
+      "note": "The maintainers rescore the leaderboard nightly and published new model results in 2026, and the repository has a data note dated October 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "A web search did not return a citation count for the paper from Semantic Scholar or Google Scholar."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "A web search found no frontier lab model card or release post from the past 12 months that reports ForecastBench."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://goodjudgment.substack.com/p/what-forecastbench-doesnt-measure",
+        "https://arxiv.org/abs/2604.18576",
+        "https://arxiv.org/abs/2506.00723"
+      ],
+      "note": "Good Judgment published a critique of the benchmark, and outside academic papers evaluate on its questions or analyze its methodology."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/kalshi-past-close-markets-2026-10-09.md:1-7",
+        "repo:src/www.forecastbench.org/docs/index.md:21-34"
+      ],
+      "note": "The repository has an October 2026 note on nullified Kalshi markets and a changelog, and the leaderboard is updated nightly."
     }
   ],
   "cost_estimate_usd": null,

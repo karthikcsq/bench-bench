@@ -252,7 +252,7 @@
         "https://llm-stats.com/benchmarks/medxpertqa",
         "https://www.mercor.com/apex/oss-benchmarks/oss-medxpertqa-mm-leaderboard/"
       ],
-      "note": "Epoch, HELM and Artificial Analysis do not appear to track it; aggregators collect self-reports and a Mercor APEX leaderboard exists but its independence was not confirmed."
+      "note": "Searches of Epoch AI, Artificial Analysis, HELM/MedHELM, Vals AI and Scale SEAL found no MedXpertQA tracking, and llm-stats lists only self-reported scores. A Mercor APEX MedXpertQA-MM page exists but refused fetching (HTTP 403), so whether Mercor runs the models itself could not be checked."
     },
     {
       "id": "U.3",
@@ -266,7 +266,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found citing MedXpertQA for a deployment, safety or procurement decision."
+      "note": "The README adoption list, lab release posts (Gemma 4, Gemini 3 Pro, Seed2.0, Muse Spark) and web searches show MedXpertQA used only as a reported score. None tie it to a stated deployment, safety or procurement decision."
     },
     {
       "id": "T.11",
@@ -414,11 +414,129 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "https://medxpertqa.github.io/submit.html"
       ],
-      "note": "An official leaderboard takes submissions, but its rules on disclosing all runs and withdrawals were not confirmed."
+      "note": "The submission page only asks for prediction files via a GitHub issue. It states no rule on disclosing all runs, limiting resubmissions or withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/main.py:165-189",
+        "repo:eval/utils.py:33-102",
+        "paper:Section 4.1",
+        "paper:Appendix D"
+      ],
+      "note": "Accuracy on a single extracted option letter, with no partial credit; an empty extraction is scored wrong in code, and the paper counts formatting failures as errors."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/utils.py:33-102",
+        "repo:eval/main.py:165-189",
+        "repo:eval/eval.ipynb"
+      ],
+      "note": "Answer extraction, correctness checks and the scoring notebook, including model-specific extraction for QVQ and DeepSeek-R1, are public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "No empty, constant or refusal submission is run through the grader; random selection is mentioned only in prose."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/main.py:165-168",
+        "repo:eval/main.py:237-240",
+        "repo:eval/eval.ipynb",
+        "paper:Appendix D"
+      ],
+      "note": "Unparseable answers are scored wrong, an exception halts the whole run, and the notebook asserts one output per item, so nothing is dropped. The paper treats formatting errors as incorrect answers."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix D"
+      ],
+      "note": "No human re-check of the regex extractor is reported; the only output review labels error types with GPT-4o."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "The error analysis covers wrong answers only, and no review of outputs for exploiting the answer format, such as listing several letters, is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Questions were collected from USMLE, COMLEX, specialty board, radiology exam and NEJM Image Challenge material and then rewritten, not written new."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://benchmarklist.com/benchmarks/medxpertqa/"
+      ],
+      "note": "The aggregator lists scores for 26 models from model cards, lab posts and the official leaderboard."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2611.28719",
+        "https://benchmarklist.com/benchmarks/medxpertqa/"
+      ],
+      "note": "The KMed-31B technical report (November 2026) reports MedXpertQA Text results including Gemini 3.1 Pro, and Qwen3.5 model card scores were added in August 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://benchmarklist.com/benchmarks/medxpertqa/",
+        "https://proceedings.mlr.press/v267/zuo25a.html"
+      ],
+      "note": "The paper (ICML 2025) is listed with 222 citations; the Semantic Scholar API was rate limited and could not be checked directly."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://ai.google.dev/gemma/docs/core/model_card_4",
+        "https://seed.bytedance.com/en/seed2"
+      ],
+      "note": "Google's Gemma 4 model card and ByteDance Seed's Seed2.0 release page, both from 2026, report MedXpertQA-MM scores."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2508.08224v2",
+        "https://github.com/open-compass/opencompass/pull/2002",
+        "https://evalscope.readthedocs.io/en/latest/benchmarks/medxpertqa.html"
+      ],
+      "note": "An outside paper analyzes GPT-5 against pre-licensed human experts on MedXpertQA, and OpenCompass and EvalScope have integrated it. No independent audit or follow-up version was found."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/TsinghuaC3I/MedXpertQA/commits/main"
+      ],
+      "note": "The repository was updated in August and September 2026 with an adoption section and an EvalScope guide, though some 2026 issues have no maintainer reply."
     }
   ],
   "cost_estimate_usd": null,

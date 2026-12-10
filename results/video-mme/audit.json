@@ -40,11 +40,12 @@
     },
     {
       "id": "O.b.2",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "repo:README.md:137-150"
+        "repo:README.md:137-150",
+        "https://github.com/thanku-all/parse_answer/blob/main/eval_your_results.py"
       ],
-      "note": "The scoring script lives in a separate repository (thanku-all/parse_answer) and is not part of this repo, so how a response listing every letter is parsed could not be checked here."
+      "note": "The official scorer takes the first A to D character it finds, so a response listing every letter is scored as A and earns about chance (25.1% of keys are A)."
     },
     {
       "id": "O.b.3",
@@ -258,7 +259,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Labs cite it in release posts, but no organization was found tying a deployment or procurement decision to it."
+      "note": "Searched the README, paper, Epoch AI, llm-stats and web results for deployment, threshold or procurement uses; labs cite it only as a capability measure in release posts and no organization ties a decision to it."
     },
     {
       "id": "T.11",
@@ -405,6 +406,120 @@
         "repo:README.md:152-154"
       ],
       "note": "Leaderboard entries are emailed to a maintainer with no stated rules on disclosure, repeated submissions or withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7",
+        "repo:README.md:137-150"
+      ],
+      "note": "The paper says only that a regex extracts the letter and compares it to the key; how missing or unparseable answers are scored is not documented, and the script silently drops them from the denominator."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:137-150",
+        "https://github.com/thanku-all/parse_answer/blob/main/eval_your_results.py"
+      ],
+      "note": "The answer-extraction and accuracy script is public, and VLMEvalKit and LMMs-Eval also implement the scoring."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 7"
+      ],
+      "note": "No empty, constant or refusal submission is run through the scorer; with the official script an all-empty run is excluded from the denominator and reports 0 only because nothing was answered."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/thanku-all/parse_answer/blob/main/eval_your_results.py"
+      ],
+      "note": "Responses with no extractable letter are skipped and accuracy is computed as correct over answered, so unparseable outputs are dropped rather than counted wrong, and no rule says otherwise."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "The regex extractor's accuracy was never checked against human reading of responses, and it can misread letters inside words such as \"Best\" or \"Based\"."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 8"
+      ],
+      "note": "No review of model outputs for answers that exploit the letter format or the first-match extractor is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:README.md:40"
+      ],
+      "note": "Videos come from YouTube, but all 2,700 question-answer pairs were written new by the benchmark's annotators rather than taken from existing datasets."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://video-mme.github.io/home_page.html",
+        "https://epoch.ai/benchmarks/video-mme"
+      ],
+      "note": "The official leaderboard lists about 52 models and Epoch AI tracks about 50."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://video-mme.github.io/home_page.html",
+        "https://llm-stats.com/benchmarks/video-mme"
+      ],
+      "note": "The official leaderboard added JT4.1 on 2026-11-19, and ByteDance self-reported 89.2% for Seed 2.1 Pro in late 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.semanticscholar.org/graph/v1/paper/arXiv:2405.21075?fields=citationCount"
+      ],
+      "note": "Semantic Scholar lists about 2,014 citations."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://blog.google/technology/developers/gemini-3-pro-vision/",
+        "https://llm-stats.com/benchmarks/video-mme"
+      ],
+      "note": "Google reported it for Gemini 3 Pro in December 2025, and ByteDance (Seed 2.1 Pro) and Moonshot (Kimi K2.5) self-reported scores in 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2505.14321",
+        "https://arxiv.org/abs/2410.07752"
+      ],
+      "note": "Outside groups have analyzed Video-MME for knowledge and single-frame shortcuts, for example the Breaking Down Video LLM Benchmarks paper."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/MME-Benchmarks/Video-MME/commits/main",
+        "https://video-mme.github.io/home_page.html"
+      ],
+      "note": "The repository was updated on 2025-12-08 and the leaderboard added an entry on 2026-11-19."
     }
   ],
   "cost_estimate_usd": null,

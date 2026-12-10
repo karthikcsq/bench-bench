@@ -332,7 +332,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found stating that a deployment, safety or procurement decision rests on this benchmark."
+      "note": "Searched the paper, the Anthropic and OpenAI launch posts, OpenAI's Preparedness Framework, Meta's scaling framework, Snorkel, Steel and Epoch pages; none ties a deployment, safety or procurement decision to OSWorld 2.0 scores."
     },
     {
       "id": "T.11",
@@ -344,11 +344,12 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 2.1.4"
+        "paper:Section 2.1.4",
+        "repo:evaluation_examples/task_class/README_v2.1.md:5-11"
       ],
-      "note": "Reward-hacking audits are described, but no explicit check of instructions for answer leakage is reported and task classes could not be inspected."
+      "note": "The QA stack audits reward hacking through files, APIs and browser storage, and task code is gated to keep answers offline, but no check of instruction text for leaked answers is reported."
     },
     {
       "id": "T.13",
@@ -478,6 +479,121 @@
         "repo:docs/PUBLIC_EVALUATION_GUIDELINE_v2.1.md:355-359"
       ],
       "note": "The leaderboard accepts self-reported results with no rules requiring disclosure of all runs or limiting repeated submissions or withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1.3",
+        "paper:Appendix G.2",
+        "paper:Appendix F"
+      ],
+      "note": "Partial score is the weighted share of checkpoints and binary completion requires a partial score of 1.00, but the paper does not state how crashed or unscored runs count, and Table 15 simply drops one missing Opus 4.7 score."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:594-639",
+        "repo:evaluation_examples/task_class/README_v2.1.md:5-32",
+        "repo:evaluation_examples/task_class/README_v2.1.md:117-132"
+      ],
+      "note": "Evaluator getters and metrics are open source, and each task's evaluate method ships in the auto-approved gated task dataset, so the full grading logic can be inspected."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 2.1.4"
+      ],
+      "note": "No empty, do-nothing or refusal submission is reported as run through the graders, and no random or no-op baseline score is given."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/python/run_multienv_claude.py:648-673",
+        "repo:scripts/python/run_multienv_claude.py:920-952",
+        "paper:Appendix F"
+      ],
+      "note": "A task that raises an exception writes no result.txt, and the score averages only tasks with a result file; Table 15 likewise reports Opus 4.7 over 107 scored tasks. No rule for crashes is stated."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.1",
+        "paper:Section 2.1.3"
+      ],
+      "note": "Human agreement is measured only for the model judge, which carries 11.53% of the score; no human re-check of the functional checkpoints on graded runs is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.4",
+        "paper:Appendix F",
+        "paper:Appendix H.4.2"
+      ],
+      "note": "Rollouts were inspected for reward hacking, Table 14 counts trajectories that read hidden states or bypass the UI, and a UI-bypass case that still scored 1.0 is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1.1",
+        "paper:Appendix C.7"
+      ],
+      "note": "Annotators drafted the tasks themselves, inspired by forums, tutorials and their own work, and the task files and artifacts are described as newly author-created."
+    },
+    {
+      "id": "U.5",
+      "status": "fail",
+      "evidence": [
+        "https://leaderboard.steel.dev/leaderboards/osworld-2.md",
+        "https://snorkel.ai/leaderboard/os-world-2-0/",
+        "https://epoch.ai/benchmarks/osworld-2"
+      ],
+      "note": "The largest public list found, Steel's, has about 16 distinct base models, while Snorkel lists 12 and Epoch 14."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://leaderboard.steel.dev/leaderboards/osworld-2.md",
+        "https://snorkel.ai/leaderboard/os-world-2-0/"
+      ],
+      "note": "Steel's leaderboard was updated on 2026-09-30, and Snorkel publishes Claude Opus 5 and GPT-5.6 Sol results, all within the past six months."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The Semantic Scholar API was rate limited, its paper page returned 404, and Google Scholar redirected, so no citation count was found. The paper appeared on 2026-06-26."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-5",
+        "https://openai.com/index/introducing-gpt-6-sol-and-luna/"
+      ],
+      "note": "Anthropic and OpenAI both report OSWorld 2.0 in 2026 model release posts."
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Searched arXiv, Steel, Snorkel and Epoch. Snorkel and Simular are co-authors, version 2.1 came from the maintainers, and outside papers such as RSIAgent (arXiv 2609.15364) only use it for evaluation."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:139-144"
+      ],
+      "note": "The maintainers published releases on 2026-08-08 and 2026-09-16, the latter a bug-fix release."
     }
   ],
   "cost_estimate_usd": null,

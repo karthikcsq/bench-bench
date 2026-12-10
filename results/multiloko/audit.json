@@ -301,7 +301,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No public record was found of an organization using it for a deployment, safety or procurement decision."
+      "note": "Searched the paper, repository, Hugging Face dataset page, DeepSeek-V4-Pro model card and web results; scores are reported, but no organization states using it for a deployment, safety or procurement decision."
     },
     {
       "id": "T.11",
@@ -313,12 +313,13 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "paper:Appendix D.3",
+        "paper:Appendix D.2",
         "repo:examples/prompts.py:632-651"
       ],
-      "note": "The source paragraph is excluded from prompts, but no check for the answer appearing in the question text is described."
+      "note": "The source paragraph is excluded from prompts, but the reviewer checklist in Appendix D.3 has no check that the answer does not appear in or follow directly from the question text."
     },
     {
       "id": "T.13",
@@ -424,6 +425,124 @@
         "paper:Section 2"
       ],
       "note": "Collection and format are described across the paper and README, but there is no datasheet covering intended uses and a maintenance plan."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix C",
+        "repo:eval.py:328-351"
+      ],
+      "note": "EM is defined as a binary verbatim match after post-processing, but neither the paper nor the README says how missing, refused or unparseable answers are scored. In eval.py, items with no prediction are left out of the per-language average."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:eval.py:118-170",
+        "repo:eval.py:312-359",
+        "paper:Appendix C"
+      ],
+      "note": "The normalization and scoring code is public and the post-processing steps are listed in Appendix C, though the released code does not implement all of the base-model steps."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 5"
+      ],
+      "note": "No empty, constant or refusal submission is reported as run through the grader."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:eval.py:328-351",
+        "paper:Appendix B"
+      ],
+      "note": "Scores are averaged only over the ids present in the prediction file, so missing items are dropped rather than counted wrong, and Claude 3.5 Sonnet's unparseable English outputs led to its exclusion from the transfer results. No rule is stated."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "The authors say exact match has false negatives and that extra post-processing was found by noticing low scores, but no sample of graded responses was re-checked by people and no disagreement rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 7"
+      ],
+      "note": "Model outputs were inspected for formatting and refusal problems, but no review for answers that exploit the grader is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2"
+      ],
+      "note": "Native speakers wrote 500 new questions per language from scratch about sampled Wikipedia paragraphs. The underlying facts come from Wikipedia, which the paper notes is likely in training data."
+    },
+    {
+      "id": "U.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:39-51",
+        "https://huggingface.co/datasets/facebook/multiloko",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
+      ],
+      "note": "About 18 distinct models have public scores: 11 in the README, three DeepSeek base models on the DeepSeek-V4-Pro card, and a few more Qwen and other base models on the Hugging Face leaderboard."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/Qwen/Qwen3.8-27B/discussions",
+        "https://huggingface.co/Qwen/Qwen3.6-27B/discussions",
+        "https://huggingface.co/datasets/facebook/multiloko"
+      ],
+      "note": "In November 2026 the maintainers posted MultiLoKo results for Qwen3.8-27B and Qwen3.6-27B as Hugging Face eval results, and these appear on the dataset leaderboard."
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The Semantic Scholar API returned rate-limit errors, Google Scholar and ResearchGate could not be fetched, and web searches gave no citation count, so the 100-citation threshold could not be checked."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
+      ],
+      "note": "Only DeepSeek reports MultiLoKo in a recent model card (V4 base models, 2026); the Qwen scores were added by the MultiLoKo maintainers, not by Qwen."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/facebookresearch/multiloko/issues/7",
+        "https://github.com/facebookresearch/multiloko/issues/12",
+        "https://arxiv.org/abs/2510.15551",
+        "https://arxiv.org/abs/2603.17102"
+      ],
+      "note": "Outside contributors filed data-quality and prompt-defect reports with fixes, and later papers on cross-lingual gaps and knowledge localization use MultiLoKo as analysis data."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/facebookresearch/multiloko/commits/main",
+        "https://github.com/facebookresearch/multiloko/issues/7"
+      ],
+      "note": "The repository had commits through November 2026, and reported data errors were answered and fixed through pull requests."
     }
   ],
   "cost_estimate_usd": null,

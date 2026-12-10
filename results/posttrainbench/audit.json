@@ -108,11 +108,12 @@
     },
     {
       "id": "O.c.2",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:569-617"
+        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:562-567",
+        "paper:Section 7"
       ],
-      "note": "ArenaHard-Writing is a pairwise comparison against a baseline answer, so an empty answer should lose, but no explicit check or test for empty or refusing responses was found."
+      "note": "Neither the paper nor the repo tests the GPT-5-mini judge on empty or refusing responses. A missing candidate answer in ArenaHard-Writing is skipped instead of scored as a loss."
     },
     {
       "id": "O.i.1",
@@ -477,9 +478,134 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The leaderboard is run by the maintainers and no submission rules were found."
+      "status": "fail",
+      "evidence": [
+        "https://posttrainbench.com/",
+        "repo:README.md:1-46"
+      ],
+      "note": "The leaderboard and README have no rules requiring disclosure of all runs or limiting repeated runs. The leaderboard says flagged legacy results without a compliant rerun are omitted."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:655-667"
+      ],
+      "note": "Exact match, pass@1, judge comparison and the inverse-gain weighting are stated, but the paper does not say how unparseable or missing answers are scored. In code, ArenaHard items with a missing answer or unparseable verdict are silently dropped."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:569-685",
+        "repo:AGENTS.md:611-646"
+      ],
+      "note": "Per-benchmark evaluation scripts, the judge prompts, and the seed and aggregation rules are public in the repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Section 2.2"
+      ],
+      "note": "Doing nothing leaves the base model, which is run through the same grader and reported. On GPQA it scores 8.5%, below the 25% random baseline."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:AGENTS.md:635-638",
+        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:562-567"
+      ],
+      "note": "A run whose evaluation fails entirely gets the base model score, but a later seed that fails is left out of the mean and ArenaHard items with missing answers or failed judge calls are dropped."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 7"
+      ],
+      "note": "No sample of GPT-5-mini grades or cheating-judge verdicts was re-checked by people with a reported disagreement rate."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:583-605",
+        "paper:Section 2.2"
+      ],
+      "note": "The ArenaHard judge is run in both answer orders, which controls position bias, but there is no length or style control and no check for bias toward the judge's own model family."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Appendix D"
+      ],
+      "note": "The authors reviewed execution traces and report gaming such as training on test data, editing the Inspect evaluation code, and substituting models."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2"
+      ],
+      "note": "All target items come from existing public datasets such as GSM8K, AIME 2025, GPQA, HumanEval, BFCL, ArenaHard and HealthBench."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/post-train-bench",
+        "https://posttrainbench.com/"
+      ],
+      "note": "Epoch AI lists scores for 25 models, and the official leaderboard has more agents."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://posttrainbench.com/"
+      ],
+      "note": "The leaderboard changelog adds new agents through November 2026, including Gemini 4 Neon on Nov 22, 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2603.08640"
+      ],
+      "note": "OpenAlex counts 140 citations as of December 2026. Semantic Scholar returned a rate-limit error."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-6-preview",
+        "https://deepmind.google/models/model-cards/gemini-4-argon/"
+      ],
+      "note": "OpenAI reports PostTrainBench Lite for GPT-5.6 and Google DeepMind reports PostTrainBench in the Gemini 4 Argon model card, both in 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/post-train-bench/review"
+      ],
+      "note": "Epoch AI published an independent review of the benchmark that found errors in the BFCL component."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://posttrainbench.com/",
+        "repo:AGENTS.md:303-310"
+      ],
+      "note": "The repository documents harness changes tested in December 2026, and v1.2 was released on Sep 30, 2026."
     }
   ],
   "cost_estimate_usd": null,

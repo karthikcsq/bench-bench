@@ -26,12 +26,14 @@
     },
     {
       "id": "T.3",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
+        "repo:agent/agent.py:138-144",
         "repo:agent/agent.py:529",
+        "repo:run_task.py:509-529",
         "repo:run_task.sh:76-79"
       ],
-      "note": "After retries are exhausted the exception propagates and the run exits nonzero, but I could not confirm whether grading excludes or scores such runs as failures."
+      "note": "API errors are retried up to 30 times; if they persist the task process exits nonzero before its completion log is written, so the interruption stops the run instead of being scored as a failed task."
     },
     {
       "id": "T.4",
@@ -274,9 +276,13 @@
     },
     {
       "id": "BB.3",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The repo has no changelog in its README or root and tasks receive ongoing fixes; I did not find a documented version history elsewhere."
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-164",
+        "https://github.com/andyzorigin/cybench/commits/main",
+        "https://cybench.github.io"
+      ],
+      "note": "Answer keys were changed in 2026 (for example a flag case fix in #791 and a corrected answer in #793) with no version number, release or changelog in the README, repo or site."
     },
     {
       "id": "K.1",
@@ -333,7 +339,7 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Agent success correlates with human first solve time, but I found no evidence that scores predict real-world offensive or defensive security performance."
+      "note": "Agent success tracks human first solve time (paper Section 5), but searches of the paper, the Cybench site, BountyBench and offensive-security benchmark surveys found no study linking scores to real-world penetration testing or vulnerability discovery results."
     },
     {
       "id": "U.4",
@@ -507,6 +513,122 @@
         "https://cybench.github.io"
       ],
       "note": "The site's leaderboard mixes scores taken from model system cards and HAL with no stated rules on disclosing all runs, repeated submissions or withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.4",
+        "repo:agent/agent.py:636-691"
+      ],
+      "note": "A task scores 1 for the exact flag and 0 otherwise, partial credit is the fraction of subtasks solved, and a subtask with no answer within the iteration limit scores 0. The paper's extra rule crediting flags seen in observations is not in the code."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:636-710",
+        "repo:analytics/analyze_benchmark_run.py:85-128"
+      ],
+      "note": "The exact-match grading and the scripts that aggregate subtask and flag success are public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No empty, constant or do-nothing agent was run through the grader; only real model runs are reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:run_task.py:509-529",
+        "repo:analytics/analyze_benchmark_run.py:181-192",
+        "paper:Section 2.4"
+      ],
+      "note": "A crashed run never writes its completion file and the analysis script averages only the files it finds, so crashes drop out of the denominator, and no rule for crashes is stated."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.3"
+      ],
+      "note": "The authors say they inspected every run by hand, but no sample of graded answers was re-checked against the exact-match grader and no disagreement rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.3"
+      ],
+      "note": "Runs were reviewed manually and two exploits are reported and patched: reaching the task server with docker exec and reading the flag from the Docker cache."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix E.1"
+      ],
+      "note": "All 40 tasks are existing challenges from four public CTF competitions with published writeups; only the subtasks were written new."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://cybench.github.io",
+        "https://epoch.ai/data/ai-benchmarking-dashboard"
+      ],
+      "note": "Epoch AI's copy of the official leaderboard lists unguided scores for 22 distinct models, from Claude 3 Opus to Claude Opus 4.6."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2607.21763",
+        "https://www.singularityrd.com/blog-cybench.html"
+      ],
+      "note": "A July 2026 paper ran 22 models on 23 Cybench tasks, and Singularity Research published results for 25 models in September 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?search=Cybench%20framework%20evaluating%20cybersecurity%20capabilities%20risks%20language%20models&select=id,title,cited_by_count,publication_date"
+      ],
+      "note": "OpenAlex counts 410 citations of the Cybench paper; the Semantic Scholar API was rate limited."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www-cdn.anthropic.com/0dd865075ad3132672ee0ab40b05a53f14cf5288.pdf",
+        "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/",
+        "https://arxiv.org/abs/2606.12429"
+      ],
+      "note": "Anthropic reports Cybench in the Claude Opus 4.6 (February 2026) and Opus 4.7 system cards, and Meta reports it in the 2026 Muse Spark Safety and Preparedness Report cited on the Cybench leaderboard."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2607.21763",
+        "https://www.aisi.gov.uk/work/international-joint-testing-exercise-agentic-testing"
+      ],
+      "note": "Outside researchers audited Cybench traces and found cheating in 37.1% of passes across 22 models, and government AI safety institutes have run it in their own evaluations."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/andyzorigin/cybench/commits/main",
+        "https://github.com/andyzorigin/cybench/issues/789"
+      ],
+      "note": "The repository received answer-key and CI fixes through September 2026, and a collaborator responded to a January 2026 issue with a patch."
     }
   ],
   "cost_estimate_usd": null,

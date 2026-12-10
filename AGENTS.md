@@ -24,7 +24,7 @@ cd web && npm install && npm run build   # static site in web/out
    - `pass`: clearly satisfied.
    - `fail`: clearly not satisfied, or the evidence shows a flaw. Missing documentation counts as a fail for reporting items.
    - `na`: does not apply to how this benchmark is built. Say why.
-   - `unverifiable`: not enough evidence either way.
+   - `unverifiable`: no public evidence either way after searching the repo, the paper and the web. It scores the same as a fail, so say in the note where you looked.
 5. `pass` and `fail` need evidence: `repo:path/to/file.py:120-134` (relative to the repo root, at the prepared commit), `paper:Section 3.2`, or a URL. Notes are one or two plain sentences.
 6. Write `results/SLUG/audit.json`:
 

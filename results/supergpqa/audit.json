@@ -51,11 +51,13 @@
     },
     {
       "id": "O.b.3",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 3"
+        "paper:Section 3",
+        "paper:Table 5",
+        "repo:data/SuperGPQA-all.jsonl"
       ],
-      "note": "No random baseline is stated (options average 9.67, so chance is about 10%) and no option-only or length-cue baseline was run to check whether guessing beats chance."
+      "note": "No random baseline is stated and no constant-answer, option-only or length-cue run is reported, so there is no check that guessing stays at chance. Always answering A would score about 10.7% (2,846 of 26,529 keys) against roughly 10.3% chance."
     },
     {
       "id": "O.x.1",
@@ -264,7 +266,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found citing SuperGPQA for a deployment, safety, or procurement decision."
+      "note": "Searched the Qwen3.7 and Seed 2.0 release posts and model cards, llm-stats.com, the Hugging Face dataset card and repo issues, and the web; SuperGPQA appears only as a reported score, never tied to a stated deployment, safety or procurement decision."
     },
     {
       "id": "T.11",
@@ -412,11 +414,127 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "repo:README.md:10"
+        "repo:README.md:10",
+        "https://huggingface.co/datasets/m-a-p/SuperGPQA"
       ],
-      "note": "A Hugging Face leaderboard exists, but no submission rules were found."
+      "note": "A Hugging Face leaderboard exists, but the dataset card says submission tutorials are coming soon and no rules on run disclosure, repeat submissions or withdrawal are published."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:README.md:147-155",
+        "repo:eval/eval.py:181-206"
+      ],
+      "note": "The code scores accuracy over all items with misses and parse errors counted wrong, but the paper and README never state this rule or how unparseable answers are handled."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/eval.py:32-218"
+      ],
+      "note": "The regex answer extraction and accuracy computation are public in eval.py."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 5",
+        "paper:Section 4"
+      ],
+      "note": "No empty, constant or refusal submission was run through the grader; the results report only real models."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/eval.py:187-206",
+        "repo:README.md:134-136",
+        "paper:Section 4.1"
+      ],
+      "note": "The code keeps misses and errors in the denominator, but the README tells users to rerun failed inferences and neither it nor the paper states how remaining failures are scored."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:eval/eval.py:32-69"
+      ],
+      "note": "The regex extractor's accuracy was never checked against human reading of responses, and no disagreement rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Responses were released but no review for outputs that exploit the answer format or extractor is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md:167-189"
+      ],
+      "note": "Questions were transcribed from textbooks and exercise websites and partly drawn from existing datasets such as MMLU-Pro and MedQA, rather than written new."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://llm-stats.com/benchmarks/supergpqa"
+      ],
+      "note": "The paper scores 51 models and llm-stats lists 37 more recent self-reported results."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2607.00248"
+      ],
+      "note": "ByteDance Seed's Seed2.0 model card, posted June 30, 2026, reports SuperGPQA scores."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/W4407814496"
+      ],
+      "note": "OpenAlex counts 291 citations for the arXiv paper. Semantic Scholar was rate limited."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.alibabacloud.com/blog/qwen3-7-the-agent-frontier_603154",
+        "https://seed.bytedance.com/en/blog/seed-2-0-official-launch"
+      ],
+      "note": "Alibaba Qwen (Qwen3.7, May 2026) and ByteDance Seed (Seed 2.0, February 2026) report it in release posts. ByteDance Seed is the authors' own lab."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2512.22899",
+        "https://api.openalex.org/works/W7237348212"
+      ],
+      "note": "HiSciBench from the Chinese Academy of Sciences builds its L1 level by sampling SuperGPQA, and a November 2026 item-level content audit examines its philosophy items."
+    },
+    {
+      "id": "U.10",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/SuperGPQA/SuperGPQA/commits/main",
+        "https://github.com/SuperGPQA/SuperGPQA/issues"
+      ],
+      "note": "The last repo commit and dataset update were on April 30, 2025, and issues opened since then have no maintainer replies."
     }
   ],
   "cost_estimate_usd": null,

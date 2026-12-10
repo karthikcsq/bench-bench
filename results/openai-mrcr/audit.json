@@ -319,7 +319,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found stating a deployment or procurement decision based on MRCR."
+      "note": "Searches of lab model cards and release posts (Anthropic, Google, OpenAI), leaderboards (llm-stats, Context Arena) and enterprise guides (Snorkel, Nerova) found MRCR reported as a capability score, but no organization stating a deployment, safety or procurement decision based on it."
     },
     {
       "id": "T.11",
@@ -376,6 +376,130 @@
       "status": "na",
       "evidence": [],
       "note": "There is no official leaderboard accepting submissions."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:40-41",
+        "repo:README.md:73-81"
+      ],
+      "note": "A response without the required hash prefix scores 0, and otherwise the score is the SequenceMatcher ratio between 0 and 1, which gives partial credit. Empty or unparseable responses lack the prefix and so score 0."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:73-81",
+        "paper:Section 2.2"
+      ],
+      "note": "The full grading function is published in the dataset card and uses the standard library difflib ratio."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.1.1",
+        "repo:README.md:39-48"
+      ],
+      "note": "The paper simulates random outputs for a chance rate but says it does not cover refusals, and no empty, constant or refusal submission is reported as run through the grader for either version."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:89-98"
+      ],
+      "note": "No rule is stated for API errors or timeouts, and the reference loop skips items longer than the model's context window instead of scoring them 0."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:README.md:39-45"
+      ],
+      "note": "No sample of string-similarity scores was compared against human judgments of whether the right needle was reproduced, and no disagreement rate is reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:README.md:39-45"
+      ],
+      "note": "The SequenceMatcher ratio depends on output length and exact formatting, but neither source checks or controls for these effects."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.7",
+        "repo:README.md:102-104"
+      ],
+      "note": "Reviews of model outputs covered IDK failures and consistently failing samples caused by a data bug, and no review for grader gaming is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:34",
+        "paper:Section 2.2"
+      ],
+      "note": "Conversations are synthetically generated for the benchmark, with all assistant responses written by GPT-4o, rather than collected from existing online material."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/mrcr-v2-(8-needle)"
+      ],
+      "note": "The llm-stats MRCR v2 8-needle page lists 26 models from labs including Meta, Google, Alibaba, OpenAI and Anthropic."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/mrcr-v2-(8-needle)",
+        "https://deepmind.google/models/model-cards/gemini-3-6-flash/"
+      ],
+      "note": "The llm-stats page was updated in December 2026 with newly released models, and the Gemini 3.6 Flash model card reports MRCR v2 8-needle results."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?search=Michelangelo%20Long%20Context%20Evaluations%20Beyond%20Haystacks"
+      ],
+      "note": "OpenAlex counts 139 citations of the Michelangelo paper; Semantic Scholar's API was rate-limited when checked."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-4-6",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/"
+      ],
+      "note": "Anthropic's Claude Opus 4.6 post (February 2026) and Google's Gemini 3.1 Pro model card (February 2026) both report MRCR v2 8-needle results."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://contextarena.ai/",
+        "repo:README.md:104",
+        "https://arxiv.org/pdf/2605.28079"
+      ],
+      "note": "Context Arena, run by an outside developer, independently evaluates models on MRCR and found the generation bug fixed in December 2025; the ATLAS paper also includes it in an outside long-context suite."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:102-104",
+        "https://huggingface.co/datasets/openai/mrcr/commits/main"
+      ],
+      "note": "An outside error report led to regenerated items and a changelog entry in December 2025; the last commit (December 8, 2025) is just over 12 months old, so the pass rests on the error response."
     }
   ],
   "cost_estimate_usd": null,

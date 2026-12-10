@@ -328,7 +328,7 @@
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Searched lab model cards, xAI's June 2026 Frontier AI Framework, METR's frontier safety policy work and evaluator sites, and found no deployment, safety or procurement decision tied to KernelBench. The Grok 4.6 card reports a KernelBench-inspired internal suite under R&D enablement, but I could not read its full text to rule out a threshold link, and internal decisions are rarely published."
+      "note": "Searched lab model cards, frontier safety frameworks (Anthropic, OpenAI, Google DeepMind, xAI), METR and Frontier Model Forum reports, and evaluator sites, and found no deployment, safety or procurement decision tied to KernelBench. The Grok 4.6 card cites safety thresholds for its KernelBench-derived internal suite without stating them, so no public decision link could be confirmed or ruled out."
     },
     {
       "id": "T.11",
@@ -469,11 +469,130 @@
     },
     {
       "id": "K.6",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
+        "https://scalingintelligence.stanford.edu/KernelBenchLeaderboard/",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
         "repo:README.md:176"
       ],
-      "note": "The README says the team does not validate reported results, and no documented leaderboard submission rules were found."
+      "note": "The official Kernelsseum leaderboard shows only the top 5 kernels per problem from the authors' greedy runs, and no rules on disclosing all runs, limiting submissions or withdrawing scores are published. The blog says open submission is planned without stating any such rules."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix B.1",
+        "repo:scripts/benchmark_eval_analysis.py:52-67"
+      ],
+      "note": "fast_p is defined as the fraction of all N tasks that are correct on all 5 random inputs and faster than threshold p, with no partial credit. Compile and runtime failures count as incorrect (Section 4.2), and the analysis script scores missing problems as not compiled and incorrect."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/kernelbench/eval.py:394-699",
+        "repo:scripts/benchmark_eval_analysis.py:157-208"
+      ],
+      "note": "The correctness check, timing code and fast_p computation are all public under MIT."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/unit_tests/test_eval_adversarial.py:62-77",
+        "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:17-18"
+      ],
+      "note": "A unit test runs one zero-output kernel against a single matmul task, but no trivial submission such as a constant output or a copy of the reference was run across the benchmark. A zero tensor passes level2/83, and a copy of the reference would score 100% on fast_0."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts/eval_from_generations.py:639-675",
+        "repo:scripts/benchmark_eval_analysis.py:52-67",
+        "paper:Section 4.2"
+      ],
+      "note": "Timeouts, process crashes, compile errors and missing generations are recorded as incorrect and stay in the denominator. The paper counts execution failures among incorrect kernels."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.2"
+      ],
+      "note": "The only grader check compares 5 and 100 random inputs on 100 kernels. No sample of graded kernels was re-checked by people and no disagreement rate is reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/",
+        "repo:EVAL.md:45-51"
+      ],
+      "note": "The v0.1 blog lists reward hacks seen in model outputs, such as not calling the generated CUDA code and no-op kernels that reuse reference memory, and the repo adds adversarial tests for them. No systematic count of hacked outputs is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Ethics Statement"
+      ],
+      "note": "Level 3's 50 architectures were collected from popular public GitHub repositories, and Level 1 tasks are standard PyTorch operators. Only the Level 2 fusion combinations appear to be composed for the benchmark."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "https://arxiv.org/html/2602.05885v2",
+        "https://arxiv.org/html/2606.04847v1"
+      ],
+      "note": "The paper scores 7 models, Dr. Kernel reports KernelBench scores for 13 models including GPT-5, Claude 4.5 Sonnet, GLM-4.7 and Qwen3 models, and MusaCoder adds 11 more such as Kimi K2.6, DeepSeek-V4-Pro and Claude Opus 4.7."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2607.16241"
+      ],
+      "note": "KernelBench-Verified (Meta and Stanford, June to August 2026) reports new results for seven frontier models on the KernelBench tasks, including GPT-5.5 under the standard protocol."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?filter=doi:10.48550/arxiv.2502.10517"
+      ],
+      "note": "OpenAlex lists 455 citing works as of December 2026. Semantic Scholar's API was rate limited, so OpenAlex was used instead."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf",
+        "https://deploymentsafety.openai.com/gpt-6-astra"
+      ],
+      "note": "No frontier lab reports KernelBench scores in model cards or release posts from the past 12 months. xAI reports a private derivative and OpenAI uses its own KernelGen suite."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://metr.org/blog/2025-02-14-measuring-automated-kernel-engineering",
+        "https://arxiv.org/abs/2607.16241",
+        "https://arxiv.org/abs/2602.05885"
+      ],
+      "note": "METR ran an independent study on a modified KernelBench, Meta FAIR built KernelBench-Verified, and other groups such as the Dr. Kernel authors evaluate on it."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/ScalingIntelligence/KernelBench/commits/main"
+      ],
+      "note": "The main branch was last updated on 2026-03-05 (PR #143), after an AMD HIP backend was added in February 2026. Several issues and PRs filed since October 2026 have no maintainer replies."
     }
   ],
   "cost_estimate_usd": null,

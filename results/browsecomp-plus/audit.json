@@ -333,9 +333,12 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Annotation checked that evidence supports each clue, but no check for answers leaking from the question text is described."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.2",
+        "paper:Appendix C"
+      ],
+      "note": "Annotators checked that evidence supports each clue and removed some flawed pairs, but no check that the answer is absent from or linked by the question text is described. The paper, README and dataset card were searched."
     },
     {
       "id": "T.13",
@@ -468,6 +471,131 @@
         "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
       ],
       "note": "Submissions are emailed JSON files with no rules on disclosing all runs, limiting submissions or withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4",
+        "repo:scripts_evaluation/evaluate_run.py:523-553",
+        "repo:scripts_evaluation/evaluate_run.py:578-586"
+      ],
+      "note": "The paper states binary judge-graded accuracy but not how missing, incomplete or unparseable answers are scored. The code marks empty or incomplete responses wrong and silently drops items from failed judge batches, which no document states."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:17-38",
+        "repo:scripts_evaluation/evaluate_run.py:60-149",
+        "paper:Appendix F"
+      ],
+      "note": "The judge prompt, answer parsing and accuracy computation are public, and the judge prompt is also printed in the paper."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:README.md:93-138"
+      ],
+      "note": "No empty, constant or refusal submission is reported as run through the judge. The lowest reported scores are real agents such as Qwen3-32B with BM25."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:502-505",
+        "repo:scripts_evaluation/evaluate_run.py:578-586",
+        "repo:scripts_evaluation/evaluate_run.py:689-693"
+      ],
+      "note": "Incomplete runs and unparseable judge outputs count as wrong, but a failed judge batch or a run file without a matching query id is dropped from the denominator. The rule is not stated in the paper or README."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4",
+        "repo:docs/llm_as_judge.md:1-12"
+      ],
+      "note": "No sample of judge verdicts was re-checked by people. Only agreement between the GPT-4.1 and Qwen3-32B judges is reported."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4",
+        "repo:scripts_evaluation/evaluate_run.py:32"
+      ],
+      "note": "No test of judge bias toward length, format, tone or model family is reported. The judge prompt explicitly accepts more verbose answers, and Qwen3-32B judges Qwen-family agents."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 4.8.1"
+      ],
+      "note": "Transcripts are released, but no review of outputs for answers that exploit the judge, such as listing several candidates, is reported."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2.1"
+      ],
+      "note": "All queries and answers are taken from the existing public BrowseComp dataset. Only the corpus and evidence labels are new."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/Tevatron/BrowseComp-Plus-results"
+      ],
+      "note": "The official results dataset lists 29 distinct LLMs, including GPT-5, o3, Opus 4, Gemini 2.5 Pro, GLM-4.6 and DeepSeek-R1."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/Tevatron/BrowseComp-Plus-results"
+      ],
+      "note": "Leaderboard entries carry evaluation dates in October 2026, within the past 6 months."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?search=BrowseComp-Plus%20Fair%20Transparent%20Evaluation%20Benchmark&select=title,cited_by_count"
+      ],
+      "note": "OpenAlex reports 286 citations for the arXiv paper. Semantic Scholar's API was rate limited."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/browsecomp-plus",
+        "https://benchlm.ai/benchmarks/browsecomp-plus"
+      ],
+      "note": "No model card or release post from a frontier lab in the past 12 months reporting BrowseComp-Plus was found. Aggregators list only a self-report from Inception."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2606.15345"
+      ],
+      "note": "Researchers at Waseda, Tokyo, RIKEN and other institutions built Cross-Lingual BrowseComp-Plus on its question set and corpus."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/texttron/BrowseComp-Plus/commits/main",
+        "https://huggingface.co/datasets/Tevatron/BrowseComp-Plus-results"
+      ],
+      "note": "The repository was last updated in May 2026 and the leaderboard added new results in October 2026. Several reported answer errors remain open."
     }
   ],
   "cost_estimate_usd": null,

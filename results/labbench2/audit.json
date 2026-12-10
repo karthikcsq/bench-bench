@@ -248,12 +248,12 @@
     },
     {
       "id": "U.3",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 1",
-        "paper:Section 4"
+        "paper:Section 4",
+        "paper:Section 4.3"
       ],
-      "note": "The paper argues the tasks are realistic research work but presents no correlation between LABBench2 scores and real-world research outcomes or human judgments."
+      "note": "The paper argues the tasks resemble real research but reports no correlation with real-world research outcomes, expert ratings or human performance, and web searches of the Edison announcement, aggregators and citing papers found no such validation."
     },
     {
       "id": "U.4",
@@ -261,7 +261,7 @@
       "evidence": [
         "https://www-cdn.anthropic.com/0f0c97ad20d8005706296bd92aa1c27c6b2f4f61/Claude%20Opus%204.8%20System%20Card.pdf"
       ],
-      "note": "Labs report the scores at release, but no organization states that a LABBench2 result feeds a deployment, safety threshold or procurement decision."
+      "note": "Searches of Anthropic system cards, Google model cards, Epoch AI's biorisk evaluation review and the Edison site found LABBench2 reported only as a capability score, never tied to a safety threshold or deployment decision; the Opus 4.8 system card PDF could not be fetched to confirm which section it sits in."
     },
     {
       "id": "T.11",
@@ -427,11 +427,12 @@
     },
     {
       "id": "O.b.3",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "paper:Section 3"
+        "paper:Section 3",
+        "repo:evals/prompts.py:129-143"
       ],
-      "note": "Questions are open-response, which makes blind guessing unlikely to pay, but no random or guessing baseline is stated or measured to confirm this."
+      "note": "No random or guessing baseline is stated anywhere, and the DbQA2 judge counts only recall of expected values, so an answer that lists many candidate values can pass without being penalized."
     },
     {
       "id": "O.c.1",
@@ -468,6 +469,134 @@
         "repo:assets/reports_paper/seqqa2/retrieve/gpt-5-2.json:23"
       ],
       "note": "SeqQA2 answers are parsed from <answer> tags, and each question tells the model the exact format to put inside those tags."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:evals/evaluators.py:31-83",
+        "repo:evals/evaluators.py:139-146",
+        "repo:evals/report.py:95-110"
+      ],
+      "note": "The harness states the rule in code: each item scores 1 or 0 with no partial credit, unsure verdicts, empty outputs, judge errors and unparseable SeqQA2 answers score 0, and the reported score is correct items over all items including failures."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:evals/evaluators.py:181-221",
+        "repo:evals/prompts.py:69-143",
+        "repo:src/labbench2/cloning/rewards.py:152-208"
+      ],
+      "note": "The routing between graders, the full judge prompts with the judge model and temperature, and the SeqQA2 and cloning verifier functions are all public in the repository."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "repo:assets/reports_paper/cloning/file/claude-opus-4-5.json:1-19"
+      ],
+      "note": "Only frontier models were run; no empty, constant or refusal submission was passed through the graders and no such result is reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:evals/report.py:95-110",
+        "repo:evals/run_evals.py:171-193",
+        "repo:evals/evaluators.py:81-83"
+      ],
+      "note": "Task failures are kept in the denominator and the code states that failures count as 0, and grader exceptions also score 0; failed IDs can be retried and merged, but they are not dropped."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "repo:evals/evaluators.py:184-205"
+      ],
+      "note": "The Claude Sonnet 4.5 judge's verdicts were never re-checked by people; the paper only names verifier reliability as a limitation and reports no disagreement rate."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/evaluators.py:184-205",
+        "paper:Section 3"
+      ],
+      "note": "A Claude Sonnet 4.5 judge grades Claude, GPT and Gemini answers, and no check for self-family preference, length or formatting bias is reported or controlled for."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4.1"
+      ],
+      "note": "The results discuss capability failure modes but report no review of outputs for grader gaming such as listing many candidate answers to the recall-based DbQA2 judge."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.4.1"
+      ],
+      "note": "Most items were written by contracted experts, but SourceQuality answers are the exclusion justifications already published in open-access systematic reviews and part of LitQA3 is ported from the public LitQA2."
+    },
+    {
+      "id": "U.5",
+      "status": "fail",
+      "evidence": [
+        "https://advances.edisonscientific.com/benchmarks/labbench2/",
+        "https://benchlm.ai/benchmarks/labbench2",
+        "https://llm-stats.com/benchmarks/labbench2"
+      ],
+      "note": "The official leaderboard lists 5 models and aggregators list 7 self-reported models, about 13 distinct models in total including system cards, short of 20."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-8-flash/",
+        "https://benchlm.ai/benchmarks/labbench2"
+      ],
+      "note": "Labs reported new LABBench2 scores in the second half of 2026, including Gemini 3.7 Flash, Gemini 3.8 Flash, Gemini 4 Argon and Claude Opus 5."
+    },
+    {
+      "id": "U.7",
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works?filter=doi:10.48550/arXiv.2604.09554"
+      ],
+      "note": "OpenAlex records 27 citing works as of December 2026; the Semantic Scholar API was rate-limited, and nothing suggests a count near 100."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www-cdn.anthropic.com/0f0c97ad20d8005706296bd92aa1c27c6b2f4f61/Claude%20Opus%204.8%20System%20Card.pdf",
+        "https://deepmind.google/models/model-cards/gemini-3-8-flash/"
+      ],
+      "note": "Anthropic (Claude Opus 4.8 system card, May 2026) and Google (Gemini 3.7 and 3.8 Flash model cards) both report LABBench2 scores."
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/lab_bench_2/index.html",
+        "https://api.openalex.org/works?filter=doi:10.48550/arXiv.2604.09554"
+      ],
+      "note": "Outside groups have ported it to Inspect Evals and use it as a testbed, but a search of the citing works found no follow-up version, independent audit or analysis paper."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:277-285"
+      ],
+      "note": "The changelog records harness and dataset fixes on 2026-03-13, 2026-03-23 and 2026-10-15, all within the past 12 months."
     }
   ],
   "cost_estimate_usd": null,

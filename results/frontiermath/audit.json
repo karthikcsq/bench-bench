@@ -235,9 +235,12 @@
     },
     {
       "id": "K.4",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "No published comparison of OpenAI models on the holdout versus the problems OpenAI can see was found."
+      "status": "pass",
+      "evidence": [
+        "https://x.com/EpochAIResearch/status/1955667254747517390",
+        "https://epochai.substack.com/p/gpt-54-set-a-new-record-on-frontiermath"
+      ],
+      "note": "Epoch compared OpenAI models on the held-out solutions versus those OpenAI can see, for example GPT-5 (high) at 20.8% versus 25.7%, and reported the gaps as not statistically significant."
     },
     {
       "id": "U.1",
@@ -259,13 +262,13 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No study linking FrontierMath scores to usefulness in real mathematical research was found."
+      "note": "Searched the paper, Epoch's benchmark and Gradient Updates pages, and the web; Epoch's mathematician review of o3-mini traces judges reasoning style but no study links scores to usefulness in real research."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "No organization was found that ties a deployment, safety, or procurement decision to FrontierMath scores."
+      "note": "Searched Epoch's pages, OpenAI, Anthropic and Google release posts and model cards, and the web, and found no organization that ties a deployment, safety, or procurement decision to FrontierMath scores."
     },
     {
       "id": "T.11",
@@ -278,9 +281,11 @@
     },
     {
       "id": "T.12",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Review covered correctness and guessproofness, but no explicit check for answer leakage in problem statements is described."
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "The review criteria cover correctness, ambiguity, guessproofness and difficulty ratings, but no check that statements do not reveal the answer is described."
     },
     {
       "id": "T.13",
@@ -398,6 +403,125 @@
       "status": "na",
       "evidence": [],
       "note": "Epoch runs all evaluations itself and does not accept leaderboard submissions."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix B.1",
+        "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2"
+      ],
+      "note": "A correct answer scores 1 and an incorrect or missing answer scores 0, approximate answers get no credit, and an attempt without a properly formatted final answer is marked incorrect."
+    },
+    {
+      "id": "O.x.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "https://epoch.ai/benchmarks/frontiermath-tiers-1-3"
+      ],
+      "note": "Exact integer match and SymPy difference checks are described, but the per-problem custom verification scripts and the grader are not public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2"
+      ],
+      "note": "No run of an empty, constant, or refusal submission through the grader is reported."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2"
+      ],
+      "note": "Attempts that end without a properly formatted final answer are marked incorrect, and Epoch states that not submitting an answer scores 0 points."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.3"
+      ],
+      "note": "Review measured errors in problems and reference answers, but no sample of graded responses was re-checked by people to measure grader disagreement."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2.1",
+        "paper:Appendix B.2",
+        "https://epoch.ai/gradient-updates/beyond-benchmark-scores-analysing-o3-mini-math-reasoning"
+      ],
+      "note": "Solved problems were inspected and one was found answerable by guessing from simple simulations, and mathematicians later reviewed 29 o3-mini-high traces and reported on its informal reasoning."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.4"
+      ],
+      "note": "Mathematicians wrote new unpublished problems for the benchmark, checked by expert review and plagiarism tools against existing material."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://pydantic.dev/models/benchmarks/frontiermath/"
+      ],
+      "note": "The Pydantic registry, drawing on Epoch results, lists FrontierMath Tiers 1-3 scores for 87 models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://pydantic.dev/models/benchmarks/frontiermath/",
+        "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2"
+      ],
+      "note": "Epoch released v2 on 2026-06-12 and new model results continue, with the latest listed evaluation dated 2026-12-03."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://openalex.org/W4404397121"
+      ],
+      "note": "OpenAlex counts 440 citations of the paper. Semantic Scholar was rate limited when checked."
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+        "https://deepmind.google/models/model-cards/gemini-4-neon/"
+      ],
+      "note": "OpenAI reported FrontierMath for GPT-5.2 and GPT-5.5, but recent Anthropic posts and Gemini 4 model cards do not report it, and no second lab was found."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://www.galois.com/articles/o3-frontier-math-and-the-future-of-mathematics",
+        "https://www.lesswrong.com/posts/8ZgLYwBmB3vLavjKE/broader-implications-of-the-frontiermath-debacle",
+        "https://arxiv.org/pdf/2606.17930"
+      ],
+      "note": "Outside groups have analyzed FrontierMath results and the OpenAI access arrangement, and use its scores in studies of evaluation."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2",
+        "https://epoch.ai/frontiermath/tiers-1-4/about"
+      ],
+      "note": "Epoch released v2 on 2026-06-12 correcting 123 Tiers 1-3 problems, and ran an error-bounty program that closed on 2026-09-22."
     }
   ],
   "cost_estimate_usd": null,
