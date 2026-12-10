@@ -509,3 +509,23 @@ def novelty_from_catalog(card, earlier: list) -> dict:
         "nearest": {"name": e.name, "similarity": top},
         "compared": len(earlier),
     }
+
+
+def reliability_from_scatter(data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float) -> dict | None:
+    """With no error bars and no question count: estimate noise from how far scores scatter
+    around the benchmark's difficulty curve. The scatter includes real differences between
+    models as well as noise, so this overstates noise and the result is a cautious lower bound."""
+    fit = _strength_fit(data, target_name, target, rb, ceil)
+    if fit is None:
+        return None
+    span = ceil - rb
+    pred = rb + span / (1 + np.exp(-(fit["mu"] + fit["slope"] * fit["t"])))
+    obs = np.array([s.value for s, _ in fit["pts"]])
+    se = float(np.std(obs - pred, ddof=2))
+    if se <= 0:
+        return None
+    with_se = [Score(s.model, s.value, s.release or data.model_dates.get(s.model), se) for s, _ in fit["pts"]]
+    out = reliability(with_se)
+    if out:
+        out.update(method="scatter", stderr_source="scatter around the difficulty curve (upper bound on noise)")
+    return out

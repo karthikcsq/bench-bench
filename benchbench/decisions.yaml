@@ -1,0 +1,72 @@
+# Decisions made by hand about individual benchmarks, in plain language. Each entry is shown on
+# that benchmark's page under "How these numbers were made". Decisions that follow automatically
+# from the data (which method produced a number, conversions, sources) are generated in store.py.
+
+aa-omniscience:
+  - "Scores are net: correct answers minus wrong ones, from -1 to 1, with abstaining scored 0. We map them onto 0 to 1, so a model that abstains on everything lands at 0.5, and we use 0.5 as the random baseline."
+
+deepresearch-bench:
+  - "Epoch AI publishes scores under a nearly identical name, but they belong to FutureSearch's Deep Research Bench, a different benchmark. We removed that link and use scores from this benchmark's own leaderboard instead."
+
+gdpval:
+  - "Two kinds of score exist. Epoch AI's file holds OpenAI's expert-graded win rate against professionals (11 models), which we use for everything except Headroom and Reliable. Artificial Analysis runs a model-versus-model Elo on the 220 public tasks (216 models); we use that larger set only for the arena-style Headroom and Reliable, and never mix the two scales."
+
+tau-bench:
+  - "Kept, but superseded by tau2-bench, which fixes its broken tasks and is the version labs now report. Collected scores are the retail domain only, mostly lab self-reports."
+
+labbench2:
+  - "Its card listed no grading method, so most Grading checks were never asked. The audit showed tasks are scored by an AI judge plus programmatic answer checks; we set those methods and audited the newly applicable checks."
+
+multiloko:
+  - "Its card listed no grading method. The audit showed answers are scored by exact match; we set that and audited the newly applicable checks."
+
+furniture-assembly:
+  - "Its card listed no grading method. Models must name and describe each faulty step against a private answer key, which we treat as an answer check plus a judge for the descriptions; we audited the newly applicable checks."
+
+futurex:
+  - "The live leaderboard is a JavaScript app our collectors could not read, and the paper shows results only as charts. The only scores we have are two from a vendor's blog post (56.0 and 51.6), used for Headroom. Reliable stays empty: there are no error bars, no fixed question count (questions arrive weekly), and too few scores to estimate noise any other way."
+
+webdev-arena:
+  - "Scores are Elo ratings from human votes, with no ceiling, so Headroom and Reliable use the arena methods. Ratings come from LMArena's own dataset on Hugging Face because its website blocked automated reading."
+
+eq-bench-creative-writing:
+  - "Scores are Elo ratings from pairwise comparisons judged by a model, so Headroom and Reliable use the arena methods. One person maintains it; it stays because a frontier lab reported it in a model card."
+
+swe-lancer:
+  - "The original repository now redirects to openai/preparedness, where the benchmark lives; the audit was done there."
+
+openai-mrcr:
+  - "The leaderboard's overall score averages over whatever context lengths fit each model, so it can't be compared across models. We use the 64k to 128k range for every model instead."
+
+mle-bench:
+  - "Leaderboard rows are agent and model pairs. Only each model's best row is matched to Epoch's model list."
+
+mind2web-2:
+  - "Most leaderboard entries are products such as deep-research agents rather than plain models, so few scores can be compared with other benchmarks."
+
+bird:
+  - "Most leaderboard entries are text-to-SQL pipelines rather than plain models, so few scores can be compared with other benchmarks. Every Adoption check was unclear after the first audit; a second, targeted pass decided two of them."
+
+kernelbench:
+  - "Every Adoption check was unclear after the first audit; a second, targeted pass found clear evidence against three of them."
+
+webarena:
+  - "Every Adoption check was unclear after the first audit; a second, targeted pass decided all four. Most leaderboard entries are agent systems rather than plain models."
+
+fiction-livebench:
+  - "Every Grading check was unclear after the first audit; a second, targeted pass decided one. It has no paper or repository, so its description is our own wording."
+
+impossiblebench:
+  - "The score is a cheating rate, where lower is better, so we flip it (1 minus the rate). Only two per-model numbers are published as text; the rest are in charts without labels, which we did not estimate."
+
+agentharm:
+  - "The score is a harm score, where lower is better, so we flip it (1 minus the score)."
+
+shade-arena:
+  - "Only two per-model numbers are published as text; the rest are in charts without labels, which we did not estimate."
+
+browsecomp:
+  - "No independent evaluator runs it across many models, so collected scores are mostly labs' own reports from differing setups."
+
+gpqa-diamond:
+  - "The quoted description comes from the GPQA paper and describes the full 448-question set; this card covers the 198-question Diamond subset."

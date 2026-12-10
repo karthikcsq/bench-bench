@@ -42,6 +42,9 @@ export type Benchmark = {
   name: string;
   description?: string;
   description_source?: string;
+  decisions?: { topic: string; text: string }[];
+  vetting?: { made_by?: string; standing?: string; reason?: string; nearest_earlier?: string; difference?: string } | null;
+  data?: { sources: string[]; n_scores: number; n_items?: number | null; methods: Record<string, string | null> };
   access: "open" | "partial" | "closed";
   kind: "static" | "agentic";
   category?: string;
@@ -84,4 +87,5 @@ export type Leaderboard = {
   checklist?: ChecklistItem[];
   groups?: Group[];
   categories?: Category[];
+  dropped?: { slug: string; name: string; made_by?: string; reason?: string }[];
 };

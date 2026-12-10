@@ -53,6 +53,9 @@ def load_scores(slug: str, data: EpochData, meta: dict) -> list[Score]:
         rows = [(k, 1 / (1 + 10 ** ((ref - v) / 400)), None, d) for k, v, _, d in rows]
     elif any(v > 1.0 for _, v, _, _ in rows):
         rows = [(k, v / 100, se / 100 if se else se, d) for k, v, se, d in rows]  # percentages
+    elif any(v < 0 for _, v, _, _ in rows):
+        # Net scores on -1..1 (correct minus incorrect, abstaining scores 0): map onto 0..1.
+        rows = [(k, (v + 1) / 2, se / 2 if se else se, d) for k, v, se, d in rows]
     if direction.startswith("lower") and not scale.startswith("elo"):
         rows = [(k, 1 - v, se, d) for k, v, se, d in rows]
     best: dict[str, Score] = {}
@@ -84,3 +87,18 @@ def elo_separation(elos: list[float], k: int = 5) -> dict | None:
         "win_rate_vs_5th": p,
         "n_models": len(elos),
     }
+
+
+def elo_rows(slug: str) -> list[Score]:
+    """Raw Elo ratings with their standard errors (in Elo points), one per model row."""
+    p = SCORES_DIR / f"{slug}.csv"
+    if not p.exists():
+        return []
+    out = []
+    with p.open(newline="", encoding="utf-8") as f:
+        for i, r in enumerate(csv.DictReader(f)):
+            v = _num(r.get("score"))
+            if v is None:
+                continue
+            out.append(Score(f"row{i}:{r.get('model', '')}", v, _date(r.get("date")), _num(r.get("stderr"))))
+    return out

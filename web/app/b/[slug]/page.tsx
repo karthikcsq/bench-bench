@@ -20,6 +20,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: b ? `${b.name} · Bench-Bench` : "Bench-Bench" };
 }
 
+/** Plain text with any URLs turned into links. */
+function Linkified({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s),;]+)/g);
+  return (
+    <>
+      {parts.map((p, i) =>
+        /^https?:\/\//.test(p) ? (
+          <a key={i} href={p} className="break-all underline decoration-line-2 underline-offset-2 hover:text-fg">
+            {p.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+          </a>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 function sourceLabel(url: string) {
   if (/arxiv\.org/.test(url)) return "the paper's abstract";
   if (/github\.com/.test(url)) return "the official repository";
@@ -289,6 +307,22 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
               </li>
             ))}
           </ol>
+        </section>
+      )}
+
+      {b.decisions && b.decisions.length > 0 && (
+        <section className="card mt-6 px-6 py-6 sm:px-8">
+          <h2 className="font-serif text-[24px]">How these numbers were made</h2>
+          <dl className="mt-4 divide-y divide-line border-t border-line">
+            {b.decisions.map((d, i) => (
+              <div key={i} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[10rem_1fr]">
+                <dt className="text-[13px] font-medium text-fg-2">{d.topic}</dt>
+                <dd className="text-[14px] leading-relaxed text-fg-2">
+                  <Linkified text={d.text} />
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
       )}
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { loadLeaderboard } from "@/lib/data";
 import { AXIS_DOCS } from "@/lib/explain";
+import Link from "next/link";
+import type { Benchmark } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Method · Bench-Bench" };
 
@@ -116,9 +118,65 @@ const DATA_DETAIL: Record<string, React.ReactNode> = {
   ),
 };
 
+function Names({ bs }: { bs: Benchmark[] }) {
+  if (!bs.length) return <span className="text-muted">none</span>;
+  return (
+    <span>
+      {bs.map((b, i) => (
+        <span key={b.slug}>
+          {i > 0 && ", "}
+          <Link href={`/b/${b.slug}/`} className="text-fg underline decoration-line-2 underline-offset-2 hover:decoration-fg">
+            {b.name}
+          </Link>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function MethodRow({ label, count, children, bs }: { label: string; count: number; children: React.ReactNode; bs?: Benchmark[] }) {
+  return (
+    <div className="border-t border-line py-4 first:border-t-0 first:pt-0">
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="font-semibold text-fg">{label}</span>
+        <span className="num shrink-0 text-[13px] text-muted">{count} benchmarks</span>
+      </div>
+      <p className="mt-1">{children}</p>
+      {bs && bs.length > 0 && bs.length <= 30 && (
+        <p className="mt-2 text-[13px]">
+          <Names bs={bs} />
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function MethodPage() {
   const { data } = loadLeaderboard();
   const checklist = data.checklist ?? [];
+  const bs = data.benchmarks;
+  const by = (k: string, m: string) => bs.filter((b) => b.data?.methods?.[k] === m);
+  const withEpoch = bs.filter((b) => b.data?.sources?.includes("Epoch AI"));
+  const withCollected = bs.filter((b) => b.data?.sources?.includes("collected"));
+  const nCollected = withCollected.reduce((n, b) => n + (b.data?.n_scores ?? 0), 0);
+  const relOf = (b: Benchmark) => b.axes.find((a) => a.axis === "reliability")?.detail ?? {};
+  const relEstimated = bs.filter((b) => by("reliable", "data").includes(b) && relOf(b).stderr_source === "estimated from item count");
+  const relPublished = bs.filter((b) => by("reliable", "data").includes(b) && relOf(b).stderr_source !== "estimated from item count");
+  const flipped = bs.filter((b) => b.decisions?.some((d) => d.topic === "Scale" && d.text.startsWith("Lower is better")));
+  const netScored = bs.filter((b) => b.decisions?.some((d) => d.text.startsWith("Scores are net")));
+  const dropped = data.dropped ?? [];
+  const manual = bs.flatMap((b) => (b.decisions ?? []).filter((d) => d.topic === "Decision").map((d) => ({ b, text: d.text })));
+  const quoted = bs.filter((b) => b.description_source?.startsWith("http"));
+  const ownWords = bs.filter((b) => !b.description_source?.startsWith("http"));
+  const gaps = bs.flatMap((b) =>
+    b.axes
+      .filter((a) => a.score === null)
+      .map((a) => ({
+        b,
+        label: data.axes.find((x) => x.key === a.axis)?.label ?? a.axis,
+        why: b.decisions?.find((d) => d.topic === (data.axes.find((x) => x.key === a.axis)?.label ?? ""))?.text ?? "No data.",
+      })),
+  );
 
   return (
     <>
@@ -178,6 +236,140 @@ export default function MethodPage() {
           When a score can&apos;t be measured yet, the Rating uses the median of the other benchmarks in its place, so a
           gap neither helps nor hurts.
         </p>
+      </Block>
+
+      <Block title="Where the numbers come from">
+        <p>
+          The rubric parts read from the audit come from Claude Code sessions that read each benchmark&apos;s paper and
+          code, one per benchmark. Headroom, Reliable and Novelty need per-model scores. {withEpoch.length} benchmarks have
+          them in Epoch AI&apos;s public data. For the rest, and for benchmarks Epoch covers thinly, agents collected scores
+          from official leaderboards, published result files, independent evaluators and model cards, with a source link
+          for every number: {withCollected.length} benchmarks, {nCollected.toLocaleString("en-US")} model scores in all.
+        </p>
+        <p>
+          Each collected score is matched to the same model in Epoch&apos;s list where it is clearly the same model and
+          version, so it can be placed on the same overall-strength scale. Where a source listed several effort settings
+          of one model, the best is kept. Independent evaluators win over a lab&apos;s own report when both exist. Each
+          benchmark&apos;s page lists its sources and the setting used.
+        </p>
+      </Block>
+
+      <Block title="When data is thin">
+        <p>
+          Every number is computed the best way the data allows. When the preferred way isn&apos;t possible, we use a
+          second way and say so on the benchmark&apos;s page.
+        </p>
+        <div className="mt-2">
+          <MethodRow label="Headroom: difficulty curve" count={by("headroom", "curve").length}>
+            The preferred method, described above. Needs at least ten models matched to Epoch&apos;s list.
+          </MethodRow>
+          <MethodRow label="Headroom: best reported score" count={by("headroom", "best score").length} bs={by("headroom", "best score")}>
+            Too few models for the curve, so Headroom is the room left above the best reported score, measured from where
+            random guessing lands.
+          </MethodRow>
+          <MethodRow label="Headroom: arenas" count={by("headroom", "arena").length} bs={by("headroom", "arena")}>
+            Elo ratings have no ceiling. Instead we ask how clearly the leaders are separated: how often the top model
+            would beat the fifth-best. 50% means they can&apos;t be told apart (0); 75% or more scores 100.
+          </MethodRow>
+          <MethodRow label="Reliable: published error bars" count={relPublished.length}>
+            The preferred method, using each model&apos;s published error bar.
+          </MethodRow>
+          <MethodRow label="Reliable: error bars from question count" count={relEstimated.length} bs={relEstimated}>
+            No published error bars, so each score&apos;s error bar is estimated from the number of questions: √(p(1−p)/n).
+            It ignores run-to-run randomness, so it is slightly optimistic.
+          </MethodRow>
+          <MethodRow label="Reliable: question count only" count={by("reliable", "item count").length} bs={by("reliable", "item count")}>
+            A question count but too few scores. We compare the smallest difference that many questions can detect with
+            the typical gain from one top score to the next, measured on the benchmarks where we can see it.
+          </MethodRow>
+          <MethodRow label="Reliable: scatter around the curve" count={by("reliable", "scatter").length} bs={by("reliable", "scatter")}>
+            No error bars and no question count. Noise is estimated from how far scores scatter around the difficulty
+            curve. That scatter includes real differences between models, so it overstates noise and this is a cautious
+            estimate.
+          </MethodRow>
+          <MethodRow label="Reliable: arenas" count={by("reliable", "arena").length} bs={by("reliable", "arena")}>
+            Uses the published Elo ratings and their error bars directly. The checks don&apos;t depend on units.
+          </MethodRow>
+          <MethodRow label="Novelty: score overlap" count={by("novelty", "data").length}>
+            The preferred method, described above. Needs at least ten models shared with an earlier benchmark.
+          </MethodRow>
+          <MethodRow label="Novelty: what it tests and how it grades" count={by("novelty", "catalog").length} bs={by("novelty", "catalog")}>
+            Too few shared models to compare scores. We compare the grading methods and kind of task with earlier
+            benchmarks in the same area that still have room left. A close sibling costs at most 60 points; a different
+            method in the same area costs much less. With no earlier sibling, it counts as original.
+          </MethodRow>
+        </div>
+      </Block>
+
+      <Block title="Scales">
+        <p>
+          Ratings assume a score between 0 and 1 where higher is better. Percentages are divided by 100. Where lower is
+          better (a harm or cheating rate), scores are flipped: <Names bs={flipped} />. Net scores from −1 to 1 are mapped
+          onto 0 to 1: <Names bs={netScored} />. Elo ratings use the arena methods above.
+        </p>
+      </Block>
+
+      <Block title="Which benchmarks are included">
+        <p>
+          A benchmark stays only if it has standing and adds something. Standing means at least one of: a frontier lab
+          reported it, an independent evaluator tracks it, it was peer-reviewed at a major venue and others use it, or it
+          comes from an established group and has real uptake. A one-person project needs one of the first two. Adds
+          something means it tests something, or tests it in a way, that earlier benchmarks don&apos;t, or it is the
+          successor that fixes a saturated or broken one. Two reviewers checked all {data.benchmarks.length + dropped.length}{" "}
+          benchmarks with sources. The reasons for each are on its page.
+        </p>
+        {dropped.length > 0 && (
+          <>
+            <p className="font-medium text-fg">Dropped</p>
+            <ul className="space-y-1.5">
+              {dropped.map((d) => (
+                <li key={d.slug}>
+                  <span className="font-medium text-fg">{d.name}</span>
+                  {d.made_by && <span className="text-muted"> ({d.made_by})</span>}: {d.reason}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Block>
+
+      <Block title="Fixes made by hand">
+        <p>Decisions about single benchmarks that the general rules don&apos;t cover. Each is also on its page.</p>
+        <ul className="space-y-2.5">
+          {manual.map(({ b, text }, i) => (
+            <li key={i}>
+              <Link href={`/b/${b.slug}/`} className="font-medium text-fg underline decoration-line-2 underline-offset-2 hover:decoration-fg">
+                {b.name}
+              </Link>
+              : {text}
+            </li>
+          ))}
+        </ul>
+      </Block>
+
+      <Block title="Descriptions">
+        <p>
+          Each benchmark&apos;s description is quoted word for word from its own source where possible, with a link:{" "}
+          {quoted.length} from papers, official repositories or project pages. The rest are our own wording because no
+          usable original text exists: <Names bs={ownWords} />.
+        </p>
+      </Block>
+
+      <Block title="What&apos;s still missing">
+        {gaps.length ? (
+          <ul className="space-y-2">
+            {gaps.map(({ b, label, why }) => (
+              <li key={b.slug + label}>
+                <Link href={`/b/${b.slug}/`} className="font-medium text-fg underline decoration-line-2 underline-offset-2">
+                  {b.name}
+                </Link>{" "}
+                ({label}): {why}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Nothing. Every rubric part has a number for every benchmark.</p>
+        )}
       </Block>
 
       <Block title="Checking">

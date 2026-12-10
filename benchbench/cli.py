@@ -67,9 +67,13 @@ def cmd_metrics(args) -> int:
     # Pass 1: everything that can be computed directly from score data.
     for card in every:
         meta = collected.load_meta(card.slug)
+        arena = str(meta.get("scale", "")).lower().startswith("elo")
         scores = data.scores(card.epoch) if card.epoch else []
-        have = {s.model for s in scores}
-        scores += [s for s in collected.load_scores(card.slug, data, meta) if s.model not in have]
+        # An arena's Elo rows are on a different scale from Epoch's fractions, so never mix them:
+        # with an Epoch source, the Elo rows only feed the arena-specific Headroom and Reliable.
+        if not (arena and scores):
+            have = {s.model for s in scores}
+            scores += [s for s in collected.load_scores(card.slug, data, meta) if s.model not in have]
         rb, ceil = _bounds(card, data)
         if card.random_baseline is None and meta.get("random_baseline") is not None:
             rb = float(meta["random_baseline"])
@@ -78,7 +82,6 @@ def cmd_metrics(args) -> int:
         n_items = card.n_items or (int(meta["n_items"]) if str(meta.get("n_items", "")).isdigit() else None)
         released = _released(card, data)
         target_name = card.epoch.benchmark if card.epoch and card.epoch.benchmark else card.name
-        arena = str(meta.get("scale", "")).lower().startswith("elo")
 
         if arena:
             disc = collected.elo_separation(collected.raw_elos(card.slug))
@@ -88,15 +91,26 @@ def cmd_metrics(args) -> int:
                 or metrics.discriminative_power(scores, rb, ceil)
                 or metrics.headroom_best_score(scores, rb, ceil)
             )
+        rel = metrics.reliability(collected.elo_rows(card.slug)) if arena else metrics.reliability(scores, n_items=n_items)
+        if arena and rel:
+            rel.update(method="arena", stderr_source="published Elo intervals")
         results[card.slug] = {
             "discrimination": disc,
-            "reliability": metrics.reliability(scores, n_items=n_items),
+            "reliability": rel,
             "novelty": metrics.novelty(data, target_name, scores, released) if scores else None,
             "drift": metrics.release_drift(data, target_name, scores, released, rb, ceil) if scores else None,
             "n_scores": len(scores),
             "n_items": n_items,
         }
-        info[card.slug] = {"card": card, "released": released, "best": max((s.value for s in scores), default=None)}
+        info[card.slug] = {
+            "card": card,
+            "released": released,
+            "best": max((s.value for s in scores), default=None),
+            "scores": scores,
+            "rb": rb,
+            "ceil": ceil,
+            "target": target_name,
+        }
 
     # Pass 2: fallbacks that lean on what pass 1 measured elsewhere.
     steps = [r["reliability"]["frontier_gap"] for r in results.values() if r["reliability"] and r["reliability"].get("frontier_gap")]
@@ -106,6 +120,9 @@ def cmd_metrics(args) -> int:
         card, released, best = info[slug]["card"], info[slug]["released"], info[slug]["best"]
         if r["reliability"] is None and r["n_items"] and best is not None:
             r["reliability"] = metrics.reliability_from_items(r["n_items"], best, reference_step)
+        if r["reliability"] is None:
+            sc, rb_, ceil_, tn = info[slug]["scores"], info[slug]["rb"], info[slug]["ceil"], info[slug]["target"]
+            r["reliability"] = metrics.reliability_from_scatter(data, tn, sc, rb_, ceil_) if sc else None
         if r["novelty"] is None:
             earlier = [
                 info[k]["card"]

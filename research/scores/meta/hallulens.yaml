@@ -1,0 +1,20 @@
+n_items: 5000
+random_baseline: null
+score_ceiling: 0.0
+direction: lower
+scale: "fraction: PreciseWikiQA hallucination rate when not refused (share of non-refused answers that are wrong). Lower is better; invert (1 - score) for a higher-is-better axis."
+setting: "HalluLens extrinsic task 1, PreciseWikiQA, 'Hallucinated when not refused' column of Table 2 (average of three evaluation trials), from the HalluLens paper."
+sources:
+  - https://arxiv.org/html/2504.17550
+  - https://github.com/facebookresearch/HalluLens
+notes: >
+  HalluLens has no single headline score. It reports several tasks (PreciseWikiQA, LongWiki, NonExistentRefusal, plus
+  intrinsic tasks borrowed from other benchmarks). PreciseWikiQA hallucination-when-not-refused was chosen because it
+  is the paper's most direct hallucination measure on short facts. It must be read alongside the false refusal rate:
+  Llama-3.1-8B refuses 83% and answers correctly only 8.7% overall, yet has a mid-range hallucination rate. Table 2's
+  "Correct Answer Rate" (higher is better, GPT-4o 0.526 best) and Table 4's NonExistentRefusal false acceptance
+  (lower is better) are alternative settings. Questions are generated dynamically (5,000 per run, per the paper), so
+  item sets differ across runs. Only 13 models from the April 2025 paper; no leaderboard or later independent runs
+  were found. random_baseline is not meaningful for free-form answers. GPT-4o, Mistral-7B v0.3 and the Qwen2.5 models
+  are unmatched (no version or no Epoch entry). The benchmark card file benchmarks/hallulens.yaml was not found in the
+  repo. No standard errors.

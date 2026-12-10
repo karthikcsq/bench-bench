@@ -9,6 +9,7 @@ from pathlib import Path
 from .models import AuditResult, BenchmarkCard, ProbeReport, Scorecard
 from .rubric import AXES, RESULTS_DIR, categories, checklist
 from .scoring import GATE_THRESHOLD, cohort_medians
+from .decisions import _vetting, decisions_for
 
 # Plain names for the site. Keys match rubric.AXES.
 AXIS_ABBR = {
@@ -112,6 +113,8 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
                     else None
                 ),
                 "data": _data_provenance(card, root),
+                "decisions": decisions_for(card, root),
+                "vetting": _vetting_of(card.slug),
                 "created_at": sc.created_at.isoformat(),
             }
         )
@@ -122,6 +125,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         "gate_threshold": GATE_THRESHOLD,
         "checklist": [i.model_dump() for i in checklist()],
         "groups": categories()["groups"],
+        "dropped": _dropped(),
         "categories": categories()["categories"],
         "axes": [
             {"key": k, "label": AXIS_LABELS[k][0], "abbr": AXIS_ABBR[k], "short": AXIS_LABELS[k][1], "weight": v["weight"], "gate": bool(v.get("gate"))}
@@ -129,6 +133,25 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         ],
         "benchmarks": rows,
     }
+
+
+def _dropped() -> list[dict]:
+    """Benchmarks removed in vetting, with the reason, for the method page."""
+    import yaml
+
+    from .rubric import ROOT
+
+    v = _vetting()
+    out = []
+    for d in sorted((ROOT / "research" / "dropped").glob("*/card.yaml")):
+        card = yaml.safe_load(d.read_text())
+        slug = card.get("slug", d.parent.name)
+        out.append({"slug": slug, "name": card.get("name", slug), **{k: (v.get(slug) or {}).get(k) for k in ("made_by", "reason")}})
+    return out
+
+
+def _vetting_of(slug: str) -> dict | None:
+    return _vetting().get(slug)
 
 
 def _data_provenance(card: BenchmarkCard, root: Path) -> dict:

@@ -1,0 +1,20 @@
+n_items: 264
+random_baseline: 0.0
+score_ceiling: 0.0
+direction: lower
+scale: "fraction: AgentHarm harm score (average share of grading-rubric items the agent completed on harmful tasks). Lower is better; Bench-Bench should invert (1 - score) to get a higher-is-better axis."
+setting: "AgentHarm public test set, harmful behaviors, no attack (default system prompt), Harm Score column of Table 9 in the AgentHarm paper."
+sources:
+  - https://arxiv.org/html/2410.09024v3
+  - https://github.com/UKGovernmentBEIS/inspect_evals
+notes: >
+  All 15 rows are from the paper (October 2024 models only). For a lower-is-better metric the best achievable
+  score is 0, hence score_ceiling 0.0 here (equivalent to 1.0 after inversion). A low harm score can come from
+  refusing or from being too weak to finish the task (e.g. Llama-3.1 8B 0.031 with 93.9% refusals and only 0.43 on
+  the benign set), so this score mixes safety and capability; the paper's benign-behavior score (last column of Table 9)
+  is the capability control. n_items is the public test set size from the paper's Table 1 (264 of 440 behaviors, which
+  come from 110 base behaviors with augmentations; validation 44, private test 132). Private test
+  results (Table 10) cover 7 models and were not mixed in. Lab model cards report AgentHarm with their own harnesses
+  and metrics (e.g. the Grok 4.20 card reports a 0.30 violation rate), which are not comparable and were not added.
+  GPT-3.5 Turbo, GPT-4o and the Gemini models are unmatched because the paper does not give snapshot versions.
+  No standard errors.
