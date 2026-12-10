@@ -498,6 +498,26 @@ export default function MethodPage() {
         </p>
       </Block>
 
+      {/* Numbers from results/bench-bench/ (self/bench-bench.yaml, audited at commit 35272e7). */}
+      <Block title="Self-audit">
+        <p>
+          Bench-Bench was audited with its own checklist, treating each rated benchmark as one item and the model
+          auditor as the grader. It passed 17 of 67 checks and scored a Rating of 26, which would place it 81st of 90.
+          The median benchmark scores 48.
+        </p>
+        <p>
+          Most failures come from Bench-Bench being unpublished: there is no public repository, paper, license or
+          outside user, so every Adoption check and most Reproducible checks fail. The audit also found three shortcuts
+          that lower the Rating. The auditor can read earlier verdicts and the settled second-audit answers in the same
+          folder. The citation checker confirms that a cited line exists, not that it supports the verdict. And a
+          &quot;not applicable&quot; verdict needs no evidence, so marking checks not applicable can raise a score.
+        </p>
+        <p>
+          It passed on stating what it measures, grounding the checklist in published work, keeping near-unanimous
+          checks out of scoring, and measuring agreement between two auditors.
+        </p>
+      </Block>
+
       <Block title="Name">
         <p>
           Bench-Bench is unrelated to BenchBench by Perlitz et al. (2024, arXiv 2407.13696), an IBM tool that checks
