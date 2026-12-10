@@ -25,7 +25,7 @@ AXIS_ABBR = {
 }
 
 AXIS_LABELS = {
-    "outcome_validity": ("Grading", "A pass means the task was actually solved."),
+    "outcome_validity": ("Grading", "A pass means the task was solved."),
     "task_validity": ("Tasks", "The tasks are correct and solvable."),
     "construct_validity": ("Claim", "It measures the skill it says it measures."),
     "reporting": ("Reproducible", "Others can rerun it and read the results."),

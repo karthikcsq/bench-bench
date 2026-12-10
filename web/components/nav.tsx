@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/#ratings", label: "Ratings", match: (p: string) => p === "/" || p.startsWith("/b/") },
   { href: "/coverage/", label: "Coverage", match: (p: string) => p.startsWith("/coverage") },
+  { href: "/findings/", label: "Findings", match: (p: string) => p.startsWith("/findings") },
   { href: "/method/", label: "Method", match: (p: string) => p.startsWith("/method") },
 ];
 
@@ -27,7 +28,7 @@ export function Nav() {
               }
             }}
             aria-current={on ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 transition-colors ${
+            className={`whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors sm:px-4 ${
               on ? "bg-fg text-white" : "text-fg-2 hover:bg-[#f2f2f4]"
             }`}
           >
