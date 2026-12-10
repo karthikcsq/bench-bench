@@ -30,7 +30,6 @@ export default function CoveragePage() {
       benchmarks: st.bs.length,
       bestRating: st.best?.composite ?? null,
       bestRatingName: st.best?.name ?? null,
-      mostHeadroom: st.roomiest?.h ?? null,
       avgNovelty: mean(st.bs.map((b) => axisOf(b, "novelty")?.score).filter((v): v is number => v !== null && v !== undefined)),
     };
   });
@@ -52,13 +51,6 @@ export default function CoveragePage() {
       title: "Coverage",
       subtitle: "How well each area is measured today. Higher means more fully covered.",
       bars: rows.map((r) => bar(r, r.coverage, r.coverageNote)),
-    },
-    {
-      key: "headroom",
-      label: "Most headroom",
-      title: "Most headroom",
-      subtitle: "Room left in each area's least saturated benchmark.",
-      bars: rows.map((r) => bar(r, r.mostHeadroom, r.note)),
     },
     {
       key: "rating",

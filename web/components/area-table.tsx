@@ -20,7 +20,6 @@ export type AreaRow = {
   benchmarks: number;
   bestRating: number | null;
   bestRatingName: string | null;
-  mostHeadroom: number | null;
   avgNovelty: number | null;
 };
 
@@ -45,7 +44,7 @@ export function AreaTable({ rows, groups }: { rows: AreaRow[]; groups: Group[] }
           if (va === null) return 1;
           if (vb === null) return -1;
           const c = va < vb ? -1 : va > vb ? 1 : 0;
-          return (sort.dir === "asc" ? c : -c) || (b.mostHeadroom ?? -1) - (a.mostHeadroom ?? -1);
+          return (sort.dir === "asc" ? c : -c) || b.coverage - a.coverage;
         }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rows, group, sort],
@@ -97,7 +96,6 @@ export function AreaTable({ rows, groups }: { rows: AreaRow[]; groups: Group[] }
               {head("status", "Status", "text-left")}
               {head("benchmarks", "Benchmarks")}
               {head("bestRating", "Best Rating")}
-              {head("mostHeadroom", "Most Headroom")}
               {head("avgNovelty", "Avg Novelty")}
             </tr>
           </thead>
@@ -133,7 +131,6 @@ export function AreaTable({ rows, groups }: { rows: AreaRow[]; groups: Group[] }
                 <td className="px-3 py-3 text-center" title={r.bestRatingName ?? undefined}>
                   <span className="font-semibold">{n(r.bestRating)}</span>
                 </td>
-                <td className="px-3 py-3 text-center">{n(r.mostHeadroom)}</td>
                 <td className="px-3 py-3 text-center">{n(r.avgNovelty)}</td>
               </tr>
             ))}
