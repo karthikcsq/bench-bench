@@ -79,7 +79,7 @@ def cmd_metrics(args) -> int:
 
 
 def _audit_one(slug: str, via: str = "claude-code", model: str | None = None, budget: float | None = None,
-               effort: str = "high", no_web: bool = False, log=print):
+               effort: str = "high", no_web: bool = False, missing: bool = False, log=print):
     card = load_card(slug)
     if via == "api":
         from .audit import run_audit
@@ -96,7 +96,7 @@ def _audit_one(slug: str, via: str = "claude-code", model: str | None = None, bu
     else:
         from .audit_cc import run_audit_cc
 
-        result, meta = run_audit_cc(card, model=model, budget_usd=budget, log=log)
+        result, meta = run_audit_cc(card, model=model, budget_usd=budget, missing_only=missing, log=log)
         cost = f"{meta.get('num_turns', '?')} turns"
     path = store.save(result, card.slug, "audit")
     counts: dict[str, int] = {}
@@ -118,7 +118,9 @@ def cmd_audit_all(args) -> int:
     slugs = args.slugs or [c.slug for c in load_cards()]
     failed = []
     with ThreadPoolExecutor(max_workers=args.parallel) as pool:
-        futs = {pool.submit(_audit_one, s, args.via, args.model, args.budget): s for s in slugs}
+        futs = {
+            pool.submit(_audit_one, s, args.via, args.model, args.budget, "high", False, args.missing): s for s in slugs
+        }
         for f in as_completed(futs):
             try:
                 f.result()
@@ -315,6 +317,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("slugs", nargs="*", help="default: every card")
     audit_opts(s)
     s.add_argument("--parallel", type=int, default=4, help="concurrent Claude Code sessions")
+    s.add_argument("--missing", action="store_true",
+                   help="only audit checklist items an existing audit lacks (full audit if none or the repo moved)")
     s.set_defaults(fn=cmd_audit_all)
 
     for name, fn in (("prepare", cmd_prepare), ("checklist", cmd_checklist), ("validate-audit", cmd_validate_audit)):
