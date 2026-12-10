@@ -15,8 +15,8 @@ export type AreaRow = {
   groupLabel: string;
   status: string;
   note: string;
-  gap: number;
-  gapNote: string;
+  coverage: number;
+  coverageNote: string;
   benchmarks: number;
   bestRating: number | null;
   bestRatingName: string | null;
@@ -30,7 +30,7 @@ type Dir = "asc" | "desc";
 export function AreaTable({ rows, groups }: { rows: AreaRow[]; groups: Group[] }) {
   const router = useRouter();
   const [group, setGroup] = useState<string | null>(null);
-  const [sort, setSort] = useState<{ key: keyof AreaRow | "status"; dir: Dir }>({ key: "gap", dir: "desc" });
+  const [sort, setSort] = useState<{ key: keyof AreaRow | "status"; dir: Dir }>({ key: "coverage", dir: "desc" });
 
   const val = (r: AreaRow, k: string): number | string | null =>
     k === "status" ? STATUS_RANK[r.status] ?? 9 : k === "label" ? r.label.toLowerCase() : (r[k as keyof AreaRow] as number | null);
@@ -93,7 +93,7 @@ export function AreaTable({ rows, groups }: { rows: AreaRow[]; groups: Group[] }
           <thead className="border-b border-line bg-[#fafafa]">
             <tr>
               {head("label", "Area", "pl-5 text-left")}
-              {head("gap", "Coverage gap")}
+              {head("coverage", "Coverage")}
               {head("status", "Status", "text-left")}
               {head("benchmarks", "Benchmarks")}
               {head("bestRating", "Best Rating")}
@@ -123,8 +123,8 @@ export function AreaTable({ rows, groups }: { rows: AreaRow[]; groups: Group[] }
                     </span>
                   </Link>
                 </td>
-                <td className="px-3 py-3 text-center" title={r.gapNote}>
-                  <span className="num text-[16px] font-semibold">{Math.round(r.gap * 100)}</span>
+                <td className="px-3 py-3 text-center" title={r.coverageNote}>
+                  <span className="num text-[16px] font-semibold">{Math.round(r.coverage * 100)}</span>
                 </td>
                 <td className="px-3 py-3">
                   <Status s={r.status} />
@@ -141,7 +141,7 @@ export function AreaTable({ rows, groups }: { rows: AreaRow[]; groups: Group[] }
         </table>
       </div>
       <p className="mt-3 text-[13px] text-muted">
-        Coverage gap: higher means a bigger gap.{" "}
+        Coverage: higher means more fully covered.{" "}
         {Object.entries(STATUS_LABEL)
           .map(([k, v]) => `${rows.filter((r) => r.status === k).length} ${v.toLowerCase()}`)
           .join(" · ")}

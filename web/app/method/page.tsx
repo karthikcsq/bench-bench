@@ -238,28 +238,29 @@ export default function MethodPage() {
         </p>
       </Block>
 
-      <section id="coverage-gap" className="scroll-mt-8">
-      <Block title="Coverage gap">
+      <section id="coverage-score" className="scroll-mt-8">
+      <Block title="Coverage">
         <p>
-          The Coverage page gives each of the {(data.categories ?? []).length} areas a Coverage gap from 0 to 100. Higher
-          means a bigger gap: the area is measured poorly today. It is the average of three parts, each from 0 to 100.
+          The Coverage page gives each of the {(data.categories ?? []).length} areas a Coverage score from 0 to 100. Higher
+          means the area is more fully covered by good benchmarks today. It is the average of three parts, each from 0 to
+          100.
         </p>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
-            <span className="font-medium text-fg">Saturation:</span> 100 minus the most Headroom left in any of the
-            area&apos;s benchmarks. High when every benchmark in the area is near its ceiling.
+            <span className="font-medium text-fg">Room left:</span> the most Headroom left in any of the area&apos;s
+            benchmarks. Low when every benchmark in the area is near its ceiling.
           </li>
           <li>
-            <span className="font-medium text-fg">Quality:</span> 100 minus the best Rating in the area. High when even the
+            <span className="font-medium text-fg">Quality:</span> the best Rating in the area. Low when even the
             area&apos;s best benchmark is weak.
           </li>
           <li>
-            <span className="font-medium text-fg">Thin coverage:</span> how far the area is from having three benchmarks
-            with Headroom of 20 or more. None scores 100, one scores 67, two score 33, three or more score 0.
+            <span className="font-medium text-fg">Depth:</span> progress toward three benchmarks with Headroom of 20 or
+            more. None scores 0, one 33, two 67, three or more 100.
           </li>
         </ul>
         <p>
-          An area with no benchmarks on our list scores 100. The status labels on the Coverage page (saturating,
+          An area with no benchmarks on our list scores 0. The status labels on the Coverage page (saturating,
           under-benchmarked, well covered) are separate: they come from the research write-ups, which also weigh things
           the numbers can&apos;t see, such as whether test sets are private or whether labs still report a benchmark.
         </p>

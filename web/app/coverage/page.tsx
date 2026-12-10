@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { loadLeaderboard } from "@/lib/data";
 import { STATUS_LABEL, groups } from "@/lib/categories";
-import { areaStats, coverageGap } from "@/lib/coverage";
+import { areaStats, coverageScore } from "@/lib/coverage";
 import { axisOf } from "@/lib/explain";
 import { ChartCard, type Metric } from "@/components/bar-chart";
 import { AreaTable, type AreaRow } from "@/components/area-table";
@@ -17,10 +17,10 @@ export default function CoveragePage() {
 
   const rows: AreaRow[] = cats.map((c) => {
     const st = areaStats(data, c);
-    const g = coverageGap(data, c);
+    const g = coverageScore(data, c);
     return {
-      gap: g.gap,
-      gapNote: `Saturation ${Math.round(g.saturation * 100)}, quality ${Math.round(g.quality * 100)}, thin coverage ${Math.round(g.thin * 100)} (${g.roomy} benchmark${g.roomy === 1 ? "" : "s"} with room left).`,
+      coverage: g.coverage,
+      coverageNote: `Room left ${Math.round(g.room * 100)}, quality ${Math.round(g.quality * 100)}, depth ${Math.round(g.depth * 100)} (${g.roomy} benchmark${g.roomy === 1 ? "" : "s"} with room left).`,
       key: c.key,
       label: c.label,
       group: c.group,
@@ -47,11 +47,11 @@ export default function CoveragePage() {
 
   const metrics: Metric[] = [
     {
-      key: "gap",
-      label: "Coverage gap",
-      title: "Coverage gap",
-      subtitle: "How poorly each area is measured today. Higher means a bigger gap.",
-      bars: rows.map((r) => bar(r, r.gap, r.gapNote)),
+      key: "coverage",
+      label: "Coverage",
+      title: "Coverage",
+      subtitle: "How well each area is measured today. Higher means more fully covered.",
+      bars: rows.map((r) => bar(r, r.coverage, r.coverageNote)),
     },
     {
       key: "headroom",

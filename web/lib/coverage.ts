@@ -16,14 +16,14 @@ export function areaStats(data: Leaderboard, c: Category) {
 export const ROOMY = 0.2; // a benchmark "still has room" at Headroom of 20 or more
 export const ENOUGH = 3; // three such benchmarks count as full coverage
 
-/** Coverage gap, 0 to 1: the average of saturation, quality and thin coverage.
- *  Higher means a bigger gap. An area with no benchmarks scores 1. */
-export function coverageGap(data: Leaderboard, c: Category) {
+/** Coverage, 0 to 1: the average of room left, quality and depth.
+ *  Higher means the area is more fully covered. An area with no benchmarks scores 0. */
+export function coverageScore(data: Leaderboard, c: Category) {
   const st = areaStats(data, c);
-  if (!st.bs.length) return { gap: 1, saturation: 1, quality: 1, thin: 1, roomy: 0, st };
-  const saturation = 1 - (st.roomiest?.h ?? 0);
-  const quality = 1 - (st.best?.composite ?? 0);
+  if (!st.bs.length) return { coverage: 0, room: 0, quality: 0, depth: 0, roomy: 0, st };
+  const room = st.roomiest?.h ?? 0;
+  const quality = st.best?.composite ?? 0;
   const roomy = st.bs.filter((b) => (axisOf(b, "discriminative_power")?.score ?? 0) >= ROOMY).length;
-  const thin = 1 - Math.min(1, roomy / ENOUGH);
-  return { gap: (saturation + quality + thin) / 3, saturation, quality, thin, roomy, st };
+  const depth = Math.min(1, roomy / ENOUGH);
+  return { coverage: (room + quality + depth) / 3, room, quality, depth, roomy, st };
 }

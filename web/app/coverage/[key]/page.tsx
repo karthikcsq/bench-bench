@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { loadLeaderboard } from "@/lib/data";
 import { groups } from "@/lib/categories";
 import { chartMetrics } from "@/lib/chart-data";
-import { areaStats, coverageGap } from "@/lib/coverage";
+import { areaStats, coverageScore } from "@/lib/coverage";
 import { CatIcon } from "@/components/cat-icon";
 import { ChartCard } from "@/components/bar-chart";
 import { LeaderboardTable } from "@/components/leaderboard-table";
@@ -28,7 +28,7 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
   const c = data.categories?.find((x) => x.key === key);
   if (!c) notFound();
   const st = areaStats(data, c);
-  const g = coverageGap(data, c);
+  const g = coverageScore(data, c);
   const group = groups(data).find((g) => g.key === c.group);
   const siblings = (data.categories ?? []).filter((x) => x.group === c.group && x.key !== c.key);
 
@@ -51,7 +51,7 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
           </div>
           <div className="card grid grid-cols-4 divide-x divide-line px-2 py-4 text-center">
             {[
-              ["Coverage gap", Math.round(g.gap * 100)],
+              ["Coverage", Math.round(g.coverage * 100)],
               ["Benchmarks", st.bs.length],
               ["Best Rating", st.best ? Math.round((st.best.composite ?? 0) * 100) : "–"],
               ["Most Headroom", st.roomiest ? Math.round(st.roomiest.h * 100) : "–"],
@@ -75,10 +75,10 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
           </>
         )}
         <p className="mt-6 text-[14px] text-fg-2">
-          Coverage gap {Math.round(g.gap * 100)}, where higher means a bigger gap: saturation {Math.round(g.saturation * 100)},
-          quality {Math.round(g.quality * 100)}, thin coverage {Math.round(g.thin * 100)} ({g.roomy} benchmark
+          Coverage {Math.round(g.coverage * 100)}, where higher means more fully covered: room left {Math.round(g.room * 100)},
+          quality {Math.round(g.quality * 100)}, depth {Math.round(g.depth * 100)} ({g.roomy} benchmark
           {g.roomy === 1 ? "" : "s"} with Headroom of 20 or more).{" "}
-          <Link href="/method/#coverage-gap" className="underline underline-offset-4">
+          <Link href="/method/#coverage-score" className="underline underline-offset-4">
             How it&apos;s calculated
           </Link>
         </p>
