@@ -42,7 +42,8 @@ export type Benchmark = {
   name: string;
   access: "open" | "partial" | "closed";
   kind: "static" | "agentic";
-  category?: "coding" | "agents" | "reasoning";
+  category?: string;
+  group?: string;
   eval_methods: string[];
   paper_url: string | null;
   repo_url: string | null;
@@ -58,6 +59,9 @@ export type Benchmark = {
   created_at: string;
 };
 
+export type Group = { key: string; label: string };
+export type Category = { key: string; label: string; group: string; status: string; note: string };
+
 export type ChecklistItem = { id: string; axis: string; source: string; text: string; applies_to: string[] };
 
 export type Leaderboard = {
@@ -67,4 +71,6 @@ export type Leaderboard = {
   medians?: Record<string, number>;
   gate_threshold?: number;
   checklist?: ChecklistItem[];
+  groups?: Group[];
+  categories?: Category[];
 };

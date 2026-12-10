@@ -44,7 +44,7 @@ class BenchmarkCard(BaseModel):
     paper_url: str | None = None
     repo_url: str | None = None
     kind: Literal["static", "agentic"] = "static"
-    category: Literal["coding", "agents", "reasoning"] = "reasoning"  # what the benchmark tests
+    category: str = "knowledge"  # key from benchbench/categories.yaml
     eval_methods: list[EvalMethod] = Field(default_factory=list)
     access: Access = "open"
     released: date | None = None

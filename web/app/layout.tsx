@@ -22,10 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2 rounded-full bg-fg px-4 py-2 font-serif text-[17px] leading-none text-white shadow-[0_1px_2px_rgba(0,0,0,0.2),0_6px_16px_-6px_rgba(0,0,0,0.35)]">
             <span className="grid grid-cols-2 gap-[2px]" aria-hidden>
-              <span className="h-[5px] w-[5px] rounded-[1px] bg-coding" />
-              <span className="h-[5px] w-[5px] rounded-[1px] bg-agents" />
-              <span className="h-[5px] w-[5px] rounded-[1px] bg-reasoning" />
-              <span className="h-[5px] w-[5px] rounded-[1px] bg-white" />
+              <span className="h-[5px] w-[5px] rounded-[1px] bg-build" />
+              <span className="h-[5px] w-[5px] rounded-[1px] bg-act" />
+              <span className="h-[5px] w-[5px] rounded-[1px] bg-understand" />
+              <span className="h-[5px] w-[5px] rounded-[1px] bg-white/80" />
             </span>
             Bench-Bench
           </Link>

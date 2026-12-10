@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import type { Axis, Benchmark } from "@/lib/types";
-import { catColor } from "@/lib/categories";
+import type { Axis, Benchmark, Category, Group } from "@/lib/types";
+import { groupColor } from "@/lib/categories";
 import { CatIcon } from "./cat-icon";
 
 type Dir = "asc" | "desc";
@@ -15,7 +15,19 @@ function scoreText(s: number | null) {
   return "text-fg";
 }
 
-export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmarks: Benchmark[] }) {
+export function LeaderboardTable({
+  axes,
+  benchmarks,
+  groups,
+  categories,
+}: {
+  axes: Axis[];
+  benchmarks: Benchmark[];
+  groups: Group[];
+  categories: Category[];
+}) {
+  const [group, setGroup] = useState<string | null>(null);
+  const catLabel = (k?: string) => categories.find((c) => c.key === k)?.label ?? "";
   const router = useRouter();
   const [sort, setSort] = useState<{ key: string; dir: Dir }>({ key: "composite", dir: "desc" });
 
@@ -24,7 +36,7 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
 
   const rows = useMemo(
     () =>
-      [...benchmarks].sort((a, b) => {
+      [...benchmarks].filter((b) => !group || b.group === group).sort((a, b) => {
         const va = val(a, sort.key);
         const vb = val(b, sort.key);
         if (va === null) return 1;
@@ -33,7 +45,7 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
         return sort.dir === "asc" ? c : -c;
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [benchmarks, sort],
+    [benchmarks, sort, group],
   );
 
   const toggle = (key: string) =>
@@ -51,6 +63,27 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
   );
 
   return (
+    <div>
+    <div className="mb-3 flex flex-wrap gap-2 text-[13px]">
+      <button
+        onClick={() => setGroup(null)}
+        className={`rounded-full px-3 py-1 ${group === null ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"}`}
+      >
+        All {benchmarks.length}
+      </button>
+      {groups.map((g) => (
+        <button
+          key={g.key}
+          onClick={() => setGroup(group === g.key ? null : g.key)}
+          className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${
+            group === g.key ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"
+          }`}
+        >
+          <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: groupColor(g.key) }} />
+          {g.label} {benchmarks.filter((b) => b.group === g.key).length}
+        </button>
+      ))}
+    </div>
     <div className="card overflow-x-auto">
       <table className="num w-full min-w-[900px] text-[14px]">
         <thead className="border-b border-line bg-[#fafafa]">
@@ -68,14 +101,17 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
               className="cursor-pointer border-b border-line last:border-0 hover:bg-hover"
             >
               <td className="relative py-3 pl-5 pr-3">
-                <span className="absolute inset-y-2 left-0 w-[3px] rounded-r" style={{ background: catColor(b.category) }} />
+                <span className="absolute inset-y-2 left-0 w-[3px] rounded-r" style={{ background: groupColor(b.group) }} />
                 <Link
                   href={`/b/${b.slug}/`}
                   onClick={(e) => e.stopPropagation()}
-                  className="flex items-center gap-2.5 whitespace-nowrap font-semibold hover:underline"
+                  className="flex items-center gap-2.5 whitespace-nowrap hover:underline"
                 >
-                  <CatIcon category={b.category} size={18} />
-                  {b.name}
+                  <CatIcon group={b.group} size={18} />
+                  <span>
+                    <span className="block font-semibold leading-tight">{b.name}</span>
+                    <span className="block text-[12px] leading-tight text-muted">{catLabel(b.category)}</span>
+                  </span>
                 </Link>
               </td>
               <td className="border-x border-line px-3 py-3 text-center text-[16px] font-semibold">
@@ -93,6 +129,7 @@ export function LeaderboardTable({ axes, benchmarks }: { axes: Axis[]; benchmark
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }

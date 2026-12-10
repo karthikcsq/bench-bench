@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { loadLeaderboard } from "@/lib/data";
 import { AXIS_DOCS, axisOf, explainAxis } from "@/lib/explain";
+import { categoryOf, groups } from "@/lib/categories";
 import { ChartCard, type Metric } from "@/components/bar-chart";
 import { LeaderboardTable } from "@/components/leaderboard-table";
 
@@ -12,7 +13,8 @@ export default function Home() {
   const base = (b: (typeof bs)[number]) => ({
     slug: b.slug,
     name: b.name,
-    category: b.category,
+    group: b.group,
+    categoryLabel: categoryOf(data, b.category)?.label,
     private: b.access !== "open",
   });
 
@@ -46,12 +48,12 @@ export default function Home() {
       </section>
 
       <div id="ratings" className="scroll-mt-6">
-        <ChartCard metrics={metrics} />
+        <ChartCard metrics={metrics} groups={groups(data)} />
       </div>
 
       <section className="mt-10">
         <h2 className="mb-4 font-serif text-[26px]">All scores</h2>
-        <LeaderboardTable axes={data.axes} benchmarks={bs} />
+        <LeaderboardTable axes={data.axes} benchmarks={bs} groups={groups(data)} categories={data.categories ?? []} />
       </section>
     </>
   );

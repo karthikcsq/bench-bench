@@ -5,7 +5,7 @@ import { getBenchmark, loadLeaderboard } from "@/lib/data";
 import { evidenceHref } from "@/lib/format";
 import { axisOf, breakdown, explainAxis } from "@/lib/explain";
 import type { Benchmark, Finding } from "@/lib/types";
-import { catColor, catLabel } from "@/lib/categories";
+import { categoryOf, groupColor } from "@/lib/categories";
 import { CatIcon } from "@/components/cat-icon";
 
 export const dynamicParams = false;
@@ -112,15 +112,15 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="flex items-center gap-4">
-              <CatIcon category={b.category} size={40} />
+              <CatIcon group={b.group} size={40} />
               <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">{b.name}</h1>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
               <span
                 className="rounded-full px-3 py-1 font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.15),0_4px_10px_-4px_rgba(0,0,0,0.25)]"
-                style={{ background: catColor(b.category) }}
+                style={{ background: groupColor(b.group) }}
               >
-                {catLabel(b.category)}
+                {categoryOf(data, b.category)?.label}
               </span>
               <span className="chip rounded-full px-3 py-1 capitalize text-fg-2">{b.kind}</span>
               <span className="chip rounded-full px-3 py-1 text-fg-2">
@@ -181,7 +181,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                       {s !== null && (
                         <div
                           className={`bar-depth absolute inset-y-0 left-0 rounded-full ${b.access !== "open" ? "checker" : ""}`}
-                          style={{ width: `${Math.max(1, s * 100)}%`, backgroundColor: catColor(b.category) }}
+                          style={{ width: `${Math.max(1, s * 100)}%`, backgroundColor: groupColor(b.group) }}
                         />
                       )}
                     </div>

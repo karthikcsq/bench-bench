@@ -42,6 +42,19 @@ def checklist() -> tuple[ChecklistItem, ...]:
     return items
 
 
+@lru_cache
+def categories() -> dict:
+    """Category list from categories.yaml: {"groups": [...], "categories": [...]}."""
+    return yaml.safe_load((PACKAGE_DIR / "categories.yaml").read_text())
+
+
+def _check_category(card: BenchmarkCard) -> BenchmarkCard:
+    keys = {c["key"] for c in categories()["categories"]}
+    if card.category not in keys:
+        raise ValueError(f"{card.slug}: unknown category {card.category!r}; add it to categories.yaml")
+    return card
+
+
 def applicable_items(card: BenchmarkCard) -> list[ChecklistItem]:
     return [i for i in checklist() if i.applies(card)]
 
@@ -50,8 +63,8 @@ def load_card(slug: str, benchmarks_dir: Path = BENCHMARKS_DIR) -> BenchmarkCard
     path = benchmarks_dir / f"{slug}.yaml"
     if not path.exists():
         raise FileNotFoundError(f"no benchmark card at {path}")
-    return BenchmarkCard(**yaml.safe_load(path.read_text()))
+    return _check_category(BenchmarkCard(**yaml.safe_load(path.read_text())))
 
 
 def load_cards(benchmarks_dir: Path = BENCHMARKS_DIR) -> list[BenchmarkCard]:
-    return [BenchmarkCard(**yaml.safe_load(p.read_text())) for p in sorted(benchmarks_dir.glob("*.yaml"))]
+    return [_check_category(BenchmarkCard(**yaml.safe_load(p.read_text()))) for p in sorted(benchmarks_dir.glob("*.yaml"))]
