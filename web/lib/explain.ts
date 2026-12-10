@@ -3,40 +3,40 @@ import type { AxisScore, Benchmark, Leaderboard } from "./types";
 /** One plain sentence on what each axis checks, and one on how. */
 export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
   outcome_validity: {
-    what: "When the grader says a task passed, was it actually solved?",
-    how: "We read the grading code and check that the scoring rule is stated, that empty or trivial answers fail, that grading errors were measured and that models can't game the grader.",
+    what: "When the grader marks a task as passed, was it solved?",
+    how: "Read from the grading code. The checks ask whether the scoring rule is written down, whether an empty answer can score, whether anyone measured how often the grader is wrong and whether models can game it.",
   },
   task_validity: {
-    what: "Are the tasks correct, solvable and kept apart from the answers?",
-    how: "We check for wrong labels, broken environments, unpinned dependencies and answers the agent can read.",
+    what: "Are the tasks correct and solvable, with the answers kept from the model?",
+    how: "The checks look for wrong answer keys, broken or unpinned environments and answers the model can reach.",
   },
   construct_validity: {
     what: "Does it measure the skill it claims to?",
-    how: "We check that the authors define the skill, pick tasks that cover it and study why models fail.",
+    how: "The checks look for a definition of the skill, an account of how tasks were chosen and an analysis of why models fail.",
   },
   reporting: {
-    what: "Can someone else rerun it and make sense of the numbers?",
-    how: "We look for open code and data, error bars, baselines and documented limitations. Counts half.",
+    what: "Can someone else rerun it and read the numbers correctly?",
+    how: "The checks look for open code and data, error bars, baselines and written-up limitations. Half weight in the Rating.",
   },
   discriminative_power: {
-    what: "Is there room left above today's best models?",
-    how: "We place the benchmark on the same strength scale as the models and project where today's frontier lands on it, and how soon it reaches the top.",
+    what: "How much room is left above today's best models?",
+    how: "The benchmark is placed on the same strength scale as the models, which shows where today's strongest models land on it and how soon they will reach the top.",
   },
   reliability: {
     what: "Are its scores precise enough to rank today's models?",
-    how: "We compare how far apart recent models score with how uncertain each score is, and check whether the ranking holds up if the benchmark were rerun.",
+    how: "Compares the gaps between recent models with the error bar on each score, and simulates reruns to see whether the ranking holds.",
   },
   novelty: {
     what: "Does it tell you something earlier benchmarks don't?",
-    how: "We compare it with earlier benchmarks that still have room left, after removing what overall model strength explains. Only agreement that remains counts as overlap.",
+    how: "Compares its results with earlier benchmarks that still have room left, after removing the part explained by overall model strength.",
   },
   usefulness: {
-    what: "Do labs and evaluators actually use it?",
-    how: "We look for it in recent model cards and independent trackers, count models with public scores and citations, and check that it is still run and maintained.",
+    what: "Do labs and evaluators use it?",
+    how: "The checks look for it in recent model cards and independent trackers, count models with public scores and citations, and ask whether it is still run and maintained.",
   },
   contamination: {
     what: "Will its answers stay out of training data?",
-    how: "We look for a private test set, refreshed questions and contamination checks, and test whether models released later score higher than their strength predicts. Counts half.",
+    how: "The checks look for a private test set, refreshed questions and contamination tests. Models released after the benchmark are also tested for scoring higher than their strength predicts. Half weight in the Rating.",
   },
 };
 
