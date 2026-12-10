@@ -334,7 +334,9 @@ def headroom_curve(
 # ---------------------------------------------------------------- reliability
 
 
-def reliability(target: list[Score], today: date | None = None, sims: int = 1000, seed: int = 0) -> dict | None:
+def reliability(
+    target: list[Score], today: date | None = None, sims: int = 1000, seed: int = 0, n_items: int | None = None
+) -> dict | None:
     """Can the benchmark's numbers rank today's models? Needs per-model standard errors.
 
     snr: spread of recent models' scores over their median standard error; 20 or more is full marks.
@@ -343,6 +345,15 @@ def reliability(target: list[Score], today: date | None = None, sims: int = 1000
     """
     today = today or date.today()
     with_se = [s for s in target if s.stderr is not None and s.stderr > 0]
+    source = "published"
+    if len(with_se) < 5 and n_items:
+        # No published error bars: use the sampling error of a score on n_items questions,
+        # sqrt(p(1-p)/n). It ignores run-to-run randomness, so it is a lower bound on noise.
+        with_se = [
+            Score(s.model, s.value, s.release, math.sqrt(max(s.value * (1 - s.value), 1e-4) / n_items))
+            for s in target
+        ]
+        source = "estimated from item count"
     if len(with_se) < 5:
         return None
     recent = [s for s in with_se if s.release and s.release >= today - timedelta(days=365)]
@@ -386,6 +397,7 @@ def reliability(target: list[Score], today: date | None = None, sims: int = 1000
         "frontier_gap": frontier_gap,
         "power": power,
         "rank_stability": tau,
+        "stderr_source": source,
         "n_models": len(with_se),
     }
 

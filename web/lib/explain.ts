@@ -93,10 +93,11 @@ export function explainAxis(b: Benchmark, key: string): string {
     return `Best model: ${Math.round((d.best ?? 0) * 100)}, out of ${Math.round((d.ceiling ?? 1) * 100)} possible.`;
   }
   if (key === "reliability") {
-    if (a.score === null) return "Needs published error bars for each model's score, which this benchmark doesn't have.";
+    if (a.score === null) return "Needs error bars or the number of questions, and neither is known for this benchmark yet.";
     const parts = [];
     if (typeof d.snr === "number") parts.push(`Recent models are spread ${d.snr.toFixed(1)}× wider than their error bars.`);
     if (typeof d.rank_stability === "number") parts.push(`A rerun would keep ${Math.round(d.rank_stability * 100)}% of the top-ten ordering.`);
+    if (d.stderr_source === "estimated from item count") parts.push("Error bars estimated from the number of questions.");
     return parts.join(" ");
   }
   const passN = d.pass ?? 0;

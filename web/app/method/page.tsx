@@ -60,7 +60,11 @@ const DATA_DETAIL: Record<string, React.ReactNode> = {
   ),
   reliability: (
     <>
-      <p>From public model results that include an error bar for each score.</p>
+      <p>
+        From public model results. Each score needs an error bar. When the benchmark doesn&apos;t publish one, we
+        estimate it from the number of questions: a score p on n questions is uncertain by about √(p(1−p)/n). That
+        ignores run-to-run randomness, so it is a little optimistic.
+      </p>
       <ol className="list-decimal space-y-3 pl-5">
         <li>
           <span className="font-medium text-fg">Signal to noise.</span> How spread out recent models&apos; scores are,
@@ -76,7 +80,7 @@ const DATA_DETAIL: Record<string, React.ReactNode> = {
           times with each score moved by its error bar, and check how much of the top-ten ordering survives.
         </li>
       </ol>
-      <p>Reliable is the average of these. Benchmarks without published error bars are left unmeasured.</p>
+      <p>Reliable is the average of these. It is left unmeasured when neither error bars nor the number of questions is known.</p>
     </>
   ),
   novelty: (

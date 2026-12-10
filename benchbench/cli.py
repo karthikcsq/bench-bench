@@ -68,7 +68,7 @@ def cmd_metrics(args) -> int:
         out = {
             "discrimination": metrics.headroom_curve(data, target_name, scores, rb, ceil)
             or metrics.discriminative_power(scores, rb, ceil),
-            "reliability": metrics.reliability(scores),
+            "reliability": metrics.reliability(scores, n_items=card.n_items),
             "drift": metrics.release_drift(data, target_name, scores, released, rb, ceil),
             "novelty": metrics.novelty(data, target_name, scores, _released(card, data)),
             "n_scores": len(scores),

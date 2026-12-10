@@ -47,7 +47,8 @@ class BenchmarkCard(BaseModel):
     category: Literal["coding", "agents", "reasoning"] = "reasoning"  # what the benchmark tests
     eval_methods: list[EvalMethod] = Field(default_factory=list)
     access: Access = "open"
-    released: date | None = None  # first public release; falls back to Epoch's metadata
+    released: date | None = None
+    n_items: int | None = None  # test items scored; used to estimate error bars when none are published  # first public release; falls back to Epoch's metadata
     random_baseline: float | None = None
     score_ceiling: float | None = None
     epoch: EpochSource | None = None

@@ -61,3 +61,15 @@ def test_discrimination_saturated_vs_open():
     o = discriminative_power(open_, 0.0, 1.0, today)
     assert s["headroom"] < 0.05 and o["headroom"] > 0.75
     assert o["score"] > s["score"]
+
+
+def test_reliability_estimates_error_bars_from_item_count():
+    from benchbench.metrics import reliability
+
+    today = date(2026, 12, 1)
+    scores = [Score(f"m{i}", 0.3 + 0.05 * i, today - timedelta(days=20 * (12 - i))) for i in range(12)]
+    assert reliability(scores, today) is None  # no error bars, no item count
+    few = reliability(scores, today, n_items=30)
+    many = reliability(scores, today, n_items=3000)
+    assert few["stderr_source"] == "estimated from item count"
+    assert many["score"] > few["score"]  # more questions, less noise
