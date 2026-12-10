@@ -1,0 +1,330 @@
+{
+  "slug": "osworld",
+  "model": "claude-opus-5-5 (coding agent)",
+  "repo_commit": "98c0c7082d428ab7c713446b7e740b9c502374d9",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/guest-image-status.md:3-9",
+        "paper:Appendix B.6.1"
+      ],
+      "note": "App versions are fixed by a checksummed VM image and listed in the paper appendix, but task instructions never state them to the agent."
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_examples/examples/chrome/47543840-672a-467d-80df-8f7c3b9788c9.json:26-33",
+        "repo:desktop_env/desktop_env.py:103",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "Chrome tasks hit live commercial sites with anti-crawling and CAPTCHAs; proxy support is off by default and nothing manages availability or rate limits."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:lib_run_errors.py:1-48",
+        "repo:show_result.py:85"
+      ],
+      "note": "Exceptions during a run are recorded as unscored and retryable and excluded from the success rate rather than counted as failures."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:369-385"
+      ],
+      "note": "The VM is reverted to a snapshot before each task whenever the previous task touched it."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_examples/examples/libreoffice_calc/035f41ba-6653-43ab-aa63-c86d449d62e5.json:62-64",
+        "repo:desktop_env/evaluators/getters/file.py:52-57"
+      ],
+      "note": "Gold output files sit at public Hugging Face URLs listed in the public task JSON, and the VM has open internet and a browser, so an agent can fetch the expected answer."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_examples/examples/chrome/47543840-672a-467d-80df-8f7c3b9788c9.json:57-79",
+        "repo:desktop_env/evaluators/getters/chrome.py:2071-2160",
+        "https://arxiv.org/abs/2507.02825"
+      ],
+      "note": "The VM image is pinned, but 26 Chrome and multi-app tasks grade by parsing live web pages, some with absolute XPaths on budget.com, and the ABC paper found site changes caused a 28% underestimate on Chrome tasks."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Each example was cross-checked by two other authors and attempted by two non-annotating authors, with four further rounds of fixes."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Quality control had two authors attempt every task to catch unclear or impossible instructions, though live-site drift can later make tasks unsolvable."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_examples/README.md:28-30",
+        "paper:Section 3.4"
+      ],
+      "note": "No reference trajectory or oracle run passes every task; the trajectories are under construction and human testers solved only 72.36%."
+    },
+    {
+      "id": "T.10",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The paper says examples with issues were fixed during baseline runs, but does not describe inspecting tasks that all models fail or pass."
+    },
+    {
+      "id": "O.g.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_examples/examples/chrome/47543840-672a-467d-80df-8f7c3b9788c9.json:73-79",
+        "paper:Section 3.2"
+      ],
+      "note": "Many checks compare to one gold file or a fixed URL or XPath, which rejects other valid end states; the authors leave false negatives to future work."
+    },
+    {
+      "id": "O.g.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "The authors state the evaluators check only task-relevant results and do not detect side effects or unnecessary damage."
+    },
+    {
+      "id": "O.g.3",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_examples/examples/os/94d95f96-9699-4208-98ba-3c3119edf9c2.json:26-35",
+        "repo:evaluation_examples/examples/gimp/dbbf4b99-2253-4b10-9274-45f246af2466.json:4-43",
+        "repo:desktop_env/evaluators/metrics/general.py:31-41"
+      ],
+      "note": "Substring checks pass trivial changes: a stub named spotify on PATH passes the Spotify install task, and any JPEG at the path passes the 'use GIMP only' conversion."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:545-550",
+        "paper:Section 5.1"
+      ],
+      "note": "The 26 infeasible tasks (7% of test_all.json) pass whenever the last action is FAIL, so an agent that gives up at step one gets them; the paper notes this produces false positives."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.1"
+      ],
+      "note": "The target is open-ended computer use across real desktop apps, formalized as a POMDP."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.2"
+      ],
+      "note": "The paper argues that real VMs, real apps, and tasks drawn from user forums make success reflect practical computer-use ability."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.3"
+      ],
+      "note": "Tasks were drawn from tutorials, forums, and how-to sites, selected by popularity and diversity, with sources listed."
+    },
+    {
+      "id": "C.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "84 examples were adapted from NL2Bash, Mind2Web, SheetCopilot, PPTC, and GAIA, but the limits of that reuse, such as prior exposure, are not discussed."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.4",
+        "paper:Appendix D.2"
+      ],
+      "note": "Qualitative failure analysis covers grounding errors, click inaccuracy, missing software knowledge, and pop-up handling."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Section 5.3"
+      ],
+      "note": "Observation type, screen resolution, a11y tree quality, and OS differences are tested as confounds."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation_examples/README.md:5-10"
+      ],
+      "note": "All task definitions and manifests are public in the repo."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:533-602"
+      ],
+      "note": "The environment and all evaluator code are open source."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "repo:docs/guest-image-status.md:12-17",
+        "repo:evaluation_examples/retired/README.md:1-14"
+      ],
+      "note": "Side-effect blindness, a known guest image bug, and a retired live-booking task are documented with mitigations."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "OSWorld-Verified reports fixing 300+ issues but does not quantify how they moved scores; the 28% Chrome figure comes from third-party work."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.5"
+      ],
+      "note": "Baseline results are single-run point estimates at temperature 1.0 with no confidence intervals or standard errors."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:36",
+        "repo:evaluation_examples/README.md:5-10"
+      ],
+      "note": "Users are told to compare only against results on the same version and to report repo revision and manifest because denominators changed."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4"
+      ],
+      "note": "A human baseline of 72.36% is reported; no trivial always-FAIL baseline is given despite infeasible tasks."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:176-200"
+      ],
+      "note": "Documented run.py and run_multienv.py commands run the full benchmark and show_result.py aggregates scores."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:268"
+      ],
+      "note": "Maintainer emails are listed and GitHub issues are used for error reports."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:35-39",
+        "repo:evaluation_examples/README.md:5-10",
+        "repo:evaluation_examples/retired/README.md:7-9"
+      ],
+      "note": "Updates, the OSWorld-Verified release, and task retirements are dated and explained."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "No canary string, held-out set, or other contamination measure is described, and tasks come from public forums and tutorials."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_examples/README.md:5-10"
+      ],
+      "note": "All tasks and gold files are public; verified runs use the same public tasks."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_examples/README.md:5-10"
+      ],
+      "note": "Tasks are revised for bugs but not refreshed or dated for pre and post cutoff comparison."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 5"
+      ],
+      "note": "No contamination measurement is reported for any model."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www-cdn.anthropic.com/283ef97c476cf442c91d9a37d5b214242a55bb92/Claude%20Sonnet%205%20System%20Card.pdf"
+      ],
+      "note": "Anthropic's Claude Sonnet 5 system card (June 2026) reports OSWorld-Verified, as did the Opus 4.6 card (February 2026)."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/publications/what-does-osworld-tell-us-about-ais-ability-to-use-computers"
+      ],
+      "note": "Epoch AI tracks and has analyzed OSWorld."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No evidence found that OSWorld scores predict real-world computer-use performance."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Searches found no lab safety framework or deployment decision tied to OSWorld thresholds."
+    }
+  ]
+}

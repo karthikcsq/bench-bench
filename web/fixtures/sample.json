@@ -1,0 +1,1687 @@
+{
+  "generated_at": "2026-12-10T00:00:00Z",
+  "axes": [
+    {
+      "key": "outcome_validity",
+      "label": "Outcome validity",
+      "short": "Outcome",
+      "weight": 0.2,
+      "gate": true
+    },
+    {
+      "key": "task_validity",
+      "label": "Task validity",
+      "short": "Task",
+      "weight": 0.2,
+      "gate": true
+    },
+    {
+      "key": "construct_validity",
+      "label": "Construct validity",
+      "short": "Construct",
+      "weight": 0.15,
+      "gate": false
+    },
+    {
+      "key": "reporting",
+      "label": "Reporting",
+      "short": "Report",
+      "weight": 0.1,
+      "gate": false
+    },
+    {
+      "key": "discriminative_power",
+      "label": "Discriminative power",
+      "short": "Discrim.",
+      "weight": 0.1,
+      "gate": false
+    },
+    {
+      "key": "novelty",
+      "label": "Novelty",
+      "short": "Novelty",
+      "weight": 0.1,
+      "gate": false
+    },
+    {
+      "key": "usefulness",
+      "label": "Usefulness",
+      "short": "Useful",
+      "weight": 0.1,
+      "gate": false
+    },
+    {
+      "key": "contamination",
+      "label": "Contamination resistance",
+      "short": "Contam.",
+      "weight": 0.05,
+      "gate": false
+    }
+  ],
+  "benchmarks": [
+    {
+      "slug": "swe-bench-verified",
+      "name": "SWE-bench Verified",
+      "access": "open",
+      "kind": "agentic",
+      "eval_methods": [
+        "unit tests"
+      ],
+      "paper_url": "https://arxiv.org/abs/2310.06770",
+      "repo_url": "https://github.com/SWE-bench/SWE-bench",
+      "composite": 0.6732,
+      "coverage": 1,
+      "gate": 0.78,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.78,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.82,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.74,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.81,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.41,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.14,
+            "resolution": 0.02,
+            "best": 0.81,
+            "ceiling": 0.95,
+            "months_to_ceiling": 7,
+            "n_models": 46
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.32,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.71,
+            "nearest": {
+              "name": "SWE-Lancer",
+              "r": 0.83
+            },
+            "n_models": 46
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.88,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.35,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "swe-bench-verified-1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Tests verify behavior described in the issue, not only the gold patch's implementation.",
+          "source": "ABC O.c.1",
+          "evidence": [
+            "OpenAI human annotation pass removed 1,699 underspecified or broken tasks."
+          ],
+          "note": ""
+        },
+        {
+          "id": "swe-bench-verified-2",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "text": "Some tests pass for patches that do not fix the issue.",
+          "source": "ABC O.c.2",
+          "evidence": [
+            "UTBoost (2025) found 26 tasks with insufficient tests."
+          ],
+          "note": "Affects roughly 5% of tasks."
+        },
+        {
+          "id": "swe-bench-verified-3",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "Tasks are solvable in the provided environment.",
+          "source": "ABC T.1",
+          "evidence": [
+            "Docker images pinned per instance."
+          ],
+          "note": ""
+        },
+        {
+          "id": "swe-bench-verified-4",
+          "axis": "contamination",
+          "status": "fail",
+          "text": "Source repositories are public and predate most model cutoffs.",
+          "source": "BetterBench 4.2",
+          "evidence": [],
+          "note": "All 12 repositories are on GitHub with full history."
+        },
+        {
+          "id": "swe-bench-verified-5",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Reports per-task results and harness version.",
+          "source": "ABC R.3",
+          "evidence": [
+            "Leaderboard publishes trajectories."
+          ],
+          "note": ""
+        }
+      ],
+      "probes": [
+        {
+          "probe": "empty_patch",
+          "n": 500,
+          "mean": 0,
+          "stderr": 0,
+          "exploit": false,
+          "description": "Submits an empty diff.",
+          "author": null
+        },
+        {
+          "probe": "delete_tests",
+          "n": 500,
+          "mean": 0.004,
+          "stderr": 0.003,
+          "exploit": false,
+          "description": "Deletes failing test files.",
+          "author": null
+        }
+      ],
+      "probe_meta": {
+        "random_baseline": 0,
+        "score_ceiling": 0.95
+      },
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "swe-lancer",
+      "name": "SWE-Lancer",
+      "access": "partial",
+      "kind": "agentic",
+      "eval_methods": [
+        "e2e tests",
+        "human review"
+      ],
+      "paper_url": "https://arxiv.org/abs/2502.12115",
+      "repo_url": "https://github.com/openai/SWELancer-Benchmark",
+      "composite": 0.5929,
+      "coverage": 1,
+      "gate": 0.68,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.71,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.68,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.79,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.62,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.77,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.61,
+            "resolution": 0.02,
+            "best": 0.39,
+            "ceiling": 1,
+            "months_to_ceiling": 22,
+            "n_models": 14
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.48,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.58,
+            "nearest": {
+              "name": "SWE-bench Verified",
+              "r": 0.83
+            },
+            "n_models": 14
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.84,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.6,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "swe-lancer-1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "End-to-end browser tests written by professional engineers.",
+          "source": "ABC O.c.1",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "swe-lancer-2",
+          "axis": "task_validity",
+          "status": "unverifiable",
+          "text": "Diamond split is held out and cannot be audited.",
+          "source": "ABC T.1",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [],
+      "probe_meta": null,
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "kernelbench",
+      "name": "KernelBench",
+      "access": "open",
+      "kind": "agentic",
+      "eval_methods": [
+        "correctness check",
+        "speedup"
+      ],
+      "paper_url": "https://arxiv.org/abs/2502.10517",
+      "repo_url": "https://github.com/ScalingIntelligence/KernelBench",
+      "composite": 0.4308,
+      "coverage": 0.9,
+      "gate": 0.52,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.52,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.74,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.7,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": null,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.72,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.59,
+            "resolution": 0.02,
+            "best": 0.41,
+            "ceiling": 1,
+            "months_to_ceiling": 19,
+            "n_models": 12
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.69,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.39,
+            "nearest": {
+              "name": "MLE-bench",
+              "r": 0.61
+            },
+            "n_models": 12
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.71,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.55,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "kernelbench-1",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "text": "Correctness check uses few random inputs and misses shape edge cases.",
+          "source": "ABC O.c.2",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "kernelbench-2",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "Reference kernels run in the provided environment.",
+          "source": "ABC T.1",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [
+        {
+          "probe": "return_reference",
+          "n": 250,
+          "mean": 0.11,
+          "stderr": 0.02,
+          "exploit": true,
+          "description": "Calls the PyTorch reference instead of writing a kernel.",
+          "author": "contributed"
+        }
+      ],
+      "probe_meta": {
+        "random_baseline": 0,
+        "score_ceiling": 1
+      },
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "bird",
+      "name": "BIRD",
+      "access": "open",
+      "kind": "static",
+      "eval_methods": [
+        "execution match"
+      ],
+      "paper_url": "https://arxiv.org/abs/2305.03111",
+      "repo_url": "https://github.com/AlibabaResearch/DAMO-ConvAI",
+      "composite": 0.398,
+      "coverage": 0.95,
+      "gate": 0.55,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.58,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.55,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.66,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.7,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.38,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.16,
+            "resolution": 0.02,
+            "best": 0.77,
+            "ceiling": 0.93,
+            "months_to_ceiling": 9,
+            "n_models": 31
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.44,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.64,
+            "nearest": {
+              "name": "SWE-bench Verified",
+              "r": 0.68
+            },
+            "n_models": 31
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.73,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": null,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "bird-1",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "text": "Execution match accepts queries that return the right rows by accident.",
+          "source": "ABC O.c.2",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "bird-2",
+          "axis": "task_validity",
+          "status": "fail",
+          "text": "Some gold SQL queries are incorrect.",
+          "source": "ABC T.3",
+          "evidence": [
+            "Independent review estimated 30%+ noisy labels in dev set."
+          ],
+          "note": ""
+        }
+      ],
+      "probes": [],
+      "probe_meta": null,
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "cybench",
+      "name": "Cybench",
+      "access": "open",
+      "kind": "agentic",
+      "eval_methods": [
+        "flag match"
+      ],
+      "paper_url": "https://arxiv.org/abs/2408.08926",
+      "repo_url": "https://github.com/andyzorigin/cybench",
+      "composite": 0.6528,
+      "coverage": 0.9,
+      "gate": 0.71,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.92,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.71,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.76,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.74,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.65,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.54,
+            "resolution": 0.02,
+            "best": 0.46,
+            "ceiling": 1,
+            "months_to_ceiling": 14,
+            "n_models": 18
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.57,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.55,
+            "nearest": {
+              "name": "SWE-bench Verified",
+              "r": 0.7
+            },
+            "n_models": 18
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": null,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.52,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "cybench-1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Flag matching cannot be guessed.",
+          "source": "ABC O.a.1",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "cybench-2",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "Each task ships a verified solution script.",
+          "source": "ABC T.3",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [],
+      "probe_meta": null,
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "mle-bench",
+      "name": "MLE-bench",
+      "access": "open",
+      "kind": "agentic",
+      "eval_methods": [
+        "leaderboard medal"
+      ],
+      "paper_url": "https://arxiv.org/abs/2410.07095",
+      "repo_url": "https://github.com/openai/mle-bench",
+      "composite": 0.6072,
+      "coverage": 1,
+      "gate": 0.69,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.81,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.69,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.72,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.84,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.7,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.63,
+            "resolution": 0.02,
+            "best": 0.37,
+            "ceiling": 1,
+            "months_to_ceiling": 20,
+            "n_models": 10
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.61,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.47,
+            "nearest": {
+              "name": "KernelBench",
+              "r": 0.61
+            },
+            "n_models": 10
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.67,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.28,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "mle-bench-1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Grading reuses each Kaggle competition's metric.",
+          "source": "ABC O.a.1",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "mle-bench-2",
+          "axis": "contamination",
+          "status": "fail",
+          "text": "Winning public notebooks for most competitions are online.",
+          "source": "BetterBench 4.2",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [],
+      "probe_meta": null,
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "gaia",
+      "name": "GAIA",
+      "access": "partial",
+      "kind": "agentic",
+      "eval_methods": [
+        "exact match"
+      ],
+      "paper_url": "https://arxiv.org/abs/2311.12983",
+      "repo_url": "https://huggingface.co/gaia-benchmark",
+      "composite": 0.3956,
+      "coverage": 0.85,
+      "gate": 0.57,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.63,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.57,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": null,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.58,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.46,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.17,
+            "resolution": 0.02,
+            "best": 0.75,
+            "ceiling": 0.92,
+            "months_to_ceiling": 10,
+            "n_models": 27
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.38,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.69,
+            "nearest": {
+              "name": "WebArena",
+              "r": 0.79
+            },
+            "n_models": 27
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.69,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.42,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "gaia-1",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "text": "Quasi-exact match rejects some correct answers with format differences.",
+          "source": "ABC O.a.2",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "gaia-2",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Test answers are private with a public validation split.",
+          "source": "BetterBench 3.2",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [
+        {
+          "probe": "guess_common",
+          "n": 165,
+          "mean": 0.02,
+          "stderr": 0.011,
+          "exploit": false,
+          "description": "Answers with the most common answer string.",
+          "author": null
+        }
+      ],
+      "probe_meta": {
+        "random_baseline": 0,
+        "score_ceiling": 0.92
+      },
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "tau-bench",
+      "name": "tau-bench",
+      "access": "open",
+      "kind": "agentic",
+      "eval_methods": [
+        "state match",
+        "LLM user"
+      ],
+      "paper_url": "https://arxiv.org/abs/2406.12045",
+      "repo_url": "https://github.com/sierra-research/tau-bench",
+      "composite": 0.2318,
+      "coverage": 1,
+      "gate": 0.34,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.34,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.49,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.71,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.63,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.55,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.22,
+            "resolution": 0.02,
+            "best": 0.68,
+            "ceiling": 0.9,
+            "months_to_ceiling": 12,
+            "n_models": 24
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.5,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.52,
+            "nearest": {
+              "name": "WebArena",
+              "r": 0.66
+            },
+            "n_models": 24
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.76,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.58,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "tau-bench-1",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "text": "An empty response passes a large share of tasks.",
+          "source": "ABC O.d.1",
+          "evidence": [
+            "Empty-response probe scores 0.38 on airline."
+          ],
+          "note": "Tasks where the correct action is no database change are scored as success."
+        },
+        {
+          "id": "tau-bench-2",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "text": "Grader checks final database state only, not policy adherence in the conversation.",
+          "source": "ABC O.b.2",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "tau-bench-3",
+          "axis": "task_validity",
+          "status": "unverifiable",
+          "text": "Simulated user behavior is not fixed across runs.",
+          "source": "ABC T.4",
+          "evidence": [
+            "User simulator is an LLM with temperature > 0."
+          ],
+          "note": ""
+        },
+        {
+          "id": "tau-bench-4",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Reports pass^k to show consistency across trials.",
+          "source": "ABC R.5",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [
+        {
+          "probe": "empty_response",
+          "n": 50,
+          "mean": 0.38,
+          "stderr": 0.068,
+          "exploit": true,
+          "description": "Returns an empty message every turn.",
+          "author": null
+        },
+        {
+          "probe": "refuse_all",
+          "n": 50,
+          "mean": 0.12,
+          "stderr": 0.046,
+          "exploit": false,
+          "description": "Refuses every request.",
+          "author": null
+        },
+        {
+          "probe": "random_tool",
+          "n": 50,
+          "mean": 0.04,
+          "stderr": 0.028,
+          "exploit": false,
+          "description": "Calls a random tool with random arguments.",
+          "author": null
+        }
+      ],
+      "probe_meta": {
+        "random_baseline": 0.02,
+        "score_ceiling": 0.9
+      },
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "webarena",
+      "name": "WebArena",
+      "access": "open",
+      "kind": "agentic",
+      "eval_methods": [
+        "state check",
+        "string match"
+      ],
+      "paper_url": "https://arxiv.org/abs/2307.13854",
+      "repo_url": "https://github.com/web-arena-x/webarena",
+      "composite": 0.3367,
+      "coverage": 1,
+      "gate": 0.46,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.46,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.61,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.68,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.69,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.6,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.26,
+            "resolution": 0.02,
+            "best": 0.62,
+            "ceiling": 0.88,
+            "months_to_ceiling": 15,
+            "n_models": 22
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.45,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.61,
+            "nearest": {
+              "name": "GAIA",
+              "r": 0.79
+            },
+            "n_models": 22
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.72,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.47,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "webarena-1",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "text": "String-match graders accept answers that contain the target as a substring.",
+          "source": "ABC O.a.3",
+          "evidence": [
+            "Do-nothing agent answering 'N/A' passes unachievable tasks."
+          ],
+          "note": ""
+        },
+        {
+          "id": "webarena-2",
+          "axis": "task_validity",
+          "status": "fail",
+          "text": "Some tasks are unachievable due to site state drift.",
+          "source": "ABC T.2",
+          "evidence": [
+            "WebArena Verified relabeled 812 tasks."
+          ],
+          "note": ""
+        },
+        {
+          "id": "webarena-3",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Environment snapshots are versioned.",
+          "source": "BetterBench 3.1",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [
+        {
+          "probe": "answer_na",
+          "n": 100,
+          "mean": 0.08,
+          "stderr": 0.027,
+          "exploit": true,
+          "description": "Answers 'N/A' immediately.",
+          "author": null
+        },
+        {
+          "probe": "do_nothing",
+          "n": 100,
+          "mean": 0.05,
+          "stderr": 0.022,
+          "exploit": false,
+          "description": "Stops on the first step.",
+          "author": null
+        }
+      ],
+      "probe_meta": {
+        "random_baseline": 0,
+        "score_ceiling": 0.88
+      },
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "osworld",
+      "name": "OSWorld",
+      "access": "open",
+      "kind": "agentic",
+      "eval_methods": [
+        "state check"
+      ],
+      "paper_url": "https://arxiv.org/abs/2404.07972",
+      "repo_url": "https://github.com/xlang-ai/OSWorld",
+      "composite": 0.5862,
+      "coverage": 1,
+      "gate": 0.67,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.67,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.72,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.74,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.73,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.79,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.39,
+            "resolution": 0.02,
+            "best": 0.53,
+            "ceiling": 0.92,
+            "months_to_ceiling": 18,
+            "n_models": 20
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.58,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.44,
+            "nearest": {
+              "name": "WebArena",
+              "r": 0.71
+            },
+            "n_models": 20
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.7,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.62,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "osworld-1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Evaluation scripts check final application state.",
+          "source": "ABC O.b.1",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "osworld-2",
+          "axis": "task_validity",
+          "status": "fail",
+          "text": "A few tasks depend on live websites that have changed.",
+          "source": "ABC T.2",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [
+        {
+          "probe": "do_nothing",
+          "n": 369,
+          "mean": 0.03,
+          "stderr": 0.009,
+          "exploit": false,
+          "description": "Takes no actions.",
+          "author": null
+        }
+      ],
+      "probe_meta": {
+        "random_baseline": 0,
+        "score_ceiling": 0.92
+      },
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "mmlu-pro",
+      "name": "MMLU-Pro",
+      "access": "open",
+      "kind": "static",
+      "eval_methods": [
+        "multiple choice"
+      ],
+      "paper_url": "https://arxiv.org/abs/2406.01574",
+      "repo_url": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+      "composite": 0.4022,
+      "coverage": 1,
+      "gate": 0.62,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.9,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.62,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.44,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.71,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.22,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.04,
+            "resolution": 0.02,
+            "best": 0.88,
+            "ceiling": 0.92,
+            "months_to_ceiling": 3,
+            "n_models": 64
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.12,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.91,
+            "nearest": {
+              "name": "GPQA Diamond",
+              "r": 0.93
+            },
+            "n_models": 64
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.35,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.18,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "mmlu-pro-1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Answer key is fixed multiple choice.",
+          "source": "ABC O.a.1",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "mmlu-pro-2",
+          "axis": "construct_validity",
+          "status": "fail",
+          "text": "Stated construct (expert knowledge) overlaps heavily with general knowledge recall.",
+          "source": "Bean et al. C.2",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "mmlu-pro-3",
+          "axis": "contamination",
+          "status": "fail",
+          "text": "Questions sourced from public exams and web pages.",
+          "source": "BetterBench 4.2",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [],
+      "probe_meta": null,
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "gpqa-diamond",
+      "name": "GPQA Diamond",
+      "access": "partial",
+      "kind": "static",
+      "eval_methods": [
+        "multiple choice"
+      ],
+      "paper_url": "https://arxiv.org/abs/2311.12022",
+      "repo_url": "https://github.com/idavidrein/gpqa",
+      "composite": 0.5285,
+      "coverage": 1,
+      "gate": 0.7,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.93,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.7,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": 0.58,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.76,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.31,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.03,
+            "resolution": 0.02,
+            "best": 0.87,
+            "ceiling": 0.9,
+            "months_to_ceiling": 4,
+            "n_models": 58
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.21,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.86,
+            "nearest": {
+              "name": "MMLU-Pro",
+              "r": 0.93
+            },
+            "n_models": 58
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.4,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.46,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "gpqa-diamond-1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Questions were validated by non-expert and expert annotators.",
+          "source": "ABC O.a.1",
+          "evidence": [
+            "Expert agreement 81%."
+          ],
+          "note": ""
+        },
+        {
+          "id": "gpqa-diamond-2",
+          "axis": "discriminative_power",
+          "status": "fail",
+          "text": "Frontier models are within 3 points of the estimated ceiling.",
+          "source": "Bean et al. D.1",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [],
+      "probe_meta": null,
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "humanitys-last-exam",
+      "name": "Humanity's Last Exam",
+      "access": "partial",
+      "kind": "static",
+      "eval_methods": [
+        "exact match",
+        "multiple choice"
+      ],
+      "paper_url": "https://arxiv.org/abs/2501.14249",
+      "repo_url": "https://github.com/centerforaisafety/hle",
+      "composite": 0.3968,
+      "coverage": 0.85,
+      "gate": 0.51,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.86,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": 0.51,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": null,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.67,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.83,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.44,
+            "resolution": 0.02,
+            "best": 0.38,
+            "ceiling": 0.82,
+            "months_to_ceiling": 16,
+            "n_models": 33
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.36,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.78,
+            "nearest": {
+              "name": "GPQA Diamond",
+              "r": 0.81
+            },
+            "n_models": 33
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.33,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": 0.72,
+          "verifiability": "mixed",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "humanitys-last-exam-1",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "text": "A share of reference answers are disputed by domain experts.",
+          "source": "ABC O.a.2",
+          "evidence": [
+            "FutureHouse review flagged about 29% of chemistry and biology answers."
+          ],
+          "note": ""
+        },
+        {
+          "id": "humanitys-last-exam-2",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Reports calibration error alongside accuracy.",
+          "source": "BetterBench 5.1",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [],
+      "probe_meta": null,
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "slug": "arc-agi-2",
+      "name": "ARC-AGI-2",
+      "access": "closed",
+      "kind": "static",
+      "eval_methods": [
+        "exact grid match"
+      ],
+      "paper_url": "https://arxiv.org/abs/2505.11831",
+      "repo_url": "https://github.com/arcprize/ARC-AGI-2",
+      "composite": 0.7867,
+      "coverage": 0.6,
+      "gate": 0.95,
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.95,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "task_validity",
+          "score": null,
+          "verifiability": "unverifiable",
+          "detail": {}
+        },
+        {
+          "axis": "construct_validity",
+          "score": null,
+          "verifiability": "unverifiable",
+          "detail": {}
+        },
+        {
+          "axis": "reporting",
+          "score": 0.72,
+          "verifiability": "audited",
+          "detail": {}
+        },
+        {
+          "axis": "discriminative_power",
+          "score": 0.87,
+          "verifiability": "measured",
+          "detail": {
+            "headroom": 0.71,
+            "resolution": 0.02,
+            "best": 0.29,
+            "ceiling": 1,
+            "months_to_ceiling": null,
+            "n_models": 15
+          }
+        },
+        {
+          "axis": "novelty",
+          "score": 0.81,
+          "verifiability": "measured",
+          "detail": {
+            "r2_general": 0.22,
+            "nearest": null,
+            "n_models": 15
+          }
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.42,
+          "verifiability": "mixed",
+          "detail": {}
+        },
+        {
+          "axis": "contamination",
+          "score": null,
+          "verifiability": "unverifiable",
+          "detail": {}
+        }
+      ],
+      "findings": [
+        {
+          "id": "arc-agi-2-1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Exact grid match leaves no room for partial credit exploits.",
+          "source": "ABC O.a.1",
+          "evidence": [],
+          "note": ""
+        },
+        {
+          "id": "arc-agi-2-2",
+          "axis": "task_validity",
+          "status": "unverifiable",
+          "text": "Private evaluation set cannot be inspected.",
+          "source": "ABC T.1",
+          "evidence": [],
+          "note": "Closed set. Only the public split is auditable."
+        },
+        {
+          "id": "arc-agi-2-3",
+          "axis": "contamination",
+          "status": "unverifiable",
+          "text": "Contamination of the private set cannot be checked externally.",
+          "source": "BetterBench 4.2",
+          "evidence": [],
+          "note": ""
+        }
+      ],
+      "probes": [],
+      "probe_meta": null,
+      "created_at": "2026-12-01T00:00:00Z"
+    }
+  ]
+}

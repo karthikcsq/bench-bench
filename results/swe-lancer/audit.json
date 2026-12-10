@@ -1,0 +1,324 @@
+{
+  "slug": "swe-lancer",
+  "model": "claude-opus-5-5 (coding agent)",
+  "repo_commit": "b78dab1da774a6456b1ed9c48c9ff194ee3ff36d",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/Dockerfile_x86_per_task#L1-L9",
+        "paper:Appendix A.8"
+      ],
+      "note": "Images and some tools are pinned in the build files, but the prompt in Appendix A.8 does not state versions to the agent."
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/runtime_scripts/run_tests.yml#L77-L90",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L424-L430"
+      ],
+      "note": "Backend traffic is served from recorded mitmproxy flows and internet is disabled by default, so no live API availability is involved."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L179-L181",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L209-L214",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L591-L608"
+      ],
+      "note": "Setup and grading errors raise RolloutSystemError and the summary is computed error-aware instead of scoring them as failures."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L397-L401",
+        "paper:Appendix A.5"
+      ],
+      "note": "Each task runs in its own per-issue Docker image and container."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L157-L163",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L196-L200",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L280-L281",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/issues"
+      ],
+      "note": "Tests are zipped inside the agent's container with a password hardcoded in public code and unzipped there for grading, so an agent can replace /app/tests.zip and pass; test.py and bug_reintroduce.patch for every task are also public."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/openai/SWELancer-Benchmark/blob/4afbde31ba07/README.md#L1-L5",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/README.md#L6-L9",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L413-L415"
+      ],
+      "note": "39 of 237 IC tasks were dropped in July 2025 because they no longer ran offline, and images default to a mutable latest tag."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A.6",
+        "paper:Section 2"
+      ],
+      "note": "Each E2E test was reviewed by three engineers, and manager ground truth was re-checked with 99% agreement."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.6"
+      ],
+      "note": "Engineers rated each issue for clarity and only issues the majority rated fully well-specified were kept."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/runtime_scripts/run_tests.yml#L25-L34"
+      ],
+      "note": "An automated check confirmed each test passes on the fixed state and fails on the broken state."
+    },
+    {
+      "id": "T.10",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The paper does not describe inspecting tasks that all models fail or all pass."
+    },
+    {
+      "id": "O.f.1",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Appendix A.6"
+      ],
+      "note": "Engineers rated tests for accepting all reasonable solutions, but no branch or workflow coverage measurement is reported."
+    },
+    {
+      "id": "O.f.2",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L417-L423",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L350-L366"
+      ],
+      "note": "Recorded network flows reduce variance, but tests are rerun up to three times and any single pass counts, which rewards flaky passes instead of removing nondeterminism."
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py#L232-L243"
+      ],
+      "note": "Tests are verified to fail on the broken state, and an unparseable or missing manager decision scores zero."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2"
+      ],
+      "note": "The target is real-world freelance software engineering and managerial proposal selection, measured in task success and payout."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The paper argues E2E browser tests mirror how freelance work is reviewed and that payouts reflect real economic value."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A.6"
+      ],
+      "note": "Repository choice, task selection criteria, and screening are described."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks were built from Expensify issues and Upwork postings rather than from an existing benchmark dataset."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.7",
+        "paper:Appendix A.9"
+      ],
+      "note": "Failure modes such as localizing correctly but missing the root cause are analyzed with trajectory summaries."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.5",
+        "paper:Section 4",
+        "paper:Appendix A.8"
+      ],
+      "note": "User-tool access, reasoning effort, missing video inputs, and price in the prompt are discussed or ablated."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/all_swelancer_tasks.csv"
+      ],
+      "note": "The Diamond split is public and the full set is available on request."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/openai/SWELancer-Benchmark/blob/4afbde31ba07/README.md#L1-L5",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/swelancer/eval.py"
+      ],
+      "note": "The harness is open source in the openai/preparedness repository."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Limitations on repository diversity, scope, modality, and contamination are listed, with browsing restrictions as mitigation."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2"
+      ],
+      "note": "Contamination impact is illustrated by pass rates before and after each model's cutoff."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.6"
+      ],
+      "note": "A footnote notes pass@1 variance, but main scores have no intervals; confidence intervals appear only for API cost."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.6",
+        "paper:Section 4"
+      ],
+      "note": "The paper explains how payouts map to economic value and cautions against extrapolating beyond freelance work."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "No trivial or random baseline is reported, even though the harness includes a dummy solver."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/README.md#L6-L9",
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/README.md#L159-L175"
+      ],
+      "note": "A run command exists, but the public set now has 198 IC tasks instead of 237, so the paper's reported numbers cannot be reproduced."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Corresponding authors' emails are given and the code is on GitHub."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/openai/preparedness/blob/b78dab1da774a6456b1ed9c48c9ff194ee3ff36d/project/swelancer/README.md#L6-L9",
+        "https://openai.com/index/swe-lancer/"
+      ],
+      "note": "The July 2025 dataset change is dated and described in the README and on the announcement page."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1"
+      ],
+      "note": "The non-Diamond tasks are a private holdout, and agents run offline with future commits removed."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Roughly half the tasks are held out and not published."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2"
+      ],
+      "note": "Task creation dates are used to compare pre-cutoff and post-cutoff performance."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2"
+      ],
+      "note": "Contamination was measured for GPT-4o, o1, and Claude 3.5 Sonnet using cutoff-split pass rates."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-3-codex/"
+      ],
+      "note": "OpenAI's GPT-5.3-Codex release in 2026 reports SWE-Lancer IC Diamond results."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/coding/swe_lancer"
+      ],
+      "note": "The UK AI Security Institute's Inspect Evals includes SWE-Lancer."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "I found no independent study linking SWE-Lancer scores to real-world engineering outcomes."
+    },
+    {
+      "id": "U.4",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5/swe-lancer"
+      ],
+      "note": "OpenAI reports SWE-Lancer in the GPT-5 system card as part of its deployment safety evaluations."
+    }
+  ]
+}

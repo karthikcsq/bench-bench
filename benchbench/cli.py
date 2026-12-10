@@ -207,21 +207,30 @@ def cmd_probe_one(args) -> int:  # internal, runs inside the sandbox
 
 
 def cmd_score(args) -> int:
-    cards = _cards(args.slugs)
-    for card in cards:
+    from .scoring import rescore_with_cohort
+
+    every = load_cards()
+    wanted = {c.slug for c in _cards(args.slugs)}
+    cards = []
+    for card in every:
         mpath = RESULTS_DIR / card.slug / "metrics.json"
         m = json.loads(mpath.read_text()) if mpath.exists() else {}
-        sc = build_scorecard(
-            card,
-            audit=store.load_audit(card.slug),
-            probes=store.load_probes(card.slug),
-            discrimination=m.get("discrimination"),
-            novelty=m.get("novelty"),
+        cards.append(
+            build_scorecard(
+                card,
+                audit=store.load_audit(card.slug),
+                probes=store.load_probes(card.slug),
+                discrimination=m.get("discrimination"),
+                novelty=m.get("novelty"),
+            )
         )
-        store.save(sc, card.slug, "scorecard")
-        comp = f"{sc.composite:.2f}" if sc.composite is not None else "–"
-        print(f"{card.slug:24} composite={comp}  coverage={sc.coverage:.0%}")
-    path = store.write_leaderboard(load_cards())
+    # Composites depend on cohort medians, so every scorecard is refreshed together.
+    for sc in rescore_with_cohort(cards):
+        store.save(sc, sc.slug, "scorecard")
+        if sc.slug in wanted:
+            comp = f"{sc.composite:.2f}" if sc.composite is not None else "–"
+            print(f"{sc.slug:24} composite={comp}  coverage={sc.coverage:.0%}")
+    path = store.write_leaderboard(every)
     print(f"wrote {path}")
     return 0
 

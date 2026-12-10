@@ -9,6 +9,17 @@ from pathlib import Path
 from .models import AuditResult, BenchmarkCard, ProbeReport, Scorecard
 from .rubric import AXES, RESULTS_DIR, checklist
 
+AXIS_ABBR = {
+    "outcome_validity": "Outcome",
+    "task_validity": "Task",
+    "construct_validity": "Construct",
+    "reporting": "Reporting",
+    "discriminative_power": "Discrim.",
+    "novelty": "Novelty",
+    "usefulness": "Usefulness",
+    "contamination": "Contam.",
+}
+
 AXIS_LABELS = {
     "outcome_validity": ("Outcome validity", "A high score means the task was solved."),
     "task_validity": ("Task validity", "Tasks are solvable and set up correctly."),
@@ -69,6 +80,8 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
                 "composite": sc.composite,
                 "coverage": sc.coverage,
                 "gate": sc.gate,
+                "imputed": sc.imputed,
+                "repo_commit": audit.repo_commit if audit else None,
                 "axes": [a.model_dump() for a in sc.axes],
                 "findings": [
                     {
@@ -96,7 +109,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "axes": [
-            {"key": k, "label": AXIS_LABELS[k][0], "short": AXIS_LABELS[k][1], "weight": v["weight"], "gate": bool(v.get("gate"))}
+            {"key": k, "label": AXIS_LABELS[k][0], "abbr": AXIS_ABBR[k], "short": AXIS_LABELS[k][1], "weight": v["weight"], "gate": bool(v.get("gate"))}
             for k, v in AXES.items()
         ],
         "benchmarks": rows,

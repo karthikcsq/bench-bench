@@ -133,6 +133,7 @@ class Scorecard(BaseModel):
     composite: float | None
     coverage: float
     gate: float | None
+    imputed: list[str] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     sources: dict = Field(default_factory=dict)
 

@@ -33,9 +33,31 @@ def test_measured_exploit_caps_composite():
     sc = build_scorecard(CARD, audit=_audit(Status.PASS), probes=probes, discrimination={"score": 1.0}, novelty={"score": 1.0})
     ov = sc.axis("outcome_validity")
     assert ov.verifiability == "mixed" and abs(ov.score - 0.62) < 1e-9
-    assert sc.gate == ov.score and sc.composite < 0.8  # gate pulls the composite down
+    assert sc.gate == ov.score
+    mean = (0.62 + 6.0) / 7  # weights: outcome 1, task 1, construct 1, reporting .5, disc 1, nov 1, use 1, contam .5
+    assert abs(sc.composite - mean * (0.5 + 0.5 * 0.62 / 0.8)) < 1e-9
 
 
 def test_unverifiable_items_do_not_count():
     sc = build_scorecard(CARD, audit=_audit(Status.UNVERIFIABLE))
     assert sc.axis("reporting").score is None
+
+
+def test_broken_grader_halves_at_most():
+    sc = build_scorecard(CARD, audit=_audit(Status.FAIL))
+    assert sc.composite == 0.0  # everything failed
+    from benchbench.scoring import composite
+    from benchbench.models import AxisScore
+    axes = [AxisScore(axis=a.axis, score=(0.0 if a.axis == "outcome_validity" else 1.0), verifiability="audited") for a in sc.axes]
+    out = composite(axes)
+    assert abs(out["composite"] - (7 - 1) / 7 * 0.5) < 1e-9
+
+
+def test_missing_axes_are_imputed_from_cohort():
+    from benchbench.scoring import rescore_with_cohort
+    full = build_scorecard(CARD, audit=_audit(Status.PASS), discrimination={"score": 0.1}, novelty={"score": 0.1})
+    gap = build_scorecard(CARD.model_copy(update={"slug": "y"}), audit=_audit(Status.PASS))
+    rescore_with_cohort([full, gap])
+    assert gap.imputed == ["discriminative_power", "novelty"]
+    assert abs(gap.composite - full.composite) < 1e-9  # no reward for missing data
+    assert gap.coverage < full.coverage

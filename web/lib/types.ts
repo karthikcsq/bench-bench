@@ -1,0 +1,64 @@
+export type Verifiability = "measured" | "audited" | "mixed" | "unverifiable";
+
+export type Axis = {
+  key: string;
+  label: string;
+  weight: number;
+  gate: boolean;
+  short: string;
+  abbr?: string; // compact column header
+};
+
+export type AxisScore = {
+  axis: string;
+  score: number | null;
+  verifiability: Verifiability;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  detail: Record<string, any>;
+};
+
+export type Finding = {
+  id: string;
+  axis: string;
+  status: "pass" | "fail" | "na" | "unverifiable";
+  text: string;
+  source: string;
+  evidence: string[];
+  note: string;
+};
+
+export type Probe = {
+  probe: string;
+  n: number;
+  mean: number;
+  stderr: number;
+  exploit: boolean;
+  description: string;
+  author: string | null;
+};
+
+export type Benchmark = {
+  slug: string;
+  name: string;
+  access: "open" | "partial" | "closed";
+  kind: "static" | "agentic";
+  eval_methods: string[];
+  paper_url: string | null;
+  repo_url: string | null;
+  composite: number | null;
+  coverage: number;
+  gate: number | null;
+  repo_commit?: string | null;
+  imputed?: string[]; // axes filled with the cohort median for the composite
+  axes: AxisScore[];
+  findings: Finding[];
+  probes: Probe[];
+  probe_meta: { random_baseline: number; score_ceiling: number } | null;
+  created_at: string;
+};
+
+export type Leaderboard = {
+  generated_at: string;
+  axes: Axis[];
+  benchmarks: Benchmark[];
+};

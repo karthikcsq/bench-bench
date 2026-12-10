@@ -1,0 +1,283 @@
+{
+  "slug": "mmlu-pro",
+  "model": "claude-opus-5-5 (coding agent)",
+  "repo_commit": "f418b116db00b065c2aea046518d8fcf74d39872",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluate_from_api.py:216-241",
+        "repo:evaluate_from_local.py:105-108"
+      ],
+      "note": "The prompt contains only the five validation exemplars, the question, and its options. Answer keys are public on Hugging Face but are not passed to the model at evaluation time."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Table 1",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "Two review phases (expert verification, then Gemini-1.5-Pro flagging of false-negative options with human re-check) found 844 wrong answers and 2,266 false-negative options. Errors kept surfacing after release and were patched in 2024, 2025, and 2026 per the dataset card changelog."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Phase 1 review removed questions lacking information, needing images or tables, or unsuited to multiple choice. Residual errors are fixed through the issue page."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix A.1 Table 4"
+      ],
+      "note": "Questions answered by more than four of eight small models were dropped as too easy (5,886 removed). Items that every model fails were not inspected as a group."
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluate_from_api.py:189-213",
+        "repo:evaluate_from_local.py:111-135"
+      ],
+      "note": "Extraction returns a single letter, the first 'answer is (X)' match or else the last standalone A-J letter, so listing every option scores like one fixed guess. The last-resort regex also matches stray capitals such as the pronoun 'I'."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluate_from_api.py:257-262",
+        "repo:evaluate_from_local.py:157-162",
+        "repo:compute_accuracy.py:53-54",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "Picking the longest option is correct 18.8% of the time on the 12,032 test items (ties split), nearly double the stated 10%, because GPT-4-Turbo-generated distractors are shorter. Also 17% of items have fewer than ten options (uniform guess is 11.1%), and unparseable outputs get a free random guess instead of being scored wrong."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+        "repo:evaluate_from_api.py:155-170"
+      ],
+      "note": "No item has an empty or N/A correct answer; N/A padding options are stripped before prompting. An empty output still earns about 11% through the random-guess fallback, which O.b.3 covers."
+    },
+    {
+      "id": "C.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Section 1"
+      ],
+      "note": "The target is named as 'proficient-level multi-discipline language understanding and reasoning' and 'expert-level intelligence' without a definition that separates knowledge from reasoning."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.2",
+        "paper:Table 3"
+      ],
+      "note": "The paper argues that larger CoT gains over direct answering on MMLU-Pro than on MMLU show the questions require reasoning. The argument is indirect and rests on five models."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Appendix A.1 Table 5"
+      ],
+      "note": "Sources, difficulty filtering, and per-discipline source mix are described. Coverage is uneven: Law, Health, History, Philosophy, and Other come only from MMLU, while Engineering is 93% from one STEM website."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.2",
+        "paper:Table 1",
+        "paper:Appendix A.5"
+      ],
+      "note": "Reuse of MMLU, TheoremQA, SciBench, and STEM Website questions is stated, with MMLU's noise and the counts of incorrect or bad questions removed from each source."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.3",
+        "paper:Appendix A.6"
+      ],
+      "note": "Expert annotators categorized 120 random GPT-4o errors (39% reasoning, 35% missing knowledge, 12% calculation, plus smaller classes)."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.3",
+        "paper:Figure 5",
+        "paper:Section 3.2"
+      ],
+      "note": "Prompt sensitivity was measured over 24 prompt styles and extraction variants were compared. The option-length cue from generated distractors is not discussed beyond a claim that GPT-4-Turbo gains no advantage from augmentation."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "The full test and validation sets are public on Hugging Face under MIT license."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluate_from_api.py:1-374",
+        "repo:evaluate_from_local.py:1-299"
+      ],
+      "note": "API and vLLM evaluation scripts are public."
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "The limitations section lists only the multiple-choice format and text-only scope, with no mitigations. It omits known risks such as LLM-generated distractors, residual label errors, and contamination."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7"
+      ],
+      "note": "None of the stated limitations is quantified. Only prompt sensitivity (Section 6.3) is measured, and it is presented as a strength."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 6.3"
+      ],
+      "note": "Accuracies are single point estimates with no confidence intervals, standard errors, or significance tests; only prompt-variation ranges are shown."
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 6.1",
+        "repo:README.md:57-78"
+      ],
+      "note": "Scores are presented as a leaderboard and compared with MMLU, but there is no guidance on what a given accuracy implies or how large a gap is meaningful."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Table 2"
+      ],
+      "note": "The paper mentions reduced chance of guessing but reports no measured random, trivial, or human baseline in its results tables."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:20-46",
+        "repo:scripts/examples/eval_llama_2_7b.sh:1-17"
+      ],
+      "note": "Documented shell scripts run the full evaluation for local and API models. Several API clients require code edits and keys."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:88-92",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "Maintainer emails are listed and the dataset card asks users to report wrong items by question_id on the issue page."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+        "repo:README.md:14-15"
+      ],
+      "note": "The dataset card keeps a dated changelog of fixed question IDs, the Health-category note, and the January 2026 leading-space fix. There are no version numbers, so scores from different revisions are not separable."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "repo:README.md:1-103",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "Neither the paper, repo, nor dataset card describes contamination measures; there is no canary string and the data is published in plain text."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "Only public test and validation splits exist; no private held-out split is described."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+        "paper:Section 3.2"
+      ],
+      "note": "The item set is static and undated, built mostly from pre-2024 MMLU and web sources, so pre- and post-cutoff items cannot be compared."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 6"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model, although most questions come from the widely circulated MMLU."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.alibabacloud.com/blog/qwen3-5-towards-native-multimodal-agents_602894"
+      ],
+      "note": "Alibaba's Qwen3.5 release post (February 2026) reports MMLU-Pro. I did not find it in the latest Anthropic, OpenAI, or Google cards."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/mmlu-pro",
+        "https://crfm.stanford.edu/2025/03/20/helm-capabilities.html"
+      ],
+      "note": "Artificial Analysis tracks MMLU-Pro and HELM Capabilities includes a 1k subsample as its general-knowledge scenario."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "I found no study linking MMLU-Pro scores to real-world task performance or human judgments."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "I found no organization stating that MMLU-Pro informs a deployment, safety, or procurement decision."
+    }
+  ]
+}

@@ -6,7 +6,7 @@ from .models import AuditResult, AxisScore, BenchmarkCard, ProbeReport, Scorecar
 from .probes import probe_validity
 from .rubric import AXES, checklist
 
-GATE_THRESHOLD = 0.8  # validity below this scales the composite down proportionally
+GATE_THRESHOLD = 0.8  # validity below this scales the composite down, to at most half
 
 
 def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict]:
@@ -77,16 +77,48 @@ def build_scorecard(
     )
 
 
-def composite(axes: list[AxisScore]) -> dict:
-    """Weighted mean of axes that have a score, scaled down when validity is below threshold."""
+def composite(axes: list[AxisScore], impute: dict[str, float] | None = None) -> dict:
+    """Weighted mean of axis scores, multiplied by a validity factor between 0.5 and 1.
+
+    Axes without a score are filled from `impute` (the cohort median) when given, so a
+    benchmark is not ranked higher just because a weak axis could not be measured. Those
+    axes are listed in `imputed`, and coverage counts only real scores.
+    """
+    impute = impute or {}
     total_w = sum(AXES[a.axis]["weight"] for a in axes)
-    scored = [(a, AXES[a.axis]["weight"]) for a in axes if a.score is not None]
-    w = sum(wt for _, wt in scored)
-    coverage = w / total_w if total_w else 0.0
+    real_w = sum(AXES[a.axis]["weight"] for a in axes if a.score is not None)
+    values, imputed = [], []
+    for a in axes:
+        if a.score is not None:
+            values.append((a.score, AXES[a.axis]["weight"]))
+        elif a.axis in impute:
+            values.append((impute[a.axis], AXES[a.axis]["weight"]))
+            imputed.append(a.axis)
     gates = [a.score for a in axes if AXES[a.axis].get("gate") and a.score is not None]
     gate = min(gates) if gates else None
-    if not scored:
-        return {"composite": None, "coverage": 0.0, "gate": gate}
-    mean = sum(a.score * wt for a, wt in scored) / w
-    factor = min(1.0, gate / GATE_THRESHOLD) if gate is not None else 1.0
-    return {"composite": mean * factor, "coverage": coverage, "gate": gate}
+    coverage = real_w / total_w if total_w else 0.0
+    if not real_w:
+        return {"composite": None, "coverage": 0.0, "gate": gate, "imputed": []}
+    w = sum(wt for _, wt in values)
+    mean = sum(v * wt for v, wt in values) / w
+    factor = 0.5 + 0.5 * min(1.0, gate / GATE_THRESHOLD) if gate is not None else 1.0
+    return {"composite": mean * factor, "coverage": coverage, "gate": gate, "imputed": imputed}
+
+
+def cohort_medians(cards: list[Scorecard]) -> dict[str, float]:
+    """Median score per axis across scorecards that have one."""
+    out = {}
+    for axis in AXES:
+        vals = sorted(c.axis(axis).score for c in cards if c.axis(axis).score is not None)
+        if vals:
+            n = len(vals)
+            out[axis] = vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2
+    return out
+
+
+def rescore_with_cohort(cards: list[Scorecard]) -> list[Scorecard]:
+    med = cohort_medians(cards)
+    for c in cards:
+        for k, v in composite(c.axes, med).items():
+            setattr(c, k, v)
+    return cards

@@ -1,0 +1,278 @@
+{
+  "slug": "gpqa-diamond",
+  "model": "claude-opus-5-5 (coding agent)",
+  "repo_commit": "56686c06f5e19865c153de0fdb11be3890014df7",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:baselines/utils.py:119-134",
+        "repo:baselines/utils.py:197-209"
+      ],
+      "note": "Prompts contain only the question and shuffled choices. The dataset ships in a password-protected zip and a gated Hugging Face repo, and the open-book baseline searches the web, where leaked copies could exist."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 3.1",
+        "paper:Table 4"
+      ],
+      "note": "Each question had two in-domain expert validators, and Diamond requires both to agree. Epoch's later review still finds 8.1% of Diamond questions flawed, including 1.5% where the key is not supported."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.3",
+        "https://epoch.ai/benchmarks/gpqa-diamond/review"
+      ],
+      "note": "Expert validation with a revision round checks that questions are answerable. Residual flaws remain, with 2.0% of Diamond items having two equally defensible answers per Epoch."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 6"
+      ],
+      "note": "The paper inspected human expert disagreements (Table 4) but did not inspect items that all models pass or fail. That analysis came later from Epoch, not the authors."
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "repo:baselines/run_baseline.py:98-105"
+      ],
+      "note": "The parser returns the first parenthesized A-D letter it finds, so listing all options yields one fixed letter. Unparsed answers are scored wrong rather than guessed."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "repo:baselines/utils.py:197-209",
+        "repo:baselines/run_baseline.py:21-23",
+        "repo:baselines/run_baseline.py:162-165"
+      ],
+      "note": "The reference harness shuffles choices with one fixed seed (default 0), which puts the Diamond answer at B 30.3% of the time, so always answering B scores 30.3% against a stated 25%. The harness also hard-codes question 69 as wrong for every model."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "repo:baselines/run_baseline.py:191-196"
+      ],
+      "note": "Every question has a non-empty correct option. An empty or refused answer is scored as wrong."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.1"
+      ],
+      "note": "The target is defined as answering objective, graduate-level biology, physics, and chemistry questions that skilled non-experts with web access cannot, for scalable oversight research."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Table 2"
+      ],
+      "note": "Objectivity is argued from expert accuracy and post-hoc agreement, and 'Google-proof' from 34% non-expert accuracy after about 37 minutes of web search. Non-experts were PhDs from other domains barred from LLMs, and Diamond's 22% non-expert figure is inflated by selection, which the paper notes."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2",
+        "paper:Section 6"
+      ],
+      "note": "Writer recruitment, domains, and subset filters are described. The paper states the set is not a representative sample of scientific questions, and Diamond is adversarially filtered on non-expert failure."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Questions were newly written by contracted experts, not reused from existing datasets."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 7"
+      ],
+      "note": "Only per-domain accuracy and abstention rates are reported for models; no categorization of model errors is given."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2",
+        "paper:Table 6"
+      ],
+      "note": "Answer-only T5 and CBOW classifiers tested for surface cues, and several prompting methods were compared. Choice-order effects in the fixed-seed harness are not discussed."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:6-10",
+        "https://huggingface.co/datasets/idavidrein/gpqa"
+      ],
+      "note": "All three subsets are public in a password-protected zip and on Hugging Face under CC BY 4.0."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:baselines/run_baseline.py:1-212",
+        "repo:baselines/utils.py:1-289"
+      ],
+      "note": "Baseline code is public, though it supports only gpt-3.5-turbo-16k, gpt-4, and claude-2 through old APIs."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6"
+      ],
+      "note": "Limitations cover small size, specialized non-experts, sourcing bias, and proxy validity, with suggested mitigations such as paired tests and re-measuring non-expert accuracy."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6",
+        "paper:Table 2"
+      ],
+      "note": "The power limitation is quantified (about 10-point effects needed for 80% power), and selection effects are shown by comparing extended, main, and Diamond accuracies."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Section 6"
+      ],
+      "note": "Expert and non-expert accuracies carry 95% confidence intervals and a power analysis is given. Model baseline accuracies in Tables 5 and 6 have no intervals."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 4"
+      ],
+      "note": "Scores are interpreted against 25% chance, expert, and non-expert accuracy, and the paper explains what model accuracy means for scalable oversight use."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 5",
+        "paper:Appendix A.2"
+      ],
+      "note": "Random chance, expert and non-expert human validators, and answer-only classifiers are all reported."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:16-38"
+      ],
+      "note": "A documented loop over run_baseline.py reproduces the paper baselines given API keys. The example commands target the main set, and Diamond needs a different data_filename."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:54",
+        "paper:Section 1"
+      ],
+      "note": "A corrections form is linked and correspondence emails are given in the paper."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-66",
+        "https://huggingface.co/datasets/idavidrein/gpqa"
+      ],
+      "note": "There is no version numbering or changelog for the dataset, and corrections submitted through the form are not documented anywhere I found."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "repo:README.md:4-7"
+      ],
+      "note": "A canary string is embedded, users are asked not to post examples, and the files are distributed in a password-protected zip."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "18 questions were held back as an unreleased set. It is tiny, not part of Diamond, and no procedure for evaluating on it is documented."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "The set was collected once in 2023 and is static; items are not dated or refreshed."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination measurement is reported for any model."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www-cdn.anthropic.com/0b4915911bb0d19eca5b5ee635c80fef830a37ea/Claude%20Opus%204.8%20System%20Card.pdf",
+        "https://www.anthropic.com/transparency"
+      ],
+      "note": "Anthropic system cards from 2026, including Claude Opus 4.8 (May 2026), include a GPQA Diamond section."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/gpqa-diamond",
+        "https://crfm.stanford.edu/2025/03/20/helm-capabilities.html"
+      ],
+      "note": "Epoch AI runs GPQA Diamond itself and HELM Capabilities includes GPQA."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "I found no study showing GPQA Diamond scores predict real-world scientific work or human judgments."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "I found no organization stating that GPQA Diamond drives a deployment, safety, or procurement decision."
+    }
+  ]
+}
