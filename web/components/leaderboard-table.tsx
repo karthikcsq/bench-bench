@@ -64,6 +64,7 @@ export function LeaderboardTable({
 
   return (
     <div>
+    {groups.length > 0 && (
     <div className="mb-3 flex flex-wrap gap-2 text-[13px]">
       <button
         onClick={() => setGroup(null)}
@@ -84,6 +85,7 @@ export function LeaderboardTable({
         </button>
       ))}
     </div>
+    )}
     <div className="card overflow-x-auto">
       <table className="num w-full min-w-[900px] text-[14px]">
         <thead className="border-b border-line bg-[#fafafa]">

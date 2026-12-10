@@ -78,12 +78,14 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-2 text-[13px]">
+        {groups.length > 0 && (
         <button
           onClick={() => setGroup(null)}
           className={`rounded-full px-3 py-1 transition-colors ${group === null ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"}`}
         >
           All
         </button>
+        )}
         {groups.map((g) => (
           <button
             key={g.key}
@@ -254,7 +256,7 @@ function Columns({
   const dense = sorted.length > 30;
 
   return (
-    <div ref={plot} className="mt-4 overflow-hidden pl-28">
+    <div ref={plot} className="mt-4">
       <div className="relative">
         <div className="pointer-events-none absolute inset-x-0 top-8" style={{ height: H }}>
           {TICKS.map((t) => (

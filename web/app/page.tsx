@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { loadLeaderboard } from "@/lib/data";
-import { AXIS_DOCS, axisOf, explainAxis } from "@/lib/explain";
-import { categoryOf, groups } from "@/lib/categories";
-import { ChartCard, type Metric } from "@/components/bar-chart";
+import { ChartCard } from "@/components/bar-chart";
+import { chartMetrics } from "@/lib/chart-data";
+import { groups } from "@/lib/categories";
 import { LeaderboardTable } from "@/components/leaderboard-table";
 
 const DATE = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -10,30 +10,7 @@ const DATE = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", y
 export default function Home() {
   const { data } = loadLeaderboard();
   const bs = data.benchmarks;
-  const base = (b: (typeof bs)[number]) => ({
-    slug: b.slug,
-    name: b.name,
-    group: b.group,
-    categoryLabel: categoryOf(data, b.category)?.label,
-    private: b.access !== "open",
-  });
-
-  const metrics: Metric[] = [
-    {
-      key: "composite",
-      label: "Rating",
-      title: "Rating",
-      subtitle: "",
-      bars: bs.map((b) => ({ ...base(b), value: b.composite })),
-    },
-    ...data.axes.map((ax) => ({
-      key: ax.key,
-      label: ax.label,
-      title: ax.label,
-      subtitle: AXIS_DOCS[ax.key]?.what ?? ax.short,
-      bars: bs.map((b) => ({ ...base(b), value: axisOf(b, ax.key)?.score ?? null, note: explainAxis(b, ax.key) })),
-    })),
-  ];
+  const metrics = chartMetrics(data, bs);
 
   return (
     <>

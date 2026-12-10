@@ -45,7 +45,12 @@ def checklist() -> tuple[ChecklistItem, ...]:
 @lru_cache
 def categories() -> dict:
     """Category list from categories.yaml: {"groups": [...], "categories": [...]}."""
-    return yaml.safe_load((PACKAGE_DIR / "categories.yaml").read_text())
+    data = yaml.safe_load((PACKAGE_DIR / "categories.yaml").read_text())
+    details_path = PACKAGE_DIR / "category_details.yaml"
+    details = yaml.safe_load(details_path.read_text()) if details_path.exists() else {}
+    for c in data["categories"]:
+        c.update(details.get(c["key"], {}))
+    return data
 
 
 def _check_category(card: BenchmarkCard) -> BenchmarkCard:

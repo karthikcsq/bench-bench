@@ -60,7 +60,16 @@ export type Benchmark = {
 };
 
 export type Group = { key: string; label: string };
-export type Category = { key: string; label: string; group: string; status: string; note: string };
+export type Category = {
+  key: string;
+  label: string;
+  group: string;
+  status: string;
+  note: string;
+  detail?: string;
+  missing?: string | null;
+  source?: string;
+};
 
 export type ChecklistItem = { id: string; axis: string; source: string; text: string; applies_to: string[] };
 
