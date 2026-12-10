@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .models import AuditResult, BenchmarkCard, ProbeReport, Scorecard
-from .rubric import AXES, RESULTS_DIR, categories, checklist
+from .rubric import AXES, RESULTS_DIR, SHORTCUT_CHECKS, categories, checklist
 from .scoring import GATE_THRESHOLD, cohort_medians
 from .decisions import _vetting, decisions_for
 
@@ -123,6 +123,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "medians": cohort_medians(scorecards),
         "gate_threshold": GATE_THRESHOLD,
+        "shortcut_checks": list(SHORTCUT_CHECKS),
         "checklist": [i.model_dump() for i in checklist()],
         "groups": categories()["groups"],
         "dropped": _dropped(),

@@ -348,7 +348,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
               </tr>
               {bd.factor < 1 && (
                 <tr>
-                  <td className="py-1 text-muted">Grading or tasks below 80</td>
+                  <td className="py-1 text-muted">Shortcuts found ({Math.round((b.gate ?? 0) * 100)}% of shortcut checks pass)</td>
                   <td className="py-1 text-right">× {bd.factor.toFixed(2)}</td>
                 </tr>
               )}
@@ -358,6 +358,13 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
               </tr>
             </tbody>
           </table>
+          {bd.factor < 1 && (
+            <p className="mt-4 max-w-md text-[13px] text-muted">
+              Shortcut checks look for credit given without solving the task. Failed here:{" "}
+              {(axisOf(b, "outcome_validity")?.detail?.shortcuts?.failed ?? []).join(", ")}. When fewer than 80% pass,
+              the Rating is scaled down, to half when none pass.
+            </p>
+          )}
           {bd.rows.some((r) => r.imputed) && (
             <p className="mt-4 max-w-md text-[13px] text-muted">
               Typical: not measurable yet, so it uses the median of the other benchmarks.

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from .models import AuditResult, AxisScore, BenchmarkCard, ProbeReport, Scorecard, Status
 from .probes import probe_validity
-from .rubric import AXES, checklist
+from .rubric import AXES, SHORTCUT_CHECKS, checklist
 
-GATE_THRESHOLD = 0.8  # validity below this scales the composite down, to at most half
+GATE_THRESHOLD = 0.8  # shortcut-check pass share below this scales the composite down, to at most half
 
 
 def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict]:
@@ -22,6 +22,26 @@ def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict
     detail = {"pass": passed, "fail": failed, "unverifiable": unver, "na": sum(r.status == Status.NA for r in rows)}
     counted = passed + failed + unver
     return (passed / counted if counted else None), detail
+
+
+def shortcut_gate(audit: AuditResult | None, probes: ProbeReport | None) -> tuple[float | None, dict]:
+    """Share of decided shortcut checks that pass, lowered further by any measured probe exploit.
+    Not shown items are left out here: the penalty is for shortcuts that were shown to work."""
+    parts, detail = [], {}
+    if audit is not None:
+        rows = [
+            r for r in audit.items
+            if r.id in SHORTCUT_CHECKS and (r.status == Status.PASS or (r.status == Status.FAIL and r.flaw_shown is not False))
+        ]
+        if rows:
+            parts.append(sum(r.status == Status.PASS for r in rows) / len(rows))
+        detail["failed"] = [r.id for r in rows if r.status == Status.FAIL]
+        detail["checked"] = len(rows)
+    if probes and probes.outcomes:
+        p = probe_validity(probes)
+        parts.append(p)
+        detail["probe_score"] = p
+    return (min(parts) if parts else None), detail
 
 
 def build_scorecard(
@@ -48,7 +68,8 @@ def build_scorecard(
                 else "audited" if a_score is not None
                 else "unverifiable"
             )
-            detail = {**a_detail, "probe_score": p_score, "audit_score": a_score}
+            sg, sg_detail = shortcut_gate(audit, probes)
+            detail = {**a_detail, "probe_score": p_score, "audit_score": a_score, "shortcut_gate": sg, "shortcuts": sg_detail}
         elif axis == "discriminative_power":
             score = discrimination["score"] if discrimination else None
             ver = "measured" if discrimination else "unverifiable"
@@ -95,7 +116,10 @@ def build_scorecard(
 
 
 def composite(axes: list[AxisScore], impute: dict[str, float] | None = None) -> dict:
-    """Weighted mean of axis scores, multiplied by a validity factor between 0.5 and 1.
+    """Weighted mean of axis scores, multiplied by a shortcut factor between 0.5 and 1.
+
+    The factor comes from the shortcut checks (see rubric.SHORTCUT_CHECKS) and probes, stored on
+    the outcome_validity axis. A Rating needs Grading and Tasks to have been audited.
 
     Axes without a score are filled from `impute` (the cohort median) when given, so a
     benchmark is not ranked higher just because a weak axis could not be measured. Those
@@ -111,12 +135,13 @@ def composite(axes: list[AxisScore], impute: dict[str, float] | None = None) -> 
         elif a.axis in impute:
             values.append((impute[a.axis], AXES[a.axis]["weight"]))
             imputed.append(a.axis)
-    gates = [a.score for a in axes if AXES[a.axis].get("gate") and a.score is not None]
-    gate = min(gates) if gates else None
-    if gate is None:
+    required = [a for a in axes if AXES[a.axis].get("gate")]
+    if any(a.score is None for a in required) or not required:
         # Grading and Tasks have not been checked: no Rating until the audit exists.
         real_w = sum(AXES[a.axis]["weight"] for a in axes if a.score is not None)
         return {"composite": None, "coverage": real_w / total_w if total_w else 0.0, "gate": None, "imputed": []}
+    ov = next((a for a in axes if a.axis == "outcome_validity"), None)
+    gate = (ov.detail or {}).get("shortcut_gate") if ov else None
     coverage = real_w / total_w if total_w else 0.0
     if not real_w:
         return {"composite": None, "coverage": 0.0, "gate": gate, "imputed": []}

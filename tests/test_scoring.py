@@ -55,9 +55,21 @@ def test_broken_grader_halves_at_most():
     assert sc.composite == 0.0  # everything failed
     from benchbench.scoring import composite
     from benchbench.models import AxisScore
-    axes = [AxisScore(axis=a.axis, score=(0.0 if a.axis == "outcome_validity" else 1.0), verifiability="audited") for a in sc.axes]
+    axes = [AxisScore(axis=a.axis, score=(0.0 if a.axis == "outcome_validity" else 1.0), verifiability="audited",
+                      detail=({"shortcut_gate": 0.0} if a.axis == "outcome_validity" else {})) for a in sc.axes]
     out = composite(axes)
     assert abs(out["composite"] - (TOTAL_W - 1) / TOTAL_W * 0.5) < 1e-9
+
+
+def test_documentation_fails_do_not_trigger_the_penalty():
+    from benchbench.scoring import composite
+    from benchbench.models import AxisScore
+    # Grading at 0.3 from undocumented processes, but every shortcut check passed.
+    axes = [AxisScore(axis=a.axis, score=(0.3 if a.axis == "outcome_validity" else 1.0), verifiability="audited",
+                      detail=({"shortcut_gate": 1.0} if a.axis == "outcome_validity" else {})) for a in
+            build_scorecard(CARD, audit=_audit(Status.PASS)).axes]
+    out = composite(axes)
+    assert abs(out["composite"] - (TOTAL_W - 0.7) / TOTAL_W) < 1e-9
 
 
 def test_missing_axes_are_imputed_from_cohort():

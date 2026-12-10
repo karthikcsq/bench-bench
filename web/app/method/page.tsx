@@ -227,8 +227,12 @@ export default function MethodPage() {
       <Block title="Rating">
         <p>
           The Rating is the weighted average of the nine rubric parts, with Reproducible and Leak-proof at half weight.
-          When Grading or Tasks is below 80, the Rating is scaled down in proportion, to half when the lower of the two is
-          0. A benchmark that gives credit for wrong answers can&apos;t rank near the top for that reason.
+          It is then scaled down if the benchmark has shortcuts: ways to get credit without solving the task, such as an
+          empty answer that passes, a grader that accepts every option listed at once, or answers the model can read.
+          {(data.shortcut_checks ?? []).length} checks look for these ({(data.shortcut_checks ?? []).join(", ")}), along with any probe results. When fewer than 80% of the
+          ones that apply pass, the Rating is scaled in proportion, to half when none pass. A failed shortcut check only
+          counts here when the shortcut was shown to work or the protection is missing from the code. One that was never
+          tested still lowers Grading but doesn&apos;t trigger the penalty.
         </p>
         <p>
           When a rubric part can&apos;t be measured for a benchmark, the Rating uses the median of the other benchmarks on

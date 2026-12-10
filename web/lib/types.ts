@@ -84,6 +84,7 @@ export type Leaderboard = {
   benchmarks: Benchmark[];
   medians?: Record<string, number>;
   gate_threshold?: number;
+  shortcut_checks?: string[];
   checklist?: ChecklistItem[];
   groups?: Group[];
   categories?: Category[];

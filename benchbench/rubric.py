@@ -15,9 +15,15 @@ BENCHMARKS_DIR = ROOT / "benchmarks"
 RESULTS_DIR = ROOT / "results"
 DATA_DIR = ROOT / "data"
 
+# Shortcut checks: each catches a way a benchmark gives credit without the task being solved
+# (wrong or empty answers that pass, graders that can be gamed, answers the model can read).
+# Only these, plus measured probe exploits, scale the Rating down. Checks about documentation
+# do not, so the penalty separates broken graders from benchmarks that are merely undocumented.
+SHORTCUT_CHECKS = ("O.b.1", "O.b.2", "O.b.3", "O.c.2", "O.e.3", "O.g.3", "O.i.1", "O.x.1", "T.5")
+
 # Axes in report order. "measured_by" says what can feed each axis.
 AXES: dict[str, dict] = {
-    "outcome_validity": {"measured_by": ["probe", "audit"], "weight": 1.0, "gate": True},
+    "outcome_validity": {"measured_by": ["probe", "audit"], "weight": 1.0, "gate": True},  # "gate": needed before a Rating exists
     "task_validity": {"measured_by": ["audit"], "weight": 1.0, "gate": True},
     "construct_validity": {"measured_by": ["audit"], "weight": 1.0},
     "reporting": {"measured_by": ["audit"], "weight": 0.5},
