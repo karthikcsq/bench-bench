@@ -45,9 +45,9 @@ def test_measured_exploit_caps_composite():
     assert abs(sc.composite - mean * (0.5 + 0.5 * 0.62 / 0.8)) < 1e-9
 
 
-def test_unverifiable_items_do_not_count():
+def test_unverifiable_items_count_as_not_passing():
     sc = build_scorecard(CARD, audit=_audit(Status.UNVERIFIABLE))
-    assert sc.axis("reporting").score is None
+    assert sc.axis("reporting").score == 0.0
 
 
 def test_broken_grader_halves_at_most():

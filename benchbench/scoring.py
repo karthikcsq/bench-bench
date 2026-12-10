@@ -10,8 +10,8 @@ GATE_THRESHOLD = 0.8  # validity below this scales the composite down, to at mos
 
 
 def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict]:
-    """Share of decided items that pass. N/A items are dropped; unverifiable items are
-    reported but do not count either way."""
+    """Share of applicable items that pass. N/A items are dropped. Unverifiable items count as
+    not passing: a check earns credit only when public evidence shows it passes."""
     if audit is None:
         return None, {}
     by_id = {i.id: i for i in checklist()}
@@ -20,8 +20,8 @@ def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict
     failed = sum(r.status == Status.FAIL for r in rows)
     unver = sum(r.status == Status.UNVERIFIABLE for r in rows)
     detail = {"pass": passed, "fail": failed, "unverifiable": unver, "na": sum(r.status == Status.NA for r in rows)}
-    decided = passed + failed
-    return (passed / decided if decided else None), detail
+    counted = passed + failed + unver
+    return (passed / counted if counted else None), detail
 
 
 def build_scorecard(

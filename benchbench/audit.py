@@ -43,11 +43,24 @@ tests). Read the grading code itself, not only the README. Keep notes to one or 
 sentences. When every item is recorded, reply with a short summary and stop."""
 
 
-def clone_repo(url: str, dest_root: Path = REPOS_DIR) -> tuple[Path, str]:
-    """Shallow clone (or update) a repo. Returns (path, commit sha)."""
+def clone_repo(url: str, dest_root: Path = REPOS_DIR, pin: str | None = None) -> tuple[Path, str]:
+    """Shallow clone (or update) a repo. Returns (path, commit sha).
+
+    With `pin`, check out that commit instead of the latest, so a top-up audit reads the same
+    code as the audit it extends."""
     dest_root.mkdir(parents=True, exist_ok=True)
     name = re.sub(r"[^A-Za-z0-9_.-]", "_", url.rstrip("/").split("github.com/")[-1])
     path = dest_root / name
+    if pin:
+        if not path.exists():
+            subprocess.run(["git", "clone", "--depth=1", url, str(path)], check=True, capture_output=True)
+        head = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        if head != pin:
+            got = subprocess.run(["git", "-C", str(path), "fetch", "--depth=1", "origin", pin], capture_output=True)
+            if got.returncode == 0:
+                subprocess.run(["git", "-C", str(path), "reset", "--hard", pin], check=True, capture_output=True)
+        head = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        return path, head
     if path.exists():
         subprocess.run(["git", "-C", str(path), "fetch", "--depth=1", "origin"], check=True, capture_output=True)
         subprocess.run(["git", "-C", str(path), "reset", "--hard", "FETCH_HEAD"], check=True, capture_output=True)
