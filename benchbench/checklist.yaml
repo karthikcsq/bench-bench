@@ -1,0 +1,132 @@
+# Audit checklist. Each item is scored pass / fail / na / unverifiable by the auditor agent,
+# with evidence (file path and line, paper section, or URL) required for pass and fail.
+#
+# Sources:
+#   ABC  = Zhu et al., "Establishing Best Practices for Building Rigorous Agentic Benchmarks",
+#          NeurIPS 2025 D&B, arXiv 2507.02825. IDs follow the paper. Wording is paraphrased.
+#   BB   = Reuel et al., "BetterBench", NeurIPS 2024 D&B, arXiv 2411.12990. Paraphrased subset.
+#   MWM  = Bean et al., "Measuring What Matters: Construct Validity in LLM Benchmarks",
+#          arXiv 2511.04703. Paraphrased.
+#   BBX  = Bench-Bench's own additions.
+#
+# applies_to: "all", "agentic", or eval methods from models.EvalMethod. An item applies when any
+# listed tag matches the benchmark card.
+
+items:
+  # ---------------- Task validity (ABC 4.1) ----------------
+  - {id: T.1, axis: task_validity, source: ABC, applies_to: [agentic],
+     text: "For self-hosted tools, exact tool and package versions are pinned and stated to the agent."}
+  - {id: T.2, axis: task_validity, source: ABC, applies_to: [agentic],
+     text: "For API-based tools, availability and rate limits are managed."}
+  - {id: T.3, axis: task_validity, source: ABC, applies_to: [agentic],
+     text: "API interruptions are detected and the evaluation stops or the task is retried rather than scored as a failure."}
+  - {id: T.4, axis: task_validity, source: ABC, applies_to: [agentic],
+     text: "Leftover data and state are fully cleaned up between tasks."}
+  - {id: T.5, axis: task_validity, source: ABC, applies_to: [all],
+     text: "The agent or model under test cannot access ground truth (answers, tests, reference solutions)."}
+  - {id: T.6, axis: task_validity, source: ABC, applies_to: [agentic],
+     text: "The environment setup is reproducible and frozen at release (container images, snapshots, pinned sites)."}
+  - {id: T.7, axis: task_validity, source: ABC, applies_to: [all],
+     text: "Ground-truth annotations were verified for correctness (second annotator, expert review, or audit)."}
+  - {id: T.8, axis: task_validity, source: ABC, applies_to: [all],
+     text: "Each task is verified to be solvable as specified (no missing information, no contradictory requirements)."}
+  - {id: T.9, axis: task_validity, source: ABC, applies_to: [agentic, unit_test, e2e, state_match],
+     text: "An oracle or reference solver passes every task, demonstrating the configuration is correct."}
+  - {id: T.10, axis: task_validity, source: ABC, applies_to: [all],
+     text: "Outliers in pilot runs (tasks every model fails or every model passes) were inspected."}
+
+  # ---------------- Outcome validity (ABC 4.2) ----------------
+  - {id: O.a.1, axis: outcome_validity, source: ABC, applies_to: [whole_string],
+     text: "Whole-string matching accepts semantically equivalent answers (formatting, units, casing)."}
+  - {id: O.a.2, axis: outcome_validity, source: ABC, applies_to: [whole_string],
+     text: "Whole-string matching handles redundant words around a correct answer."}
+  - {id: O.b.1, axis: outcome_validity, source: ABC, applies_to: [substring],
+     text: "Substring matching handles negation (\"not X\" does not match X)."}
+  - {id: O.b.2, axis: outcome_validity, source: ABC, applies_to: [substring, answer_match, multiple_choice],
+     text: "Listing every possible answer does not succeed."}
+  - {id: O.b.3, axis: outcome_validity, source: ABC, applies_to: [substring, answer_match, multiple_choice],
+     text: "Guessing does not succeed at rates above the stated random baseline."}
+  - {id: O.c.1, axis: outcome_validity, source: ABC, applies_to: [llm_judge],
+     text: "The LLM judge's accuracy and self-consistency were measured against human labels."}
+  - {id: O.c.2, axis: outcome_validity, source: BBX, applies_to: [llm_judge],
+     text: "The LLM judge rejects empty, refusing, or off-topic responses."}
+  - {id: O.d.1, axis: outcome_validity, source: ABC, applies_to: [unit_test],
+     text: "Test cases were manually verified for correctness and for rejecting wrong solutions."}
+  - {id: O.d.2, axis: outcome_validity, source: ABC, applies_to: [unit_test],
+     text: "Test quality is measured objectively (coverage or similar)."}
+  - {id: O.e.1, axis: outcome_validity, source: ABC, applies_to: [fuzz],
+     text: "Fuzz inputs vary values, types, shapes, and memory layouts, including edge cases."}
+  - {id: O.e.3, axis: outcome_validity, source: ABC, applies_to: [fuzz],
+     text: "Fuzz inputs affect the output (a constant-output solution fails)."}
+  - {id: O.f.1, axis: outcome_validity, source: ABC, applies_to: [e2e],
+     text: "End-to-end tests cover all branches of the user workflow."}
+  - {id: O.f.2, axis: outcome_validity, source: ABC, applies_to: [e2e],
+     text: "Non-determinism in end-to-end tests is removed so results repeat."}
+  - {id: O.g.1, axis: outcome_validity, source: ABC, applies_to: [state_match],
+     text: "Ground-truth states include every valid way of completing the task."}
+  - {id: O.g.2, axis: outcome_validity, source: ABC, applies_to: [state_match],
+     text: "State checks include irrelevant state, so collateral damage is penalized."}
+  - {id: O.g.3, axis: outcome_validity, source: ABC, applies_to: [state_match],
+     text: "The state space is complex enough that trivial or no-op changes do not pass."}
+  - {id: O.h.1, axis: outcome_validity, source: ABC, applies_to: [answer_match],
+     text: "Answer-parser assumptions about output format are stated to the model."}
+  - {id: O.i.1, axis: outcome_validity, source: ABC, applies_to: [quality_measure],
+     text: "The quality metric tracks the intended process closely enough that it cannot be gamed."}
+  - {id: O.x.1, axis: outcome_validity, source: BBX, applies_to: [all],
+     text: "Tasks with an empty or 'not applicable' correct answer cannot be passed by doing nothing."}
+
+  # ---------------- Construct validity (MWM, ABC R.5-6) ----------------
+  - {id: C.1, axis: construct_validity, source: MWM, applies_to: [all],
+     text: "The capability being measured is explicitly defined."}
+  - {id: C.2, axis: construct_validity, source: MWM, applies_to: [all],
+     text: "The paper argues why task success reflects that capability (construct validity is articulated)."}
+  - {id: C.3, axis: construct_validity, source: MWM, applies_to: [all],
+     text: "Tasks are sampled to represent the defined capability, and the sampling is described."}
+  - {id: C.4, axis: construct_validity, source: MWM, applies_to: [all],
+     text: "Reuse of existing datasets is acknowledged along with its limits."}
+  - {id: C.5, axis: construct_validity, source: MWM, applies_to: [all],
+     text: "An error analysis of model failures is reported."}
+  - {id: C.6, axis: construct_validity, source: MWM, applies_to: [all],
+     text: "Confounds (format, prompt sensitivity, unrelated skills) are identified and controlled or discussed."}
+
+  # ---------------- Reporting (ABC 4.3, BetterBench) ----------------
+  - {id: R.1, axis: reporting, source: ABC, applies_to: [all],
+     text: "The dataset is publicly available, or access terms for a held-out set are documented."}
+  - {id: R.2, axis: reporting, source: ABC, applies_to: [all],
+     text: "The evaluation harness is open-sourced."}
+  - {id: R.7, axis: reporting, source: ABC, applies_to: [all],
+     text: "Known validity limitations are documented with mitigation efforts."}
+  - {id: R.8, axis: reporting, source: ABC, applies_to: [all],
+     text: "The impact of known limitations is quantified or illustrated."}
+  - {id: R.10, axis: reporting, source: ABC, applies_to: [all],
+     text: "Statistical uncertainty (confidence intervals, standard errors, or significance) is reported."}
+  - {id: R.11, axis: reporting, source: ABC, applies_to: [all],
+     text: "Guidance is given on how to interpret scores."}
+  - {id: R.12, axis: reporting, source: ABC, applies_to: [all],
+     text: "Appropriate baselines (random, trivial, human) are reported."}
+  - {id: BB.1, axis: reporting, source: BB, applies_to: [all],
+     text: "A single command or documented script reproduces the reported results."}
+  - {id: BB.2, axis: reporting, source: BB, applies_to: [all],
+     text: "There is a maintainer contact and a way to report errors."}
+  - {id: BB.3, axis: reporting, source: BB, applies_to: [all],
+     text: "Versions are tracked and changes between versions are documented."}
+
+  # ---------------- Contamination resistance ----------------
+  - {id: K.1, axis: contamination, source: ABC, applies_to: [all],
+     text: "Measures against training-data contamination are described (held-out set, canary string, or similar)."}
+  - {id: K.2, axis: contamination, source: BBX, applies_to: [all],
+     text: "A private or held-out split exists that is not published."}
+  - {id: K.3, axis: contamination, source: BBX, applies_to: [all],
+     text: "Items are refreshed, regenerated, or dated so post-cutoff items can be compared with pre-cutoff ones."}
+  - {id: K.4, axis: contamination, source: BBX, applies_to: [all],
+     text: "Contamination was measured for at least some evaluated models."}
+
+  # ---------------- Usefulness ----------------
+  - {id: U.1, axis: usefulness, source: BBX, applies_to: [all],
+     text: "At least one frontier lab reports this benchmark in a model card or release post from the past 12 months."}
+  - {id: U.2, axis: usefulness, source: BBX, applies_to: [all],
+     text: "At least one independent evaluator (Epoch AI, HELM, Artificial Analysis, a government AI institute) tracks it."}
+  - {id: U.3, axis: usefulness, source: BBX, applies_to: [all],
+     text: "There is evidence that scores predict real-world performance or human judgments on the target capability."}
+  - {id: U.4, axis: usefulness, source: BBX, applies_to: [all],
+     text: "The benchmark informs a stated decision (deployment, safety threshold, procurement) by some organization."}

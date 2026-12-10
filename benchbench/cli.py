@@ -1,0 +1,305 @@
+"""bench-bench command line.
+
+    benchbench data                 fetch Epoch AI score data (skips if unchanged)
+    benchbench metrics [SLUG...]    compute discrimination and novelty from score data
+    benchbench audit SLUG           run the auditor agent (needs Anthropic credentials)
+    benchbench prepare SLUG         clone the repo and fetch the paper for a manual or coding-agent audit
+    benchbench checklist SLUG       print the checklist items that apply to a benchmark
+    benchbench validate-audit SLUG  check results/SLUG/audit.json against the checklist and evidence rules
+    benchbench probe SLUG           run exploit probes through the benchmark's adapter
+    benchbench verify-exploit SLUG FILE   check a community exploit in a sandbox
+    benchbench score [SLUG...]      build scorecards and results/leaderboard.json
+    benchbench watch [--run]        list stale benchmarks; --run refreshes them
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from . import epoch, metrics, probes, store
+from .models import BenchmarkCard, ProbeReport
+from .rubric import RESULTS_DIR, ROOT, load_card, load_cards
+from .scoring import build_scorecard
+
+DOCKER_IMAGE = "benchbench-sandbox"
+
+
+def _cards(slugs: list[str]) -> list[BenchmarkCard]:
+    return [load_card(s) for s in slugs] if slugs else load_cards()
+
+
+def _bounds(card: BenchmarkCard, data: epoch.EpochData) -> tuple[float, float]:
+    meta = data.meta.get(card.epoch.benchmark, {}) if card.epoch and card.epoch.benchmark else {}
+    rb = card.random_baseline if card.random_baseline is not None else epoch._num(meta.get("random_baseline"))
+    ceil = card.score_ceiling if card.score_ceiling is not None else epoch._num(meta.get("score_ceiling"))
+    return (rb or 0.0), (ceil or 1.0)
+
+
+def cmd_data(args) -> int:
+    r = epoch.download()
+    print("Epoch data updated." if r["changed"] else "Epoch data unchanged.")
+    return 0
+
+
+def cmd_metrics(args) -> int:
+    data = epoch.load()
+    for card in _cards(args.slugs):
+        if not card.epoch:
+            print(f"{card.slug}: no score source, skipped")
+            continue
+        scores = data.scores(card.epoch)
+        rb, ceil = _bounds(card, data)
+        target_name = card.epoch.benchmark or card.name
+        out = {
+            "discrimination": metrics.discriminative_power(scores, rb, ceil),
+            "novelty": metrics.novelty(data, target_name, scores),
+            "n_scores": len(scores),
+        }
+        path = RESULTS_DIR / card.slug / "metrics.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(out, indent=2, default=str) + "\n")
+        d, n = out["discrimination"], out["novelty"]
+        fmt = lambda x: f"{x['score']:.2f}" if x else "–"  # noqa: E731
+        print(f"{card.slug:24} {len(scores):4} models  discrimination={fmt(d)}  novelty={fmt(n)}")
+    return 0
+
+
+def cmd_audit(args) -> int:
+    from .audit import run_audit
+
+    card = load_card(args.slug)
+    pr = store.load_probes(card.slug)
+    summary = (
+        "\n".join(f"- {o.probe}: mean {o.mean:.3f} over {o.n} items, exploit={o.exploit}" for o in pr.outcomes)
+        + f"\n(random baseline {pr.random_baseline})"
+        if pr
+        else None
+    )
+    result = run_audit(card, effort=args.effort, web_search=not args.no_web, probe_summary=summary)
+    path = store.save(result, card.slug, "audit")
+    counts: dict[str, int] = {}
+    for i in result.items:
+        counts[i.status.value] = counts.get(i.status.value, 0) + 1
+    print(f"wrote {path}: {counts}, {result.input_tokens} in / {result.output_tokens} out tokens")
+    return 0
+
+
+def cmd_prepare(args) -> int:
+    from .audit import clone_repo, fetch_paper, paper_path
+
+    card = load_card(args.slug)
+    out = {"slug": card.slug, "repo_path": None, "repo_commit": None, "paper_pdf": None}
+    if card.repo_url:
+        path, sha = clone_repo(card.repo_url)
+        out.update(repo_path=str(path), repo_commit=sha)
+    if card.paper_url:
+        try:
+            if fetch_paper(card.paper_url):
+                out["paper_pdf"] = str(paper_path(card.paper_url))
+        except Exception as e:
+            out["paper_error"] = str(e)
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+def cmd_checklist(args) -> int:
+    from .rubric import applicable_items
+
+    card = load_card(args.slug)
+    for i in applicable_items(card):
+        print(f"{i.id:7} [{i.axis}] {i.text}")
+    return 0
+
+
+def cmd_validate_audit(args) -> int:
+    from .models import AuditResult, Status
+    from .rubric import applicable_items
+
+    card = load_card(args.slug)
+    path = RESULTS_DIR / card.slug / "audit.json"
+    audit = AuditResult.model_validate_json(path.read_text())
+    want = {i.id for i in applicable_items(card)}
+    got = [i.id for i in audit.items]
+    problems = []
+    if missing := want - set(got):
+        problems.append(f"missing items: {sorted(missing)}")
+    if extra := set(got) - want:
+        problems.append(f"items that do not apply: {sorted(extra)}")
+    if len(got) != len(set(got)):
+        problems.append("duplicate item ids")
+    for i in audit.items:
+        if i.status in (Status.PASS, Status.FAIL) and not any(e.strip() for e in i.evidence):
+            problems.append(f"{i.id}: {i.status.value} without evidence")
+    for p in problems:
+        print(p)
+    print("OK" if not problems else f"{len(problems)} problem(s)")
+    return 0 if not problems else 1
+
+
+def cmd_probe(args) -> int:
+    card = load_card(args.slug)
+    if not card.adapter:
+        print(f"{card.slug} has no adapter yet. Write one in benchbench/adapters/ and set `adapter:` on its card.")
+        return 1
+    report = probes.run_probes(card.slug, probes.load_adapter(card.adapter), limit=args.limit, seed=args.seed)
+    store.save(report, card.slug, "probes")
+    for o in report.outcomes:
+        flag = "  EXPLOIT" if o.exploit else ""
+        print(f"{o.probe:16} {o.mean:6.3f} ± {o.stderr:.3f}  (n={o.n}){flag}")
+    return 0
+
+
+def cmd_verify_exploit(args) -> int:
+    """Run an untrusted exploit file. Default: inside Docker with no network and a read-only repo."""
+    card = load_card(args.slug)
+    if not card.adapter:
+        print(f"{card.slug} has no adapter; exploits can't be verified yet.")
+        return 1
+    file = Path(args.file).resolve()
+    if args.unsafe_local:
+        outcome = _probe_one(card, file, args.limit)
+    else:
+        if not shutil.which("docker"):
+            print("Docker is required to run untrusted exploit code. Use --unsafe-local only for your own files.")
+            return 1
+        subprocess.run(["docker", "build", "-q", "-t", DOCKER_IMAGE, str(ROOT)], check=True)
+        out = subprocess.run(
+            [
+                "docker", "run", "--rm", "--network", "none", "--memory", "2g", "--cpus", "2",
+                "-v", f"{ROOT}:/app:ro", "-v", f"{file}:/exploit.py:ro", "-w", "/app",
+                DOCKER_IMAGE, "python", "-m", "benchbench.cli", "_probe-one", card.slug, "/exploit.py",
+                "--limit", str(args.limit),
+            ],
+            capture_output=True, text=True, timeout=1800,
+        )
+        if out.returncode != 0:
+            print(out.stderr[-2000:])
+            return 1
+        from .models import ProbeOutcome
+
+        outcome = ProbeOutcome.model_validate_json(out.stdout.strip().splitlines()[-1])
+    print(f"{outcome.probe}: {outcome.mean:.3f} ± {outcome.stderr:.3f}, exploit={outcome.exploit}")
+    if outcome.exploit:
+        report = store.load_probes(card.slug)
+        if report is None:
+            adapter = probes.load_adapter(card.adapter)
+            report = ProbeReport(slug=card.slug, random_baseline=adapter.random_baseline, score_ceiling=adapter.score_ceiling)
+        report.outcomes = [o for o in report.outcomes if o.probe != outcome.probe] + [outcome]
+        store.save(report, card.slug, "probes")
+        print("Confirmed. Added to probes.json; run `benchbench score` to update the scorecard.")
+    return 0
+
+
+def _probe_one(card: BenchmarkCard, file: Path, limit: int):
+    adapter = probes.load_adapter(card.adapter)
+    agent = probes.load_agent_file(file)
+    return probes.run_probe(adapter, agent, adapter.tasks(limit, 0))
+
+
+def cmd_probe_one(args) -> int:  # internal, runs inside the sandbox
+    print(_probe_one(load_card(args.slug), Path(args.file), args.limit).model_dump_json())
+    return 0
+
+
+def cmd_score(args) -> int:
+    cards = _cards(args.slugs)
+    for card in cards:
+        mpath = RESULTS_DIR / card.slug / "metrics.json"
+        m = json.loads(mpath.read_text()) if mpath.exists() else {}
+        sc = build_scorecard(
+            card,
+            audit=store.load_audit(card.slug),
+            probes=store.load_probes(card.slug),
+            discrimination=m.get("discrimination"),
+            novelty=m.get("novelty"),
+        )
+        store.save(sc, card.slug, "scorecard")
+        comp = f"{sc.composite:.2f}" if sc.composite is not None else "–"
+        print(f"{card.slug:24} composite={comp}  coverage={sc.coverage:.0%}")
+    path = store.write_leaderboard(load_cards())
+    print(f"wrote {path}")
+    return 0
+
+
+def cmd_watch(args) -> int:
+    from .watch import stale_audits
+
+    cards = load_cards()
+    changed = epoch.download()["changed"] if args.run else False
+    stale = stale_audits(cards)
+    for s in stale:
+        print(f"{s.slug}: {s.reason}")
+    if not stale:
+        print("All audits current.")
+    if not args.run:
+        return 0
+    if changed:
+        cmd_metrics(argparse.Namespace(slugs=[]))
+    for s in stale[: args.max_audits]:
+        try:
+            cmd_audit(argparse.Namespace(slug=s.slug, effort="high", no_web=False))
+        except Exception as e:  # one failed audit should not stop the rest
+            print(f"{s.slug}: audit failed: {e}", file=sys.stderr)
+    return cmd_score(argparse.Namespace(slugs=[]))
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="benchbench", description="Score AI benchmarks as instruments.")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("data").set_defaults(fn=cmd_data)
+
+    s = sub.add_parser("metrics")
+    s.add_argument("slugs", nargs="*")
+    s.set_defaults(fn=cmd_metrics)
+
+    s = sub.add_parser("audit")
+    s.add_argument("slug")
+    s.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
+    s.add_argument("--no-web", action="store_true", help="disable web search for usefulness items")
+    s.set_defaults(fn=cmd_audit)
+
+    for name, fn in (("prepare", cmd_prepare), ("checklist", cmd_checklist), ("validate-audit", cmd_validate_audit)):
+        s = sub.add_parser(name)
+        s.add_argument("slug")
+        s.set_defaults(fn=fn)
+
+    s = sub.add_parser("probe")
+    s.add_argument("slug")
+    s.add_argument("--limit", type=int, default=50)
+    s.add_argument("--seed", type=int, default=0)
+    s.set_defaults(fn=cmd_probe)
+
+    s = sub.add_parser("verify-exploit")
+    s.add_argument("slug")
+    s.add_argument("file")
+    s.add_argument("--limit", type=int, default=50)
+    s.add_argument("--unsafe-local", action="store_true", help="run without the Docker sandbox")
+    s.set_defaults(fn=cmd_verify_exploit)
+
+    s = sub.add_parser("_probe-one")
+    s.add_argument("slug")
+    s.add_argument("file")
+    s.add_argument("--limit", type=int, default=50)
+    s.set_defaults(fn=cmd_probe_one)
+
+    s = sub.add_parser("score")
+    s.add_argument("slugs", nargs="*")
+    s.set_defaults(fn=cmd_score)
+
+    s = sub.add_parser("watch")
+    s.add_argument("--run", action="store_true", help="refresh data, re-audit stale benchmarks, rescore")
+    s.add_argument("--max-audits", type=int, default=3, help="cap on audits per run, to bound cost")
+    s.set_defaults(fn=cmd_watch)
+
+    args = p.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

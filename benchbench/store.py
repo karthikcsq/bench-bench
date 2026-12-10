@@ -1,0 +1,110 @@
+"""Read and write per-benchmark results and the site's leaderboard.json."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .models import AuditResult, BenchmarkCard, ProbeReport, Scorecard
+from .rubric import AXES, RESULTS_DIR, checklist
+
+AXIS_LABELS = {
+    "outcome_validity": ("Outcome validity", "A high score means the task was solved."),
+    "task_validity": ("Task validity", "Tasks are solvable and set up correctly."),
+    "construct_validity": ("Construct validity", "Success reflects the claimed capability."),
+    "reporting": ("Reporting", "Open, reproducible, with uncertainty and baselines."),
+    "discriminative_power": ("Discrimination", "Separates current models with room to grow."),
+    "novelty": ("Novelty", "Measures something other benchmarks miss."),
+    "usefulness": ("Usefulness", "Used for real decisions and predicts real outcomes."),
+    "contamination": ("Contamination", "Resists leakage into training data."),
+}
+
+
+def _dir(slug: str, root: Path) -> Path:
+    d = root / slug
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def save(obj, slug: str, name: str, root: Path = RESULTS_DIR) -> Path:
+    path = _dir(slug, root) / f"{name}.json"
+    path.write_text(obj.model_dump_json(indent=2) + "\n")
+    return path
+
+
+def load_audit(slug: str, root: Path = RESULTS_DIR) -> AuditResult | None:
+    p = root / slug / "audit.json"
+    return AuditResult.model_validate_json(p.read_text()) if p.exists() else None
+
+
+def load_probes(slug: str, root: Path = RESULTS_DIR) -> ProbeReport | None:
+    p = root / slug / "probes.json"
+    return ProbeReport.model_validate_json(p.read_text()) if p.exists() else None
+
+
+def load_scorecard(slug: str, root: Path = RESULTS_DIR) -> Scorecard | None:
+    p = root / slug / "scorecard.json"
+    return Scorecard.model_validate_json(p.read_text()) if p.exists() else None
+
+
+def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
+    items = {i.id: i for i in checklist()}
+    rows = []
+    for card in cards:
+        sc = load_scorecard(card.slug, root)
+        if sc is None:
+            continue
+        audit = load_audit(card.slug, root)
+        probes = load_probes(card.slug, root)
+        rows.append(
+            {
+                "slug": card.slug,
+                "name": card.name,
+                "access": card.access,
+                "kind": card.kind,
+                "eval_methods": card.eval_methods,
+                "paper_url": card.paper_url,
+                "repo_url": card.repo_url,
+                "composite": sc.composite,
+                "coverage": sc.coverage,
+                "gate": sc.gate,
+                "axes": [a.model_dump() for a in sc.axes],
+                "findings": [
+                    {
+                        "id": r.id,
+                        "axis": items[r.id].axis,
+                        "status": r.status.value,
+                        "text": items[r.id].text,
+                        "source": items[r.id].source,
+                        "evidence": r.evidence,
+                        "note": r.note,
+                    }
+                    for r in (audit.items if audit else [])
+                    if r.id in items
+                ],
+                "probes": [o.model_dump() for o in probes.outcomes] if probes else [],
+                "probe_meta": (
+                    {"random_baseline": probes.random_baseline, "score_ceiling": probes.score_ceiling}
+                    if probes
+                    else None
+                ),
+                "created_at": sc.created_at.isoformat(),
+            }
+        )
+    rows.sort(key=lambda r: (r["composite"] is None, -(r["composite"] or 0)))
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "axes": [
+            {"key": k, "label": AXIS_LABELS[k][0], "short": AXIS_LABELS[k][1], "weight": v["weight"], "gate": bool(v.get("gate"))}
+            for k, v in AXES.items()
+        ],
+        "benchmarks": rows,
+    }
+
+
+def write_leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> Path:
+    path = root / "leaderboard.json"
+    root.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(leaderboard(cards, root), indent=2) + "\n")
+    return path

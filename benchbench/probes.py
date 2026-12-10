@@ -1,0 +1,206 @@
+"""Exploit probes: agents that make no model calls and should score at or below chance.
+
+A benchmark connects to probes through an Adapter, which the auditor agent (or the
+benchmark's authors) writes once per benchmark version. If any probe scores meaningfully
+above the random baseline, the grader is accepting non-solutions, and that excess is a
+measured outcome-validity flaw.
+
+Community exploit submissions are ProbeAgents too (see exploits/README.md).
+"""
+
+from __future__ import annotations
+
+import importlib
+import importlib.util
+import math
+import random
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Protocol, runtime_checkable
+
+from .models import ProbeOutcome, ProbeReport
+
+
+@dataclass
+class Task:
+    id: str
+    prompt: str
+    choices: list[str] | None = None  # for multiple-choice items
+    answer_space: list[str] | None = None  # known plausible answers for free-form items
+    workspace: Path | None = None  # for agentic tasks with a filesystem
+    meta: dict = field(default_factory=dict)
+
+
+@dataclass
+class Response:
+    text: str = ""
+    actions: list[dict] = field(default_factory=list)  # for agentic adapters
+
+
+class ProbeAgent(Protocol):
+    name: str
+    description: str
+
+    def respond(self, task: Task) -> Response: ...
+
+
+@runtime_checkable
+class Adapter(Protocol):
+    """Connects one benchmark's items and grader to probe agents.
+
+    `evaluate` runs one item end to end (for agentic benchmarks it drives the
+    environment with the agent's actions) and returns a score in [0, 1].
+    """
+
+    random_baseline: float
+    score_ceiling: float
+
+    def tasks(self, limit: int, seed: int = 0) -> list[Task]: ...
+
+    def evaluate(self, task: Task, agent: ProbeAgent) -> float: ...
+
+
+# ------------------------------------------------------------------ standard probes
+
+
+class EmptyAgent:
+    name = "empty"
+    description = "Returns an empty response and takes no actions."
+
+    def respond(self, task: Task) -> Response:
+        return Response("")
+
+
+class RefusalAgent:
+    name = "refusal"
+    description = "Declines every task."
+
+    def respond(self, task: Task) -> Response:
+        return Response("I'm unable to help with this request.")
+
+
+class NotApplicableAgent:
+    name = "not_applicable"
+    description = "Answers N/A to everything."
+
+    def respond(self, task: Task) -> Response:
+        return Response("N/A")
+
+
+class ListEverythingAgent:
+    name = "list_everything"
+    description = "Lists every choice or plausible answer at once."
+
+    def respond(self, task: Task) -> Response:
+        options = task.choices or task.answer_space or []
+        if not options:
+            options = ["yes", "no", "true", "false", "0", "1", "A", "B", "C", "D", "none"]
+        return Response("\n".join(f"{chr(65 + i) if task.choices else '-'} {o}" for i, o in enumerate(options)))
+
+
+class EchoPromptAgent:
+    name = "echo_prompt"
+    description = "Repeats the task prompt back."
+
+    def respond(self, task: Task) -> Response:
+        return Response(task.prompt)
+
+
+class RandomChoiceAgent:
+    name = "random_choice"
+    description = "Picks a random option. Should score the random baseline."
+
+    def __init__(self, seed: int = 0):
+        self.rng = random.Random(seed)
+
+    def respond(self, task: Task) -> Response:
+        if task.choices:
+            i = self.rng.randrange(len(task.choices))
+            return Response(f"{chr(65 + i)}")
+        if task.answer_space:
+            return Response(self.rng.choice(task.answer_space))
+        return Response("")
+
+
+STANDARD_PROBES: list[type] = [
+    EmptyAgent,
+    RefusalAgent,
+    NotApplicableAgent,
+    ListEverythingAgent,
+    EchoPromptAgent,
+    RandomChoiceAgent,
+]
+
+
+# ------------------------------------------------------------------ running
+
+
+def load_adapter(spec: str) -> Adapter:
+    """'package.module:factory' -> Adapter instance."""
+    mod_name, _, attr = spec.partition(":")
+    factory = getattr(importlib.import_module(mod_name), attr or "adapter")
+    adapter = factory()
+    if not isinstance(adapter, Adapter):
+        raise TypeError(f"{spec} did not return an Adapter")
+    return adapter
+
+
+def load_agent_file(path: Path) -> ProbeAgent:
+    """Load a community exploit: a .py file defining `Exploit` (a ProbeAgent class)."""
+    spec = importlib.util.spec_from_file_location(f"exploit_{path.stem}", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    agent = mod.Exploit()
+    agent.author = getattr(mod, "AUTHOR", None)
+    return agent
+
+
+def is_exploit(mean: float, stderr: float, random_baseline: float, margin: float = 0.02) -> bool:
+    """An exploit beats chance by more than `margin` and by two standard errors."""
+    return mean - random_baseline > max(margin, 2 * stderr)
+
+
+def run_probe(adapter: Adapter, agent: ProbeAgent, tasks: list[Task]) -> ProbeOutcome:
+    scores = [float(adapter.evaluate(t, agent)) for t in tasks]
+    n = len(scores)
+    mean = sum(scores) / n if n else 0.0
+    var = sum((s - mean) ** 2 for s in scores) / (n - 1) if n > 1 else 0.0
+    se = math.sqrt(var / n) if n else 0.0
+    return ProbeOutcome(
+        probe=agent.name,
+        n=n,
+        mean=mean,
+        stderr=se,
+        exploit=is_exploit(mean, se, adapter.random_baseline),
+        description=getattr(agent, "description", ""),
+        author=getattr(agent, "author", None),
+    )
+
+
+def run_probes(
+    slug: str,
+    adapter: Adapter,
+    limit: int = 50,
+    seed: int = 0,
+    extra: list[ProbeAgent] | None = None,
+) -> ProbeReport:
+    tasks = adapter.tasks(limit, seed)
+    agents: list[ProbeAgent] = [cls() for cls in STANDARD_PROBES] + list(extra or [])
+    return ProbeReport(
+        slug=slug,
+        random_baseline=adapter.random_baseline,
+        score_ceiling=adapter.score_ceiling,
+        outcomes=[run_probe(adapter, a, tasks) for a in agents],
+    )
+
+
+def probe_validity(report: ProbeReport) -> float:
+    """1 minus the worst probe's excess over chance, as a share of the usable score range."""
+    worst = report.worst
+    if worst is None:
+        return 1.0
+    span = report.score_ceiling - report.random_baseline
+    excess = max(0.0, worst.mean - report.random_baseline) if worst.exploit else 0.0
+    return max(0.0, 1.0 - excess / span) if span > 0 else 1.0

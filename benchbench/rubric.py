@@ -1,0 +1,56 @@
+"""Load the audit checklist and benchmark cards."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+from .models import BenchmarkCard, ChecklistItem
+
+PACKAGE_DIR = Path(__file__).parent
+ROOT = PACKAGE_DIR.parent
+BENCHMARKS_DIR = ROOT / "benchmarks"
+RESULTS_DIR = ROOT / "results"
+DATA_DIR = ROOT / "data"
+
+# Axes in report order. "measured_by" says what can feed each axis.
+AXES: dict[str, dict] = {
+    "outcome_validity": {"measured_by": ["probe", "audit"], "weight": 1.0, "gate": True},
+    "task_validity": {"measured_by": ["audit"], "weight": 1.0, "gate": True},
+    "construct_validity": {"measured_by": ["audit"], "weight": 1.0},
+    "reporting": {"measured_by": ["audit"], "weight": 0.5},
+    "discriminative_power": {"measured_by": ["data"], "weight": 1.0},
+    "novelty": {"measured_by": ["data"], "weight": 1.0},
+    "usefulness": {"measured_by": ["audit"], "weight": 1.0},
+    "contamination": {"measured_by": ["audit"], "weight": 0.5},
+}
+
+
+@lru_cache
+def checklist() -> tuple[ChecklistItem, ...]:
+    raw = yaml.safe_load((PACKAGE_DIR / "checklist.yaml").read_text())
+    items = tuple(ChecklistItem(**i) for i in raw["items"])
+    ids = [i.id for i in items]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate checklist ids")
+    for i in items:
+        if i.axis not in AXES:
+            raise ValueError(f"{i.id}: unknown axis {i.axis}")
+    return items
+
+
+def applicable_items(card: BenchmarkCard) -> list[ChecklistItem]:
+    return [i for i in checklist() if i.applies(card)]
+
+
+def load_card(slug: str, benchmarks_dir: Path = BENCHMARKS_DIR) -> BenchmarkCard:
+    path = benchmarks_dir / f"{slug}.yaml"
+    if not path.exists():
+        raise FileNotFoundError(f"no benchmark card at {path}")
+    return BenchmarkCard(**yaml.safe_load(path.read_text()))
+
+
+def load_cards(benchmarks_dir: Path = BENCHMARKS_DIR) -> list[BenchmarkCard]:
+    return [BenchmarkCard(**yaml.safe_load(p.read_text())) for p in sorted(benchmarks_dir.glob("*.yaml"))]

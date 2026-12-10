@@ -1,0 +1,33 @@
+name: refresh
+
+# Weekly: pull new Epoch scores, re-audit benchmarks whose repos changed (at most 3 per run),
+# rescore, and commit results. Unchanged benchmarks cost nothing.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - run: uv run pytest -q
+      - run: uv run benchbench data
+      - run: uv run benchbench watch --run --max-audits 3
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Commit results
+        run: |
+          git config user.name "bench-bench bot"
+          git config user.email "bench-bench-bot@users.noreply.github.com"
+          git add results
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh results"
+            git push
+          fi

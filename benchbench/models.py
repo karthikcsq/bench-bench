@@ -1,0 +1,140 @@
+"""Shared data types for benchmark cards, checklist results, probes, and scorecards."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+EvalMethod = Literal[
+    "whole_string",
+    "substring",
+    "multiple_choice",
+    "answer_match",
+    "llm_judge",
+    "unit_test",
+    "fuzz",
+    "e2e",
+    "state_match",
+    "quality_measure",
+]
+
+Access = Literal["open", "partial", "closed"]
+
+
+class EpochSource(BaseModel):
+    """Where to find a benchmark's per-model scores in Epoch AI's data dump.
+
+    Either `benchmark` (a name in Epoch's model-by-benchmark matrix) or
+    `file` + `column` (one of Epoch's per-benchmark CSVs, joined on model version).
+    """
+
+    benchmark: str | None = None
+    file: str | None = None
+    column: str | None = None
+    scale: float = 1.0
+    stderr_column: str | None = None
+
+
+class BenchmarkCard(BaseModel):
+    slug: str
+    name: str
+    paper_url: str | None = None
+    repo_url: str | None = None
+    kind: Literal["static", "agentic"] = "static"
+    eval_methods: list[EvalMethod] = Field(default_factory=list)
+    access: Access = "open"
+    random_baseline: float | None = None
+    score_ceiling: float | None = None
+    epoch: EpochSource | None = None
+    adapter: str | None = None  # "module.path:factory" returning a probes.Adapter
+    notes: str = ""
+
+
+class Status(str, Enum):
+    PASS = "pass"
+    FAIL = "fail"
+    NA = "na"
+    UNVERIFIABLE = "unverifiable"
+
+
+class ChecklistItem(BaseModel):
+    id: str
+    axis: str
+    source: str
+    text: str
+    applies_to: list[str] = Field(default_factory=lambda: ["all"])
+
+    def applies(self, card: BenchmarkCard) -> bool:
+        if "all" in self.applies_to:
+            return True
+        if "agentic" in self.applies_to and card.kind == "agentic":
+            return True
+        return any(m in self.applies_to for m in card.eval_methods)
+
+
+class ItemResult(BaseModel):
+    id: str
+    status: Status
+    evidence: list[str] = Field(default_factory=list)
+    note: str = ""
+
+
+class AuditResult(BaseModel):
+    slug: str
+    model: str
+    repo_commit: str | None = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    items: list[ItemResult] = Field(default_factory=list)
+    cost_estimate_usd: float | None = None
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+class ProbeOutcome(BaseModel):
+    probe: str
+    n: int
+    mean: float
+    stderr: float
+    exploit: bool
+    description: str = ""
+    author: str | None = None
+
+
+class ProbeReport(BaseModel):
+    slug: str
+    random_baseline: float
+    score_ceiling: float
+    outcomes: list[ProbeOutcome] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+    @property
+    def worst(self) -> ProbeOutcome | None:
+        return max(self.outcomes, key=lambda o: o.mean, default=None)
+
+
+Verifiability = Literal["measured", "audited", "mixed", "unverifiable"]
+
+
+class AxisScore(BaseModel):
+    axis: str
+    score: float | None
+    verifiability: Verifiability
+    detail: dict = Field(default_factory=dict)
+
+
+class Scorecard(BaseModel):
+    slug: str
+    name: str
+    access: Access
+    axes: list[AxisScore]
+    composite: float | None
+    coverage: float
+    gate: float | None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    sources: dict = Field(default_factory=dict)
+
+    def axis(self, name: str) -> AxisScore:
+        return next(a for a in self.axes if a.axis == name)
