@@ -2,43 +2,466 @@
   "slug": "swe-bench-verified",
   "model": "claude-opus-5-5 (coding agent)",
   "repo_commit": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+  "created_at": "2026-12-10T04:34:36.962924Z",
   "items": [
-    {"id": "T.1", "status": "unverifiable", "evidence": ["repo:swebench/harness/utils.py:251-273"], "note": "Each instance runs in a prebuilt per-instance image, but the agent scaffold lives outside this harness, so whether versions are stated to the agent cannot be checked here."},
-    {"id": "T.2", "status": "na", "evidence": [], "note": "Tasks run against a local repository checkout with no API-based tools in the environment."},
-    {"id": "T.3", "status": "fail", "evidence": ["repo:swebench/harness/grading.py:367-375", "repo:swebench/harness/reporting.py:88-89"], "note": "Infrastructure failures are classified and labelled, but the instance stays unresolved and in the denominator rather than being retried or excluded."},
-    {"id": "T.4", "status": "pass", "evidence": ["repo:swebench/harness/run_evaluation.py:105-125", "repo:swebench/harness/run_evaluation.py:425-427"], "note": "Each prediction is graded in a fresh container created from the instance image and removed afterward."},
-    {"id": "T.5", "status": "fail", "evidence": ["repo:swebench/image_builder/docker_utils.py:58-78", "repo:swebench/harness/run_evaluation.py:116-125", "https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/"], "note": "Images strip future commits, but the harness sets no network isolation and gold patches are public, and an agent was reported passing Verified by adding a conftest.py that forces tests to pass."},
-    {"id": "T.6", "status": "pass", "evidence": ["repo:swebench/harness/utils.py:251-273", "repo:swebench/image_builder/docker_utils.py:58-78"], "note": "Every instance names a prebuilt Docker image and the repo is cloned at a fixed base commit with later history removed."},
-    {"id": "T.7", "status": "pass", "evidence": ["https://openai.com/index/introducing-swe-bench-verified/"], "note": "OpenAI had professional developers screen each sampled task, with three annotators per sample, for underspecified issues and invalid tests before selecting the 500."},
-    {"id": "T.8", "status": "fail", "evidence": ["https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"], "note": "OpenAI's 2026 audit of 138 often-failed problems found at least 59.4% had flawed tests that reject functionally correct solutions, despite the earlier screening."},
-    {"id": "T.9", "status": "pass", "evidence": ["repo:README.md:72-78", "repo:README.md:93", "paper:Appendix A.3"], "note": "Instances were kept only if the gold patch flips at least one test from fail to pass, and the harness ships a --gold mode to re-run reference patches."},
-    {"id": "T.10", "status": "pass", "evidence": ["https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"], "note": "OpenAI audited the 27.6% of problems that its models often failed, which is the outlier inspection this item asks for."},
-    {"id": "O.d.1", "status": "fail", "evidence": ["https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/", "https://arxiv.org/abs/2502.12115", "repo:swebench/harness/grading.py:309-326"], "note": "Grading is only F2P and P2P test status, and audits found tests that reject correct fixes while SWE-Lancer Appendix A.7 shows an o1 patch that disabled a check and still passed."},
-    {"id": "O.d.2", "status": "fail", "evidence": ["paper:Appendix A.5", "https://openai.com/index/introducing-swe-bench-verified/"], "note": "Test adequacy was judged by human annotators; no coverage or mutation measurement of the tests is reported."},
-    {"id": "O.x.1", "status": "pass", "evidence": ["repo:swebench/harness/grading.py:150-160", "repo:swebench/harness/grading.py:359-361", "paper:Appendix A.1"], "note": "Every instance has at least one test that fails on the base commit, a missing patch is unresolved, and a run with no parsed results is rejected."},
-    {"id": "C.1", "status": "pass", "evidence": ["paper:Section 2"], "note": "The task is defined as producing a patch that resolves a real GitHub issue so that its associated tests pass."},
-    {"id": "C.2", "status": "pass", "evidence": ["paper:Section 2.3"], "note": "The paper argues that real issues in large codebases require the skills of practicing software engineers."},
-    {"id": "C.3", "status": "pass", "evidence": ["paper:Section 2.1", "https://openai.com/index/introducing-swe-bench-verified/"], "note": "The three-stage PR filtering pipeline is described, and OpenAI describes how the 500 Verified tasks were sampled from screened instances."},
-    {"id": "C.4", "status": "pass", "evidence": ["https://openai.com/index/introducing-swe-bench-verified/"], "note": "Verified is explicitly a subset of SWE-bench and the write-up explains the original set's underspecification and test problems it was meant to fix."},
-    {"id": "C.5", "status": "pass", "evidence": ["paper:Section 5.1", "paper:Appendix F"], "note": "The paper gives a qualitative analysis of failed generations and per-repository breakdowns."},
-    {"id": "C.6", "status": "pass", "evidence": ["paper:Section 5"], "note": "Context length, retrieval choice, patch versus whole-file format, and images in issue text are identified as factors affecting scores."},
-    {"id": "R.1", "status": "pass", "evidence": ["repo:README.md:151"], "note": "The Verified dataset is public on HuggingFace."},
-    {"id": "R.2", "status": "pass", "evidence": ["repo:swebench/harness/run_evaluation.py:229-429"], "note": "The full Docker evaluation harness is open source."},
-    {"id": "R.7", "status": "pass", "evidence": ["paper:Section 7", "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"], "note": "Limitations of test-based grading are noted in the paper, and the 2026 OpenAI post documents flawed tests and contamination."},
-    {"id": "R.8", "status": "pass", "evidence": ["https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"], "note": "The share of flawed tests in the audited subset is quantified at 59.4% or more."},
-    {"id": "R.10", "status": "fail", "evidence": ["paper:Section 5"], "note": "Results tables report point estimates of percent resolved with no confidence intervals or standard errors."},
-    {"id": "R.11", "status": "pass", "evidence": ["https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"], "note": "OpenAI states that recent score gains no longer reflect real capability gains, which is explicit guidance on interpreting scores."},
-    {"id": "R.12", "status": "fail", "evidence": ["paper:Section 5"], "note": "No human, random, or trivial-patch baseline is reported; only model comparisons."},
-    {"id": "BB.1", "status": "pass", "evidence": ["repo:README.md:82-96"], "note": "A single swebench eval command grades a predictions file against Verified."},
-    {"id": "BB.2", "status": "pass", "evidence": ["repo:README.md:156-159"], "note": "Named contacts with emails are given and GitHub issues are invited."},
-    {"id": "BB.3", "status": "pass", "evidence": ["repo:CHANGELOG.md:1-60"], "note": "A changelog records harness versions, including grading fixes that change scores."},
-    {"id": "K.1", "status": "fail", "evidence": ["paper:Section 2.3", "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"], "note": "Verified is a static public set from public repos with no canary or holdout, and OpenAI concluded it is contaminated."},
-    {"id": "K.2", "status": "fail", "evidence": ["repo:README.md:151"], "note": "All 500 tasks, gold patches, and tests are published."},
-    {"id": "K.3", "status": "pass", "evidence": ["paper:Section 5", "paper:Appendix C.4"], "note": "Instances carry creation dates and results are compared before and after model cutoffs."},
-    {"id": "K.4", "status": "pass", "evidence": ["paper:Appendix C.4", "https://www.anthropic.com/news/claude-opus-4-7"], "note": "The paper ran a temporal contamination analysis, and Anthropic reports memorization screens on SWE-bench problems."},
-    {"id": "U.1", "status": "pass", "evidence": ["https://www.anthropic.com/news/claude-opus-4-7"], "note": "Anthropic's April 2026 Claude Opus 4.7 release reports SWE-bench Verified results."},
-    {"id": "U.2", "status": "pass", "evidence": ["https://epoch.ai/benchmarks/swe-bench-verified"], "note": "Epoch AI tracks SWE-bench Verified."},
-    {"id": "U.3", "status": "fail", "evidence": ["https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"], "note": "The main evidence available argues the opposite, that score gains no longer track real coding capability."},
-    {"id": "U.4", "status": "pass", "evidence": ["https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"], "note": "OpenAI used its audit of the benchmark to decide to stop reporting it and urged other developers to do the same."}
-  ]
+    {
+      "id": "T.1",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:swebench/harness/utils.py:251-273"
+      ],
+      "note": "Each instance runs in a prebuilt per-instance image, but the agent scaffold lives outside this harness, so whether versions are stated to the agent cannot be checked here."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks run against a local repository checkout with no API-based tools in the environment."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:swebench/harness/grading.py:367-375",
+        "repo:swebench/harness/reporting.py:88-89"
+      ],
+      "note": "Infrastructure failures are classified and labelled, but the instance stays unresolved and in the denominator rather than being retried or excluded."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:swebench/harness/run_evaluation.py:105-125",
+        "repo:swebench/harness/run_evaluation.py:425-427"
+      ],
+      "note": "Each prediction is graded in a fresh container created from the instance image and removed afterward."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:swebench/image_builder/docker_utils.py:58-78",
+        "repo:swebench/harness/run_evaluation.py:116-125",
+        "https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/"
+      ],
+      "note": "Images strip future commits, but the harness sets no network isolation and gold patches are public, and an agent was reported passing Verified by adding a conftest.py that forces tests to pass."
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:swebench/harness/utils.py:251-273",
+        "repo:swebench/image_builder/docker_utils.py:58-78"
+      ],
+      "note": "Every instance names a prebuilt Docker image and the repo is cloned at a fixed base commit with later history removed."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "OpenAI had professional developers screen each sampled task, with three annotators per sample, for underspecified issues and invalid tests before selecting the 500."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "OpenAI's 2026 audit of 138 often-failed problems found at least 59.4% had flawed tests that reject functionally correct solutions, despite the earlier screening."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:72-78",
+        "repo:README.md:93",
+        "paper:Appendix A.3"
+      ],
+      "note": "Instances were kept only if the gold patch flips at least one test from fail to pass, and the harness ships a --gold mode to re-run reference patches."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "OpenAI audited the 27.6% of problems that its models often failed, which is the outlier inspection this item asks for."
+    },
+    {
+      "id": "O.d.1",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+        "https://arxiv.org/abs/2502.12115",
+        "repo:swebench/harness/grading.py:309-326"
+      ],
+      "note": "Grading is only F2P and P2P test status, and audits found tests that reject correct fixes while SWE-Lancer Appendix A.7 shows an o1 patch that disabled a check and still passed."
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.5",
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "Test adequacy was judged by human annotators; no coverage or mutation measurement of the tests is reported."
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:swebench/harness/grading.py:150-160",
+        "repo:swebench/harness/grading.py:359-361",
+        "paper:Appendix A.1"
+      ],
+      "note": "Every instance has at least one test that fails on the base commit, a missing patch is unresolved, and a run with no parsed results is rejected."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "The task is defined as producing a patch that resolves a real GitHub issue so that its associated tests pass."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "The paper argues that real issues in large codebases require the skills of practicing software engineers."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "The three-stage PR filtering pipeline is described, and OpenAI describes how the 500 Verified tasks were sampled from screened instances."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "Verified is explicitly a subset of SWE-bench and the write-up explains the original set's underspecification and test problems it was meant to fix."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix F"
+      ],
+      "note": "The paper gives a qualitative analysis of failed generations and per-repository breakdowns."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Context length, retrieval choice, patch versus whole-file format, and images in issue text are identified as factors affecting scores."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:151"
+      ],
+      "note": "The Verified dataset is public on HuggingFace."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:swebench/harness/run_evaluation.py:229-429"
+      ],
+      "note": "The full Docker evaluation harness is open source."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "Limitations of test-based grading are noted in the paper, and the 2026 OpenAI post documents flawed tests and contamination."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "The share of flawed tests in the audited subset is quantified at 59.4% or more."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Results tables report point estimates of percent resolved with no confidence intervals or standard errors."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "OpenAI states that recent score gains no longer reflect real capability gains, which is explicit guidance on interpreting scores."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No human, random, or trivial-patch baseline is reported; only model comparisons."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:82-96"
+      ],
+      "note": "A single swebench eval command grades a predictions file against Verified."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:156-159"
+      ],
+      "note": "Named contacts with emails are given and GitHub issues are invited."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:1-60"
+      ],
+      "note": "A changelog records harness versions, including grading fixes that change scores."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "Verified is a static public set from public repos with no canary or holdout, and OpenAI concluded it is contaminated."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:151"
+      ],
+      "note": "All 500 tasks, gold patches, and tests are published."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix C.4"
+      ],
+      "note": "Instances carry creation dates and results are compared before and after model cutoffs."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.4",
+        "https://www.anthropic.com/news/claude-opus-4-7"
+      ],
+      "note": "The paper ran a temporal contamination analysis, and Anthropic reports memorization screens on SWE-bench problems."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-4-7"
+      ],
+      "note": "Anthropic's April 2026 Claude Opus 4.7 release reports SWE-bench Verified results."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/swe-bench-verified"
+      ],
+      "note": "Epoch AI tracks SWE-bench Verified."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "The main evidence available argues the opposite, that score gains no longer track real coding capability."
+    },
+    {
+      "id": "U.4",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "OpenAI used its audit of the benchmark to decide to stop reporting it and urged other developers to do the same."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "Developers re-annotated 1,699 random samples, reported 38.3% as underspecified and 61.1% as having unfair tests, and removed the 68.3% that were flagged."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.1",
+        "https://arxiv.org/abs/2410.06992"
+      ],
+      "note": "Issue text is cut at the PR's first commit, but no check for fixes written in the issue itself was done, and the Verified screening covered specification and tests, not leakage. SWE-bench+ found many resolved instances where the solution was given in the issue."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "Often-failed problems were later reviewed, but no per-item discrimination analysis across models is reported; difficulty is only an annotator time estimate."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The score is a single percent resolved over 500 equally weighted tasks with no subtasks to aggregate."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "repo:docs/guides/datasets.md:63-70"
+      ],
+      "note": "Each Verified task carries an annotator estimate of how long an experienced engineer needs to fix it, binned from under 15 minutes to over 4 hours."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/"
+      ],
+      "note": "The 500 tasks were chosen by keeping hard tasks and randomly sampling the rest, with no power analysis or minimum detectable difference stated."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "paper:Section 4.1"
+      ],
+      "note": "OpenAI reported GPT-4o on Verified across several open-source scaffolds, and the paper compares retrieval settings and context limits."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "https://www.swebench.com/verified.html"
+      ],
+      "note": "The bash-only leaderboard uses one published mini-SWE-agent configuration for all models and states the temperature setting per release."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "https://openai.com/index/introducing-swe-bench-verified/",
+        "paper:Section 5"
+      ],
+      "note": "OpenAI states it ran a single seed per scaffold, and the paper reports single runs, so run-to-run variance is not given."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 2.1"
+      ],
+      "note": "Tasks come from 12 repositories with Django dominating, but no standard errors, clustered or otherwise, are reported."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/SWE-bench/experiments"
+      ],
+      "note": "Leaderboard submissions publish per-instance patches, test logs, reports, and agent trajectories."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/reference/harness.md:156-163",
+        "paper:Section 2.4"
+      ],
+      "note": "Only grading wall-clock time for Lite and hardware needs are given; the token or dollar cost of a full Verified run is not reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/guides/datasets.md:9-15",
+        "repo:swebench/collect/make_lite/README.md:1-13"
+      ],
+      "note": "Lite is a cheaper subset of the full set, but no smaller subset of Verified is offered and no agreement with the full benchmark is reported."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.5"
+      ],
+      "note": "The paper reports F2P and P2P pass rates and partial outcome categories such as Partially Resolved alongside binary resolution."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.5",
+        "repo:README.md:146-152"
+      ],
+      "note": "Sources and repository licenses are in the paper and annotation is in the OpenAI post, but there is no datasheet covering intended uses and a maintenance plan for Verified."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:151",
+        "repo:README.md:162"
+      ],
+      "note": "Verified is plain text on HuggingFace, gold patches included, under an MIT license that does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/SWE-bench/experiments"
+      ],
+      "note": "Submission rules require pass@1 and full trajectories but do not require disclosure of all runs, limit resubmission, or forbid withdrawing scores."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
 }

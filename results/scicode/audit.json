@@ -1,0 +1,428 @@
+{
+  "slug": "scicode",
+  "model": "claude-code",
+  "repo_commit": "e3158ea011d4235245a547460d3688d7ccbf9900",
+  "created_at": "2026-12-10T04:32:48.083691Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/inspect_ai/scicode.py:229-251",
+        "repo:src/scicode/parse/parse.py:15",
+        "repo:README.md:66"
+      ],
+      "note": "Generated code runs unsandboxed in the same Python file as the test asserts, with the public targets file at a fixed known path, so it can read targets or patch np.allclose before the asserts run."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3.3",
+        "https://arxiv.org/abs/2608.04975"
+      ],
+      "note": "The paper describes two-scientist cross-checks, but an independent expert audit of all 65 test problems found 263 defects, 192 of which grade correct solutions as wrong."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3.3",
+        "https://arxiv.org/abs/2608.04975"
+      ],
+      "note": "An out-of-domain reviewer checked sufficiency, yet the later audit found many tasks with missing or contradictory specifications that correct, instruction-following code cannot satisfy."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/inspect_ai/README.md:23-26",
+        "repo:eval/inspect_ai/scicode.py:306-337"
+      ],
+      "note": "A gold mode exists but works only on the 15-problem validation split, and no result shows the reference solutions passing every test-split task."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3.3",
+        "paper:Section 3.2"
+      ],
+      "note": "Only GPT-4 outputs were used during validation; there is no inspection of tasks that every model fails, even though most main problems were unsolved by all models."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3.3",
+        "https://arxiv.org/abs/2608.04975"
+      ],
+      "note": "The authors never estimated an answer-key error rate; a third-party re-annotation found defects in most problems and the original benchmark was not corrected."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3.3"
+      ],
+      "note": "No check for answer leakage from prompts, background text, or the cited source papers is described."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "No item-level difficulty or discrimination analysis is reported, and problems no model solves were not reviewed."
+    },
+    {
+      "id": "O.d.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3.3",
+        "https://arxiv.org/abs/2608.04975"
+      ],
+      "note": "Scientists redesigned tests after GPT-4 error analysis, but the external audit shows many tests reject correct solutions, so manual verification was not effective."
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3.2"
+      ],
+      "note": "Test quality is not measured with coverage, mutation testing, or any similar metric."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/scripts/test_generated_code.py:57-75",
+        "repo:eval/inspect_ai/scicode.py:243-251",
+        "repo:src/scicode/gen/models.py:140-148"
+      ],
+      "note": "A step passes whenever the script exits with code 0, so a response such as `raise SystemExit(0)` placed before the appended asserts passes without solving anything."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.4"
+      ],
+      "note": "The capability is defined as generating code to solve real scientific research problems, combining knowledge recall, reasoning, and code synthesis."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.4"
+      ],
+      "note": "The paper argues problems come from scientists' everyday research scripts and names the no-background, generated-previous-step setup as closest to real use."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3.1",
+        "paper:Table 1"
+      ],
+      "note": "Selection criteria and the 16-subfield distribution are described, though selection depended on which scientists were available and physics makes up 46% of problems."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Problems were newly written by scientists rather than reused from an existing dataset."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3"
+      ],
+      "note": "Results are reported only as pass rates, with no categorized analysis of why models fail."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 3.3"
+      ],
+      "note": "Knowledge versus coding is separated with the background toggle, and error accumulation and long context are examined with gold previous solutions; prompt sensitivity is not studied."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:10",
+        "repo:README.md:66"
+      ],
+      "note": "Problems are on Hugging Face and the numeric test targets are a public download."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:eval/inspect_ai/scicode.py:393-419",
+        "repo:eval/scripts/test_generated_code.py:23-144"
+      ],
+      "note": "Generation and grading code are open source, including an inspect_ai task."
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "The paper has no limitations section and does not document known validity issues."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "With no limitations documented, their impact is neither quantified nor illustrated."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Table 3"
+      ],
+      "note": "Pass rates are given as point estimates with no confidence intervals, even though the main-problem score rests on 65 problems."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4"
+      ],
+      "note": "The paper explains what each setting measures and which setup is closest to realistic use."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 2"
+      ],
+      "note": "No human, trivial, or random baseline is reported."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The 65-problem test size is not justified by power analysis or a minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "Each setting uses one fixed prompt template, and the spread across prompt variants or scaffolds is not reported."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.1",
+        "repo:eval/scripts/gencode.py:93-101",
+        "repo:src/scicode/gen/models.py:140-148"
+      ],
+      "note": "Prompts, zero-shot setup, temperature 0, max tokens, and code extraction are published in the paper and code."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/inspect_ai/README.md:60-68"
+      ],
+      "note": "Run-to-run variance is only mentioned through two GPT-4o runs that differ by a factor of two on main problems, and is not reported systematically."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "Subproblems are nested within main problems, but no standard errors are reported, clustered or otherwise."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:34-57"
+      ],
+      "note": "Only aggregate scores are published; per-item model outputs are not released."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "Token, dollar, or time cost of a full run is not reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:eval/inspect_ai/README.md:19"
+      ],
+      "note": "A 15-problem validation split exists, but its agreement with the full test set is not reported."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "repo:eval/inspect_ai/scicode.py:358-372"
+      ],
+      "note": "Subproblem pass rate is reported next to the all-or-nothing main-problem rate."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "repo:README.md:31-32"
+      ],
+      "note": "No datasheet covering sources, annotation process, license, intended use, and maintenance is provided."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:59-73"
+      ],
+      "note": "A single inspect eval command runs generation and scoring after downloading the test data."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:89-92"
+      ],
+      "note": "Maintainer emails are listed and the repository is public on GitHub for issues."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:8-24",
+        "repo:eval/inspect_ai/scicode.py:218-223"
+      ],
+      "note": "The dataset has no version numbers or changelog, and steps 13.6, 62.1, and 76.3 are silently skipped in code without documentation."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "repo:eval/scripts/README.md:41"
+      ],
+      "note": "Problems were drawn from unpublished research scripts and test-split gold code is withheld, though there is no canary string."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:10",
+        "repo:README.md:66"
+      ],
+      "note": "All test problems, test asserts, and expected outputs are public; only the reference code is withheld."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:8-24"
+      ],
+      "note": "The problem set is static and items are not refreshed or dated."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "Contamination was not measured for any evaluated model."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:10",
+        "repo:LICENSE:1-3"
+      ],
+      "note": "The data is plain text on Hugging Face under an Apache 2.0 license that does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:34-57"
+      ],
+      "note": "The official leaderboard has no published rules on submission disclosure, repeated submissions, or withdrawal."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "repo:eval/inspect_ai/scicode.py:293"
+      ],
+      "note": "The aggregation rules are stated, but ranking stability under another rule or weighting is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "No expert completion time or human success rate is reported for tasks."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/"
+      ],
+      "note": "Google DeepMind's February 2026 Gemini 3.1 Pro model card reports SciCode at 59%, sourced from Artificial Analysis."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/scicode",
+        "https://artificialanalysis.ai/methodology/intelligence-benchmarking"
+      ],
+      "note": "Epoch AI and Artificial Analysis track it, though Artificial Analysis dropped it from Intelligence Index v5.0."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No study was found linking SciCode scores to real research coding outcomes or expert judgments."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found that cites SciCode for a deployment, safety, or procurement decision."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

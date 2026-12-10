@@ -1,0 +1,485 @@
+{
+  "slug": "gdpval",
+  "model": "claude-code",
+  "repo_commit": null,
+  "created_at": "2026-12-10T04:27:31.619928Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.6.4"
+      ],
+      "note": "The base image packages are listed with pinned versions, and the agent is told in the prompt which extra packages it has. Claude was sampled through its consumer UI, where tool versions are not controlled."
+    },
+    {
+      "id": "T.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "OpenAI models ran with web search enabled and Claude through its UI, but the paper says nothing about managing availability or rate limits of these tools."
+    },
+    {
+      "id": "T.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Appendix A.6.2"
+      ],
+      "note": "Automated grader system errors are excluded rather than scored, but the paper does not say how API failures during model sampling were handled."
+    },
+    {
+      "id": "T.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The paper does not describe whether containers or UI sessions were reset between tasks."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/openai/gdpval",
+        "paper:Section 3.1",
+        "paper:Section 3.4"
+      ],
+      "note": "The public Hugging Face set includes the human expert deliverables and rubrics as plain files, and evaluated models were run with web search and later with GET requests in the container, so a model could fetch the reference it is compared against."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.6.4"
+      ],
+      "note": "Package versions are listed but the base Docker image and sampling harness are not released, and Claude was sampled through a changing consumer UI."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Appendix A.5"
+      ],
+      "note": "Every task and its expert deliverable went through an average of five human expert reviews, with a minimum of three, plus model-based screening."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.5.3",
+        "paper:Appendix A.4.3"
+      ],
+      "note": "An occupation reviewer confirmed each task was completable with the provided context. Graders still rated about 8% of tasks as underspecified."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.6.3"
+      ],
+      "note": "Every task has an expert deliverable, but the public automated grader cannot grade 12 of the 220 gold tasks because of missing internet, non-Python languages, fonts, and audio limits."
+    },
+    {
+      "id": "T.10",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No per-task review of items that all models win or all models lose is reported."
+    },
+    {
+      "id": "O.c.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.5",
+        "paper:Appendix A.6.2"
+      ],
+      "note": "Automated grader agreement with human experts (65.7%) is measured against human inter-rater agreement (70.8%) over three grader sweeps, with bootstrap intervals."
+    },
+    {
+      "id": "O.c.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No test of how the automated grader treats empty, refusing, or off-topic deliverables is reported."
+    },
+    {
+      "id": "O.i.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.6.2",
+        "paper:Section 3.4"
+      ],
+      "note": "Preferences reward aesthetics and formatting, graders may recognize model style, and the GPT-5 based grader agrees less with humans on OpenAI outputs, which suggests self-preference. A generic formatting prompt alone raised win rate by 5 points."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.5"
+      ],
+      "note": "Every task is scored by pairwise comparison against a non-empty expert deliverable, so there is no empty correct answer."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.1"
+      ],
+      "note": "The target is model ability on economically valuable, predominantly digital knowledge work in 44 occupations from the 9 largest GDP sectors."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Appendix A.4.4"
+      ],
+      "note": "The paper argues that tasks built from real expert work products and judged by occupation experts reflect real-world job performance, with expert testimony on realism."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix A.4.2",
+        "paper:Appendix A.7"
+      ],
+      "note": "Occupations are selected by wage share and a digital-task share, and tasks are mapped to O*NET tasks. Coverage is only 14% of O*NET tasks for the gold subset."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "Tasks were newly written by experts; O*NET and BLS data are used only for selection and weighting."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix A.2.6"
+      ],
+      "note": "Expert justifications are clustered into failure types per model, and GPT-5 losses are rated by severity."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.4",
+        "paper:Appendix A.2.7",
+        "paper:Appendix A.6.2"
+      ],
+      "note": "Style identifiability, prompt and scaffold effects, prompt specificity, and grader self-preference are discussed, several with experiments."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/openai/gdpval",
+        "paper:Section 4"
+      ],
+      "note": "The 220-task gold subset is public. The other 1,100 tasks are private and no access terms are given."
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "https://openai.com/index/gdpval/"
+      ],
+      "note": "Only a hosted experimental grading service is offered; the sampling harness and grader code are not released."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix A.6.3"
+      ],
+      "note": "Limitations on size, scope, one-shot prompts, grader quality, and cost are documented with mitigations such as planned expansion and task exclusions."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2.7",
+        "paper:Appendix A.6.2"
+      ],
+      "note": "The effect of under-specified prompts is measured, and the grader gap to human agreement is quantified."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.6.2"
+      ],
+      "note": "Bootstrapped 95% intervals are reported for agreement metrics. The text does not describe intervals for headline win rates."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.2.1"
+      ],
+      "note": "Scores are framed as win or tie rates against the expert deliverable, with parity at 50%, and translated into time and cost scenarios."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.6.2"
+      ],
+      "note": "The human expert deliverable is the comparison baseline, and human inter-rater agreement is reported as a reference for grader agreement."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No script reproduces the results; models were sampled with internal scaffolds and the Claude UI, then graded by paid experts."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "A corresponding author email is given. There is no issue tracker or error report form."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/openai/gdpval",
+        "paper:Appendix A.2.7"
+      ],
+      "note": "The dataset was re-released as v2 with rubrics and deliverables, and the paper mentions an earlier gold subset, but no changelog documents what changed."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/openai/gdpval"
+      ],
+      "note": "The dataset card carries a GDPval canary string, and most tasks are held out."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 4"
+      ],
+      "note": "Only 220 of 1,320 tasks are released; the rest of the full set stays private."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Tasks are not dated or refreshed; the paper only promises future expansion."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 5"
+      ],
+      "note": "No contamination measurement is reported for any model."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-2/",
+        "https://www.anthropic.com/news/claude-opus-4-6"
+      ],
+      "note": "OpenAI reported GDPval for GPT-5.2 in December 2025 and Anthropic reported GDPval-AA for Claude Opus 4.6 in February 2026."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/gdpval",
+        "https://artificialanalysis.ai/evaluations/gdpval-aa"
+      ],
+      "note": "Epoch AI tracks GDPval and Artificial Analysis runs its own GDPval-AA variant."
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.5",
+        "paper:Appendix A.6.2"
+      ],
+      "note": "The headline score is itself blinded preference by occupation experts, and the automated grader is validated against those judgments. No link to on-the-job outcomes is shown."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found stating that a deployment, safety, or procurement decision depends on GDPval."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.2.6"
+      ],
+      "note": "A second expert disagreed with the original grade on 23% of re-rated GPT-5 losses, but no error rate for reference deliverables was estimated and no items were fixed or removed on that basis."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.5"
+      ],
+      "note": "The review pipeline checks relevance and completeness but does not describe checking whether reference files or the web expose the expert deliverable."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.2.2",
+        "paper:Appendix A.2.3"
+      ],
+      "note": "Results are broken down by sector, occupation, file type, and duration, but no item-level difficulty or discrimination analysis is reported."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.6.2"
+      ],
+      "note": "Only one grader model (GPT-5 high) with one prompt is evaluated; repeated sweeps of the same grader do not test judge stability."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.2.2"
+      ],
+      "note": "Win rate is averaged over tasks with no stated weighting, and ranking stability under an alternative weighting such as by sector or task value is not tested."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2.1",
+        "paper:Appendix A.4"
+      ],
+      "note": "Each task has an expert deliverable, expert completion time, and dollar value, so scores are read against professional work."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Task counts are fixed at 30 per occupation and 5 in the gold subset with no power analysis or minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:Appendix A.2.7"
+      ],
+      "note": "GPT-5 is scored with and without a tuned prompt and best-of-4 scaffolding, at three reasoning efforts, and with shortened prompts."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.3",
+        "paper:Section 3.1"
+      ],
+      "note": "The tuned prompt is published only lightly edited, sampling parameters and step budgets are not given, and Claude was run through its UI."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Each model was sampled three times per task, but the spread across those runs is not reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.6.2"
+      ],
+      "note": "Samples are nested in tasks, graders, and occupations, and the bootstrap resamples per sample without accounting for that clustering."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/openai/gdpval"
+      ],
+      "note": "Model deliverables and per-task expert grades are not released."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2.1",
+        "paper:Section 2.5"
+      ],
+      "note": "Per-task model API cost, expert grading time of about 109 minutes, and review cost of about $86 per comparison are reported."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.5",
+        "paper:Appendix A.6.2"
+      ],
+      "note": "The automated grader is a cheaper mode whose agreement with expert grading is reported."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "https://huggingface.co/datasets/openai/gdpval"
+      ],
+      "note": "Only wins, ties, and losses are reported. The v2 dataset adds rubrics but no rubric-based partial score is reported."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/openai/gdpval"
+      ],
+      "note": "The dataset card has disclosures and a canary but no license, collection process, intended use, or maintenance plan; some of this is only in the paper."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/openai/gdpval"
+      ],
+      "note": "Prompts, reference files, and expert deliverables are ungated plain files with no stated license forbidding training."
+    },
+    {
+      "id": "K.6",
+      "status": "unverifiable",
+      "evidence": [
+        "https://openai.com/index/gdpval/"
+      ],
+      "note": "Scores are published by OpenAI, but no submission process or rules on disclosing or withdrawing runs are documented."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

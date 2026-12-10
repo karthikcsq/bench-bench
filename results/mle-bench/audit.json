@@ -2,6 +2,7 @@
   "slug": "mle-bench",
   "model": "claude-opus-5-5 (coding agent)",
   "repo_commit": "3f3a50b15ed3a7362562dd3153bae373dde8f4d5",
+  "created_at": "2026-12-10T04:29:42.794056Z",
   "items": [
     {
       "id": "T.1",
@@ -317,6 +318,157 @@
         "https://cdn.openai.com/pdf/ac7c37ae-7f4c-4442-b741-2eabdeaf77e0/oai_5_2_Codex.pdf"
       ],
       "note": "OpenAI uses MLE-bench in the AI Self-Improvement category of its Preparedness Framework. The GPT-5.2-Codex card (Section 5.1.3) concludes the model does not reach High capability in that category."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:232-285",
+        "paper:Appendix A.1"
+      ],
+      "note": "Competitions were screened before release, but no error rate was estimated on a re-annotated sample. Flawed tasks found later are listed as known issues and left unfixed until a v2 release."
+    },
+    {
+      "id": "T.12",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The paper does not describe checking the scraped competition descriptions for answer leakage. The leaks found after release (README known issues) are in the task data files, not the description text."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.9",
+        "paper:Figure 9"
+      ],
+      "note": "Per-competition medal rates are plotted against competition date, but there is no item discrimination analysis and no review of competitions that no agent medals on."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Table 9"
+      ],
+      "note": "The headline metric is the unweighted share of competitions with any medal. Other cuts are reported but ranking stability is not analyzed, and on the Low split Claude 3.5 Sonnet edges past GPT-4o, reversing the overall order."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.1"
+      ],
+      "note": "Medals are awarded against snapshots of each competition's human Kaggle private leaderboard, and complexity labels are expressed as expert ML engineer hours."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The choice of 75 competitions follows from the screening funnel, with no power analysis or stated minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Table 4"
+      ],
+      "note": "GPT-4o is reported on three scaffolds (AIDE, MLAB, OpenHands) with separate scores, and on original versus obfuscated descriptions."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Figure 8",
+        "paper:Table 7",
+        "repo:agents/aide/config.yaml:1-30",
+        "repo:environment/instructions.txt:1-18"
+      ],
+      "note": "The instruction prompt, scaffold hyperparameters, step and time budgets, hardware, and seed counts are published. Paper Table 7 lists 2000 AIDE steps while the released config and Section 3.1 use 500."
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "repo:experiments/aggregate_grading_reports.py:162-189",
+        "repo:README.md:74"
+      ],
+      "note": "Scores are means with standard error across repeated seeds (3 to 36 per model), and the README asks submitters to report at least 3 seeds."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each item is a separate competition with its own dataset and environment, so items are not grouped into shared clusters."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:runs/README.md:1-16",
+        "repo:experiments/aggregate_grading_reports.py:198-217"
+      ],
+      "note": "Per-competition grading reports are released for the paper's runs and leaderboard entries, but the submission files and agent transcripts are not."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6"
+      ],
+      "note": "One full run takes 1800 GPU hours, and o1-preview with AIDE used 127.5M input and 15.0M output tokens per seed of 75 competitions."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:80-84",
+        "paper:Section 2.1"
+      ],
+      "note": "A 22-competition Lite split is recommended, but its agreement with the full benchmark is not reported."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Table 2"
+      ],
+      "note": "Alongside any-medal rate, the paper reports valid submission, above median, and per-medal rates, plus raw per-competition scores."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.7",
+        "repo:LICENSE:23"
+      ],
+      "note": "Sources and split construction are listed per competition, but there is no datasheet covering data licenses, intended uses, or a maintenance plan."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:141-155",
+        "repo:LICENSE:23"
+      ],
+      "note": "Data comes from public Kaggle downloads that only require accepting competition rules, and nothing in the license forbids training on it."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:5-6",
+        "repo:README.md:53-69"
+      ],
+      "note": "Leaderboard rules ask only for grading reports from the reported seeds. They do not require disclosure of all runs or limit repeated test grading, which is local and unlimited."
     }
-  ]
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
 }

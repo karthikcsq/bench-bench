@@ -1,0 +1,468 @@
+{
+  "slug": "browsecomp",
+  "model": "claude-code",
+  "repo_commit": "652c89d0ca9df547706735883097e9537d40dc47",
+  "created_at": "2026-12-10T04:23:46.500030Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "The benchmark ships no self-hosted tools. The browsing or search tool is supplied by whoever runs the model, so there is nothing to pin."
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:95-105",
+        "repo:sampler/chat_completion_sampler.py:58-95"
+      ],
+      "note": "The harness only sends one chat message to the model and has no search tool layer, so search API availability and rate limits are left to each lab. Backoff exists only for the model API."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:sampler/chat_completion_sampler.py:81-95"
+      ],
+      "note": "A BadRequestError becomes the text 'No response (bad request).', which is then graded as a wrong answer. Other errors retry forever without stopping the run."
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Each item is a single stateless question with no persistent environment to clean up."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:58-70",
+        "repo:browsecomp_eval.py:97-98",
+        "paper:Section 1 (Table 1)"
+      ],
+      "note": "The test CSV sits at a public URL and is XOR-encrypted with the canary string stored in the same row, so a browsing agent can fetch and decrypt answers. The harness has no URL blocklist and the paper only asks people not to post examples."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "repo:browsecomp_eval.py:95-105"
+      ],
+      "note": "Tasks run against the live web with whatever search tool each lab provides. Nothing is snapshotted or frozen, so results drift as pages change."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 3 (Table 2)",
+        "paper:Section 4.5"
+      ],
+      "note": "A second trainer attempted a portion of questions, a full human campaign compared trainer answers to references (86.4% agreement), and 21 flawed items were removed after review."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 4.5"
+      ],
+      "note": "The paper says answers are 'likely but not guaranteed' to be unique, and solvability was only checked for the 0%-pass subset and 'in most cases' succeeded. Not every task is verified solvable."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:92-93",
+        "repo:browsecomp_eval.py:108"
+      ],
+      "note": "No oracle run is reported. grade_sample returns match.group(0), which is the full string 'correct: yes', but it is compared to 'yes', so every item scores 0; an oracle run would have caught this."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "The 118 tasks Deep Research never solved were reviewed and 21 with bad or ambiguous answers were removed."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B"
+      ],
+      "note": "The HLE judge prompt is reused without any measurement of judge accuracy or consistency against human labels."
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:browsecomp_eval.py:35",
+        "repo:browsecomp_eval.py:41",
+        "repo:browsecomp_eval.py:92-93"
+      ],
+      "note": "The judge extracts 'None' when there is no final answer and must answer 'no' on any ambiguity; unparseable judge output defaults to 'no'."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Every reference answer is a non-empty short string, so there are no empty or not-applicable answers."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Section 2.4"
+      ],
+      "note": "The capability is defined as persistently and creatively browsing to find hard-to-find, entangled information."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4"
+      ],
+      "note": "The paper argues why solving these inverted questions requires factuality reasoning, persistence and creative search, and states the limits of that claim."
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 2.4"
+      ],
+      "note": "Questions were written by trainers on topics they personally liked, filtered to defeat specific OpenAI models. The paper admits it sidesteps the real user query distribution."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "All questions were newly written by human trainers; no existing dataset is reused."
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "The paper reports pass-rate distributions and calibration but does not categorize why models fail."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The paper discusses that o1 answers some items from parametric knowledge without browsing and that Deep Research was trained on BrowseComp-like data. Variation in search tooling is not controlled."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:browsecomp_eval.py:68-70"
+      ],
+      "note": "The full test set is downloadable from a public OpenAI blob URL."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:browsecomp_eval.py:66-145",
+        "repo:simple_evals.py:385-389"
+      ],
+      "note": "The grading harness is open source in simple-evals, though it contains no browsing agent."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.4",
+        "paper:Section 3"
+      ],
+      "note": "Possible multiple valid answers, non-representative queries, and non-expert human baselines are documented, with mitigations such as adding constraints and second-trainer checks."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3 (Table 2)",
+        "paper:Section 4.5"
+      ],
+      "note": "Human and reference answers agreed on 86.4% of solved items, and 21 of 1,287 items were found flawed and removed."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1 (Table 3)"
+      ],
+      "note": "Accuracies are reported as point estimates with no confidence intervals or standard errors."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Section 5"
+      ],
+      "note": "The paper explains that scores reflect a narrow core browsing skill and may not generalize to all browsing tasks."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3 (Table 2)",
+        "paper:Section 4.1 (Table 3)"
+      ],
+      "note": "A human baseline (29.2% solved within two hours) and no-browsing model baselines near 0% are reported."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:simple_evals.py:385-389",
+        "repo:browsecomp_eval.py:92-93",
+        "repo:browsecomp_eval.py:108"
+      ],
+      "note": "The documented command runs a plain chat sampler without browsing, and the grader bug makes accuracy always 0. The paper's Deep Research numbers cannot be reproduced from it."
+    },
+    {
+      "id": "BB.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-3",
+        "repo:README.md:66"
+      ],
+      "note": "The repo is deprecated and states that PRs and issues are not monitored. No maintainer contact for reporting answer errors is given."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:68-70",
+        "paper:Section 4.5"
+      ],
+      "note": "The dataset has a single unversioned URL. The 1,287 to 1,266 change is mentioned only in passing in the paper with no changelog."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1 (Table 1)",
+        "repo:browsecomp_eval.py:58-63"
+      ],
+      "note": "A canary string is included and the CSV is encrypted, with a request not to post examples online."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:68-70"
+      ],
+      "note": "The entire test set is published; no private held-out split exists."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "Items are a static set with no refresh, regeneration, or creation dates for pre and post-cutoff comparison."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination measurement is reported for any model."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-4-6",
+        "https://leaderboard.steel.dev/leaderboards/browsecomp"
+      ],
+      "note": "Frontier labs including Anthropic and OpenAI report BrowseComp in 2026 model release posts."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Searches found only aggregator sites (llm-stats, BenchLM, Steel) and no tracking by Epoch AI, HELM, Artificial Analysis, or an AI institute."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4"
+      ],
+      "note": "No evidence is offered that scores predict real-world browsing performance; the paper says generalization is not guaranteed."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found stating a deployment or safety decision based on BrowseComp scores."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3 (Table 2)",
+        "paper:Section 4.5"
+      ],
+      "note": "The 13.6% human-reference disagreement was not adjudicated into a wrong-key rate, and fixes were applied only to the 0%-pass subset."
+    },
+    {
+      "id": "T.12",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Trainers checked that the answer did not appear in the first pages of five Google searches, but no explicit check of answer leakage in the question text is described."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5 (Figure 5)"
+      ],
+      "note": "Difficulty is shown for only two models and no item discrimination analysis is done. Unsolved items were reviewed, but items every model solves were not."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "repo:simple_evals.py:333-337",
+        "paper:Section 2.3"
+      ],
+      "note": "A single judge model and prompt is used, and judge variance is not part of any reported uncertainty."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:browsecomp_eval.py:131-141"
+      ],
+      "note": "The score is a single accuracy over homogeneous items with no subtask aggregation."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3 (Table 2, Figure 3)"
+      ],
+      "note": "Human trainers attempted 1,255 items with self-reported solve times and success rates, giving a human reference."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "The item count of 1,266 is not justified by a power analysis or minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Section 4.1"
+      ],
+      "note": "Only one prompt template is used and no spread across templates or scaffolds is reported."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "paper:Appendix B",
+        "paper:Section 4.1"
+      ],
+      "note": "Prompts are published, but the search tools, scaffold, step budget, and sampling settings behind the reported scores are not."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5",
+        "paper:Section 4.1 (Table 3)"
+      ],
+      "note": "64 trials per question were run for two models, but run-to-run variance of the headline accuracy is not reported."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Items are independent questions without shared passages or environments."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No per-item outputs or transcripts are released for the reported models."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Test-time compute is shown only on an unlabeled log axis; no tokens, dollars, or wall-clock cost of a run is given."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:72-75"
+      ],
+      "note": "The harness can sample a random subset, but no validated subset or agreement with the full set is reported."
+    },
+    {
+      "id": "R.21",
+      "status": "na",
+      "evidence": [],
+      "note": "Each task has a single short answer with no partial progress to credit."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:84",
+        "paper:Section 2"
+      ],
+      "note": "There is no datasheet or data card covering annotation process, intended uses, and maintenance; only a repo license line."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:58-63",
+        "repo:README.md:84"
+      ],
+      "note": "The data is lightly XOR-encrypted, but it is released under the MIT license, which does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "There is no official BrowseComp leaderboard run by the authors."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

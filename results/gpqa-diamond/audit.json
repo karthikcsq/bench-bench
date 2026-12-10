@@ -2,6 +2,7 @@
   "slug": "gpqa-diamond",
   "model": "claude-opus-5-5 (coding agent)",
   "repo_commit": "56686c06f5e19865c153de0fdb11be3890014df7",
+  "created_at": "2026-12-10T04:28:27.788148Z",
   "items": [
     {
       "id": "T.5",
@@ -273,6 +274,168 @@
       "status": "unverifiable",
       "evidence": [],
       "note": "I found no organization stating that GPQA Diamond drives a deployment, safety, or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 4",
+        "paper:Section 2.3"
+      ],
+      "note": "Every question was re-answered by two experts, the objectivity rate is estimated at about 74% on the extended set, and Diamond keeps only items both experts confirmed. Later flaws found by Epoch were not fixed in a new release."
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 3.2",
+        "paper:Appendix A.2"
+      ],
+      "note": "Three non-expert validators with web access tried each question, and Diamond requires most of them to fail. Answer-only classifiers also score at chance, so the question and options do not give away the key."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 6"
+      ],
+      "note": "Only aggregate model accuracies are reported. There is no per-item difficulty or discrimination analysis across models, and items no model solves were not reviewed."
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "repo:baselines/utils.py:197-209",
+        "repo:baselines/run_baseline.py:21-31"
+      ],
+      "note": "Options are shuffled once with a fixed seed, which leaves position B overrepresented on Diamond. The effect of option order on scores was never measured."
+    },
+    {
+      "id": "C.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.2",
+        "repo:README.md:41-52"
+      ],
+      "note": "T5 and CBOW classifiers trained on the answer options alone, without the question, do no better than 25% chance."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Section 4"
+      ],
+      "note": "The score is plain accuracy pooled over biology, chemistry, and physics questions of unequal counts. Rankings under per-domain reweighting are not shown, even though GPT-4 accuracy differs widely by domain."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Table 5"
+      ],
+      "note": "Every item has expert and non-expert validator answers, and the paper reports expert accuracy (81.2% on Diamond), non-expert accuracy, and time spent per question."
+    },
+    {
+      "id": "R.13",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6"
+      ],
+      "note": "The paper states that the 448-question main set needs about a 10-point effect for 80% power. Diamond is smaller at 198 questions, so its minimum detectable difference is larger and not stated separately."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 6",
+        "paper:Table 7"
+      ],
+      "note": "Each model is scored under zero-shot, few-shot, zero-shot CoT, and few-shot CoT prompts, plus a search scaffold for GPT-4. Option order is not varied."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.3.1",
+        "repo:baselines/utils.py:221-255",
+        "repo:baselines/run_baseline.py:98-105",
+        "repo:prompts/chain_of_thought_examples.json"
+      ],
+      "note": "Full prompts, few-shot examples, temperature 0, token limits, the answer-extraction regex, and the search scaffold are published in the paper and code."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 6"
+      ],
+      "note": "Each model and prompt is run once with one shuffle seed. No variance across repeated runs or seeds is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Questions are standalone and do not share passages, repositories, or environments, so there is no item clustering to correct for."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:baseline_results/zero_shot_gpt-4_2023-10-15_11-29-56.csv:1-2",
+        "repo:baseline_results/merged.csv"
+      ],
+      "note": "Per-question model answers, correctness, and full responses are released as CSVs for the GPT-4, GPT-3.5, and Llama-2 baselines."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:README.md:23"
+      ],
+      "note": "No token, dollar, or time cost of an evaluation run is reported. The README only mentions limiting examples to save API costs."
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [
+        "paper:Table 5"
+      ],
+      "note": "Diamond is already the reduced 198-question subset of GPQA, and the paper shows model accuracies on it track the main and extended sets. A smaller mode would not meaningfully cut cost."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "https://huggingface.co/datasets/idavidrein/gpqa"
+      ],
+      "note": "The paper documents sourcing, annotation, and intended use, and Hugging Face gives the license. No maintenance plan is documented anywhere."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:4-9",
+        "repo:baseline_results/zero_shot_gpt-4_2023-10-15_11-29-56.csv:1-2",
+        "https://huggingface.co/datasets/idavidrein/gpqa"
+      ],
+      "note": "The dataset ships in a password-protected zip and a gated Hugging Face repo, but the baseline result CSVs in the public GitHub repo contain full question text and correct answers in plain text. The CC BY 4.0 license does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "The authors run no official leaderboard. Scores are self-reported by labs or measured by third parties such as Epoch AI."
     }
-  ]
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
 }

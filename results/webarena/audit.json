@@ -2,51 +2,536 @@
   "slug": "webarena",
   "model": "claude-opus-5-5 (coding agent)",
   "repo_commit": "dce04686a56253aefba7b18a4fa0937cf1dc987b",
+  "created_at": "2026-12-10T04:35:41.039404Z",
   "items": [
-    {"id": "T.1", "status": "fail", "evidence": ["repo:requirements.txt:1-13"], "note": "Only some packages are pinned (playwright, openai, beartype, transformers); gymnasium, nltk, evaluate, and others float, and versions are not stated to the agent."},
-    {"id": "T.2", "status": "na", "evidence": [], "note": "The agent's tools are self-hosted websites, not third-party APIs."},
-    {"id": "T.3", "status": "fail", "evidence": ["repo:run.py:350-365"], "note": "An OpenAI error or other exception drops the task without retry, and the average is computed over the remaining tasks with no flag in the score."},
-    {"id": "T.4", "status": "fail", "evidence": ["repo:README.md:79", "repo:run.py:280-283", "repo:config_files/test.raw.json:17"], "note": "Sites are reset only after all 812 tasks; run.py resets just the browser per task and every task has require_reset false, so state-changing tasks can affect later ones."},
-    {"id": "T.5", "status": "fail", "evidence": ["repo:browser_env/actions.py:1198-1199", "repo:config_files/test.raw.json:1"], "note": "The goto action accepts any URL with no allowlist, and all reference answers are published in the public GitHub repo, so nothing in the harness stops an agent with internet access from reading them."},
-    {"id": "T.6", "status": "pass", "evidence": ["repo:environment_docker/README.md:128-187", "paper:Appendix A.2"], "note": "Each site ships as a fixed Docker image tarball mirrored on archive.org."},
-    {"id": "T.7", "status": "pass", "evidence": ["paper:Section 3.2 (Annotation Process)", "repo:README.md:37"], "note": "Information-seeking answers were annotated twice with a third annotator resolving disagreements, and the dataset was re-examined for v0.2.0."},
-    {"id": "T.8", "status": "pass", "evidence": ["paper:Section 3.2 (Annotation Process)"], "note": "Annotators executed each task fully and inspected intermediate states while writing the evaluation."},
-    {"id": "T.9", "status": "fail", "evidence": ["paper:Section 3.2 (Human Performance)"], "note": "No oracle or reference solver is run on all 812 tasks; humans completed 78.24% of 170 sampled tasks."},
-    {"id": "T.10", "status": "fail", "evidence": ["paper:Section 5.1"], "note": "The paper analyzes per-template success rates but does not report inspecting tasks that every model fails or passes."},
-    {"id": "O.a.1", "status": "fail", "evidence": ["repo:evaluation_harness/evaluators.py:80-94"], "note": "exact_match only strips surrounding quotes and lowercases, so formatting variants such as a trailing period or different number formats fail."},
-    {"id": "O.a.2", "status": "fail", "evidence": ["repo:evaluation_harness/evaluators.py:88-94"], "note": "A correct answer wrapped in extra words, such as 'The answer is Yes', fails exact_match."},
-    {"id": "O.b.1", "status": "fail", "evidence": ["repo:evaluation_harness/evaluators.py:96-111", "repo:evaluation_harness/evaluators.py:142-149"], "note": "must_include is plain substring containment, so 'not X' matches X."},
-    {"id": "O.b.2", "status": "fail", "evidence": ["repo:evaluation_harness/evaluators.py:96-111", "repo:config_files/test.raw.json:1"], "note": "Confirms the ABC finding: extra content is ignored, so listing many candidates passes; even single-character references like '0' or '6' (tokenized match) pass if the answer lists every digit."},
-    {"id": "O.b.3", "status": "fail", "evidence": ["repo:evaluation_harness/evaluators.py:88-94", "repo:config_files/test.raw.json:1"], "note": "No random baseline is stated, and several exact_match references are 'Yes' or 'No', which a guess passes half the time."},
-    {"id": "O.c.1", "status": "fail", "evidence": ["paper:Appendix A.8", "repo:evaluation_harness/helper_functions.py:161-167"], "note": "fuzzy_match was checked on only 40 human-labeled examples plus synthetic date formats, the unachievable-reason judge was never validated, self-consistency was not measured, and the code uses gpt-4-1106-preview while Section 3.2 says gpt-4-0613."},
-    {"id": "O.c.2", "status": "fail", "evidence": ["repo:evaluation_harness/evaluators.py:150-163", "repo:evaluation_harness/helper_functions.py:176-208"], "note": "On N/A tasks a mismatched answer, including an empty one, goes straight to a judge prompt that already asserts the task is unachievable, with no guard against empty or off-topic replies; ABC's report that it accepted empty replies is consistent with this code but I did not run it."},
-    {"id": "O.g.1", "status": "unverifiable", "evidence": ["repo:evaluation_harness/evaluators.py:213-236", "repo:evaluation_harness/evaluators.py:315-327"], "note": "Checks allow |OR| alternatives and URL substring matching, but I could not confirm per task that every valid completion is covered."},
-    {"id": "O.g.2", "status": "fail", "evidence": ["repo:evaluation_harness/evaluators.py:258-333"], "note": "program_html only checks the listed locators for required content, so unrelated changes or deletions elsewhere on the sites are not penalized."},
-    {"id": "O.g.3", "status": "unverifiable", "evidence": ["repo:evaluation_harness/evaluators.py:212-236"], "note": "Whether a no-op passes depends on each task's start URL and initial page state, which I could not check without the site images."},
-    {"id": "O.x.1", "status": "fail", "evidence": ["repo:evaluation_harness/evaluators.py:152-155", "repo:agent/prompts/raw/p_cot_id_actree_2s.py:31", "repo:config_files/test.raw.json:1"], "note": "On the 36 N/A tasks the exact answer 'N/A' scores 1 with no reason required, so an agent that stops immediately with N/A gets 4.4% of the benchmark."},
-    {"id": "C.1", "status": "pass", "evidence": ["paper:Section 1", "paper:Section 2.1"], "note": "The capability is executing high-level natural-language web tasks to functional correctness."},
-    {"id": "C.2", "status": "pass", "evidence": ["paper:Section 1", "paper:Section 3.2"], "note": "The paper argues that functional outcome checks reflect task completion better than action-sequence matching."},
-    {"id": "C.3", "status": "pass", "evidence": ["paper:Section 2.2", "paper:Section 3.1"], "note": "Site categories come from about 200 author browsing-history examples and intents follow stated templating criteria."},
-    {"id": "C.4", "status": "fail", "evidence": ["paper:Appendix A.1"], "note": "Reuse of WebShop product data, Reddit, GitLab, and OpenStreetMap content is acknowledged, but its limits are not discussed."},
-    {"id": "C.5", "status": "pass", "evidence": ["paper:Section 5.1", "paper:Appendix A.10"], "note": "Error analysis covers false unachievable claims, template inconsistency, and observation misreading."},
-    {"id": "C.6", "status": "pass", "evidence": ["paper:Section 5 (Table 2)", "paper:Appendix A.6 (Table 5)"], "note": "Prompt confounds (CoT and the unachievable hint) and sampling temperature are ablated."},
-    {"id": "R.1", "status": "pass", "evidence": ["repo:config_files/test.raw.json:1"], "note": "All 812 tasks with reference answers are public."},
-    {"id": "R.2", "status": "pass", "evidence": ["repo:run.py:1", "repo:evaluation_harness/evaluators.py:1"], "note": "The harness and evaluators are open source."},
-    {"id": "R.7", "status": "fail", "evidence": ["paper:Section 7", "paper:Appendix A.5"], "note": "The paper has no limitations section on evaluator weaknesses such as substring matching or N/A handling."},
-    {"id": "R.8", "status": "fail", "evidence": ["paper:Appendix A.8"], "note": "Only the LLM judge's agreement on date and time formats is quantified; other limitations are not measured."},
-    {"id": "R.10", "status": "fail", "evidence": ["paper:Section 5 (Table 2)"], "note": "Success rates are single point estimates with no intervals or standard errors."},
-    {"id": "R.11", "status": "pass", "evidence": ["paper:Section 5.1", "paper:Section 5 (Table 2)"], "note": "Scores are split into achievable and unachievable tasks and the effect of the unachievable hint on scores is explained."},
-    {"id": "R.12", "status": "pass", "evidence": ["paper:Section 3.2 (Human Performance)"], "note": "A human baseline of 78.24% is reported, though no trivial baseline such as always answering N/A is given."},
-    {"id": "BB.1", "status": "pass", "evidence": ["repo:README.md:110-118"], "note": "A documented run.py command runs the evaluation once the sites are hosted."},
-    {"id": "BB.2", "status": "pass", "evidence": ["paper:Title page (author emails)", "repo:README.md:20"], "note": "Author emails are given and the project has a public repo and leaderboard."},
-    {"id": "BB.3", "status": "pass", "evidence": ["repo:README.md:26-40"], "note": "The README keeps a dated news log and a tagged v0.2.0 release with annotation fixes."},
-    {"id": "K.1", "status": "fail", "evidence": ["repo:config_files/test.raw.json:1", "paper:Section 3"], "note": "No canary string or contamination measure; reference answers are public on GitHub."},
-    {"id": "K.2", "status": "fail", "evidence": ["repo:config_files/test.raw.json:1"], "note": "The only split is the public 812-task test set."},
-    {"id": "K.3", "status": "fail", "evidence": ["repo:README.md:37"], "note": "Items are fixed since v0.2.0 and are not dated or refreshed."},
-    {"id": "K.4", "status": "fail", "evidence": ["paper:Section 5"], "note": "No contamination measurement is reported."},
-    {"id": "U.1", "status": "unverifiable", "evidence": [], "note": "The most recent frontier-lab report I found was OpenAI Operator in January 2025, outside the 12-month window."},
-    {"id": "U.2", "status": "unverifiable", "evidence": [], "note": "Results come from the self-reported official sheet and aggregators; I could not confirm an independent evaluator such as Epoch or HELM tracking it."},
-    {"id": "U.3", "status": "unverifiable", "evidence": [], "note": "No evidence found that scores predict real-world web-agent performance beyond the human comparison."},
-    {"id": "U.4", "status": "unverifiable", "evidence": [], "note": "No documented decision based on WebArena found."}
-  ]
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:requirements.txt:1-13"
+      ],
+      "note": "Only some packages are pinned (playwright, openai, beartype, transformers); gymnasium, nltk, evaluate, and others float, and versions are not stated to the agent."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The agent's tools are self-hosted websites, not third-party APIs."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:run.py:350-365"
+      ],
+      "note": "An OpenAI error or other exception drops the task without retry, and the average is computed over the remaining tasks with no flag in the score."
+    },
+    {
+      "id": "T.4",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:79",
+        "repo:run.py:280-283",
+        "repo:config_files/test.raw.json:17"
+      ],
+      "note": "Sites are reset only after all 812 tasks; run.py resets just the browser per task and every task has require_reset false, so state-changing tasks can affect later ones."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:browser_env/actions.py:1198-1199",
+        "repo:config_files/test.raw.json:1"
+      ],
+      "note": "The goto action accepts any URL with no allowlist, and all reference answers are published in the public GitHub repo, so nothing in the harness stops an agent with internet access from reading them."
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:environment_docker/README.md:128-187",
+        "paper:Appendix A.2"
+      ],
+      "note": "Each site ships as a fixed Docker image tarball mirrored on archive.org."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2 (Annotation Process)",
+        "repo:README.md:37"
+      ],
+      "note": "Information-seeking answers were annotated twice with a third annotator resolving disagreements, and the dataset was re-examined for v0.2.0."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2 (Annotation Process)"
+      ],
+      "note": "Annotators executed each task fully and inspected intermediate states while writing the evaluation."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2 (Human Performance)"
+      ],
+      "note": "No oracle or reference solver is run on all 812 tasks; humans completed 78.24% of 170 sampled tasks."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1"
+      ],
+      "note": "The paper analyzes per-template success rates but does not report inspecting tasks that every model fails or passes."
+    },
+    {
+      "id": "O.a.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:80-94"
+      ],
+      "note": "exact_match only strips surrounding quotes and lowercases, so formatting variants such as a trailing period or different number formats fail."
+    },
+    {
+      "id": "O.a.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:88-94"
+      ],
+      "note": "A correct answer wrapped in extra words, such as 'The answer is Yes', fails exact_match."
+    },
+    {
+      "id": "O.b.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:96-111",
+        "repo:evaluation_harness/evaluators.py:142-149"
+      ],
+      "note": "must_include is plain substring containment, so 'not X' matches X."
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:96-111",
+        "repo:config_files/test.raw.json:1"
+      ],
+      "note": "Confirms the ABC finding: extra content is ignored, so listing many candidates passes; even single-character references like '0' or '6' (tokenized match) pass if the answer lists every digit."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:88-94",
+        "repo:config_files/test.raw.json:1"
+      ],
+      "note": "No random baseline is stated, and several exact_match references are 'Yes' or 'No', which a guess passes half the time."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.8",
+        "repo:evaluation_harness/helper_functions.py:161-167"
+      ],
+      "note": "fuzzy_match was checked on only 40 human-labeled examples plus synthetic date formats, the unachievable-reason judge was never validated, self-consistency was not measured, and the code uses gpt-4-1106-preview while Section 3.2 says gpt-4-0613."
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:150-163",
+        "repo:evaluation_harness/helper_functions.py:176-208"
+      ],
+      "note": "On N/A tasks a mismatched answer, including an empty one, goes straight to a judge prompt that already asserts the task is unachievable, with no guard against empty or off-topic replies; ABC's report that it accepted empty replies is consistent with this code but I did not run it."
+    },
+    {
+      "id": "O.g.1",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:213-236",
+        "repo:evaluation_harness/evaluators.py:315-327"
+      ],
+      "note": "Checks allow |OR| alternatives and URL substring matching, but I could not confirm per task that every valid completion is covered."
+    },
+    {
+      "id": "O.g.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:258-333"
+      ],
+      "note": "program_html only checks the listed locators for required content, so unrelated changes or deletions elsewhere on the sites are not penalized."
+    },
+    {
+      "id": "O.g.3",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:212-236"
+      ],
+      "note": "Whether a no-op passes depends on each task's start URL and initial page state, which I could not check without the site images."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:152-155",
+        "repo:agent/prompts/raw/p_cot_id_actree_2s.py:31",
+        "repo:config_files/test.raw.json:1"
+      ],
+      "note": "On the 36 N/A tasks the exact answer 'N/A' scores 1 with no reason required, so an agent that stops immediately with N/A gets 4.4% of the benchmark."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 2.1"
+      ],
+      "note": "The capability is executing high-level natural-language web tasks to functional correctness."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.2"
+      ],
+      "note": "The paper argues that functional outcome checks reflect task completion better than action-sequence matching."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Section 3.1"
+      ],
+      "note": "Site categories come from about 200 author browsing-history examples and intents follow stated templating criteria."
+    },
+    {
+      "id": "C.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.1"
+      ],
+      "note": "Reuse of WebShop product data, Reddit, GitLab, and OpenStreetMap content is acknowledged, but its limits are not discussed."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix A.10"
+      ],
+      "note": "Error analysis covers false unachievable claims, template inconsistency, and observation misreading."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5 (Table 2)",
+        "paper:Appendix A.6 (Table 5)"
+      ],
+      "note": "Prompt confounds (CoT and the unachievable hint) and sampling temperature are ablated."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:config_files/test.raw.json:1"
+      ],
+      "note": "All 812 tasks with reference answers are public."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:run.py:1",
+        "repo:evaluation_harness/evaluators.py:1"
+      ],
+      "note": "The harness and evaluators are open source."
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Appendix A.5"
+      ],
+      "note": "The paper has no limitations section on evaluator weaknesses such as substring matching or N/A handling."
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.8"
+      ],
+      "note": "Only the LLM judge's agreement on date and time formats is quantified; other limitations are not measured."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5 (Table 2)"
+      ],
+      "note": "Success rates are single point estimates with no intervals or standard errors."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section 5 (Table 2)"
+      ],
+      "note": "Scores are split into achievable and unachievable tasks and the effect of the unachievable hint on scores is explained."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2 (Human Performance)"
+      ],
+      "note": "A human baseline of 78.24% is reported, though no trivial baseline such as always answering N/A is given."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:110-118"
+      ],
+      "note": "A documented run.py command runs the evaluation once the sites are hosted."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Title page (author emails)",
+        "repo:README.md:20"
+      ],
+      "note": "Author emails are given and the project has a public repo and leaderboard."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:26-40"
+      ],
+      "note": "The README keeps a dated news log and a tagged v0.2.0 release with annotation fixes."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:config_files/test.raw.json:1",
+        "paper:Section 3"
+      ],
+      "note": "No canary string or contamination measure; reference answers are public on GitHub."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:config_files/test.raw.json:1"
+      ],
+      "note": "The only split is the public 812-task test set."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:37"
+      ],
+      "note": "Items are fixed since v0.2.0 and are not dated or refreshed."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No contamination measurement is reported."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The most recent frontier-lab report I found was OpenAI Operator in January 2025, outside the 12-month window."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Results come from the self-reported official sheet and aggregators; I could not confirm an independent evaluator such as Epoch or HELM tracking it."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No evidence found that scores predict real-world web-agent performance beyond the human comparison."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No documented decision based on WebArena found."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:37",
+        "paper:Section 3.2 (Annotation Process)"
+      ],
+      "note": "The dataset was re-examined and annotation bugs were fixed for v0.2.0, but no error rate for wrong or ambiguous reference answers was estimated or reported."
+    },
+    {
+      "id": "T.12",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Intents are short natural-language requests and the sampled ones do not contain their answers, but I did not check all 812 tasks for leakage and the authors report no such check."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1"
+      ],
+      "note": "Only per-template success rates are plotted; there is no item difficulty or discrimination analysis and no review of tasks no model solves."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.8",
+        "repo:evaluation_harness/helper_functions.py:161-167"
+      ],
+      "note": "Two GPT-4 versions are compared only on synthetic date and duration formats; benchmark scores are not shown to be stable across judges and judge variance is not in any reported uncertainty."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "repo:run.py:338-365",
+        "paper:Section 5 (Table 2)"
+      ],
+      "note": "The score is an unweighted mean over tasks, and no ranking under an alternative such as per-site or per-template weighting is shown, even though templates have different numbers of instances."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2 (Human Performance)",
+        "repo:resources/README.md:2-7"
+      ],
+      "note": "Human success rate and average time are reported only for about 170 sampled tasks, one per template, so most tasks carry no human reference."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1 (Intent Analysis)"
+      ],
+      "note": "The 812 tasks from 241 templates are not justified by a power analysis or a minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5 (Table 2)",
+        "paper:Appendix A.6 (Table 5)"
+      ],
+      "note": "Scores are reported for direct and CoT prompts, with and without the unachievable hint, and at two temperatures for GPT-3.5."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.6",
+        "paper:Appendix A.9",
+        "repo:run.py:91-121"
+      ],
+      "note": "Prompts with their two examples, temperature, top-p, max tokens, the 30-step budget, early-stop rules, and the action-parsing prompt constructor are all published."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.6",
+        "paper:Section 5 (Table 2)"
+      ],
+      "note": "Agents are sampled at temperature 1.0, yet each configuration is run once and no run-to-run variance is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1 (Intent Analysis)",
+        "paper:Section 5 (Table 2)"
+      ],
+      "note": "Tasks are grouped into templates averaging 3.3 instances and share five websites, but no standard errors are reported, clustered or otherwise."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:resources/README.md:10-28"
+      ],
+      "note": "Execution traces with per-task pass or fail logs are released for the GPT-4, GPT-3.5, and text-bison configurations in the paper."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.2",
+        "paper:Appendix A.6"
+      ],
+      "note": "Inference cost is mentioned only qualitatively; no tokens, dollars, or wall-clock time for a full run are reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:77-119"
+      ],
+      "note": "Only the full 812-task evaluation is described; no validated smaller subset or cheaper mode is provided."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:260-327",
+        "paper:Section 5 (Table 2)"
+      ],
+      "note": "Multi-check tasks are scored as the product of their checks, so only binary success is reported and partial progress is not credited."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.1",
+        "repo:LICENSE:1-2"
+      ],
+      "note": "Data sources are described in the appendix, but there is no datasheet covering data license, intended uses, and a maintenance plan."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:config_files/test.raw.json:1-31",
+        "repo:LICENSE:66-71"
+      ],
+      "note": "Tasks and reference answers are plain JSON in the public GitHub repo under Apache 2.0, which does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The leaderboard is a linked Google Sheet and I found no stated rules on disclosing all runs or withdrawing scores; with no private test set, submission limits would not apply."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
 }

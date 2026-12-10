@@ -1,0 +1,467 @@
+{
+  "slug": "deepswe",
+  "model": "claude-code",
+  "repo_commit": "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea",
+  "created_at": "2026-12-10T04:26:33.895392Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:tasks/fastapi-implicit-head-options/environment/Dockerfile:1-40",
+        "repo:tasks/abs-module-cache-flags/instruction.md:1-39"
+      ],
+      "note": "Environment Dockerfiles build from mars-base:latest and install test dependencies with open >= ranges, and the instructions never state tool or package versions to the agent."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks run with no network in the agent and verifier containers and use no external API tools."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/tests/test.sh:7",
+        "https://epoch.ai/benchmarks/deepswe",
+        "https://deepswe.datacurve.ai/blog/deepswe-v1-1"
+      ],
+      "note": "Verifier crashes write a -1 sentinel instead of a score, and provider or infrastructure errors are excluded from scoring rather than counted as failures."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/task.toml:18-31",
+        "repo:README.md:20"
+      ],
+      "note": "Each trial runs in its own container and the committed patch is graded in a separate pristine verifier container."
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/tests/Dockerfile:1-9",
+        "repo:tasks/abs-module-cache-flags/environment/Dockerfile:5-17",
+        "repo:tasks/abs-module-cache-flags/task.toml:34-36"
+      ],
+      "note": "Hidden tests are baked only into the verifier image, the agent has no network, and future git history is deleted so the fix cannot be read from history. The v1 history loophole was closed in v1.1."
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/task.toml:39",
+        "repo:tasks/abs-module-cache-flags/tests/Dockerfile:3"
+      ],
+      "note": "Each task points to a prebuilt, versioned image on public ECR that both agent and verifier use. The Dockerfiles themselves are not reproducible since they use :latest and unpinned packages."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "https://arxiv.org/abs/2607.07946"
+      ],
+      "note": "Tasks are included only after LLM-assisted analysis and independent human review, with verifiers run three times to catch flakiness. Epoch later found many false negatives, recorded under T.11 and O.d.1."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/deepswe/review"
+      ],
+      "note": "Epoch found tasks whose hidden tests require one reading of an ambiguous spec or unstated details, such as ink-grid-box-layout, sqlfmt-create-table-ddl-formatting and obsidian-linter-auto-table-of-contents."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:8-12",
+        "repo:tasks/abs-module-cache-flags/solution/solve.sh:1-11"
+      ],
+      "note": "Each task ships an oracle solve script, and the fail-to-pass and pass-to-pass whitelists are derived from an oracle versus no-op differential, so the oracle passes by construction."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3",
+        "https://arxiv.org/abs/2607.07946"
+      ],
+      "note": "The paper reports per-task pass fractions but no review of tasks that every model fails or every model passes."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 7",
+        "https://epoch.ai/benchmarks/deepswe/review"
+      ],
+      "note": "Datacurve reports a judge-based verifier audit with about 1% false negatives, but Epoch found grading defects in at least 23 of 113 v1.1 tasks with no linked fix."
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/environment/Dockerfile:5-17",
+        "paper:Section 3.3"
+      ],
+      "note": "Tasks are original and never merged upstream, and containers hold a clone at the base commit with future history removed, so no reference fix is reachable from the prompt."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.3",
+        "https://arxiv.org/abs/2607.07946"
+      ],
+      "note": "No item difficulty or discrimination analysis across models is reported."
+    },
+    {
+      "id": "O.d.1",
+      "status": "fail",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:151-160",
+        "repo:tasks/fastapi-implicit-head-options/tests/test.sh:23-29",
+        "https://epoch.ai/benchmarks/deepswe/review"
+      ],
+      "note": "The verifier overwrites agent edits to test files and then adds hidden tests, which broke compilation for 18 of Epoch's 23 false negatives. Known hijack vectors such as an added conftest.py or TestMain are only logged, not blocked."
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "https://arxiv.org/abs/2607.07946"
+      ],
+      "note": "No coverage or other objective test quality measure is reported."
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:28-29",
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:312"
+      ],
+      "note": "An empty patch grades the base state, and reward requires a non-empty fail-to-pass set that all passes, so doing nothing scores 0."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://arxiv.org/abs/2607.07946"
+      ],
+      "note": "The paper defines the capability as producing a requested long-horizon change in a real repository from a short task description."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 8"
+      ],
+      "note": "The paper argues that long-horizon is a structural property of tasks (solution size, file spread, exploration) and discusses what passing does and does not show."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2"
+      ],
+      "note": "Repository selection criteria (public, 500+ stars, permissive license) and the task authoring process are described."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks are newly written rather than drawn from an existing dataset; upstream repositories are credited in PROVENANCE.md."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "https://arxiv.org/abs/2607.07946"
+      ],
+      "note": "A structured trajectory analysis of 30 tasks across 9 configurations and 3 runs tags failure modes."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 8",
+        "paper:Section 5.2"
+      ],
+      "note": "Single-harness dependence, prompt specification, and mixed reasoning-effort settings are discussed as confounds, with a small harness pilot."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [],
+      "note": "The headline score is a plain mean pass rate over tasks with no subtask aggregation."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 8"
+      ],
+      "note": "The paper states it makes no estimate of human completion time and reports no human success rate."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:1-15"
+      ],
+      "note": "All 113 tasks, tests and reference solutions are public in the repository."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:33-58",
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:1-60"
+      ],
+      "note": "The verifier is in the repo and the Pier harness used for the leaderboard is open source."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 8"
+      ],
+      "note": "A limitations section covers binary reward, functional-only grading, prompt specification, single harness, and decontamination."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Section 5.2"
+      ],
+      "note": "Verifier false positive and false negative rates are estimated from the judge audit, and a harness pilot illustrates scaffold effects."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.5"
+      ],
+      "note": "Scores are reported as pass@1 with a 1.96 SE interval, with a Wilson interval shown for comparison."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.5",
+        "paper:Section 6.1"
+      ],
+      "note": "The paper cautions against reading the leaderboard as a strict ranking and explains what score spreads do and do not imply."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 8",
+        "paper:Section 5"
+      ],
+      "note": "No human baseline or trivial-agent baseline is reported."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:33-48"
+      ],
+      "note": "A single pier run command with mini-swe-agent reproduces the leaderboard setup."
+    },
+    {
+      "id": "BB.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-73"
+      ],
+      "note": "Neither the README nor the paper names a maintainer contact or a process for reporting task errors."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "https://deepswe.datacurve.ai/blog/deepswe-v1-1",
+        "repo:README.md:20"
+      ],
+      "note": "The v1.1 post documents the grading changes, dependency fixes and removed flaky tests relative to v1."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 8"
+      ],
+      "note": "Tasks are original and never merged upstream, and a June 2026 sweep checked upstream repos for similar implementations. The repo task files carry no canary string."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-15"
+      ],
+      "note": "All tasks, tests and solutions are public with no held-out split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "https://deepswe.datacurve.ai/blog/deepswe-v1-1"
+      ],
+      "note": "v1.1 keeps the same tasks as v1 and there is no refresh schedule or dated split for pre and post cutoff comparison."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 8"
+      ],
+      "note": "Contamination of evaluated models is not measured; the paper treats decontamination as a property at evaluation time."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:PROVENANCE.md:3",
+        "repo:tasks/abs-module-cache-flags/tests/config.json:1-39"
+      ],
+      "note": "Hidden tests and reference patches are plain text on GitHub under Apache-2.0, which does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://deepswe.datacurve.ai/blog/deepswe"
+      ],
+      "note": "The leaderboard is run by Datacurve and no rules on run disclosure, repeated submissions, or withdrawal are published."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Aggregators attribute DeepSWE scores to some lab reports, but no frontier lab model card reporting it could be confirmed."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/deepswe"
+      ],
+      "note": "Epoch AI tracks DeepSWE on its benchmarking hub and published a review of v1.1."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No evidence was found linking DeepSWE scores to real-world engineering outcomes or human judgments."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Secondary sources say Artificial Analysis added it to its indices, but no stated deployment or safety decision based on it was found."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.5"
+      ],
+      "note": "The paper notes a different task set could give a different score but gives no power analysis or minimum detectable difference for 113 items."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Section 8"
+      ],
+      "note": "All leaderboard scores use one scaffold and prompt; the harness pilot used 10 SWE-Bench Pro tasks, not DeepSWE."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section 5.2"
+      ],
+      "note": "The scaffold commit, timeout, no step cap, and effort settings are given, but sampling parameters such as temperature are not stated."
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.4",
+        "paper:Section 5.5"
+      ],
+      "note": "About four runs per task per configuration are used and the interval is computed from them."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.5",
+        "repo:PROVENANCE.md:8-122"
+      ],
+      "note": "Several repositories contribute multiple tasks (koota has five), but standard errors do not cluster by repository."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Section 5.5"
+      ],
+      "note": "Per-run scores and, for every rollout, the trajectory, patch and verifier output are released."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.2",
+        "https://deepswe.datacurve.ai/blog/deepswe"
+      ],
+      "note": "Median output tokens, wall-clock time and dollar cost per trial are reported per configuration."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:60-66"
+      ],
+      "note": "A seeded random subset option exists, but its agreement with the full benchmark is not reported."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "repo:tasks/abs-module-cache-flags/tests/grader.py:44-50",
+        "paper:Section 8"
+      ],
+      "note": "The verifier computes a partial pass fraction, but the paper reports only binary reward."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:PROVENANCE.md:1-8"
+      ],
+      "note": "PROVENANCE.md lists upstream sources and licenses, but there is no datasheet covering collection process, intended uses, and maintenance."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

@@ -1,0 +1,511 @@
+{
+  "slug": "tau2-bench",
+  "model": "claude-code",
+  "repo_commit": "d92229001ad574251e4696545abcae1e74c3edaf",
+  "created_at": "2026-12-10T04:37:19.534661Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Agent and user tools are in-process Python mocks over JSON or TOML databases shipped in the repo, so there are no self-hosted external tools whose versions the agent needs to know."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The core domains use no external API-based tools; only the model and simulator calls go over APIs, and those are covered by T.3."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/runner/progress.py:33-134",
+        "repo:src/tau2/metrics/agent_metrics.py:138-145"
+      ],
+      "note": "Failed simulations are retried, and runs that still fail are marked INFRASTRUCTURE_ERROR and excluded from metrics instead of scored as zero."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:85-103"
+      ],
+      "note": "Each simulation and each evaluation builds a fresh environment from the constructor and replays only that task's initialization and trajectory."
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.1",
+        "paper:Appendix C.2"
+      ],
+      "note": "The agent prompt contains only generic instructions and the domain policy, and the user simulator sees the scenario instructions, not the evaluation criteria."
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:152-153",
+        "repo:docs/task-subsets.md:5"
+      ],
+      "note": "Environments are static database files in the repo, released benchmark manifests freeze task frames, and a uv.lock pins dependencies. The LLM user simulator is the unfrozen part."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2",
+        "repo:CHANGELOG.md:496-558"
+      ],
+      "note": "Airline and retail tasks went through an iterative simulation-based review and a later audit that fixed 27 airline and 26 retail tasks. Telecom tasks are verified programmatically."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:CHANGELOG.md:515-518"
+      ],
+      "note": "Telecom tasks are checked to be solved by their solution functions and unsolved without them. Impossible or contradictory airline and retail constraints were found and fixed in v1.0."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:src/tau2/evaluator/evaluator_env.py:104-115"
+      ],
+      "note": "Only telecom has an automatic solution-replay check. For airline and retail the gold state is defined by replaying reference actions, and errors in those actions are only logged as warnings."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "The paper breaks results down by intent, action count and persona but does not report inspecting tasks that every model fails or passes."
+    },
+    {
+      "id": "O.b.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:165-177"
+      ],
+      "note": "Substring mode is a plain case-insensitive containment check, so a message saying the amount is not X still matches X. The default semantic judge is told to reject contradictions, but substring mode is the documented path closest to 1.x scores."
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:165-177"
+      ],
+      "note": "In substring mode any agent message containing the required string passes, so an agent that lists many candidate values satisfies communicate_info."
+    },
+    {
+      "id": "O.b.3",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks are open-ended interactive episodes with no fixed option set, so there is no guessing baseline to compare against. Do-nothing passes are covered under O.x.1."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator.py:37-38",
+        "repo:docs/judge-validation.md:11-19"
+      ],
+      "note": "The NL-assertion judge is labeled experimental and the reward-path communicate judge has no reported accuracy against human labels. The human-validation workflow covers only the post-hoc language diagnostics."
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_nl_assertions.py:47-48",
+        "repo:src/tau2/evaluator/evaluator_nl_assertions.py:123-131"
+      ],
+      "note": "If the NL judge returns an empty results list, all() over the empty list gives reward 1.0, and the code never checks that every assertion was graded. Neither judge prompt explicitly rejects refusing or off-topic transcripts."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "repo:CHANGELOG.md:93-104",
+        "repo:CHANGELOG.md:205-212"
+      ],
+      "note": "The NL judge moved from gpt-4.1 to gpt-5.4-mini and communication checks became LLM-judged in 2.0, with no report of score stability across judges and no judge variance in uncertainty."
+    },
+    {
+      "id": "O.g.1",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/evaluation.md:14-20",
+        "paper:Appendix B.2"
+      ],
+      "note": "Any trajectory that reaches the target database state passes, and the task review explicitly checked for non-unique solutions so the target end state is unique."
+    },
+    {
+      "id": "O.g.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:117-129"
+      ],
+      "note": "The DB check compares hashes of the full agent and user databases, so any extra write fails the task."
+    },
+    {
+      "id": "O.g.3",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:138-164"
+      ],
+      "note": "For tasks whose correct outcome is a refusal, the target state equals the initial state, so an agent that makes no changes gets full reward. The maintainers document this for airline task 1."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:156-164",
+        "repo:src/tau2/evaluator/evaluator_communicate.py:87-92"
+      ],
+      "note": "Refusal tasks with empty communicate_info are passed by an agent that does nothing, since an unchanged DB matches the target and empty communicate criteria score 1.0."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The paper defines the target as an agent's ability to reason over a domain policy and to guide and coordinate with a user who shares control of the environment."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1"
+      ],
+      "note": "The Dec-POMDP framing and the technical-support motivation argue why solving dual-control tasks reflects agent coordination and communication."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix A"
+      ],
+      "note": "The 114 telecom tasks are subsampled from 2285 generated tasks to balance intents and subtask counts, with the distribution given in Table 3."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 4.3"
+      ],
+      "note": "The airline and retail domains are reused from tau-bench, with the corrections made to them and their higher user-simulator error rates reported."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Failures are decomposed through No-User and Oracle Plan ablations and broken down by action count, subtask count, issue type and persona."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3"
+      ],
+      "note": "Policy wording, user persona and user-simulator errors are identified as confounds and measured, though simulator failures (USER_ERROR) still score as agent failures."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Results are reported per domain with no stated overall aggregation rule, and ranking stability under reweighting of domains is not examined."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No human agent success rate or completion time is reported, so scores cannot be read in human terms."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:data/tau2/domains/telecom/tasks.json"
+      ],
+      "note": "All tasks, databases and policies are public in the repository."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:pyproject.toml:1-11"
+      ],
+      "note": "The full harness is released under the MIT license."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 4.3"
+      ],
+      "note": "The paper names user-simulator reliability, reliance on human experts for domain creation, and the missing expert-novice gap as limitations, with tool-constrained simulation as the mitigation."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "User-simulator error rates are quantified by domain, for example 16 percent total and 6 percent critical in telecom versus 47 and 13 percent in airline."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "pass^k values are reported as point estimates with no confidence intervals, standard errors or significance tests."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/evaluation.md:8-29",
+        "repo:CHANGELOG.md:93-95"
+      ],
+      "note": "The docs explain what the reward components mean, what pass^k measures, and that 2.0 scores are not comparable with 1.x."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No random, do-nothing or human baseline is reported, even though a do-nothing agent passes some tasks."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Task counts are chosen for balance across intents with no power analysis or minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Telecom scores are reported under the original and workflow policy documents and under three interaction modes for two models."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C",
+        "repo:src/tau2/config.py:6-60"
+      ],
+      "note": "Prompts, policies, temperatures, trial counts, the user-simulator model, step limits and judge models are published."
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Each task is run four times and pass^k for k=1..4 reports consistency across repeated runs."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No standard errors are reported, so clustering by task or domain is not accounted for."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:data/tau2/results/final/README.md:1-12"
+      ],
+      "note": "Full trajectories for the paper's models are released, and leaderboard submissions upload trajectories."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The paper reports per-task agent and simulator cost and about $40 for one trial over all domains with gpt-4.1."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/task-subsets.md:44-47"
+      ],
+      "note": "Seeded 50-task subsets and a small telecom set exist, but their agreement with full-benchmark scores is not reported."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:171-179"
+      ],
+      "note": "Telecom tasks combine several subtasks, but only binary pass^k is reported. partial_action_reward exists only as a diagnostic against one reference path."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "There is no datasheet or data card covering sources, annotation process, intended uses and maintenance."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:340-353"
+      ],
+      "note": "Documented per-domain tau2 run commands reproduce the leaderboard protocol, though the paper's airline and retail numbers used pre-fix task sets."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Title page",
+        "repo:CONTRIBUTING.md"
+      ],
+      "note": "Author emails are listed and the GitHub repository takes issues and pull requests, which have been used to report task errors."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:91-125",
+        "repo:VERSIONING.md:1-37"
+      ],
+      "note": "Semantic versioning with a detailed changelog, including per-task fixes and comparability warnings."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "No canary string, held-out set or other contamination measure is described."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:data/tau2/domains/telecom/split_tasks.json"
+      ],
+      "note": "All tasks, including the test split, are published."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:CHANGELOG.md:195-201"
+      ],
+      "note": "Tasks were replaced in 2.0 for quality reasons, but items are not dated or refreshed to compare pre- and post-cutoff performance."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Contamination was not measured for any evaluated model."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:pyproject.toml:11"
+      ],
+      "note": "Tasks and gold actions are plain JSON on public GitHub under an MIT license that does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:569-581"
+      ],
+      "note": "Leaderboard rules cover trajectory availability and unmodified prompts but do not require disclosure of all runs or limit repeated or withdrawn submissions."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-4-6",
+        "https://llm-stats.com/benchmarks/tau2-telecom"
+      ],
+      "note": "Frontier labs, including Anthropic for Claude Opus 4.6 in 2026, report tau2-bench in release posts. Top telecom scores now sit near 99 percent."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/tau2-bench"
+      ],
+      "note": "Artificial Analysis runs tau2-bench Telecom independently as part of its Intelligence Index."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No published evidence was found that tau2-bench scores predict real customer-support outcomes or human judgments."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found stating a deployment or procurement decision based on tau2-bench."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:496-558"
+      ],
+      "note": "A full re-review fixed 27 of 50 airline and 26 of 114 retail tasks, each listed with its error type, which reports the error rate and the fixes."
+    },
+    {
+      "id": "T.12",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Appendix B.2"
+      ],
+      "note": "The review checked for overspecification, but no explicit check that user instructions do not leak the required actions is reported."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No item-level difficulty or discrimination analysis across models is reported, and unsolved items are not reviewed as a group."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

@@ -2,6 +2,7 @@
   "slug": "mmlu-pro",
   "model": "claude-opus-5-5 (coding agent)",
   "repo_commit": "f418b116db00b065c2aea046518d8fcf74d39872",
+  "created_at": "2026-12-10T04:31:24.268897Z",
   "items": [
     {
       "id": "T.5",
@@ -278,6 +279,175 @@
       "status": "unverifiable",
       "evidence": [],
       "note": "I found no organization stating that MMLU-Pro informs a deployment, safety, or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 5.3",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "Table 1 counts issues removed during construction, but no residual error rate was estimated on a re-annotated sample of the released set. The only later figure is 2% annotation errors among 120 GPT-4o mistakes, and corrections since release are ad hoc changelog entries."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "The construction pipeline describes no check for answers leaking through the question text. The January 2026 changelog fixed a formatting issue that the card says could have been exploited as a shortcut, found only after release."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix A.1 Table 4"
+      ],
+      "note": "Difficulty was used only to drop MMLU questions that more than four of eight small models solved. Per-item discrimination was not computed, and items no model solves were not reviewed."
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluate_from_api.py:173-186",
+        "paper:Section 3.2",
+        "paper:Section 6.3"
+      ],
+      "note": "Options are shown in their stored order with no shuffling, and the paper reports neither the correct-answer position distribution nor any option-order experiment."
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 6"
+      ],
+      "note": "No options-only or question-only baseline was run. Given the option-length cue noted under O.b.3, an options-only baseline would likely score well above chance."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluate_from_api.py:336-349",
+        "paper:Table 2"
+      ],
+      "note": "The overall score is the pooled accuracy over all 12,032 items, so large subjects like Math and Physics weigh more than History or Computer Science. This rule is only implicit in code, and ranking stability under a macro-average or other weighting is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Table 2"
+      ],
+      "note": "The paper frames the goal as expert-level performance (top 10% of skilled adults) but reports no human expert accuracy or completion time for any items."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 6.1"
+      ],
+      "note": "The item count follows from source filtering, with no power analysis or stated minimum detectable difference between models."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.3",
+        "paper:Figure 5",
+        "repo:cot_prompt_lib/tested_24_prompt_styles.txt:1-11"
+      ],
+      "note": "Six models were scored under 24 prompt styles, with min-max ranges shown (about 2%, at most 3.74%). Frontier models were not included in this test and option order was never varied."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix A.2",
+        "repo:evaluate_from_api.py:73-110",
+        "repo:evaluate_from_api.py:189-241",
+        "repo:evaluate_from_local.py:18-36"
+      ],
+      "note": "Prompt text, 5-shot validation exemplars, greedy decoding with a 4,000-token limit, one sample per item, and the regex extraction chain are all published. Some leaderboard entries use 0-shot or other settings, noted per model."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 6.3"
+      ],
+      "note": "Each model is run once at temperature 0, and no repeated-run variance is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Items are standalone questions with no shared passages or documents, so clustered standard errors are not needed."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:eval_results/model_outputs_gpt-4o-2024-08-06_5shots.zip",
+        "repo:eval_results/model_outputs_claude-3.5-sonnet_5shots.zip",
+        "repo:eval_results/model_outputs_Meta-Llama-3-70B-Instruct_5shots.zip"
+      ],
+      "note": "The repo ships zipped per-item outputs for about 50 runs, covering the main closed and open models in the paper. Some archives use different shot counts from the paper table, such as the 2-shot Claude-3-Opus run."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.4"
+      ],
+      "note": "A 7B model takes about 20 to 30 minutes on A100 GPUs with vLLM, and the API evaluations used about 20M input and 5M output tokens."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+        "repo:README.md:20-56"
+      ],
+      "note": "No official subset or cheaper mode is offered. HELM uses its own 1k subsample, but the authors report no agreement with full scores."
+    },
+    {
+      "id": "R.22",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+        "paper:Appendix A.5"
+      ],
+      "note": "The dataset card covers sources, construction and expert review, the MIT license, issue reporting, and a dated changelog with a commitment to maintain the data. Intended uses are only stated in passing, and annotator qualifications are not described."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+        "paper:Appendix A.5"
+      ],
+      "note": "The test set is an ungated plain-text Hugging Face dataset under the MIT license, which permits training use."
+    },
+    {
+      "id": "K.6",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/TIGER-Lab/MMLU-Pro"
+      ],
+      "note": "A leaderboard exists, but I found no published submission rules covering disclosure of runs, repeated submissions, or withdrawal. The test set is public, so repeated private submissions are not limited in practice."
     }
-  ]
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
 }

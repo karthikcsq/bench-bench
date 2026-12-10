@@ -1,0 +1,468 @@
+{
+  "slug": "swe-bench-pro",
+  "model": "claude-code",
+  "repo_commit": "66f92766bba642462d4bbe5479e83f91f9211862",
+  "created_at": "2026-12-10T04:33:48.573965Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/instruction.md:1-44",
+        "repo:v2/tooling/locked_claude_code.py:45-53"
+      ],
+      "note": "Dependencies are frozen inside per-task images, but the instruction never states language or package versions to the agent, and the agent CLI version is optional and unpinned by default."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The agent phase runs with no network and no external API tools; only the model endpoint is whitelisted."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:swe_bench_pro_eval.py:543-547",
+        "repo:swe_bench_pro_eval.py:563-565",
+        "repo:v2/GATE.md:10-18"
+      ],
+      "note": "The v1 grader records sandbox errors and missing output as a failed task. V2 infrastructure errors were rerun by hand for the release gate, with no automatic detection documented for model runs."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/tooling/patch_replay.py:1-11",
+        "repo:swe_bench_pro_eval.py:350-355"
+      ],
+      "note": "Each task runs in its own container, and V2 re-grades the captured diff on a pristine image."
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/README.md:24-26",
+        "repo:v2/README.md:72-77",
+        "repo:v2/tooling/probe/leakprobe_solve.sh.tmpl:1-25"
+      ],
+      "note": "V2 images ship a sanitised git history without the fixing commit, the verifier runs outside the agent sandbox, and a probe checks for leftover history and hidden test files."
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/README.md:24-26",
+        "repo:v2/GATE.md:9",
+        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/environment/Dockerfile:1"
+      ],
+      "note": "Per-task images are public on GHCR and manifests were verified at release, though Dockerfiles reference tags rather than digests."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "repo:v2/README.md:99-105"
+      ],
+      "note": "Tests went through human verification, and V2 revised 214 test patches and 38 gold patches after review."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:v2/README.md:100-102"
+      ],
+      "note": "V2 rewrote 529 statements so every graded assertion traces to the text, and each correction was implemented blind by a second engineer and graded by the hidden tests."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/GATE.md:7",
+        "repo:v2/README.md:37-42"
+      ],
+      "note": "The reference patch resolves 642 of 642 V2 tasks."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/README.md:84-86"
+      ],
+      "note": "Tasks failed by most model families were reviewed for HARD-51 and three were removed as ambiguous; tasks every model passes were not reported as inspected."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/README.md:99-105",
+        "https://epoch.ai/benchmarks/swe-bench-pro/review"
+      ],
+      "note": "After external audits estimated 30 percent or more of v1 tasks broken, V2 dropped 89 of 731 tasks and rewrote 529 statements."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/instruction.md:9-18",
+        "paper:Section 4.2"
+      ],
+      "note": "Requirements are written from the gold patch and can spell out the implementation, and no check of statements for solution leakage is documented."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "repo:v2/README.md:82-86",
+        "paper:Section 6.1"
+      ],
+      "note": "Only per-repo and per-language resolve rates and a hard subset are reported; there is no item discrimination analysis."
+    },
+    {
+      "id": "O.d.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3",
+        "https://epoch.ai/benchmarks/swe-bench-pro/review"
+      ],
+      "note": "Manual review checked tests for relevance and breadth, not for rejecting wrong solutions, and outside audits of v1 reported both false negatives and false positives."
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "No coverage or mutation measure of test quality is reported."
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/GATE.md:8",
+        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/tests/test.sh:212-228"
+      ],
+      "note": "The empty patch resolves 0 of 642 tasks because every task requires fail-to-pass tests to pass."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1"
+      ],
+      "note": "The target is resolving long-horizon, multi-file, enterprise-style software engineering issues."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 1"
+      ],
+      "note": "The paper argues that multi-file patches from maintained professional repositories reflect real industrial work."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 3.1"
+      ],
+      "note": "Tasks come from consecutive commit pairs in copyleft and purchased repositories, capped at 50 to 100 per repo with a 10-line minimum change."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks are newly collected from repository histories rather than reused from an existing dataset."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.3"
+      ],
+      "note": "An LLM-judge failure-mode analysis of unresolved trajectories is reported per model."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.2",
+        "paper:Section 5"
+      ],
+      "note": "The paper ablates the requirements and interface text and discusses scaffold choice as confounds."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Scores are a plain pass@1 over all tasks, and ranking stability under per-repo or other weighting is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Abstract"
+      ],
+      "note": "The paper asserts tasks take hours to days for professionals but gives no measured human time or success rate."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:6",
+        "paper:Section 3.3"
+      ],
+      "note": "The public split is on HuggingFace and the held-out and commercial splits are stated to stay private."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:swe_bench_pro_eval.py:1-34",
+        "repo:v2/README.md:9-22"
+      ],
+      "note": "Graders, run scripts, parsers and agent tooling are open source."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7.1",
+        "paper:Section 6.2"
+      ],
+      "note": "Language coverage and test-suite dependence are listed, with augmentations described as the mitigation for test false negatives."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6.2"
+      ],
+      "note": "The ablation shows resolve rates fall from about 23 to 26 percent to about 8 percent without the augmentations."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Resolve rates are reported as point estimates with no confidence intervals or significance tests."
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6.1"
+      ],
+      "note": "Beyond one remark on high variance in small categories, no guidance on interpreting score differences is given."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/GATE.md:7-8"
+      ],
+      "note": "Empty-patch and reference-patch baselines are reported; there is no human baseline."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "Split sizes are not justified by a power analysis or a minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "repo:README.md:22"
+      ],
+      "note": "Headline results use one scaffold and prompt; Agentless and mini-swe-agent are mentioned only qualitatively without a spread."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "repo:v2/README.md:44-80",
+        "repo:traj/README.md:10"
+      ],
+      "note": "Scaffold, default prompt, turn and cost limits, time budget and agent configs are published."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Each model is reported from a single run with no run-to-run variance."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "Tasks cluster within 11 to 41 repositories, but no clustered standard errors are reported."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:traj/README.md:1-19",
+        "repo:traj/claude-45sonnet-10132025/eval_results.json"
+      ],
+      "note": "Per-instance results and full trajectories are released on S3 and Docent."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "repo:traj/README.md:10"
+      ],
+      "note": "Only a per-task cost cap is stated; total tokens, dollars or wall-clock for a full run are not reported."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:v2/README.md:82-86"
+      ],
+      "note": "HARD-51 is a harder subset, not a validated cheaper proxy, and its agreement with the full set is not quantified."
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "repo:v2/tasks/instance_NodeBB__NodeBB-04998908ba6721d64eba79ae3b65a351dcfbc5b5-vnan/tests/test.sh:212-228"
+      ],
+      "note": "Only binary resolution is reported even though the share of required tests passed is available."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-60"
+      ],
+      "note": "The repo has no datasheet covering license, intended uses and maintenance plan; collection is described only in the paper."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:v2/README.md:44-56"
+      ],
+      "note": "Documented harbor commands run the locked protocol and the fresh-sandbox re-grade."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "repo:README.md:118"
+      ],
+      "note": "A corresponding author email is given and GitHub issues are used for error reports."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:12-26",
+        "repo:v2/README.md:97-115"
+      ],
+      "note": "V1 and V2 are tagged and versioned on HuggingFace, with a changelog of dropped tasks and revised tests."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.3"
+      ],
+      "note": "Copyleft-only repositories, private commercial repos and a held-out split are used against contamination."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "858 held-out and 276 commercial problems are not published."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "Items are not refreshed or compared before and after model cutoffs."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "No contamination measurement is reported, and the held-out set has not been used for an overfitting check in the paper."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/ScaleAI/SWE-bench_Pro",
+        "repo:v2/README.md:9-18"
+      ],
+      "note": "Problems, gold patches and tests are plain text in a public GitHub repo and HuggingFace dataset, and GPL does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:16"
+      ],
+      "note": "No leaderboard submission rules were found, and the maintainers note unresolved leaderboard issues."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "OpenAI stated in February 2026 that it reports SWE-bench Pro in place of SWE-bench Verified."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/swe-bench-pro/review",
+        "https://safe.ai/blog/evaluating-ai-progress-on-swe-bench-pro"
+      ],
+      "note": "Epoch AI reviews the benchmark and CAIS publishes its own evaluation results."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No study linking scores to real-world engineering outcomes or human judgments was found."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found using it for a deployment, safety or procurement decision."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}

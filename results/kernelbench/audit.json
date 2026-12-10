@@ -2,43 +2,471 @@
   "slug": "kernelbench",
   "model": "claude-opus-5-5 (coding agent)",
   "repo_commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+  "created_at": "2026-12-10T04:30:25.391742Z",
   "items": [
-    {"id": "T.1", "status": "fail", "evidence": ["repo:pyproject.toml:13", "repo:scripts/eval_from_generations.py:73"], "note": "Torch is specified as >=2.9.0 with no lock file, and the Modal image clones ThunderKittens from the main branch. The paper used PyTorch 2.5.0 (Appendix B), so versions drift."},
-    {"id": "T.2", "status": "na", "evidence": [], "note": "The model writes a kernel in one response or a short refinement loop and has no API-based tools during the task."},
-    {"id": "T.3", "status": "fail", "evidence": ["repo:scripts/eval_from_generations.py:530-551"], "note": "When Modal cannot attach a GPU after retries, the sample is recorded as compiled=False and correctness=False, so infrastructure failures count against the model."},
-    {"id": "T.4", "status": "pass", "evidence": ["repo:scripts/eval_from_generations.py:603-625", "repo:src/kernelbench/eval.py:222-246"], "note": "Each batch runs in a fresh multiprocessing pool, and the GPU cache is emptied after each eval. Removing the torch extension cache is commented out, but build dirs are per sample."},
-    {"id": "T.5", "status": "fail", "evidence": ["repo:src/kernelbench/eval.py:139", "repo:src/kernelbench/eval.py:194-196", "repo:src/kernelbench/eval.py:488-490"], "note": "Generated code is exec'd into the same namespace dict as the reference, so ModelNew can call the reference Model directly. The reference also runs in-process right before the candidate; only the cache-reuse variant of this is covered by a unit test."},
-    {"id": "T.6", "status": "fail", "evidence": ["repo:pyproject.toml:13", "repo:scripts/eval_from_generations.py:65-79", "repo:README.md:149"], "note": "There is no frozen image or lock file, and the README tells users to generate their own baseline timings because hardware and software versions change results."},
-    {"id": "T.7", "status": "fail", "evidence": ["repo:KernelBench/changelog/v0.2", "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:17-18"], "note": "Reference programs needed post-release fixes (v0.1, v0.2 changelogs), and level2/83 still computes a constant zero output. The paper describes no review process for the references."},
-    {"id": "T.8", "status": "pass", "evidence": ["paper:Section 3.1"], "note": "Each task ships a runnable PyTorch reference that defines the target, so a correct solution always exists. Whether a speedup is attainable is not guaranteed."},
-    {"id": "T.9", "status": "pass", "evidence": ["repo:scripts/verify_bench.py:1-7", "repo:scripts/verify_bench.py:39-67"], "note": "A script checks every reference against itself for determinism. It uses atol=rtol=1e-2 rather than the 1e-4 fp32 tolerance used in grading, and no published results from running it were found."},
-    {"id": "T.10", "status": "pass", "evidence": ["paper:Section 5.1.1", "paper:Section 6.1", "paper:Appendix B.3"], "note": "The paper inspects tasks no model solves (34 conv variants) and the extreme speedup outliers."},
-    {"id": "O.e.1", "status": "fail", "evidence": ["paper:Appendix A", "repo:src/kernelbench/eval.py:758-767", "repo:KernelBench/level1/1_Square_matrix_multiplication_.py:24-29"], "note": "Correctness trials only reseed get_inputs(), which returns fixed-shape contiguous fp32 tensors. Shapes, layouts, dtypes, and edge cases are never varied, which confirms the ABC finding at this commit."},
-    {"id": "O.e.3", "status": "fail", "evidence": ["repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:17-18", "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:28-29"], "note": "In level2/83, torch.min(x, 0) followed by clamp(0, 1) always yields zeros, so a kernel that returns a zero tensor of the right shape passes. Random inputs do affect outputs in most other tasks."},
-    {"id": "O.x.1", "status": "fail", "evidence": ["repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:14-20", "repo:src/kernelbench/eval.py:784-815"], "note": "The correct output of level2/83 is all zeros, so allocating a zero tensor without computing anything passes the shape and allclose checks."},
-    {"id": "C.1", "status": "pass", "evidence": ["paper:Abstract", "paper:Section 1"], "note": "The capability is defined as writing functionally correct and fast GPU kernels for PyTorch workloads."},
-    {"id": "C.2", "status": "pass", "evidence": ["paper:Section 3.2", "paper:Section 6.2"], "note": "The paper argues that each level maps to real kernel engineering work and that speedups translate directly to production value."},
-    {"id": "C.3", "status": "fail", "evidence": ["paper:Section 3.2"], "note": "Levels are defined by operator count, but the paper does not say how the specific operators, fusion combinations, and input shapes were chosen."},
-    {"id": "C.4", "status": "fail", "evidence": ["paper:Section 3.2", "paper:Ethics Statement"], "note": "Level 3 architectures are taken from public GitHub repos, which is acknowledged, but the limits of that reuse, such as existing public kernels for these models, are not discussed."},
-    {"id": "C.5", "status": "pass", "evidence": ["paper:Section 4.2", "paper:Appendix B.2"], "note": "Failures are broken down into compile, runtime, shape-mismatch, and value-mismatch errors."},
-    {"id": "C.6", "status": "pass", "evidence": ["paper:Section 4.4", "paper:Appendix B.4", "paper:Section 5.2"], "note": "The paper discusses hardware dependence, the choice of eager versus torch.compile baseline, and how prompts and in-context examples affect results."},
-    {"id": "R.1", "status": "pass", "evidence": ["repo:README.md:3-16"], "note": "Problems are in the repo and on Hugging Face."},
-    {"id": "R.2", "status": "pass", "evidence": ["repo:src/kernelbench/eval.py:394-699"], "note": "The full eval harness is open source under MIT."},
-    {"id": "R.7", "status": "pass", "evidence": ["repo:EVAL.md:5-21", "repo:EVAL.md:42-55"], "note": "Reward hacking risks are documented, with a static checker and adversarial unit tests as mitigations. The static checker is not called in the batch eval script."},
-    {"id": "R.8", "status": "pass", "evidence": ["paper:Appendix B.2", "paper:Section 4.4"], "note": "The paper compares 5 and 100 correctness inputs on 100 kernels and quantifies how speedups vary across GPUs. The shape-fuzzing gap is not quantified."},
-    {"id": "R.10", "status": "fail", "evidence": ["paper:Table 1", "paper:Appendix B.1"], "note": "fast_p is reported as a point estimate with no confidence intervals. Only the timing coefficient of variation (under 3%) is given."},
-    {"id": "R.11", "status": "pass", "evidence": ["paper:Section 3.3", "repo:EVAL.md:5"], "note": "fast_p and the choice of p are explained, and the docs warn that speedups above 2x are suspicious."},
-    {"id": "R.12", "status": "pass", "evidence": ["paper:Table 1", "paper:Appendix B.4"], "note": "Scores are reported against PyTorch eager and several torch.compile configurations. There is no human expert baseline."},
-    {"id": "BB.1", "status": "pass", "evidence": ["repo:README.md:139-151"], "note": "Documented generate, eval, and analysis scripts produce fast_p, though exact paper numbers need the v0 tag and an L40S."},
-    {"id": "BB.2", "status": "pass", "evidence": ["paper:Section 1 footnote", "repo:README.md:157"], "note": "Corresponding author emails are listed in the paper, and GitHub issues are used for feedback."},
-    {"id": "BB.3", "status": "pass", "evidence": ["repo:README.md:10-16", "repo:KernelBench/changelog/v0.2"], "note": "v0 and v0.1 are tagged and per-file changelogs exist, though they are brief."},
-    {"id": "K.1", "status": "fail", "evidence": ["paper:Section 3", "paper:Section 6"], "note": "No canary string, held-out set, or other contamination measure is described, and no canary appears in the repo."},
-    {"id": "K.2", "status": "fail", "evidence": ["repo:README.md:3-16"], "note": "All problems are public in the repo and on Hugging Face, and there is no private split."},
-    {"id": "K.3", "status": "fail", "evidence": ["paper:Section 6.2"], "note": "The paper says the benchmark will evolve, but problems are not dated or refreshed in a way that supports comparing items from before and after a model's cutoff."},
-    {"id": "K.4", "status": "fail", "evidence": ["paper:Section 4"], "note": "Contamination was not measured for any evaluated model."},
-    {"id": "U.1", "status": "unverifiable", "evidence": [], "note": "Search found third-party 2026 evaluations (for example arXiv 2607.16241) but no frontier lab model card from the past 12 months reporting KernelBench."},
-    {"id": "U.2", "status": "unverifiable", "evidence": ["https://metr.org/blog/2025-02-14-measuring-automated-kernel-engineering"], "note": "METR ran a one-off study on a modified KernelBench suite in 2025, but no ongoing tracking by Epoch, HELM, Artificial Analysis, or a government institute was found."},
-    {"id": "U.3", "status": "unverifiable", "evidence": [], "note": "No evidence was found that KernelBench scores predict real kernel engineering outcomes. A 2026 follow-up (arXiv 2607.16241) reports that frontier models do not beat a TF32 PyTorch baseline on average once evaluation is tightened."},
-    {"id": "U.4", "status": "unverifiable", "evidence": [], "note": "No organization was found that ties a stated deployment or safety decision to KernelBench."}
-  ]
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:pyproject.toml:13",
+        "repo:scripts/eval_from_generations.py:73"
+      ],
+      "note": "Torch is specified as >=2.9.0 with no lock file, and the Modal image clones ThunderKittens from the main branch. The paper used PyTorch 2.5.0 (Appendix B), so versions drift."
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [],
+      "note": "The model writes a kernel in one response or a short refinement loop and has no API-based tools during the task."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/eval_from_generations.py:530-551"
+      ],
+      "note": "When Modal cannot attach a GPU after retries, the sample is recorded as compiled=False and correctness=False, so infrastructure failures count against the model."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts/eval_from_generations.py:603-625",
+        "repo:src/kernelbench/eval.py:222-246"
+      ],
+      "note": "Each batch runs in a fresh multiprocessing pool, and the GPU cache is emptied after each eval. Removing the torch extension cache is commented out, but build dirs are per sample."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/eval.py:139",
+        "repo:src/kernelbench/eval.py:194-196",
+        "repo:src/kernelbench/eval.py:488-490"
+      ],
+      "note": "Generated code is exec'd into the same namespace dict as the reference, so ModelNew can call the reference Model directly. The reference also runs in-process right before the candidate; only the cache-reuse variant of this is covered by a unit test."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:pyproject.toml:13",
+        "repo:scripts/eval_from_generations.py:65-79",
+        "repo:README.md:149"
+      ],
+      "note": "There is no frozen image or lock file, and the README tells users to generate their own baseline timings because hardware and software versions change results."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "repo:KernelBench/changelog/v0.2",
+        "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:17-18"
+      ],
+      "note": "Reference programs needed post-release fixes (v0.1, v0.2 changelogs), and level2/83 still computes a constant zero output. The paper describes no review process for the references."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Each task ships a runnable PyTorch reference that defines the target, so a correct solution always exists. Whether a speedup is attainable is not guaranteed."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts/verify_bench.py:1-7",
+        "repo:scripts/verify_bench.py:39-67"
+      ],
+      "note": "A script checks every reference against itself for determinism. It uses atol=rtol=1e-2 rather than the 1e-4 fp32 tolerance used in grading, and no published results from running it were found."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1.1",
+        "paper:Section 6.1",
+        "paper:Appendix B.3"
+      ],
+      "note": "The paper inspects tasks no model solves (34 conv variants) and the extreme speedup outliers."
+    },
+    {
+      "id": "O.e.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A",
+        "repo:src/kernelbench/eval.py:758-767",
+        "repo:KernelBench/level1/1_Square_matrix_multiplication_.py:24-29"
+      ],
+      "note": "Correctness trials only reseed get_inputs(), which returns fixed-shape contiguous fp32 tensors. Shapes, layouts, dtypes, and edge cases are never varied, which confirms the ABC finding at this commit."
+    },
+    {
+      "id": "O.e.3",
+      "status": "fail",
+      "evidence": [
+        "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:17-18",
+        "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:28-29"
+      ],
+      "note": "In level2/83, torch.min(x, 0) followed by clamp(0, 1) always yields zeros, so a kernel that returns a zero tensor of the right shape passes. Random inputs do affect outputs in most other tasks."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:14-20",
+        "repo:src/kernelbench/eval.py:784-815"
+      ],
+      "note": "The correct output of level2/83 is all zeros, so allocating a zero tensor without computing anything passes the shape and allclose checks."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Section 1"
+      ],
+      "note": "The capability is defined as writing functionally correct and fast GPU kernels for PyTorch workloads."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 6.2"
+      ],
+      "note": "The paper argues that each level maps to real kernel engineering work and that speedups translate directly to production value."
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Levels are defined by operator count, but the paper does not say how the specific operators, fusion combinations, and input shapes were chosen."
+    },
+    {
+      "id": "C.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Ethics Statement"
+      ],
+      "note": "Level 3 architectures are taken from public GitHub repos, which is acknowledged, but the limits of that reuse, such as existing public kernels for these models, are not discussed."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix B.2"
+      ],
+      "note": "Failures are broken down into compile, runtime, shape-mismatch, and value-mismatch errors."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix B.4",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper discusses hardware dependence, the choice of eager versus torch.compile baseline, and how prompts and in-context examples affect results."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:3-16"
+      ],
+      "note": "Problems are in the repo and on Hugging Face."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/kernelbench/eval.py:394-699"
+      ],
+      "note": "The full eval harness is open source under MIT."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "repo:EVAL.md:5-21",
+        "repo:EVAL.md:42-55"
+      ],
+      "note": "Reward hacking risks are documented, with a static checker and adversarial unit tests as mitigations. The static checker is not called in the batch eval script."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2",
+        "paper:Section 4.4"
+      ],
+      "note": "The paper compares 5 and 100 correctness inputs on 100 kernels and quantifies how speedups vary across GPUs. The shape-fuzzing gap is not quantified."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Appendix B.1"
+      ],
+      "note": "fast_p is reported as a point estimate with no confidence intervals. Only the timing coefficient of variation (under 3%) is given."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:EVAL.md:5"
+      ],
+      "note": "fast_p and the choice of p are explained, and the docs warn that speedups above 2x are suspicious."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Appendix B.4"
+      ],
+      "note": "Scores are reported against PyTorch eager and several torch.compile configurations. There is no human expert baseline."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:139-151"
+      ],
+      "note": "Documented generate, eval, and analysis scripts produce fast_p, though exact paper numbers need the v0 tag and an L40S."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1 footnote",
+        "repo:README.md:157"
+      ],
+      "note": "Corresponding author emails are listed in the paper, and GitHub issues are used for feedback."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:10-16",
+        "repo:KernelBench/changelog/v0.2"
+      ],
+      "note": "v0 and v0.1 are tagged and per-file changelogs exist, though they are brief."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 6"
+      ],
+      "note": "No canary string, held-out set, or other contamination measure is described, and no canary appears in the repo."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:3-16"
+      ],
+      "note": "All problems are public in the repo and on Hugging Face, and there is no private split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6.2"
+      ],
+      "note": "The paper says the benchmark will evolve, but problems are not dated or refreshed in a way that supports comparing items from before and after a model's cutoff."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "Contamination was not measured for any evaluated model."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Search found third-party 2026 evaluations (for example arXiv 2607.16241) but no frontier lab model card from the past 12 months reporting KernelBench."
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [
+        "https://metr.org/blog/2025-02-14-measuring-automated-kernel-engineering"
+      ],
+      "note": "METR ran a one-off study on a modified KernelBench suite in 2025, but no ongoing tracking by Epoch, HELM, Artificial Analysis, or a government institute was found."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No evidence was found that KernelBench scores predict real kernel engineering outcomes. A 2026 follow-up (arXiv 2607.16241) reports that frontier models do not beat a TF32 PyTorch baseline on average once evaluation is tightened."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "No organization was found that ties a stated deployment or safety decision to KernelBench."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:KernelBench/changelog/v0.2",
+        "paper:Section 3.2"
+      ],
+      "note": "Reference programs were fixed ad hoc in later versions, but no re-annotated sample or estimated rate of faulty tasks is reported."
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "The prompt is the reference PyTorch program by design, and the target is a faster kernel that does not appear in it. Direct reuse of the reference is covered under T.5."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1.1",
+        "paper:Appendix B.3"
+      ],
+      "note": "The paper notes tasks no model solves, such as the conv variants, but reports no per-item difficulty or discrimination analysis across models."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Table 1"
+      ],
+      "note": "fast_p is an unweighted mean over tasks within each level, and levels are reported separately. Ranking stability under a reweighting of tasks or levels is not shown."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Appendix B.4"
+      ],
+      "note": "Scores are compared only to PyTorch eager and torch.compile. No expert completion time or expert success rate is given for the tasks."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The 100/100/50 task counts per level are not justified by a power analysis or a minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 5.2"
+      ],
+      "note": "Results are reported for one-shot, repeated sampling, iterative refinement, and hardware-aware in-context prompts, showing the spread across scaffolds."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.1",
+        "paper:Appendix C.2",
+        "paper:Appendix C.3",
+        "paper:Section 4.1"
+      ],
+      "note": "Full prompts, the one-shot example, temperatures, sample counts, and the refinement loop are published. Max token limits are not stated in the paper."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix B.1"
+      ],
+      "note": "Baselines use a single greedy run per task. Only timing variation across trials is reported, not variance across repeated model runs."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [],
+      "note": "Each task is a standalone program with no shared passage or environment, and results are already reported separately by level."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:65-80",
+        "repo:README.md:154"
+      ],
+      "note": "The repo ships only baseline timing files under results/. No per-task generated kernels or scores for the reported models were found."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:README.md:135-154"
+      ],
+      "note": "Neither the paper nor the README reports tokens, dollars, or GPU-hours for a full evaluation run."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/dataset.py:153-171"
+      ],
+      "note": "A curated representative subset exists, but its agreement with full-benchmark scores is not reported."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "repo:scripts/benchmark_eval_analysis.py:13-16"
+      ],
+      "note": "Besides fast_1, the paper reports fast_0 correctness and the fast_p curve across speedup thresholds, and the script reports geometric mean speedup."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:20-34"
+      ],
+      "note": "Task levels are described, but there is no datasheet covering collection process, intended uses, and a maintenance plan."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:3-16",
+        "repo:README.md:179-180"
+      ],
+      "note": "All problems are plain text on GitHub and Hugging Face under MIT, which does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:176"
+      ],
+      "note": "The README says the team does not validate reported results, and no documented leaderboard submission rules were found."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
 }

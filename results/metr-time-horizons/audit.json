@@ -1,0 +1,460 @@
+{
+  "slug": "metr-time-horizons",
+  "model": "claude-code",
+  "repo_commit": "52cb829c7a2efb2d659285c4b1768d191d97f8d2",
+  "created_at": "2026-12-10T04:30:30.062379Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Task environments live in private task repositories, so we cannot see whether tool versions are pinned and stated to the agent. The run data records a task_version but not the tool versions."
+    },
+    {
+      "id": "T.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The paper does not say how API availability or rate limits were managed for tasks that use external APIs."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.3 footnote 4",
+        "repo:reports/time-horizon-1-1/data/raw/runs.jsonl:1"
+      ],
+      "note": "Runs that failed from infrastructure issues were dropped instead of scored, which is why the run count per pair is approximate. Each run record carries a fatal_error_from field."
+    },
+    {
+      "id": "T.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Runs use Vivaria with secure VMs per task, but the paper gives no detail on how state is reset between tasks and the task code is private."
+    },
+    {
+      "id": "T.5",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Scoring code for HCAST tasks is not public, so we cannot check whether answers or scorers are reachable from inside the agent environment."
+    },
+    {
+      "id": "T.6",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:reports/time-horizon-1-1/params.yaml:5-10"
+      ],
+      "note": "The task suites are pinned to internal commits, but those repositories are private, so outsiders cannot check or rebuild the environments."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Appendix C.1.1"
+      ],
+      "note": "Each task was completed successfully by a human at least once, and baseline attempts were screen recorded and manually reviewed."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B"
+      ],
+      "note": "The authors confirmed all tasks were possible from the given instructions by having humans complete each one at least once."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 2.2"
+      ],
+      "note": "Successful human completions on every task serve as a reference solver showing the scoring configuration accepts a correct solution."
+    },
+    {
+      "id": "T.10",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Appendix B.1.3"
+      ],
+      "note": "SWAA tasks that humans failed were removed, but the paper does not report inspecting tasks that every model fails or passes."
+    },
+    {
+      "id": "O.d.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "The paper does not describe manual checks that task scorers reject wrong solutions, and the scoring code is private."
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.1.1"
+      ],
+      "note": "Scoring functions are described only as algorithmic, with no coverage or other objective measure of their quality."
+    },
+    {
+      "id": "O.i.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.1.2 footnote 13"
+      ],
+      "note": "On the Restricted MLM task models use prohibited methods indirectly in ways the automatic scorer cannot detect."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [],
+      "note": "Tasks ask for a concrete answer or working artifact, and none have an empty or not-applicable correct answer."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Section 1"
+      ],
+      "note": "The 50% task completion time horizon is defined as the human task duration at which a model succeeds half the time."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix C.4"
+      ],
+      "note": "The paper argues from psychometrics and IRT that success as a function of human time yields an interpretable ability measure."
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.2",
+        "paper:Appendix E.4"
+      ],
+      "note": "Tasks are a convenience combination of existing suites plus SWAA, and the authors state they differ systematically from real software work. No sampling frame is described."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix B.2"
+      ],
+      "note": "Reuse of HCAST and RE-Bench is stated along with the limitations of these task suites."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix D.1"
+      ],
+      "note": "Failed runs from GPT-4 1106 and o1 were manually categorized into failure types."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix F.2",
+        "paper:Appendix H.7",
+        "paper:Appendix C.1.5"
+      ],
+      "note": "Messiness, baseliner context, instruction reading overhead, and file naming are discussed and partly tested."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.1.1 footnote 12"
+      ],
+      "note": "Most tasks are withheld to limit training on them, and a small subset is available on request."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.3.1",
+        "repo:README.md:53-70"
+      ],
+      "note": "Runs use the open-source Vivaria platform and public scaffolds, and the analysis pipeline is released."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2",
+        "paper:Appendix E.3",
+        "paper:Appendix E.4"
+      ],
+      "note": "Limitations of the task suite, baselines, and elicitation are listed with mitigation attempts."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendix H.5",
+        "paper:Appendix C.2"
+      ],
+      "note": "Sensitivity analyses, the SWE-bench Verified comparison, and the internal PR study quantify how limitations shift horizons."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:src/horizon/wrangle/bootstrap.py:70-164"
+      ],
+      "note": "95% confidence intervals come from a hierarchical bootstrap over families, tasks, and runs."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.3"
+      ],
+      "note": "A section explains how to interpret time horizon relative to task distribution and baseliner skill."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix C.1.4"
+      ],
+      "note": "Human baseline times anchor the scale, and the paper also reports a human time horizon and discusses the guessing rate on multiple choice SWAA items."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:53-70",
+        "repo:reports/time-horizon-1-1/dvc.yaml:23-28"
+      ],
+      "note": "dvc repro in each report folder reproduces the horizons and figures from the released run data. Agent runs themselves cannot be reproduced from public code."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1 footnote"
+      ],
+      "note": "A corresponding author email is given and the code is on a public GitHub repository."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:113-123",
+        "https://metr.org/blog/2026-1-29-time-horizon-1-1"
+      ],
+      "note": "Time Horizon 1.0 and 1.1 are kept as separate reports and the update post describes the task suite changes."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.1.1 footnote 12"
+      ],
+      "note": "Most task content is withheld to reduce the chance of models being trained on it."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.1.1 footnote 12"
+      ],
+      "note": "Most tasks are not published and only a small subset is shared on request."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.2"
+      ],
+      "note": "Tasks are not dated relative to model cutoffs. Only five internal PR issues are described as uncontaminated, and they are not compared with the main suite on that basis."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination measurement for any evaluated model is reported."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "We found METR's own reports on lab models but did not confirm a lab model card from the past 12 months that reports time horizon."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/metr-time-horizons"
+      ],
+      "note": "Epoch AI tracks METR time horizons on its benchmarking hub."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Appendix C.2",
+        "https://www.technologyreview.com/2026/11/20/1149399/the-most-misunderstood-graph-in-AI-just-got-a-major-update/"
+      ],
+      "note": "The only real-work check uses five internal issues, and later reporting suggests models do worse on real employee tasks than the suite implies."
+    },
+    {
+      "id": "U.4",
+      "status": "pass",
+      "evidence": [
+        "https://metr.org/blog/2026-05-19-frontier-risk-report/"
+      ],
+      "note": "METR uses time horizon estimates in its frontier risk assessments of lab models."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B"
+      ],
+      "note": "No rate of wrong or ambiguous scoring criteria was estimated on a re-annotated sample."
+    },
+    {
+      "id": "T.12",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Task prompts are private, and the paper does not report a check for answer leakage in instructions."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix H.8"
+      ],
+      "note": "Cross-model success correlations are reported, but items are not analyzed for discrimination, and unsolved items are not reviewed."
+    },
+    {
+      "id": "C.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.4",
+        "paper:Section 3.2",
+        "paper:Section 5"
+      ],
+      "note": "Tasks are weighted by the inverse square root of family size, and the trend is shown to be insensitive to uniform or alternative weightings."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:reports/time-horizon-1-1/data/raw/runs.jsonl:1"
+      ],
+      "note": "Every task carries a human completion time from expert baselines or researcher estimates."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "The number of tasks is not justified by a power analysis or a minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.3.1"
+      ],
+      "note": "Each model is run with one scaffold and no spread across scaffolds or prompts is reported."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix C.3"
+      ],
+      "note": "Scaffolds are named and linked, but prompts, sampling parameters, and token budgets per run are not published in the paper or this repo."
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "repo:src/horizon/wrangle/bootstrap.py:152-156"
+      ],
+      "note": "About 8 runs per agent and task are collected and run-to-run variance is bootstrapped and shown separately."
+    },
+    {
+      "id": "R.17",
+      "status": "pass",
+      "evidence": [
+        "repo:src/horizon/wrangle/bootstrap.py:70-164",
+        "paper:Section 3.2"
+      ],
+      "note": "The bootstrap resamples task families, then tasks, then runs, which accounts for clustering within families."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:reports/time-horizon-1-1/data/raw/runs.jsonl:1"
+      ],
+      "note": "Per-run scores for each task and model are released, though transcripts are not."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.3.2"
+      ],
+      "note": "Compute is reported as about 2,000 H100-hours, 50,000 CPU hours, and 50,000 H100-hour equivalents for inference."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "No validated smaller subset or cheaper evaluation mode is provided."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix H",
+        "repo:reports/time-horizon-1-1/data/raw/runs.jsonl:1"
+      ],
+      "note": "Continuous scores are released and a time horizon with continuous scoring is reported alongside the binarized result."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:138-140"
+      ],
+      "note": "There is no datasheet, and the README points to a LICENSE file that is not in the repository."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:138-140"
+      ],
+      "note": "Task content is withheld, but no license is present and nothing forbids training on the released materials."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "METR runs all evaluations itself and the leaderboard takes no outside submissions."
+    }
+  ],
+  "cost_estimate_usd": null,
+  "input_tokens": 0,
+  "output_tokens": 0
+}
