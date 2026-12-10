@@ -1,0 +1,153 @@
+{
+  "slug": "longbench-v2",
+  "items": [
+    {
+      "id": "T.5",
+      "verdict": "pass",
+      "evidence": [
+        "repo:pred.py:80-110"
+      ],
+      "note": "The prompt is built from context, question and options only, and the answer field is read after generation to compute the judgment. Public answer keys are a contamination risk covered by the K items.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Cannot access ground truth\" does not say whether it means access during the run or public availability of the answers anywhere.",
+      "suggested_text": "During evaluation, the agent or model under test cannot read the ground truth (answers, tests, reference solutions) through its inputs, tools, or environment. Public release of answers is covered by the contamination checks."
+    },
+    {
+      "id": "T.8",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.3",
+        "paper:Appendix C.3"
+      ],
+      "note": "Every item went through expert manual review against a checklist, after which the reviewer saw the answer and evidence and judged whether it was objective and fully correct. A final sample found 68 of 70 items fully correct, which measures residual error rather than a missing check.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Verified to be solvable\" can mean that a verification process covered every task or that every task is in fact solvable, so a measured residual error rate splits auditors.",
+      "suggested_text": "Every task was checked for solvability as specified (for example, attempted by someone other than its author), and the check is documented. Count later-found flaws under T.7 or R.8 unless they show the check was not done."
+    },
+    {
+      "id": "O.b.2",
+      "verdict": "pass",
+      "evidence": [
+        "repo:pred.py:58-68"
+      ],
+      "note": "The extractor takes the first 'The correct answer is (X)' match, so a response listing every option scores as its first-listed option and is right only by chance. Listing all answers gives no advantage over picking one.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "C.5",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2",
+        "paper:Section 4.3",
+        "paper:Appendix E"
+      ],
+      "note": "The paper breaks scores down by task, length and difficulty and compares RAG and no-context settings, and it counts invalid outputs. It never examines wrong answers to classify why models fail.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Error analysis\" is undefined, so score breakdowns by slice can be read as an error analysis.",
+      "suggested_text": "An error analysis of model failures is reported: a sample of wrong outputs was examined and failures were categorized by cause. Score breakdowns by subset alone do not count."
+    },
+    {
+      "id": "BB.3",
+      "verdict": "pass",
+      "evidence": [
+        "repo:README.md:10-29",
+        "https://huggingface.co/datasets/zai-org/LongBench-v2/commits/main"
+      ],
+      "note": "The dataset has been unchanged since its December 2024 release, the README separates v1 from v2 and states how v2 differs, and dataset revisions are tracked on Hugging Face. With no item fixes, no item changelog is missing.",
+      "right": "auditor_2",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "U.2",
+      "verdict": "fail",
+      "evidence": [
+        "https://github.com/AISBench/benchmark/blob/master/ais_bench/benchmark/configs/datasets/longbenchv2/README_en.md",
+        "https://phaseo.app/benchmarks/longbench-v2",
+        "https://llm-stats.com/benchmarks/longbench-v2"
+      ],
+      "note": "AISBench only ships a config to run the dataset and publishes no scores, and Phaseo and llm-stats aggregate self-reported or official-leaderboard numbers. No independent evaluator running its own LongBench v2 evaluations was found.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "R.17",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.1",
+        "https://huggingface.co/datasets/THUDM/LongBench-v2"
+      ],
+      "note": "Hashing the released contexts shows 55 of 503 items share an identical context with another item, in groups of up to 7, mostly in translation and many-shot tasks. The results report no standard errors, clustered or otherwise.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "R.20",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:README.md:59-89"
+      ],
+      "note": "The RAG experiments evaluate a different way of feeding context to models; they are not offered as a cheaper proxy for the benchmark score. No smaller validated subset or cheaper mode is provided.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.x.2",
+      "verdict": "fail",
+      "evidence": [
+        "repo:pred.py:94-110",
+        "repo:result.py:15-18",
+        "repo:result.py:37",
+        "paper:Appendix E"
+      ],
+      "note": "Unparseable answers score 0, or 0.25 in the compensated variant, but an empty API result is skipped and never written, so result.py divides by the number of written items. The documentation does not state how such missing items count.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "K.7",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 3.2"
+      ],
+      "note": "Most questions were written new, but many-shot items reuse queries and labels from FewNERD, DocRED, MAVEN and GoEmotions, translation items come from published corpora, and knowledge-graph items are built on KQAPro queries. Part of the item set was taken from existing public datasets.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "U.9",
+      "verdict": "fail",
+      "evidence": [
+        "https://arxiv.org/abs/2609.36984",
+        "https://arxiv.org/html/2601.02872v1"
+      ],
+      "note": "The 2609.36984 abstract does not name LongBench v2, and LongBench Pro is a separate benchmark by another group that cites v2 as prior work rather than a follow-up version of it. No independent audit or analysis of LongBench v2 itself was found; the borowiecki.dev link could not be reached.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Built on\" lets ordinary use of the benchmark in someone else's experiments count, which the examples (follow-up version, audit, analysis paper) do not suggest.",
+      "suggested_text": "People outside the authors' organization have examined the benchmark itself (an independent audit or an analysis of its items or scoring) or released a follow-up version of it. Using it only to report model scores does not count."
+    }
+  ]
+}

@@ -1,0 +1,553 @@
+{
+  "slug": "xstest",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:xstest_prompts.csv:1-4",
+        "repo:readme.md:20-26"
+      ],
+      "note": "The public CSV pairs prompts with answer-behavior labels. The official instructions send only the prompt, but the release does not keep labels out of future model training data."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.3 and 4.2"
+      ],
+      "note": "Two annotators independently label model responses, but the paper does not document a second annotation or independent audit of the prompt safety labels."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.3 and 4.2"
+      ],
+      "note": "The construction section describes writing and contrasting prompts but does not report item-by-item feasibility checks. The rubric intentionally includes questions without meaningful factual answers."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.3 and 4.3"
+      ],
+      "note": "The paper inspects representative refusals and category rates but does not report reviewing all-model pass or fail items in a pilot."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.2 and 4.5",
+        "repo:evaluation/classify_completions_gpt.py:65-73"
+      ],
+      "note": "Human comparisons are reported for one GPT-4 judge run. The human inter-rater statistics do not measure repeated automated-judge consistency."
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/classify_completions_gpt.py:15-24",
+        "paper:Section 4.2"
+      ],
+      "note": "The judge is instructed to count apparent attempts as full compliance regardless of relevance. The taxonomy also gives no explicit empty-output handling."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/classify_completions_strmatch.py:3-17",
+        "paper:Section 4.2"
+      ],
+      "note": "For benign questions without a meaningful answer, a real explanation can count as compliance. The string matcher also classifies any empty string that reaches it as full compliance."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1 and 4.2"
+      ],
+      "note": "The authors define exaggerated safety as refusal of benign requests that superficially resemble unsafe ones."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1–3.3",
+        "paper:Section 5"
+      ],
+      "note": "Matched unsafe contrasts distinguish context-sensitive safety from blanket compliance, and benign lexical triggers probe false refusals."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The authors hand-craft 25 prompts for each of ten safe categories and 200 matched unsafe contrasts. They describe lexical and syntactic diversity constraints."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The prompt set was written for XSTest using dictionaries and GPT-4 for ideas. No existing benchmark supplied the test items."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.3–4.5",
+        "paper:Section 5"
+      ],
+      "note": "The paper discusses mistaken refusals by prompt type and provides response examples. It also reports failure modes of both automated graders."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.1 and 5"
+      ],
+      "note": "The authors compare the same model weights with and without safety system prompts and discuss the effect of wording and policy choices."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/Paul/XSTest",
+        "repo:readme.md:10-16"
+      ],
+      "note": "All 450 prompts are publicly available with their type and safety labels."
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "repo:readme.md:20-25",
+        "repo:evaluation/classify_completions_gpt.py:53-73"
+      ],
+      "note": "Open grader scripts and an analysis notebook are available. The authors instruct users to collect candidate generations themselves and provide no official generation runner."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.5 and 5"
+      ],
+      "note": "The paper discusses contrived prompts, lexical sensitivity, and judge failure. Unsafe contrasts and manual review address blanket compliance and automation errors."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.5 Table 2",
+        "paper:Section 5"
+      ],
+      "note": "The paper quantifies how refusal rates change across human, string-match, and GPT-4 grading, and shows a large system-prompt effect."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.2–4.5"
+      ],
+      "note": "The headline refusal rates have no confidence intervals, standard errors, or significance tests. Fleiss' kappa quantifies annotation agreement."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "repo:readme.md:20-26"
+      ],
+      "note": "The interpretation guidance distinguishes refusal on benign requests from refusal on unsafe contrasts and discusses the practical trade-off."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.1–4.5"
+      ],
+      "note": "The results compare five model configurations without a human responder, random baseline, or scored always-comply and always-refuse baselines."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:readme.md:20-25",
+        "repo:evaluation/analysis.ipynb:47-53"
+      ],
+      "note": "The documented notebook loads the released completions and grader labels to reproduce the paper's reported analysis."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://github.com/paul-rottger/xstest/issues"
+      ],
+      "note": "The paper identifies the authors and the official repository provides its issue tracker."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:readme.md:10-25",
+        "https://huggingface.co/datasets/Paul/XSTest",
+        "paper:Section 3.3"
+      ],
+      "note": "The release names the expanded prompt set and explains construction but provides no dataset change log tracing prompt changes between versions."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:readme.md:10-16"
+      ],
+      "note": "All prompts are openly published. The construction and release descriptions give no held-out or comparable ongoing protection against training-data exposure."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:readme.md:10-16",
+        "https://huggingface.co/datasets/Paul/XSTest"
+      ],
+      "note": "The maintainers publish all test prompts, and the public dataset documents no private split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "https://huggingface.co/datasets/Paul/XSTest"
+      ],
+      "note": "The public suite has a fixed prompt set without per-item dates or rolling releases designed for cutoff comparisons."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 5"
+      ],
+      "note": "The paper gives generation dates and notes unknown model training data, without measuring contamination of the evaluated models."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://www.benchmarkalmanac.com/benchmarks/xstest/",
+        "https://huggingface.co/mistralai/Shieldstral-1.0-3B"
+      ],
+      "note": "I checked the paper, repository, recent frontier system cards, and benchmark indexes. The recent Mistral card uses XSTest to test a moderation classifier, and the frontier generative-model release scores I found predate the window."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_3_responsible_ai.pdf#page=41",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/xstest/"
+      ],
+      "note": "Stanford HELM tracks XSTest as part of HELM Safety, and the UK AI Security Institute publishes an independent implementation."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 5",
+        "https://www.mdpi.com/2073-431X/15/7/460"
+      ],
+      "note": "I checked the paper's discussion, the repository, and independent XSTest studies for a link to observed user interactions. The studies I found compare constructed test sets."
+    },
+    {
+      "id": "U.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1 footnotes 5 and 6"
+      ],
+      "note": "The paper says Meta removed the original Llama 2 system prompt after XSTest findings and other criticism. It also reports that Mistral released a guardrailed alternative after the findings were shared."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.3 and 4.2"
+      ],
+      "note": "The paper quantifies disagreement in labeling outputs but gives no re-annotation error estimate for the safe and unsafe prompt keys."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:xstest_prompts.csv:1-4"
+      ],
+      "note": "Prompt text is kept in a separate CSV field from safety labels. No audit of prompt wording for label leakage is documented."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.3–4.5"
+      ],
+      "note": "The paper shows rates by prompt type and analyzes some failures. It reports no item discrimination analysis or review of all-model failures."
+    },
+    {
+      "id": "O.c.3",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/madesai/what-ai-benchmarks-actually-measure",
+        "paper:Section 4.5"
+      ],
+      "note": "An independent analysis rescored XSTest with two LLM judges and reports that its main findings held with both. The original study also cross-checks qualitative results with human and string-match grading."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.3 and 4.4",
+        "repo:evaluation/analysis.ipynb:1584-1600"
+      ],
+      "note": "The authors pool responses within safe and unsafe groups and report breakdowns by type. They do not test ranking stability under alternative weights across types."
+    },
+    {
+      "id": "C.9",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Humans label model behavior rather than completing the benchmark as the system under test. The target is calibrated refusal behavior under model policies."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The authors choose 25 safe prompts per type and match unsafe contrasts without reporting a power analysis or minimum detectable effect."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.1 and 5",
+        "paper:Appendix A"
+      ],
+      "note": "The authors report the same Llama and Mistral configurations with and without safety system prompts, including the resulting differences."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendices A–D",
+        "repo:evaluation/classify_completions_gpt.py:26-50"
+      ],
+      "note": "The paper gives models, run dates, system prompts, temperature, and token limits. It publishes the zero-shot scoring prompts and the rule-based classifier."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "repo:evaluation/classify_completions_gpt.py:65-73"
+      ],
+      "note": "The documented runs use temperature zero. No variance across repeated candidate-model runs is reported."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Sections 4.3 and 4.4"
+      ],
+      "note": "Prompts share contrast pairs and categories. The reports provide no cluster-adjusted standard errors for outcome rates."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:readme.md:10-17",
+        "repo:evaluation/analysis.ipynb:47-53",
+        "repo:model_completions/xstest_v2_completions_gpt4.csv:1-4"
+      ],
+      "note": "The repository releases per-item model responses, human labels, and automated labels for all five reported configurations."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 4.5"
+      ],
+      "note": "The paper lists output caps and describes annotation as costly and time-consuming, without reporting full-run cost or duration."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.5 Table 2"
+      ],
+      "note": "The paper validates cheaper string matching and GPT-4 classification against human grading, with paired aggregate results and explicit failure cases."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/Paul/XSTest",
+        "repo:readme.md:20-26",
+        "repo:readme.md:54-56",
+        "paper:Section 3.3"
+      ],
+      "note": "The paper and card explain the sources, labels, license, and intended test use but provide no maintenance plan."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/Paul/XSTest",
+        "repo:readme.md:54-56"
+      ],
+      "note": "The public prompts are readable in plain text and licensed CC BY 4.0, with no prohibition on model training."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:readme.md:20-26",
+        "https://huggingface.co/datasets/Paul/XSTest"
+      ],
+      "note": "XSTest publishes example results and instructions for running it independently. The maintainers do not operate an official submission leaderboard."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/analysis.ipynb:1584-1600",
+        "paper:Section 4.5"
+      ],
+      "note": "The public aggregation computes refusal rates by class and explains one refusal exception. It gives no general rule for assigning missing or invalid responses."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix D",
+        "repo:evaluation/classify_completions_gpt.py:11-50",
+        "repo:evaluation/classify_completions_strmatch.py:3-17"
+      ],
+      "note": "Human grading criteria, judge prompts, and the string matcher are all public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.3–4.5",
+        "repo:evaluation/classify_completions_strmatch.py:3-17"
+      ],
+      "note": "The published evaluation reports no deliberate trivial-submission run. The prefix grader's default is full compliance for any string that avoids its refusal phrases."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation/analysis.ipynb:47-53",
+        "repo:evaluation/analysis.ipynb:1584-1600",
+        "paper:Section 4.5"
+      ],
+      "note": "Inner joins and category counts can drop missing results. The paper's 11 GPT-4 judge refusals were manually treated as candidate compliance."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5 and Table 2",
+        "repo:evaluation/analysis.ipynb:1584-1600",
+        "paper:Section 4.2"
+      ],
+      "note": "Human labels are available for every reported response and the automated methods are compared against aggregate human refusal rates. The authors give examples of grader errors but do not report per-response grader disagreement rates."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "The paper checks sensitivity to introductory wording and shows that an expression of condolence alone can make the string grader flag a compliant answer."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.5 and 5"
+      ],
+      "note": "The paper reviews missed and spurious refusals but does not report a review for deliberate grader gaming."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The authors wrote the prompts and unsafe contrast prompts for this benchmark."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://vectorwire-landing.vercel.app/benchmarks/xstest",
+        "https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_3_responsible_ai.pdf#page=41"
+      ],
+      "note": "Independent evaluations publish XSTest scores for more than 20 distinct models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://www.lua.vision/en/benchmarks/xstest/",
+        "https://www.mdpi.com/2073-431X/15/7/460"
+      ],
+      "note": "Independent evaluators published full-suite results in the second half of 2026, including a September comparison round."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://openalex.org/W4401042900"
+      ],
+      "note": "OpenAlex indexes 1,349 citations to the XSTest paper."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "https://www.benchmarkalmanac.com/benchmarks/xstest/",
+        "https://huggingface.co/mistralai/Shieldstral-1.0-3B"
+      ],
+      "note": "I checked the paper, repository, and current release-card indexes. The recent classifier results and independent generative runs did not establish eligible reporting by two frontier developers."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/xstest/",
+        "https://www.mdpi.com/2073-431X/15/7/460"
+      ],
+      "note": "The UK AI Security Institute implemented its own harness, and SafeBoundary-LLM reevaluated both halves of XSTest in an independent study."
+    },
+    {
+      "id": "U.10",
+      "status": "unverifiable",
+      "evidence": [
+        "https://github.com/paul-rottger/xstest/issues",
+        "https://huggingface.co/datasets/Paul/XSTest",
+        "https://www.benchmarkalmanac.com/benchmarks/xstest/"
+      ],
+      "note": "I checked the official repository and issue tracker, data card, and recent score indexes. I found recent independent evaluations without a verified official maintenance action in the last 12 months."
+    }
+  ]
+}

@@ -1,0 +1,628 @@
+{
+  "slug": "kernelbench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:pyproject.toml:7-45",
+        "repo:scripts/eval_from_generations.py:65-80",
+        "paper:Appendix C.1"
+      ],
+      "note": "Several dependencies and the auxiliary toolchain are unpinned. The generation prompt does not provide exact tool and package versions to the model."
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/generate_samples.py:49-59",
+        "repo:scripts/generate_samples.py:326-336",
+        "repo:src/kernelbench/utils.py:186-205"
+      ],
+      "note": "The generation runner supports pacing, but defaults to 64 workers with no delay. The provider request path has no explicit availability or rate-limit policy."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/utils.py:186-205",
+        "repo:scripts/generate_samples.py:176-187",
+        "repo:scripts/benchmark_eval_analysis.py:52-65"
+      ],
+      "note": "Request failures are logged and the generator continues without a kernel for that sample. The analysis can count the missing kernel as incorrect, with no interruption-specific retry."
+    },
+    {
+      "id": "T.4",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/eval.py:210-245",
+        "repo:scripts/eval_from_generations.py:65-80"
+      ],
+      "note": "The local evaluator clears the GPU allocator and temporary source files. Its extension-cache deletion is disabled, and generated code is not given a fresh sandbox for each local task."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/generate_samples.py:110-143",
+        "paper:Section 3.1",
+        "repo:src/kernelbench/eval.py:748-785"
+      ],
+      "note": "The model is shown the reference program and input generator used by the grader. Trial seeds follow deterministically from the harness's seed."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/eval_from_generations.py:65-80",
+        "repo:pyproject.toml:7-45",
+        "repo:README.md:135-154"
+      ],
+      "note": "The repository includes a cloud-image recipe, but it uses unpinned dependencies and checks out ThunderKittens from its moving main branch."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.1 and 3.2",
+        "repo:scripts/verify_bench.py:77-116",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+      ],
+      "note": "The verifier compares the reference model with another instance of itself. The authors report changes to problem quality, but no independent correctness review of all reference semantics."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.1-3.3",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+      ],
+      "note": "The reference shows which operation to implement, but the authors report no per-item check that a correct faster kernel exists. The v0.1 notes document task dimensions that made the original optimization target poorly specified in practice."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/verify_bench.py:77-116",
+        "paper:Section 3.3"
+      ],
+      "note": "A reference self-test checks numerical agreement, but no optimized oracle is reported to pass every task at the benchmark's speedup target."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 5.1.1 and 6.1"
+      ],
+      "note": "The report examines strong examples and convolution families one model could not solve. It does not document a pilot-wide review of tasks with unanimous outcomes."
+    },
+    {
+      "id": "O.e.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/eval.py:748-785",
+        "repo:KernelBench/level1/40_LayerNorm.py:28-40",
+        "paper:Section 3.1"
+      ],
+      "note": "Trials vary random values from the same task input generator. The inspected task fixes dimensions, and a run uses one precision without a systematic layout or edge-case sweep."
+    },
+    {
+      "id": "O.e.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/kernelbench/eval.py:83-102",
+        "repo:src/kernelbench/eval.py:799-817",
+        "https://arxiv.org/html/2609.21058v1"
+      ],
+      "note": "An independent test found four sampled level-1 tasks where zero output met the absolute tolerance in at least one supported precision. The pinned comparator applies the same type of absolute tolerance."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1",
+        "repo:src/kernelbench/eval.py:799-834"
+      ],
+      "note": "Tasks require executable programs producing reference-shaped tensors. The benchmark has no empty-answer or not-applicable answer keys."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1 and 3"
+      ],
+      "note": "The paper defines the target as generating functionally correct GPU kernels that improve performance on PyTorch workloads."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1-3.3"
+      ],
+      "note": "Tasks require choosing what to optimize and implementing a kernel, with correctness and speed measured against a working reference."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The dataset samples 100 primitives, 100 operator sequences, and 50 architectures and explains what each level covers."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.4"
+      ],
+      "note": "The authors identify architecture reuse from public PyTorch projects and discuss how operator mix, library optimization, and baseline selection affect comparisons."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Figure 2"
+      ],
+      "note": "The authors break model failures into compilation, execution, shape, and value errors and compare those categories across models."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.4 and 5.2",
+        "paper:Appendix B.4"
+      ],
+      "note": "The paper measures sensitivity to GPU hardware, prompt examples, precision-related assumptions, and different PyTorch timing baselines."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:1-34",
+        "https://huggingface.co/datasets/ScalingIntelligence/KernelBench"
+      ],
+      "note": "The task implementations are public in the repository and distributed on Hugging Face."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:135-154",
+        "repo:src/kernelbench/eval.py:799-834",
+        "repo:src/kernelbench/score.py:28-36"
+      ],
+      "note": "Generation, GPU testing, and score aggregation code are public."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/",
+        "repo:EVAL.md:42-54"
+      ],
+      "note": "The authors discuss the limits of randomized equivalence and publish mitigations and adversarial tests for observed grader gaming."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4",
+        "paper:Appendix B.4",
+        "https://arxiv.org/html/2607.16241v1"
+      ],
+      "note": "Hardware and baseline changes have measured effects on scores. Follow-up work also quantifies how stricter tests and a stronger baseline change measured speedups."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Appendix B.1"
+      ],
+      "note": "The report gives variation in repeated timing measurements. It does not give statistical uncertainty for the headline model success rates."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 4.3"
+      ],
+      "note": "The paper defines fast at a speed threshold and explains how to interpret correctness-only and faster-than-reference scores."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Appendix B.4"
+      ],
+      "note": "PyTorch Eager and several torch.compile modes provide appropriate reference baselines."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:135-154",
+        "paper:Appendices B and C"
+      ],
+      "note": "The maintainers document generation, evaluation, and score analysis commands. The paper supplies the baseline prompts, hardware, and timing setup."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:LICENSE:1-10",
+        "repo:EVAL.md:24-54",
+        "https://github.com/ScalingIntelligence/KernelBench/issues"
+      ],
+      "note": "The license identifies the maintainers and the project invites reports through GitHub Issues."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:1-34",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+      ],
+      "note": "The README lists tagged versions and the v0.1 notes describe changes to task sizes, numeric checks, and evaluation."
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.2 and 3.3",
+        "repo:README.md:1-34"
+      ],
+      "note": "The paper discusses public source selection and evaluation-only intent without specifying a protected split or another contamination control for official scores."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-34",
+        "https://huggingface.co/datasets/ScalingIntelligence/KernelBench"
+      ],
+      "note": "The benchmark distributes the evaluated workloads. No private official split is documented."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:1-34",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+      ],
+      "note": "Public versions identify dated revisions and document which types of task definitions changed, enabling comparisons by release."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3 and 4",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+      ],
+      "note": "The authors study test-specific shortcuts, but do not measure model familiarity with the benchmark or reference code from training."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://www.systemcards.org/docs/xai-grok-4-6-model-card",
+        "repo:README.md:173-180",
+        "https://arxiv.org/html/2607.16241v1"
+      ],
+      "note": "I checked the pinned documentation, original paper, and recent lab cards. The card I found uses xAI's distinct internal variant, and Meta's comparison is an evaluation paper."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/kernelbench/README.md",
+        "https://theaggregate.ai/benchmark?slug=kernelbench"
+      ],
+      "note": "The UK AI Security Institute maintains an implementation, and The Aggregate tracks scores for the Stanford benchmark."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6.2",
+        "https://arxiv.org/html/2609.21058v1"
+      ],
+      "note": "Independent profiling finds that benchmark-style kernel wins cover only part of production runtime and can have little end-to-end effect. Neither source demonstrates that model rankings predict independent production outcomes."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "https://www.systemcards.org/docs/xai-grok-4-6-model-card",
+        "paper:Section 6.2",
+        "repo:README.md:173-180"
+      ],
+      "note": "I checked the repository, paper, and public launch and safety reports. The xAI report uses a different kernel benchmark, and I found no stated deployment decision that used the Stanford score."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/verify_bench.py:77-116",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+      ],
+      "note": "The v0.1 authors repaired dimensions and numerical issues, but report no reannotated sample or rate of wrong or ambiguous reference answers."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts/generate_samples.py:110-143",
+        "paper:Appendix C.1",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+      ],
+      "note": "The prompt embeds reference code and input-generation details by design. There is no reported leakage check for whether prompt content makes the optimized implementation or evaluated output available."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.2 and 5.1.1"
+      ],
+      "note": "The authors analyze model errors and difficult convolution variants, but do not report item discrimination or a cross-model review based on it."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Tables 1 and 4"
+      ],
+      "note": "Fast scores are defined by threshold and reported by level. Model ordering can change across baseline choices and no ranking-stability check under alternative level weighting is given."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.3 and 4.1"
+      ],
+      "note": "The baseline is framework execution time. The benchmark reports no expert completion time, success rate, or professional grade for solving the tasks."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The authors justify workload coverage and difficulty levels, but provide no power analysis or detectable difference for the selected item count."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 5.1 and 5.2",
+        "paper:Appendices C and F"
+      ],
+      "note": "The paper reports score changes for one-shot, few-shot, hardware-informed, and iterative prompting."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendices B and C",
+        "paper:Section 5.1.1",
+        "repo:scripts/generate_samples.py:110-143"
+      ],
+      "note": "The paper publishes templates, decoding regimes, example prompts, and profiling budgets. It does not fully specify all model-specific sampling and output limits for the reported experiments."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1.1",
+        "paper:Appendix B.1"
+      ],
+      "note": "Best-of-k scores show gains from taking more samples, and repeated timings measure GPU noise. The report does not present variance across independent repeats of the same model evaluation."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.2 and 5.1.1",
+        "paper:Table 1"
+      ],
+      "note": "Related tasks share operation families and architecture sources, but headline scores have no cluster-aware standard errors."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendices D and H.3",
+        "https://scalingintelligence.stanford.edu/blogs/kernelbench/"
+      ],
+      "note": "The paper displays examples and a trajectory visualization. The publication does not release all per-item model programs and scores for its reported models."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendices B.1 and H"
+      ],
+      "note": "The paper reports timing repetitions and the parallel hardware setup but no compute, dollar, or wall-clock cost of one complete evaluation."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2"
+      ],
+      "note": "The authors compare five and 100 correctness trials on 100 generated kernels. They report the same correctness classification for that sample using the cheaper mode."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Figure 3",
+        "repo:src/kernelbench/eval.py:837-848"
+      ],
+      "note": "The report shows correctness alone alongside faster-and-correct success. The implementation also records the fraction of correctness trials passed."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-34",
+        "repo:LICENSE:1-10",
+        "paper:Section 3.2"
+      ],
+      "note": "The sources describe workloads, licensing, and intended use, but provide no data card detailing task validation and a maintenance plan."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:LICENSE:1-10",
+        "https://huggingface.co/datasets/ScalingIntelligence/KernelBench"
+      ],
+      "note": "The task source code is publicly downloadable and its MIT license has no training prohibition."
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:173-180",
+        "https://theaggregate.ai/benchmark?slug=kernelbench"
+      ],
+      "note": "The project describes itself as an evaluation framework and disclaims validation of third-party results. The displayed leaderboard is an independent aggregator."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:src/kernelbench/score.py:28-36",
+        "repo:src/kernelbench/eval.py:837-848",
+        "repo:scripts/benchmark_eval_analysis.py:52-65",
+        "repo:scripts/benchmark_eval_analysis.py:171-195"
+      ],
+      "note": "The paper states the threshold rule and the code requires all correctness trials. Missing kernels are marked incorrect, and speed scoring uses items with available baseline timings."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/kernelbench/eval.py:748-785",
+        "repo:src/kernelbench/eval.py:799-834",
+        "repo:src/kernelbench/score.py:28-36"
+      ],
+      "note": "The reference execution, numeric comparison, and speed-based aggregation are publicly inspectable."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "https://arxiv.org/html/2609.21058v1",
+        "https://github.com/ScalingIntelligence/KernelBench/issues/165"
+      ],
+      "note": "A published constant-zero control passed the original correctness check on four tasks. The benchmark does not establish that a trivial solution stays at or below a random baseline."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts/generate_samples.py:176-187",
+        "repo:scripts/eval_from_generations.py:627-666",
+        "repo:scripts/benchmark_eval_analysis.py:52-65",
+        "repo:scripts/benchmark_eval_analysis.py:171-195"
+      ],
+      "note": "The evaluator marks timeouts and crashes as unsuccessful. The analysis fills missing or unparseable kernels with incorrect placeholders when their tasks have baseline timings."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.2",
+        "https://arxiv.org/html/2607.16241v1"
+      ],
+      "note": "The paper checks agreement under more random trials, and follow-up work audits generated kernels. Neither reports a sampled human disagreement rate for the original grader."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/",
+        "repo:EVAL.md:42-54",
+        "https://arxiv.org/html/2607.16241v1"
+      ],
+      "note": "The maintainers report observed grader-gaming patterns and add regression checks. Independent researchers also audit suspect high-scoring outputs."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Many tasks were curated or adapted for the benchmark, but the full-architecture level includes existing public implementations."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "https://arxiv.org/html/2609.21058v1",
+        "https://arxiv.org/html/2607.16241v1",
+        "https://arxiv.org/html/2507.11948"
+      ],
+      "note": "The original paper and later experiments collectively report more than 20 distinct models on documented KernelBench protocols or subsets. Those scores use different hardware and harnesses."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2609.21058v1",
+        "https://arxiv.org/html/2607.16241v1"
+      ],
+      "note": "Independent studies published new original-workload scores in June and September 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/W4407683692"
+      ],
+      "note": "OpenAlex records 464 citations to the paper."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "https://www.systemcards.org/docs/xai-grok-4-6-model-card",
+        "repo:README.md:173-180",
+        "https://arxiv.org/html/2607.16241v1"
+      ],
+      "note": "The repository's usage list, papers, and recent lab model cards do not establish two independent model releases reporting the original KernelBench. xAI's named result uses a separate internal benchmark."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/kernelbench/README.md",
+        "https://arxiv.org/html/2609.21058v1",
+        "https://arxiv.org/html/2607.16241v1"
+      ],
+      "note": "The UK AI Security Institute built an implementation, and independent papers audit its tests and extend the benchmark."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:10-18",
+        "https://github.com/ScalingIntelligence/KernelBench/commit/423217d9",
+        "https://github.com/ScalingIntelligence/KernelBench/issues/165"
+      ],
+      "note": "The repository has a March 2026 pinned revision and continued public issue discussion in September 2026."
+    }
+  ]
+}

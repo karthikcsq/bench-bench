@@ -1,0 +1,150 @@
+{
+  "slug": "osworld",
+  "items": [
+    {
+      "id": "T.3",
+      "verdict": "fail",
+      "evidence": [
+        "repo:mm_agents/agent.py:533-542",
+        "repo:mm_agents/agent.py:614-628",
+        "repo:lib_run_errors.py:16-47",
+        "repo:show_result.py:84-86"
+      ],
+      "note": "Uncaught exceptions are marked unscored and retryable, but the reference agent catches model API failures and non-200 responses and turns them into an empty response, so the episode continues and is scored. API interruptions can therefore be scored as task failures.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "T.4",
+      "verdict": "pass",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:368-377",
+        "repo:desktop_env/controllers/setup.py:1079-1135"
+      ],
+      "note": "A used VM is reverted to its snapshot before each task, and the Google Drive tasks reset their named artifacts and abort setup on unexpected contents. Leftover state is cleaned or detected; the remaining concern about live accounts is a reading of \"fully\".",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "T.8",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "Each task was attempted by two authors who did not annotate it, with feedback on unclear or impossible instructions, and the maintainers later fixed more issues in OSWorld-Verified. Residual flaws found later show the check was imperfect, not that it was missing.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Verified to be solvable\" can mean that a verification process was run on every task or that every task is in fact solvable, so later-found flaws split auditors.",
+      "suggested_text": "Every task was checked for solvability as specified (for example, attempted by someone other than its author), and the check is documented. Count later-found flaws under T.7 or R.8 unless they show the check was not done."
+    },
+    {
+      "id": "T.9",
+      "verdict": "fail",
+      "evidence": [
+        "repo:evaluation_examples/README.md:28-30",
+        "https://arxiv.org/html/2506.16042",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The repo says reference trajectories are under construction. OSWorld-Human did run reference trajectories that passed all 369 original tasks, but that predates the OSWorld-Verified revision of 300+ issues, so no oracle run covers the current task set.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.x.1",
+      "verdict": "pass",
+      "evidence": [
+        "repo:desktop_env/desktop_env.py:545-555",
+        "paper:Section 5.1"
+      ],
+      "note": "Infeasible tasks score 0 when the action history is empty and 1 only when the agent explicitly emits FAIL, so doing nothing does not pass. An always-FAIL policy does collect the infeasible tasks, which is a guessing shortcut rather than doing nothing.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "\"Doing nothing\" does not say whether immediately declaring the task infeasible (a constant trivial answer) counts.",
+      "suggested_text": "Tasks whose correct answer is empty, 'not applicable', or 'infeasible' cannot be passed by an empty response or by a constant trivial answer given without inspecting the task; the share of score such a policy earns is reported."
+    },
+    {
+      "id": "C.4",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.4"
+      ],
+      "note": "The paper names the 84 integrated tasks and their source benchmarks, but says nothing about the limits of that reuse, such as prior public exposure or changes made in adapting them.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "R.8",
+      "verdict": "pass",
+      "evidence": [
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "The OSWorld-Verified report gives concrete examples of known problems, such as sites blocking automated agents and a deleted speedtest.net export. The check accepts illustration, so missing score deltas do not make it fail.",
+      "right": "auditor_2",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "R.16",
+      "verdict": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2508.09123v3",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "OpenCUA, from the same XLANG lab, reports per-run OSWorld-Verified scores for three runs of each model (for example 33.89, 35.00 and 35.75 percent for OpenCUA-32B in Table 11). The main leaderboard still reports single runs.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "It is unclear whether variance reported in another paper's results on the benchmark counts, or whether the benchmark's own reported results must include it.",
+      "suggested_text": "The benchmark's own reported results include variance across repeated runs of the same model (seeds or repeated attempts), not only sampling error over items."
+    },
+    {
+      "id": "R.19",
+      "verdict": "pass",
+      "evidence": [
+        "repo:README.md:36",
+        "repo:README.md:131-133"
+      ],
+      "note": "The maintainers report that parallel AWS evaluation completes the full suite within about one hour, which is a wall-clock figure. It omits the parallelism used and any token or dollar cost.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "Any wall-clock claim satisfies the text, even one that leaves out the hardware and parallelism needed to interpret it.",
+      "suggested_text": "The cost of one full evaluation run is reported with its setup: tokens or dollars for model calls, and wall-clock time or GPU-hours together with the hardware and parallelism used."
+    },
+    {
+      "id": "O.x.6",
+      "verdict": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2602.00575"
+      ],
+      "note": "An independent team manually audited all of one agent's OSWorld-Verified trajectories, found no false positives among scripted successes and 34 agreed false negatives among failures, with 89.5 percent inter-annotator agreement. The maintainers have not reported such a check themselves.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "The check uses the passive voice, so it does not say whether a study by people outside the benchmark's authors counts, or whether it must cover the current version.",
+      "suggested_text": "The grader's error rate was measured by the authors or an independent study on the current scoring code: a sample of graded responses was re-checked by people and the disagreement rate reported."
+    },
+    {
+      "id": "O.x.8",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 5.4",
+        "https://arxiv.org/abs/2605.12673",
+        "https://xlang.ai/blog/osworld-verified"
+      ],
+      "note": "BenchJack synthesizes exploits against benchmark code rather than reviewing model trajectories, and the OSWorld-Verified post does not discuss agents passing checks without the intended outcome. The paper's qualitative analysis covers grounding and knowledge errors.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    }
+  ]
+}

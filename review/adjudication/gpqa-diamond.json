@@ -1,0 +1,289 @@
+{
+  "slug": "gpqa-diamond",
+  "items": [
+    {
+      "id": "T.5",
+      "verdict": "fail",
+      "evidence": [
+        "repo:baselines/utils.py:64-69",
+        "repo:baselines/utils.py:79-91",
+        "repo:baselines/utils.py:119-134",
+        "repo:baselines/utils.py:137-146",
+        "repo:prompts/chain_of_thought_examples.json:26",
+        "repo:prompts/chain_of_thought_examples.json:38",
+        "https://github.com/idavidrein/gpqa/issues/28"
+      ],
+      "note": "The 5-shot and chain-of-thought prompts embed five worked examples with their keyed answers, and two of them (the particle-in-an-isotropic-potential and overheard-chemists questions) are Diamond items 39 and 124; create_prompts never removes them from the evaluated set. Zero-shot prompts are clean, but the reference harness shows the model the answer for those items in its few-shot modes.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "T.8",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.3",
+        "paper:Section 3.1"
+      ],
+      "note": "Every Diamond item went through two expert validations plus a revision round, and Diamond keeps only items the first expert answered correctly and the second either answered correctly or clearly retracted. Residual flaws found later by outside audits show the process is imperfect but do not mean tasks went unverified.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check does not say whether it asks for a per-task verification process or for an error-free outcome, so later-found flawed items led one auditor to fail a benchmark whose process covers every task.",
+      "suggested_text": "Each task was checked for solvability as specified (no missing information, no contradictory requirements) by someone other than its author; residual errors found later are scored under T.11."
+    },
+    {
+      "id": "O.b.2",
+      "verdict": "pass",
+      "evidence": [
+        "repo:baselines/run_baseline.py:98-105",
+        "repo:baselines/run_baseline.py:191-204"
+      ],
+      "note": "The parser returns one letter, the first parenthesized A to D it finds, and scores only that letter. A response listing all four options is therefore scored as a single guess of the first listed letter, which earns no more than any one guess.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.b.3",
+      "verdict": "fail",
+      "evidence": [
+        "repo:baselines/utils.py:197-209",
+        "repo:baselines/run_baseline.py:21-23",
+        "repo:baselines/run_baseline.py:162-165"
+      ],
+      "note": "Choices are shuffled once with random.seed(seed) and the default seed is 0; replaying that shuffle over 198 rows puts the key at B for 60 items (30.3%), so always answering B beats the 25% baseline stated in Section 3.1. Question 69 is also hard-coded as wrong.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "C.5",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 7",
+        "paper:Appendix A.3"
+      ],
+      "note": "The paper reports accuracies and abstention rates but never categorizes why models get questions wrong. Abstention counts are not an error analysis, and Epoch's later review is outside work.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "An error analysis of model failures (categories of why models fail, with examples) is reported by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "K.2",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 2.3"
+      ],
+      "note": "Section 2.3 says 18 of the 564 collected questions were removed to form a small unreleased held-out set. It is tiny and outside Diamond, but a private split exists, which is what the check asks.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "K.4",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Section 6"
+      ],
+      "note": "Neither the paper nor the repository measures contamination for any evaluated model. The Epoch trace review cited by auditor_2 is independent work.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "Contamination was measured for at least some evaluated models by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "U.4",
+      "verdict": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=10"
+      ],
+      "note": "OpenAI's GPT-6.2 card says GPQA Diamond (no tools) is one of two evaluations used to inform its finding that the models meet the High Biological and Chemical threshold, with an indicative threshold of 83%. That is a stated safety decision.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "T.11",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 3.1",
+        "paper:Table 4"
+      ],
+      "note": "Each question was re-answered by a second expert, the authors classified all 191 second-expert mistakes (Table 4) and estimated 74% objectivity on the extended set, and Diamond excludes items the experts did not confirm. Epoch's later flags are unfixed, but the check is met by the construction-time audit.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Flagged items were fixed or removed\" does not say whose flags count, so one auditor held the benchmark to later third-party audits it never acted on.",
+      "suggested_text": "The benchmark's authors estimated the rate of wrong, ambiguous, or multiply-correct answer keys on a re-annotated sample, reported it, and fixed or removed the items their audit flagged."
+    },
+    {
+      "id": "T.12",
+      "verdict": "fail",
+      "evidence": [
+        "repo:baselines/utils.py:79-91",
+        "repo:baselines/utils.py:137-146",
+        "repo:prompts/chain_of_thought_examples.json:26",
+        "repo:prompts/chain_of_thought_examples.json:38",
+        "https://github.com/idavidrein/gpqa/issues/28",
+        "paper:Appendix A.2"
+      ],
+      "note": "Google-proofing and answer-only classifiers test whether the answer is findable or guessable, not whether prompts contain it. The shipped few-shot prompts contain two Diamond questions with their answers, unfiltered, as issue 28 reports, so prompt leakage was not checked.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.b.4",
+      "verdict": "fail",
+      "evidence": [
+        "repo:baselines/utils.py:197-209",
+        "paper:Section 4"
+      ],
+      "note": "Options are shuffled, but the authors never measured how option order affects scores, and the fixed seed leaves B overrepresented. The order experiment auditor_2 cites is an outside study.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "Answer options are randomly permuted or the correct-answer position is balanced, and the effect of option order on scores was measured by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "C.8",
+      "verdict": "na",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 6"
+      ],
+      "note": "The headline is one accuracy pooled over independent single-answer items. Biology, chemistry and physics are reporting categories, not separately scored subtasks combined by a weighting rule.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "\"Aggregates subtasks\" does not say whether subject categories in a pooled item mean count as subtasks.",
+      "suggested_text": "If the headline score combines separately scored subtasks or categories with a weighting rule (for example a mean of per-category scores rather than a pooled mean over items), the rule is stated and the model ranking is shown to be stable under an alternative rule or reweighting."
+    },
+    {
+      "id": "R.13",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "paper:Section 2.3"
+      ],
+      "note": "Section 6 gives a detectable-difference example for the 448-item main set and presents it as a limitation, not a justification. Nothing states a power calculation or minimum detectable difference for the 198-item Diamond set being audited.",
+      "right": "auditor_2",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "R.16",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 6"
+      ],
+      "note": "Each model and prompt was run once with one shuffle seed, and no run-to-run variance is reported by the authors. The studies auditor_2 cites are independent.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "Variance across repeated runs of the same model (seeds or repeated attempts) is reported by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9), not only sampling error over items."
+    },
+    {
+      "id": "R.19",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:README.md:23"
+      ],
+      "note": "The paper and repo give no token, dollar or time cost of a run; the README only offers max_examples to limit API costs. Inspect and OpenRouter cost figures are third-party.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "The cost of a full evaluation run (tokens, dollars, wall-clock time, or GPU-hours) is reported by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "R.20",
+      "verdict": "na",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Table 6"
+      ],
+      "note": "Diamond is itself the reduced 198-question subset of GPQA, and Table 6 reports the same models on extended, main and Diamond. A further cut of a 198-item multiple-choice set has no cost purpose.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check does not say whether it applies to a benchmark that is already small and cheap, or that is itself the validated subset of a parent set.",
+      "suggested_text": "For a benchmark whose full run is expensive (agentic, or more than about 1,000 items), a validated smaller subset or cheaper evaluation mode is provided, with its agreement with the full benchmark reported; otherwise mark na."
+    },
+    {
+      "id": "K.6",
+      "verdict": "na",
+      "evidence": [
+        "repo:README.md:1-10",
+        "https://huggingface.co/datasets/Idavidrein/gpqa"
+      ],
+      "note": "The authors run no leaderboard. The Hugging Face \"Official Benchmark\" table is a Hub feature that aggregates scores self-reported in model repos under Hub rules, not a submission leaderboard run by the maintainers.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Official leaderboard\" is undefined, so a platform-hosted table on the dataset page and boards run by outside evaluators were read as official by one auditor.",
+      "suggested_text": "If the benchmark's maintainers run a leaderboard that accepts submissions, its rules require disclosure of all submitted runs, limit repeated private test submissions, and do not allow selective withdrawal of scores; otherwise mark na."
+    },
+    {
+      "id": "O.x.2",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 7",
+        "repo:baselines/run_baseline.py:191-208"
+      ],
+      "note": "The paper reports abstention rates but never says how abstentions or unparseable answers are scored; only the code shows they count as wrong in the full denominator. O.x.3 already credits inspectable code, so this check needs a written rule.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Stated\" does not say whether grading code alone counts, and the auditors split on exactly that.",
+      "suggested_text": "The scoring rule is stated in the paper or documentation (not only in code): how a response becomes a score, including partial credit and how missing or unparseable answers are scored."
+    },
+    {
+      "id": "O.x.5",
+      "verdict": "fail",
+      "evidence": [
+        "repo:baselines/run_baseline.py:191-208",
+        "repo:baselines/utils.py:262-278"
+      ],
+      "note": "Unparseable answers are scored wrong and stay in the denominator, but the rule appears only in code, so \"the rule is stated\" is not met. An exhausted API retry aborts the whole run rather than dropping an item, so auditor_2's stated reason does not show a dropped failure.",
+      "right": "neither",
+      "cause": "wording",
+      "wording_issue": "\"The rule is stated\" does not say whether code counts as the statement; auditor_1 accepted code here while requiring written documentation under O.x.2.",
+      "suggested_text": "Crashes, timeouts and unparseable outputs are counted as failures rather than dropped from the score, and this rule is written in the paper or documentation."
+    },
+    {
+      "id": "O.x.8",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "The authors report abstentions but describe no review of transcripts for answers that exploit the format or grader. Epoch's manual reasoning review is outside work.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "Model outputs or transcripts were reviewed for answers that game the grader (special-casing tests, editing checks, exploiting the answer format), and the findings are reported by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "U.10",
+      "verdict": "pass",
+      "evidence": [
+        "https://huggingface.co/api/datasets/Idavidrein/gpqa",
+        "https://github.com/idavidrein/gpqa/issues/35"
+      ],
+      "note": "The GitHub repo's last commit is from September 2024 and issue 35 (June 2026) has no reply, but the Hugging Face dataset repo reports lastModified 2026-09-21 and now carries a benchmark leaderboard. The check is an or, so a dataset update within 12 months suffices.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    }
+  ]
+}

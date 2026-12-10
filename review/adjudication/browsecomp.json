@@ -1,0 +1,203 @@
+{
+  "slug": "browsecomp",
+  "items": [
+    {
+      "id": "T.4",
+      "verdict": "na",
+      "evidence": [
+        "repo:browsecomp_eval.py:95-105"
+      ],
+      "note": "Each item is one stateless question sent as a fresh request, and the benchmark manages no environment whose state could carry over. There is nothing to clean up, so the check does not apply.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check does not say whether a benchmark with no managed environment passes trivially or is na.",
+      "suggested_text": "For benchmarks that run tasks in a persistent environment (containers, sandboxes, accounts, browsers), leftover data and state are fully cleaned up between tasks; mark na when there is no such environment."
+    },
+    {
+      "id": "T.7",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 3",
+        "paper:Section 4.5"
+      ],
+      "note": "A second trainer attempted a portion of questions, a human campaign compared 367 solved answers to the keys, and a targeted review of 118 zero-pass items removed 21. The check lists audit as sufficient and does not require full coverage.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check does not say whether verification must cover every item or whether a partial second annotation or targeted audit counts.",
+      "suggested_text": "Ground-truth annotations were verified for correctness by a second annotator, expert review, or audit, covering every item or a stated random sample."
+    },
+    {
+      "id": "O.c.2",
+      "verdict": "pass",
+      "evidence": [
+        "repo:browsecomp_eval.py:35",
+        "repo:browsecomp_eval.py:41",
+        "repo:browsecomp_eval.py:92-93"
+      ],
+      "note": "The judge must extract None when there is no final answer and answer no on any inconsistency or ambiguity, and unparseable judge output defaults to no. The check asks whether the judge rejects these responses, not for a reported test. Separately, line 93 returns the whole match \"correct: yes\", which never equals \"yes\" at line 108, so the shipped code rejects every response.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "C.3",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Section 2.2",
+        "paper:Section 2.4"
+      ],
+      "note": "The sampling is described, but questions were written on topics trainers liked and filtered to defeat specific OpenAI models, and the paper says it sidesteps the real user query distribution. The tasks are not sampled to represent the defined capability.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check joins two conditions with and, so one auditor passed on the description alone.",
+      "suggested_text": "Tasks are sampled to represent the defined capability (not chosen by convenience or adversarial filtering alone), and the sampling procedure is described."
+    },
+    {
+      "id": "C.5",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.5"
+      ],
+      "note": "Section 4.5 takes the items Deep Research never solved, re-prompts with the answer to separate hard-but-solvable items from defective ones, and removes 21 defective tasks; Section 4.2 analyzes confident wrong answers. That is a limited but real analysis of failures.",
+      "right": "auditor_2",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "BB.2",
+      "verdict": "fail",
+      "evidence": [
+        "repo:README.md:1-3",
+        "repo:README.md:66"
+      ],
+      "note": "The README states that PRs and issues are not monitored, and the paper gives no contact address, only a general invitation to send feedback. An unmonitored issue tracker is not a working way to report errors.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "K.4",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "The paper measures no contamination for any model. Anthropic's eval-awareness report and the gpt-oss trace labels are third-party work.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "Contamination was measured for at least some evaluated models by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "T.11",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4.5"
+      ],
+      "note": "The authors re-reviewed 118 zero-pass tasks, reported 21 as miskeyed, ambiguous or format-mismatched, and removed all 21 before release. The sample is targeted rather than random, but a rate on a re-annotated sample was reported and flagged items were removed.",
+      "right": "auditor_2",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "R.14",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.3",
+        "paper:Appendix A"
+      ],
+      "note": "The paper uses one prompt template; GPT-4o with browsing is a different model snapshot and browsing effort is a compute setting, so no spread across templates or scaffolds for one model is reported. Anthropic's single versus multi-agent numbers are third-party.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "Scores for the same model are reported across more than one prompt template, option order, or scaffold, with the spread across them, by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "R.18",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:simple_evals.py:495-505"
+      ],
+      "note": "The harness can write per-run conversations locally, but no per-item outputs or transcripts are released for the paper's reported models. The gpt-oss-120b release is independent.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "Per-item model outputs and scores (or full agent transcripts) are released for the benchmark's reported models by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "R.19",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "The paper plots accuracy against an unlabeled log compute axis and gives no tokens, dollars or time per run. Anthropic and OpenRouter cost figures are third-party.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "The cost of a full evaluation run (tokens, dollars, wall-clock time, or GPU-hours) is reported by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "K.6",
+      "verdict": "na",
+      "evidence": [
+        "paper:Section 4",
+        "repo:README.md:1-3"
+      ],
+      "note": "Neither the paper nor the repo mentions an official leaderboard, and I could not confirm that OpenAI runs the Kaggle page; a hosted board under the creator's name is not shown to be a maintainer-run submission leaderboard.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Official leaderboard\" is undefined, so a platform-hosted board listed under the creator's name was read as official by one auditor.",
+      "suggested_text": "If the benchmark's maintainers run a leaderboard that accepts submissions, its rules require disclosure of all submitted runs, limit repeated private test submissions, and do not allow selective withdrawal of scores; otherwise mark na."
+    },
+    {
+      "id": "O.x.2",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B",
+        "repo:browsecomp_eval.py:26-45"
+      ],
+      "note": "The paper and grader prompt state binary correct or incorrect grading with no partial credit, and a response without a final answer is extracted as None and graded no. The shipped line 93 bug (returning \"correct: yes\" instead of \"yes\") breaks the implementation, not the stated rule, and belongs under reproducibility checks.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.x.7",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B",
+        "repo:browsecomp_eval.py:39-41"
+      ],
+      "note": "No test of judge bias is reported. The prompt tells the judge not to comment on background and to compare only the extracted answer; it does not say to ignore confidence, and nothing controls for a GPT judge grading OpenAI models.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "U.10",
+      "verdict": "pass",
+      "evidence": [
+        "https://github.com/openai/simple-evals/commits/main",
+        "repo:README.md:1-3"
+      ],
+      "note": "The repository's latest commit is dated 2026-04-22, within 12 months, and the README says it keeps hosting the BrowseComp reference implementation. The check accepts any repository update.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    }
+  ]
+}

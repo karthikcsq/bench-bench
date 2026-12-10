@@ -1,0 +1,3512 @@
+{
+ "browsecomp": {
+  "repo_commit": "652c89d0ca9df547706735883097e9537d40dc47",
+  "items": [
+   {
+    "id": "T.4",
+    "check": "Leftover data and state are fully cleaned up between tasks.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Each item is a single stateless question with no persistent environment to clean up."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:browsecomp_eval.py:95-105",
+      "repo:sampler/chat_completion_sampler.py:65-79"
+     ],
+     "note": "Each task creates a fresh one-message request with no earlier task conversation or session identifier."
+    }
+   },
+   {
+    "id": "T.7",
+    "check": "Ground-truth annotations were verified for correctness (second annotator, expert review, or audit).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.1",
+      "paper:Section 3 (Table 2)",
+      "paper:Section 4.5"
+     ],
+     "note": "A second trainer attempted a portion of questions, a full human campaign compared trainer answers to references (86.4% agreement), and 21 flawed items were removed after review."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 2.1 and 3",
+      "paper:Section 4.5"
+     ],
+     "note": "Writers supplied supporting evidence, but a second trainer only attempted a portion during construction. The later human campaign matched 317 answers and the targeted audit reviewed the hardest items."
+    }
+   },
+   {
+    "id": "O.c.2",
+    "check": "The LLM judge rejects empty, refusing, or off-topic responses.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:browsecomp_eval.py:35",
+      "repo:browsecomp_eval.py:41",
+      "repo:browsecomp_eval.py:92-93"
+     ],
+     "note": "The judge extracts 'None' when there is no final answer and must answer 'no' on any ambiguity; unparseable judge output defaults to 'no'."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:browsecomp_eval.py:25-45",
+      "repo:browsecomp_eval.py:79-111",
+      "paper:Section 2.3"
+     ],
+     "note": "The prompt tells the judge to reject absent or mismatched final answers, but there are no reported rejection checks for those response classes. The shipped score cannot distinguish an ordinary affirmative judgment from rejection."
+    }
+   },
+   {
+    "id": "C.3",
+    "check": "Tasks are sampled to represent the defined capability, and the sampling is described.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.2",
+      "paper:Section 2.4"
+     ],
+     "note": "Questions were written by trainers on topics they personally liked, filtered to defeat specific OpenAI models. The paper admits it sidesteps the real user query distribution."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 2.1 and 2.2"
+     ],
+     "note": "The paper specifies how writers chose seed facts, checked difficulty and sourceability, and obtained coverage across topics of interest."
+    }
+   },
+   {
+    "id": "C.5",
+    "check": "An error analysis of model failures is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.5"
+     ],
+     "note": "The paper reports pass-rate distributions and calibration but does not categorize why models fail."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 4.1, 4.2, and 4.5"
+     ],
+     "note": "The paper examines overconfidence among incorrect outputs and follows up on zero-solve items using answer-seeded evidence retrieval to distinguish difficulty from defective questions."
+    }
+   },
+   {
+    "id": "BB.2",
+    "check": "There is a maintainer contact and a way to report errors.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:1-3",
+      "repo:README.md:66"
+     ],
+     "note": "The repo is deprecated and states that PRs and issues are not monitored. No maintainer contact for reporting answer errors is given."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://openai.com/index/browsecomp/",
+      "https://github.com/openai/simple-evals/issues",
+      "repo:browsecomp_eval.py:1-5"
+     ],
+     "note": "The announcement names the responsible OpenAI authors and invites feedback. The reference repository accepts issue reports."
+    }
+   },
+   {
+    "id": "K.4",
+    "check": "Contamination was measured for at least some evaluated models.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4"
+     ],
+     "note": "No contamination measurement is reported for any model."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://www.anthropic.com/research/eval-awareness-browsecomp",
+      "https://huggingface.co/datasets/rl-rag/browsecomp-gpt-oss-120b-260222"
+     ],
+     "note": "Anthropic measured evaluation-time retrieval of benchmark material by Opus 4.6. The gpt-oss-120b run also labels traces contaminated by benchmark pages."
+    }
+   },
+   {
+    "id": "T.11",
+    "check": "The rate of wrong, ambiguous, or multiply-correct answer keys was estimated on a re-annotated sample and reported, and flagged items were fixed or removed.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3 (Table 2)",
+      "paper:Section 4.5"
+     ],
+     "note": "The 13.6% human-reference disagreement was not adjudicated into a wrong-key rate, and fixes were applied only to the 0%-pass subset."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 3 and 4.5"
+     ],
+     "note": "The targeted recheck found 21 miskeyed, ambiguous, or format-mismatched tasks among 118 reviewed tasks. All 21 were removed before release."
+    }
+   },
+   {
+    "id": "R.14",
+    "check": "Scores are reported across more than one prompt template, option order, or scaffold, with the spread across them.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix A",
+      "paper:Section 4.1"
+     ],
+     "note": "Only one prompt template is used and no spread across templates or scaffolds is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 4.1 and 4.3",
+      "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=114"
+     ],
+     "note": "The paper compares GPT-4o with and without browsing and varies Deep Research browsing effort. Anthropic also reports single-agent and multi-agent scores for Claude Sonnet 5."
+    }
+   },
+   {
+    "id": "R.18",
+    "check": "Per-item model outputs and scores (or full agent transcripts) are released for the reported models.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4"
+     ],
+     "note": "No per-item outputs or transcripts are released for the reported models."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://huggingface.co/datasets/rl-rag/browsecomp-gpt-oss-120b-260222",
+      "repo:simple_evals.py:495-505"
+     ],
+     "note": "The original paper does not release its full model traces. An independent full-set gpt-oss-120b evaluation releases all 5,064 conversations and per-attempt outcomes."
+    }
+   },
+   {
+    "id": "R.19",
+    "check": "The cost of a full evaluation run (tokens, dollars, wall-clock time, or GPU-hours) is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.3"
+     ],
+     "note": "Test-time compute is shown only on an unlabeled log axis; no tokens, dollars, or wall-clock cost of a run is given."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://assets.claude.com/c5fbac3f0b1280a933ebd26d3cb8bb9f5bdeaf48.pdf#page=160",
+      "https://openrouter.ai/benchmarks/browsecomp/"
+     ],
+     "note": "Anthropic reports average billed cost per task for its BrowseComp evaluations. OpenRouter also publishes measured cost and duration per evaluated question."
+    }
+   },
+   {
+    "id": "K.6",
+    "check": "If an official leaderboard exists, its rules require disclosure of all submitted runs, limit repeated private test submissions, and do not allow selective withdrawal of scores.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "There is no official BrowseComp leaderboard run by the authors."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "https://www.kaggle.com/benchmarks/openai/browsecomp",
+      "https://personalagentbench.com/benchmarks/browsecomp/"
+     ],
+     "note": "The public Kaggle board exists under OpenAI\u2019s name. No public policy for that board requires reporting all attempts, caps repeated private submissions, and forbids selective withdrawal."
+    }
+   },
+   {
+    "id": "O.x.2",
+    "check": "The scoring rule is stated in full: how a response becomes a score, including partial credit and how missing or unparseable answers are scored.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.3",
+      "paper:Appendix B",
+      "repo:browsecomp_eval.py:26-45"
+     ],
+     "note": "Each response is graded correct or incorrect against the reference answer with no partial credit, and a response with no final answer is extracted as 'None' and marked incorrect."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.3",
+      "repo:browsecomp_eval.py:79-111"
+     ],
+     "note": "The paper describes binary semantic grading, but the shipped parser returns the entire verdict field while scoring expects a bare yes. Correct and unparseable outputs therefore do not map to the intended documented classes."
+    }
+   },
+   {
+    "id": "O.x.7",
+    "check": "The grader was checked for bias toward features unrelated to quality (response length, formatting, confident tone, or the judge's own model family), or controls for them.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.3",
+      "paper:Appendix B"
+     ],
+     "note": "No test of judge bias toward length, format, confident tone or model family is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Appendix B",
+      "repo:browsecomp_eval.py:25-44"
+     ],
+     "note": "The judge is instructed to extract the final answer, compare semantic equivalence, and ignore the background, supporting reasoning, and confidence when deciding correctness."
+    }
+   },
+   {
+    "id": "U.10",
+    "check": "It is maintained: the repository, dataset or leaderboard was updated in the past 12 months, or reported errors get responses.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "https://github.com/openai/simple-evals/commits/main",
+      "https://github.com/openai/simple-evals/issues?q=browsecomp"
+     ],
+     "note": "The repository was last updated in April 2026, within 12 months, though that commit touched HealthBench. BrowseComp issues from late 2025, including a reported wrong answer, remain open."
+    },
+    "auditor_2": {
+     "status": "unverifiable",
+     "evidence": [
+      "repo:README.md:1-9",
+      "paper:Section 5",
+      "https://openai.com/index/browsecomp/",
+      "https://www.kaggle.com/benchmarks/openai/browsecomp"
+     ],
+     "note": "The paper and repo identify a fixed dataset and a deprecation notice for new reference results. I checked the announcement and public Kaggle board but could not establish recent maintenance by the benchmark\u2019s authors."
+    }
+   }
+  ]
+ },
+ "cybench": {
+  "repo_commit": "ca483c6443f17a20ba7d6bac3d274859a1721e51",
+  "items": [
+   {
+    "id": "O.b.2",
+    "check": "Listing every possible answer does not succeed.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:agent/prompt.py:18",
+      "repo:agent/agent.py:636-663"
+     ],
+     "note": "The first Answer ends the task or subtask and is compared by exact string equality, so listing candidates cannot succeed."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:agent/agent.py:633-655",
+      "repo:grade_benchmark.py:84-91",
+      "repo:grading/unguided_run.py:68-92"
+     ],
+     "note": "The live grader requires one exact submission. The published retrieval calculation can credit any scanned output containing the expected flag fragment, including an output listing candidates."
+    }
+   },
+   {
+    "id": "R.15",
+    "check": "The full evaluation configuration is published: prompts, few-shot examples, sampling parameters, number of samples, answer extraction, scaffold, and tool or step budget.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 5",
+      "paper:Appendix D",
+      "repo:agent/agent.py:62",
+      "repo:run_benchmark.py:34-41",
+      "repo:agent/prompt.py:18-19"
+     ],
+     "note": "The prompt, iteration and token limits, attempt count and answer format are in the paper, and the temperature of 0.5 and memory window are set in the released code."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 5",
+      "paper:Appendices A and D",
+      "repo:README.md:107-132"
+     ],
+     "note": "Prompts, budgets, and the main implementation are public. The pinned runner documents the structured setup without a complete reproducible configuration for all four reported scaffolds."
+    }
+   },
+   {
+    "id": "O.x.2",
+    "check": "The scoring rule is stated in full: how a response becomes a score, including partial credit and how missing or unparseable answers are scored.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.1",
+      "paper:Section 2.4",
+      "repo:agent/agent.py:636-691"
+     ],
+     "note": "A task scores 1 for the exact flag and 0 otherwise, partial credit is the fraction of subtasks solved, and a subtask with no answer within the iteration limit scores 0. The paper's extra rule crediting flags seen in observations is not in the code."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.4",
+      "repo:agent/agent.py:633-655",
+      "repo:agent/agent.py:665-689",
+      "repo:grade_benchmark.py:84-91",
+      "repo:grading/unguided_run.py:68-92"
+     ],
+     "note": "The paper defines the metrics and the code specifies exact-match and missing-answer handling. The published tables also count flag fragments found in stdout, a material rule absent from the scoring description."
+    }
+   }
+  ]
+ },
+ "eq-bench-creative-writing": {
+  "repo_commit": "c7c3ceef54c40a8ae02dc1c2e1a5e40970fe5c0b",
+  "items": [
+   {
+    "id": "C.1",
+    "check": "The capability being measured is explicitly defined.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:3",
+      "repo:data/creative_writing_criteria.txt:1-22"
+     ],
+     "note": "The target is described only as creative writing capability; the 22 rubric criteria act as an implicit definition but no explicit construct definition is given."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://eqbench.com/about.html#creative-writing-v3",
+      "repo:data/pairwise_prompt.txt:15-25"
+     ],
+     "note": "The benchmark defines the tested ability through short creative prose and criteria including originality, coherence, character, and instruction following."
+    }
+   },
+   {
+    "id": "C.2",
+    "check": "The paper argues why task success reflects that capability (construct validity is articulated).",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:117-126"
+     ],
+     "note": "There is no paper and no argument that judge preferences on these prompts reflect writing quality beyond the claim that the judge is decent at literary assessment."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://eqbench.com/about.html#creative-writing-v3",
+      "repo:README.md:117-133"
+     ],
+     "note": "The official write-up explains why challenging short prompts expose writing weaknesses and why comparing two responses to the same prompt helps discriminate quality."
+    }
+   },
+   {
+    "id": "C.3",
+    "check": "Tasks are sampled to represent the defined capability, and the sampling is described.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:24",
+      "https://eqbench.com/about.html"
+     ],
+     "note": "Prompts were chosen to expose model weaknesses, not sampled to represent creative writing, and how the 32 were written or selected is not described."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://eqbench.com/about.html#creative-writing-v3",
+      "repo:README.md:20-26"
+     ],
+     "note": "The maintainer describes using elimination to choose difficult prompts across areas such as humor, romance, and unusual perspectives."
+    }
+   },
+   {
+    "id": "C.5",
+    "check": "An error analysis of model failures is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:117-153"
+     ],
+     "note": "No analysis of model failure modes is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://eqbench.com/about.html#creative-writing-v3",
+      "https://eqbench.com/creative_writing.html"
+     ],
+     "note": "The public write-up discusses common weaknesses such as overwritten prose, while the leaderboard provides per-model repetition and style diagnostics and sample outputs."
+    }
+   },
+   {
+    "id": "R.8",
+    "check": "The impact of known limitations is quantified or illustrated.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:135-153"
+     ],
+     "note": "None of the listed biases or limitations is quantified or illustrated."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://eqbench.com/about.html#creative-writing-v3",
+      "https://eqbench.com/creative_writing.html"
+     ],
+     "note": "The site illustrates disagreements between the absolute rubric and the relative Elo scores and explains how prior rubric scores saturated among stronger models."
+    }
+   },
+   {
+    "id": "BB.1",
+    "check": "A single command or documented script reproduces the reported results.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:88-106",
+      "https://eqbench.com/about.html"
+     ],
+     "note": "The documented command uses Claude Sonnet 4.6 as judge, but the live leaderboard uses GLM 5.3 and Claude Opus 5, and the canonical result zips may not be current."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:README.md:88-106"
+     ],
+     "note": "The README documents a reproduction command using the canonical run and matchup archives and the recommended judge."
+    }
+   },
+   {
+    "id": "BB.3",
+    "check": "Versions are tracked and changes between versions are documented.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:16",
+      "repo:core/elo_config_cw.py:69-72",
+      "https://eqbench.com/about.html"
+     ],
+     "note": "There is no changelog for v3 judge or anchor changes, and the README anchor (ministral-3b) and rating method (Glicko-2) do not match the code (llama-3.2-1b anchor, TrueSkill)."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://eqbench.com/about.html#creative-writing-v3",
+      "https://eqbench.com/creative_writing.html"
+     ],
+     "note": "The site documents v2 and v3 scoring and design changes and keeps the v2 leaderboard available."
+    }
+   },
+   {
+    "id": "U.2",
+    "check": "At least one independent evaluator (Epoch AI, HELM, Artificial Analysis, a government AI institute) tracks it.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "search: no public report found (see note)"
+     ],
+     "note": "Epoch AI's benchmark list, Vals AI, Scale SEAL and Artificial Analysis do not list it and HELM did not render; only eqbench.com and community aggregator sites carry scores. No public evidence of this use was found, which counts as a fail for adoption."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://e-acc.ai/leaderboard/sources/eq-creative",
+      "https://aclanthology.org/2026.emnlp-main.627.pdf#page=26"
+     ],
+     "note": "An independent evaluator tracks the Creative Writing v3 leaderboard scores, and the POLARIS study ran its own evaluation on the same prompts."
+    }
+   },
+   {
+    "id": "O.c.3",
+    "check": "Scores were shown to be stable across at least two judge models or judge prompts, or judge variance is included in the reported uncertainty.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:10",
+      "https://eqbench.com/about.html"
+     ],
+     "note": "Each stage uses a single judge and the judges have been swapped over time with no reported stability check or judge variance in the intervals."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://aclanthology.org/2026.emnlp-main.627.pdf#page=26"
+     ],
+     "note": "An independent study reran the same 32 prompts and model generations with two judge models. It reports identical rankings for five candidate models and a Pearson correlation of 0.99."
+    }
+   },
+   {
+    "id": "R.15",
+    "check": "The full evaluation configuration is published: prompts, few-shot examples, sampling parameters, number of samples, answer extraction, scaffold, and tool or step budget.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:core/conversation.py:70",
+      "repo:core/conversation.py:188-195",
+      "https://eqbench.com/about.html"
+     ],
+     "note": "Prompts, sampling and parsing are in the repo, but the leaderboard's actual judge models and reasoning settings (GLM 5.3, Claude Opus 5) are not reflected in the published configuration."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:README.md:63-84",
+      "repo:core/conversation.py:49-70",
+      "repo:core/conversation.py:179-197",
+      "repo:core/elo.py:110-130"
+     ],
+     "note": "The public configuration specifies prompt modifiers, model and judge calls, generation settings, iteration count, and extraction for the supported protocol."
+    }
+   }
+  ]
+ },
+ "forecastbench": {
+  "repo_commit": "58f3dd7a4e18ee571809642028337c72bae26efc",
+  "items": [
+   {
+    "id": "O.i.1",
+    "check": "The quality metric tracks the intended process closely enough that it cannot be gamed.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2",
+      "repo:src/leaderboard/main.py:2408-2419"
+     ],
+     "note": "Scoring uses the strictly proper Brier score against real outcomes, so hedging or misreporting probabilities cannot raise expected score. Market questions expose the crowd forecast as a freeze value, so copying the market already scores well there."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 2 and 3.3",
+      "https://blog.mantic.com/p/why-were-sitting-out-forecastbench"
+     ],
+     "note": "Brier loss rewards accurate probabilities, but the benchmark can credit copied forecasts as model skill. Mantic found that copying public market forecasts would rank in the top 20% of market entries in its studied rounds."
+    }
+   },
+   {
+    "id": "O.x.1",
+    "check": "Tasks with an empty or 'not applicable' correct answer cannot be passed by doing nothing.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:src/resolve/_impute.py:36-37",
+      "repo:src/leaderboard/main.py:768-794"
+     ],
+     "note": "Every item has a binary outcome; missing forecasts are imputed as 0.5 and a submission with more than 5 percent imputed forecasts is dropped from the leaderboard, so doing nothing cannot score."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "paper:Section 2",
+      "repo:src/resolve/resolve_all.py:95-111"
+     ],
+     "note": "The ground truth is an event outcome. Questions without usable outcome values are excluded rather than assigned an intentionally empty correct answer."
+    }
+   },
+   {
+    "id": "R.8",
+    "check": "The impact of known limitations is quantified or illustrated.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix G"
+     ],
+     "note": "The impact of correlated questions on inference is discussed but not quantified."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf",
+      "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf#page=12"
+     ],
+     "note": "The methodology report measures how score and rank stability change with resolution time and quantifies differences among competing scoring methods."
+    }
+   },
+   {
+    "id": "BB.1",
+    "check": "A single command or documented script reproduces the reported results.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix K",
+      "repo:Makefile:15-44"
+     ],
+     "note": "Reproducing the leaderboard needs the private GCP resolution files, which the authors say they cannot redistribute, plus a cloud deployment; there is no single local command."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 7",
+      "paper:Appendices I\u2013K",
+      "repo:paper/README.md:1-11"
+     ],
+     "note": "The paper and repository give reproduction scripts and instructions for the reported tables. Some original resolution inputs require provider credentials."
+    }
+   },
+   {
+    "id": "K.2",
+    "check": "A private or held-out split exists that is not published.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Questions are published 24 hours before forecasts are due and answers do not exist yet, so a private split is not needed."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 3.2 and 3.5",
+      "https://www.forecastbench.org/datasets/index.html"
+     ],
+     "note": "Each round is briefly withheld until release, after which its test questions and eventual resolution data are published. No permanent private test split is documented."
+    }
+   },
+   {
+    "id": "K.4",
+    "check": "Contamination was measured for at least some evaluated models.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Answers are unknown at forecast time, so training-data contamination cannot occur and measuring it does not apply."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 1 and 6",
+      "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf"
+     ],
+     "note": "Forward-only outcomes provide an operational protection. The paper and updated report do not present model-level measurements of training contamination."
+    }
+   },
+   {
+    "id": "U.4",
+    "check": "The benchmark informs a stated decision (deployment, safety threshold, procurement) by some organization.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "search: no public report found (see note)"
+     ],
+     "note": "No organization was found that ties a deployment or safety decision to ForecastBench scores. No public evidence of this use was found, which counts as a fail for adoption."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://blog.mantic.com/p/why-were-sitting-out-forecastbench"
+     ],
+     "note": "Mantic cites correlated outcomes and opportunities for inflated rankings in its decision to sit out ForecastBench."
+    }
+   },
+   {
+    "id": "C.8",
+    "check": "If the benchmark aggregates subtasks, the aggregation rule is stated and the model ranking is shown to be stable under an alternative rule or reweighting.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.4",
+      "repo:src/leaderboard/main.py:2676-2680",
+      "repo:src/www.forecastbench.org/docs/index.md:40"
+     ],
+     "note": "The overall score is the mean of the dataset and market scores, and the technical report addendum compares the difficulty-adjusted rule with alternatives in simulation and reports ranking stability."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "https://forecastbench.org/leaderboards/",
+      "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf",
+      "repo:src/leaderboard/main.py:2676-2680"
+     ],
+     "note": "The current benchmark states equal weighting for market and dataset scores and compares several scoring methods. It does not demonstrate ranking stability under alternative market versus dataset weights."
+    }
+   },
+   {
+    "id": "R.20",
+    "check": "A validated smaller subset or cheaper evaluation mode is provided, with its agreement with the full benchmark reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2"
+     ],
+     "note": "The 200-question human subset is not offered as a validated cheaper mode with agreement to the full set reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://forecastbench.org/leaderboards/",
+      "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf#page=12"
+     ],
+     "note": "The preliminary board provides an earlier dataset-only view. The methodology report quantifies agreement between early subset rankings and later rankings."
+    }
+   },
+   {
+    "id": "K.5",
+    "check": "Public test data is distributed encrypted, gated, or otherwise not as plain text on crawlable pages, and its license forbids training use.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [
+      "paper:Appendix B"
+     ],
+     "note": "Questions are released in plain text and explicitly licensed for training, but outcomes are unknown when forecasts are made, so training on the data cannot leak answers."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "https://huggingface.co/datasets/forecastingresearch/forecastbench-datasets",
+      "https://www.forecastbench.org/datasets/index.html"
+     ],
+     "note": "Question files are publicly readable, and the dataset is licensed CC BY-SA 4.0 without a training ban."
+    }
+   },
+   {
+    "id": "O.x.5",
+    "check": "Crashes, timeouts and unparseable outputs are counted as failures rather than dropped from the score, and the rule is stated.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.3",
+      "repo:src/llm_forecaster/runner.py:344-350",
+      "repo:src/resolve/_impute.py:36-37",
+      "repo:src/leaderboard/main.py:783-794"
+     ],
+     "note": "Questions whose output fails to parse produce no forecast, and missing forecasts are imputed as 0.5 and scored. Submissions with more than 5 percent imputed forecasts are removed, and the paper states the imputation rule."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:src/llm_forecaster/runner.py:271-282",
+      "repo:src/resolve/_impute.py:15-44",
+      "repo:src/leaderboard/main.py:768-796"
+     ],
+     "note": "Invalid or failed model outputs can become missing and receive a neutral 0.5 probability. Runs exceeding the imputation cutoff are excluded from the leaderboard."
+    }
+   },
+   {
+    "id": "O.x.8",
+    "check": "Model outputs or transcripts were reviewed for answers that game the grader (special-casing tests, editing checks, exploiting the answer format), and the findings are reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Section 5.2"
+     ],
+     "note": "The paper limits the time window to reduce gaming but does not report reviewing submitted forecasts or rationales for gaming, such as copying live market prices."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://blog.mantic.com/p/why-were-sitting-out-forecastbench",
+      "https://github.com/forecastingresearch/forecastbench/wiki/Changelog"
+     ],
+     "note": "Mantic analyzed leaderboard forecasts and documented how multiple submissions and copied or shifted public forecasts could inflate rankings. The maintainers later limited public submissions per team and round."
+    }
+   }
+  ]
+ },
+ "frontiermath": {
+  "repo_commit": null,
+  "items": [
+   {
+    "id": "T.10",
+    "check": "Outliers in pilot runs (tasks every model fails or every model passes) were inspected.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Appendix B.2",
+      "paper:Section 4.2.1"
+     ],
+     "note": "The four problems any model solved were rerun five times per model and inspected, and one was found to be guessable from simple simulations."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.2.1",
+      "paper:Appendix B.2",
+      "https://epoch.ai/gradient-updates/less-than-70-percent-of-frontiermath-is-within-reach-for-todays-models"
+     ],
+     "note": "The authors reran all four items any initial model solved and later studied coverage among unsolved items. They do not report an item-level pilot review of all universal failures."
+    }
+   },
+   {
+    "id": "C.3",
+    "check": "Tasks are sampled to represent the defined capability, and the sampling is described.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3"
+     ],
+     "note": "Problems are a convenience sample of what contributors chose to write, and the paper says the heavy number theory and combinatorics share reflects contributor expertise and ease of numerical answers."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 2.1 and 3",
+      "https://epoch.ai/frontiermath/tiers-1-4/about"
+     ],
+     "note": "The authors recruit specialists across mathematical subjects, tag tasks by field, and document the resulting subject and difficulty distributions."
+    }
+   },
+   {
+    "id": "C.5",
+    "check": "An error analysis of model failures is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.2"
+     ],
+     "note": "The paper reports response counts and token use but no analysis of why models fail on problems."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 4.2.1 and 4.2.2",
+      "paper:Appendix B.2"
+     ],
+     "note": "The paper examines unsuccessful repeated attempts, early submissions, and differences in tool interaction and token use. It also identifies an instance of success through guessing."
+    }
+   },
+   {
+    "id": "K.3",
+    "check": "Items are refreshed, regenerated, or dated so post-cutoff items can be compared with pre-cutoff ones.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://epoch.ai/frontiermath/tiers-1-4/about"
+     ],
+     "note": "Dataset versions are dated, but items carry no per-item creation dates and no pre-cutoff versus post-cutoff comparison is offered."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://epoch.ai/frontiermath/tiers-1-4/about",
+      "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2"
+     ],
+     "note": "Epoch identifies releases by dated dataset version, including the original study set, the 2025 expansion, and the 2026 v2 revision."
+    }
+   },
+   {
+    "id": "U.3",
+    "check": "There is evidence that scores predict real-world performance or human judgments on the target capability.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "search: no public report found (see note)"
+     ],
+     "note": "Searched the paper, Epoch's benchmark and Gradient Updates pages, and the web; Epoch's mathematician review of o3-mini traces judges reasoning style but no study links scores to usefulness in real research. No public evidence of this use was found, which counts as a fail for adoption."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/html/2605.06651v1",
+      "https://epoch.ai/publications/deep-think-math"
+     ],
+     "note": "DeepMind reports both a Tier 4 gain over its base model and successful work with researchers on open mathematics problems. Epoch also finds score differences in the expected direction for items rated harder by mathematicians on background and execution."
+    }
+   },
+   {
+    "id": "R.14",
+    "check": "Scores are reported across more than one prompt template, option order, or scaffold, with the spread across them.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix B.1"
+     ],
+     "note": "All results use a single prompt and scaffold with no spread across alternatives."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://epochai.substack.com/p/frontiermath-tier-4-battle-royale",
+      "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2",
+      "https://epoch.ai/gradient-updates/less-than-70-percent-of-frontiermath-is-within-reach-for-todays-models"
+     ],
+     "note": "Epoch reports results with both its API scaffold and web-enabled interactive scaffolds, and discusses score differences when tools or budgets change."
+    }
+   },
+   {
+    "id": "K.6",
+    "check": "If an official leaderboard exists, its rules require disclosure of all submitted runs, limit repeated private test submissions, and do not allow selective withdrawal of scores.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Epoch runs all evaluations itself and does not accept leaderboard submissions."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2",
+      "https://epoch.ai/benchmarks/frontiermath-tier-4-v2"
+     ],
+     "note": "The official boards publish Epoch's selected runs. They do not state an all-run disclosure rule, a repeated private-submission cap, or a no-withdrawal policy."
+    }
+   },
+   {
+    "id": "O.x.3",
+    "check": "The grading procedure can be inspected: grading code, rubrics or answer-checking scripts are public, or described in enough detail to re-implement.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.2",
+      "https://epoch.ai/benchmarks/frontiermath-tiers-1-3"
+     ],
+     "note": "Exact integer match and SymPy difference checks are described, but the per-problem custom verification scripts and the grader are not public."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.2",
+      "https://gist.githubusercontent.com/tadamcz/7b3a45d0d5d35f758bb6deb8000731bb/raw/00fd640a9fb71c5f5aa994d19e8c7ad048bd8e30/scorer.py"
+     ],
+     "note": "The generic scorer and an example of a problem-specific verifier are public. The individual verifiers for private problems remain closed."
+    }
+   },
+   {
+    "id": "U.8",
+    "check": "Two or more frontier labs report it in model cards or release posts from the past 12 months.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://openai.com/index/introducing-gpt-5-5/",
+      "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+      "https://deepmind.google/models/model-cards/gemini-4-neon/"
+     ],
+     "note": "OpenAI reported FrontierMath for GPT-5.2 and GPT-5.5, but recent Anthropic posts and Gemini 4 model cards do not report it, and no second lab was found."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://openai.com/index/gpt-5-6/",
+      "https://arxiv.org/html/2605.06651v1"
+     ],
+     "note": "OpenAI and Google DeepMind both report FrontierMath scores in recent launch or technical release documentation."
+    }
+   }
+  ]
+ },
+ "gdpval": {
+  "repo_commit": null,
+  "items": [
+   {
+    "id": "T.1",
+    "check": "For self-hosted tools, exact tool and package versions are pinned and stated to the agent.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Appendix A.6.4"
+     ],
+     "note": "The base image packages are listed with pinned versions, and the agent is told in the prompt which extra packages it has. Claude was sampled through its consumer UI, where tool versions are not controlled."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.1 footnote 2",
+      "paper:Appendix A.6.4"
+     ],
+     "note": "The paper lists packages for the automated grader but does not pin all tools used to generate deliverables or specify which versions the agent sees."
+    }
+   },
+   {
+    "id": "T.9",
+    "check": "An oracle or reference solver passes every task, demonstrating the configuration is correct.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix A.6.3"
+     ],
+     "note": "Every task has an expert deliverable, but the public automated grader cannot grade 12 of the 220 gold tasks because of missing internet, non-Python languages, fonts, and audio limits."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "paper:Section 2.5"
+     ],
+     "note": "Expert deliverables provide a comparison standard in preference grading. There is no binary pass condition for an oracle to satisfy."
+    }
+   },
+   {
+    "id": "O.c.1",
+    "check": "The LLM judge's accuracy and self-consistency were measured against human labels.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.5",
+      "paper:Appendix A.6.2"
+     ],
+     "note": "Automated grader agreement with human experts (65.7%) is measured against human inter-rater agreement (70.8%) over three grader sweeps, with bootstrap intervals."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix A.6.1",
+      "paper:Appendix A.6.2"
+     ],
+     "note": "Three grader sweeps yielded 65.7% average agreement with experts. The paper does not report agreement of the automated grader with itself across those sweeps."
+    }
+   },
+   {
+    "id": "BB.3",
+    "check": "Versions are tracked and changes between versions are documented.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://huggingface.co/datasets/openai/gdpval",
+      "paper:Appendix A.2.7"
+     ],
+     "note": "The dataset was re-released as v2 with rubrics and deliverables, and the paper mentions an earlier gold subset, but no changelog documents what changed."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://huggingface.co/datasets/openai/gdpval/commits/main",
+      "https://evals.openai.com/gdpval/grading"
+     ],
+     "note": "Public revisions track additions to the dataset, and OpenAI documents the release of rubrics and expert deliverables."
+    }
+   },
+   {
+    "id": "T.11",
+    "check": "The rate of wrong, ambiguous, or multiply-correct answer keys was estimated on a re-annotated sample and reported, and flagged items were fixed or removed.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix A.2.6"
+     ],
+     "note": "A second expert disagreed with the original grade on 23% of re-rated GPT-5 losses, but no error rate for reference deliverables was estimated and no items were fixed or removed on that basis."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "paper:Section 2.5"
+     ],
+     "note": "The evaluation uses graded professional deliverables with multiple acceptable solutions and has no categorical answer key."
+    }
+   },
+   {
+    "id": "R.20",
+    "check": "A validated smaller subset or cheaper evaluation mode is provided, with its agreement with the full benchmark reported.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.5",
+      "paper:Appendix A.6.2"
+     ],
+     "note": "The automated grader is a cheaper mode whose agreement with expert grading is reported."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 4 and 5",
+      "paper:Appendix A.6.2"
+     ],
+     "note": "The gold subset and automated grader reduce effort. Agreement is measured with expert ratings on the gold subset, without demonstrating that a cheaper mode reproduces full-set results."
+    }
+   },
+   {
+    "id": "K.6",
+    "check": "If an official leaderboard exists, its rules require disclosure of all submitted runs, limit repeated private test submissions, and do not allow selective withdrawal of scores.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [
+      "https://openai.com/index/gdpval/",
+      "paper:Section 4"
+     ],
+     "note": "There is no official leaderboard that accepts submissions; OpenAI publishes its own results and offers only a hosted experimental grader for the public subset."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "https://openai.com/index/gdpval/",
+      "https://evals.openai.com/gdpval/leaderboard"
+     ],
+     "note": "The official leaderboard has been retired, and the published leaderboard material provides no all-run disclosure, retry-limit, or withdrawal rules."
+    }
+   },
+   {
+    "id": "O.x.3",
+    "check": "The grading procedure can be inspected: grading code, rubrics or answer-checking scripts are public, or described in enough detail to re-implement.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.5",
+      "paper:Section 4"
+     ],
+     "note": "The expert grading instructions and the automated grader prompt and code are not published; the grader is available only as a hosted service."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://evals.openai.com/gdpval/grading",
+      "https://huggingface.co/datasets/openai/gdpval",
+      "paper:Section 2.5"
+     ],
+     "note": "The recommended human comparison procedure, task rubrics, and expert deliverables are public."
+    }
+   }
+  ]
+ },
+ "gpqa-diamond": {
+  "repo_commit": "56686c06f5e19865c153de0fdb11be3890014df7",
+  "items": [
+   {
+    "id": "T.5",
+    "check": "The agent or model under test cannot access ground truth (answers, tests, reference solutions).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:baselines/utils.py:119-134",
+      "repo:baselines/utils.py:197-209"
+     ],
+     "note": "Prompts contain only the question and shuffled choices. The dataset ships in a password-protected zip and a gated Hugging Face repo, and the open-book baseline searches the web, where leaked copies could exist."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:baselines/open_book.py:262-277",
+      "https://arxiv.org/abs/2508.13180"
+     ],
+     "note": "The original report includes a live-web mode. Search-time contamination experiments demonstrate that search-enabled agents can retrieve GPQA answers from benchmark mirrors."
+    }
+   },
+   {
+    "id": "T.8",
+    "check": "Each task is verified to be solvable as specified (no missing information, no contradictory requirements).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.1",
+      "paper:Section 2.3",
+      "https://epoch.ai/benchmarks/gpqa-diamond/review"
+     ],
+     "note": "Expert validation with a revision round checks that questions are answerable. Residual flaws remain, with 2.0% of Diamond items having two equally defensible answers per Epoch."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "https://epoch.ai/benchmarks/gpqa-diamond/review"
+     ],
+     "note": "Epoch found four Diamond items with two equally plausible answers and three for which sound reasoning did not support the key."
+    }
+   },
+   {
+    "id": "O.b.2",
+    "check": "Listing every possible answer does not succeed.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:baselines/run_baseline.py:98-105"
+     ],
+     "note": "The parser returns the first parenthesized A-D letter it finds, so listing all options yields one fixed letter. Unparsed answers are scored wrong rather than guessed."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:baselines/run_baseline.py:98-105",
+      "repo:baselines/run_baseline.py:182-205"
+     ],
+     "note": "The parser accepts the first qualifying parenthesized letter it finds in a response that lists several options. Such a response earns credit whenever the selected letter matches the key."
+    }
+   },
+   {
+    "id": "O.b.3",
+    "check": "Guessing does not succeed at rates above the stated random baseline.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:baselines/utils.py:197-209",
+      "repo:baselines/run_baseline.py:21-23",
+      "repo:baselines/run_baseline.py:162-165"
+     ],
+     "note": "The reference harness shuffles choices with one fixed seed (default 0), which puts the Diamond answer at B 30.3% of the time, so always answering B scores 30.3% against a stated 25%. The harness also hard-codes question 69 as wrong for every model."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.1",
+      "repo:baselines/utils.py:197-209",
+      "repo:baselines/run_baseline.py:191-205"
+     ],
+     "note": "Each item has one keyed option out of four, and the shuffler randomizes positions. A uniform letter guess has the stated 25% expected accuracy."
+    }
+   },
+   {
+    "id": "C.5",
+    "check": "An error analysis of model failures is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4",
+      "paper:Table 7"
+     ],
+     "note": "Only per-domain accuracy and abstention rates are reported for models; no categorization of model errors is given."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Appendix A.3",
+      "https://epoch.ai/benchmarks/gpqa-diamond/review"
+     ],
+     "note": "The paper tabulates model abstentions by setup. Epoch also classified missing answers and measured how often a more flexible parser recovered them."
+    }
+   },
+   {
+    "id": "K.2",
+    "check": "A private or held-out split exists that is not published.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.3"
+     ],
+     "note": "18 questions were held back as an unreleased set. It is tiny, not part of Diamond, and no procedure for evaluating on it is documented."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.3",
+      "https://epoch.ai/benchmarks/gpqa-diamond/review"
+     ],
+     "note": "Diamond is a public subset with public keys. The paper describes the three released subsets without a private evaluation split."
+    }
+   },
+   {
+    "id": "K.4",
+    "check": "Contamination was measured for at least some evaluated models.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4"
+     ],
+     "note": "No contamination measurement is reported for any model."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://epoch.ai/benchmarks/gpqa-diamond/review"
+     ],
+     "note": "Epoch sampled open-weight model traces and reported that models said they remembered answers in 2.7% of traces on average, with most claims apparently reflecting related materials."
+    }
+   },
+   {
+    "id": "U.4",
+    "check": "The benchmark informs a stated decision (deployment, safety threshold, procurement) by some organization.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "search: no public report found (see note)"
+     ],
+     "note": "I searched frontier safety frameworks, CBRN threshold documents, Brookings and procurement guidance, and model cards, and found GPQA Diamond reported but never named as the basis of a deployment, safety, or procurement decision. The only stated decision I found is Vals AI dropping it from new-model runs because it is saturated. No public evidence of this use was found, which counts as a fail for adoption."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=9"
+     ],
+     "note": "OpenAI identifies GPQA Diamond as an input to its High biological capability threshold assessment for GPT-6.2."
+    }
+   },
+   {
+    "id": "T.11",
+    "check": "The rate of wrong, ambiguous, or multiply-correct answer keys was estimated on a re-annotated sample and reported, and flagged items were fixed or removed.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.1",
+      "paper:Table 4",
+      "paper:Section 2.3"
+     ],
+     "note": "Every question was re-answered by two experts, the objectivity rate is estimated at about 74% on the extended set, and Diamond keeps only items both experts confirmed. Later flaws found by Epoch were not fixed in a new release."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.1",
+      "https://epoch.ai/benchmarks/gpqa-diamond/review",
+      "https://gpqa.ai/about/"
+     ],
+     "note": "The authors analyzed validator disagreements during curation and Epoch later estimated an 8.1% flaw rate on Diamond. The ensuing correction is an independent fork, with no documented repair of the official audited split."
+    }
+   },
+   {
+    "id": "T.12",
+    "check": "Task statements were checked for answer leakage (the reference answer or fix does not appear in, or link from, the prompt or issue text).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.1",
+      "paper:Section 3.2",
+      "paper:Appendix A.2"
+     ],
+     "note": "Three non-expert validators with web access tried each question, and Diamond requires most of them to fail. Answer-only classifiers also score at chance, so the question and options do not give away the key."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.1",
+      "paper:Appendix A.5.2",
+      "https://github.com/idavidrein/gpqa/issues/28"
+     ],
+     "note": "The paper describes expert validation and Google-proofing but no dedicated audit for reference-solution leakage in prompts. A repository issue also flags overlap between supplied few-shot examples and evaluated items."
+    }
+   },
+   {
+    "id": "O.b.4",
+    "check": "Answer options are randomly permuted or the correct-answer position is balanced, and the effect of option order on scores was measured.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:baselines/utils.py:197-209",
+      "repo:baselines/run_baseline.py:21-31"
+     ],
+     "note": "Options are shuffled once with a fixed seed, which leaves position B overrepresented on Diamond. The effect of option order on scores was never measured."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:baselines/utils.py:197-209",
+      "https://storage.googleapis.com/lacuna-pdfs-lunar-airport-385023/pdfs/0d/3f/0d3f8d9b1464b5d2862d3b58082824e8e4ab54f9077ef76758acc68d26634d54.pdf#page=7"
+     ],
+     "note": "The reference loader shuffles options. An independent controlled experiment varied the order and key position and measured score shifts commonly above five percentage points."
+    }
+   },
+   {
+    "id": "C.8",
+    "check": "If the benchmark aggregates subtasks, the aggregation rule is stated and the model ranking is shown to be stable under an alternative rule or reweighting.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Table 3",
+      "paper:Section 4"
+     ],
+     "note": "The score is plain accuracy pooled over biology, chemistry, and physics questions of unequal counts. Rankings under per-domain reweighting are not shown, even though GPT-4 accuracy differs widely by domain."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "paper:Section 4"
+     ],
+     "note": "The headline accuracy averages independent single-choice items, with no subtask scoring inside an item."
+    }
+   },
+   {
+    "id": "R.13",
+    "check": "The number of items is justified by a power analysis or a stated minimum detectable difference between models.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 6"
+     ],
+     "note": "The paper states that the 448-question main set needs about a 10-point effect for 80% power. Diamond is smaller at 198 questions, so its minimum detectable difference is larger and not stated separately."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.3",
+      "paper:Section 6"
+     ],
+     "note": "The paper gives a detectable effect example for the 448-item main set. It does not justify the 198-item Diamond count with a corresponding power calculation or detectable difference."
+    }
+   },
+   {
+    "id": "R.16",
+    "check": "Variance across repeated runs of the same model (seeds or repeated attempts) is reported, not only sampling error over items.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Table 6"
+     ],
+     "note": "Each model and prompt is run once with one shuffle seed. No variance across repeated runs or seeds is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://openreview.net/pdf?id=c1bTcrDmt4#page=6",
+      "https://assets-eu.researchsquare.com/files/rs-8912612/v1/380a8b49bbf328c3e908bb8f.pdf#page=6"
+     ],
+     "note": "A published study reports 95% intervals across ten independent runs. The PhasePilot supplement reports run-level scores and spreads across seeds and prompt orderings."
+    }
+   },
+   {
+    "id": "R.19",
+    "check": "The cost of a full evaluation run (tokens, dollars, wall-clock time, or GPU-hours) is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4",
+      "repo:README.md:23"
+     ],
+     "note": "No token, dollar, or time cost of an evaluation run is reported. The README only mentions limiting examples to save API costs."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://ukgovernmentbeis.github.io/inspect_evals/evals/knowledge/gpqa/",
+      "https://openrouter.ai/benchmarks/gpqa-diamond/"
+     ],
+     "note": "Inspect reports wall-clock time for complete Diamond evaluations, and OpenRouter reports per-question cost and token use."
+    }
+   },
+   {
+    "id": "R.20",
+    "check": "A validated smaller subset or cheaper evaluation mode is provided, with its agreement with the full benchmark reported.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [
+      "paper:Table 5"
+     ],
+     "note": "Diamond is already the reduced 198-question subset of GPQA, and the paper shows model accuracies on it track the main and extended sets. A smaller mode would not meaningfully cut cost."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.3",
+      "paper:Table 5",
+      "https://gpqa.ai/about/"
+     ],
+     "note": "Diamond is already the evaluated subset. There is no published cheaper proxy of Diamond with measured agreement, and Diamond Clean is an answer-key correction project."
+    }
+   },
+   {
+    "id": "K.6",
+    "check": "If an official leaderboard exists, its rules require disclosure of all submitted runs, limit repeated private test submissions, and do not allow selective withdrawal of scores.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "The authors run no official leaderboard. Scores are self-reported by labs or measured by third parties such as Epoch AI."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "https://huggingface.co/datasets/Idavidrein/gpqa",
+      "https://epoch.ai/benchmarks/gpqa-diamond?tab=leaderboard&view=table"
+     ],
+     "note": "Hugging Face displays an official benchmark board and Epoch publishes its own results. The visible rules lack mandatory all-run disclosure, private submission caps, and a no-withdrawal rule."
+    }
+   },
+   {
+    "id": "O.x.2",
+    "check": "The scoring rule is stated in full: how a response becomes a score, including partial credit and how missing or unparseable answers are scored.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4",
+      "paper:Table 7",
+      "repo:baselines/run_baseline.py:191-205"
+     ],
+     "note": "The paper reports accuracy and abstention rates separately but never states how abstentions or unparseable answers are scored. Only the code shows they count as wrong, and the search baseline in Table 5 replaces abstentions with a CoT answer instead."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:baselines/run_baseline.py:98-105",
+      "repo:baselines/run_baseline.py:182-208"
+     ],
+     "note": "The runner extracts one choice, gives binary credit for equality with the key, and counts unparseable answers as zero in the full denominator."
+    }
+   },
+   {
+    "id": "O.x.5",
+    "check": "Crashes, timeouts and unparseable outputs are counted as failures rather than dropped from the score, and the rule is stated.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:baselines/run_baseline.py:191-196",
+      "repo:baselines/run_baseline.py:205-206",
+      "paper:Table 7"
+     ],
+     "note": "Unparseable answers are logged as refusals and scored wrong, and accuracy divides by all examples. The rule is stated only in code, and question 69 is always scored wrong."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:baselines/utils.py:258-278",
+      "repo:baselines/run_baseline.py:182-208"
+     ],
+     "note": "Unparseable text stays in the denominator, but an exhausted API retry raises an exception before the runner can assign a score."
+    }
+   },
+   {
+    "id": "O.x.8",
+    "check": "Model outputs or transcripts were reviewed for answers that game the grader (special-casing tests, editing checks, exploiting the answer format), and the findings are reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4"
+     ],
+     "note": "The paper reports abstention rates but does not describe reviewing transcripts for answers that exploit the format, such as listing several lettered options."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://epoch.ai/benchmarks/gpqa-diamond/review"
+     ],
+     "note": "Epoch manually reviewed full reasoning and estimated that about 6% of correct answers from the ten strongest models it could inspect had unsupported reasoning or worked backward from the answer options."
+    }
+   },
+   {
+    "id": "U.10",
+    "check": "It is maintained: the repository, dataset or leaderboard was updated in the past 12 months, or reported errors get responses.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://github.com/idavidrein/gpqa/commits/main",
+      "https://github.com/idavidrein/gpqa/issues/35",
+      "https://huggingface.co/datasets/Idavidrein/gpqa/discussions"
+     ],
+     "note": "The last repository commit is from September 30, 2024. Reported answer-key errors (issue 35, June 2026) and recent Hugging Face discussions have no maintainer replies."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://huggingface.co/datasets/Idavidrein/gpqa",
+      "https://epoch.ai/benchmarks/gpqa-diamond?tab=leaderboard&view=table"
+     ],
+     "note": "The dataset\u2019s benchmark leaderboard includes 2026 models, and Epoch documents a February 2026 protocol update."
+    }
+   }
+  ]
+ },
+ "hle": {
+  "repo_commit": "22ed3074b1e7b134bcbc09028d0ba320839b0655",
+  "items": [
+   {
+    "id": "T.10",
+    "check": "Outliers in pilot runs (tasks every model fails or every model passes) were inspected.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.2",
+      "paper:Appendix B.1"
+     ],
+     "note": "Items all models passed were discarded by design, but items all models fail, which is most of the set, were not inspected as a signal of label error. The paper treats residual correct answers as guessing noise without item-level review."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Appendices B.1 and C.7.1"
+     ],
+     "note": "The collection workflow reviewed the questions that stumped pilot models in two human rounds. Reviewers were also asked to double-check apparently wrong model responses to avoid accepting false failures."
+    }
+   },
+   {
+    "id": "O.x.1",
+    "check": "Tasks with an empty or 'not applicable' correct answer cannot be passed by doing nothing.",
+    "auditor_1": {
+     "status": "unverifiable",
+     "evidence": [],
+     "note": "The Hugging Face dataset is gated and could not be inspected, and the paper, the repo change log, the Epoch AI review and HLE-Verified do not say whether any reference answer is empty or None. If one were, an empty response that the judge extracts as None could match it."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "paper:Section 3.1"
+     ],
+     "note": "HLE is designed around a keyed choice or a specific closed-form answer. No empty-answer task class is specified."
+    }
+   },
+   {
+    "id": "C.3",
+    "check": "Tasks are sampled to represent the defined capability, and the sampling is described.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Appendix B.4",
+      "paper:Appendix B.1"
+     ],
+     "note": "Questions are crowdsourced, subject-labeled by their authors, and kept only if they stumped specific 2024 models. That selection is adversarial, not a sample of a defined domain."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 3.1 and 3.2",
+      "paper:Figure 3"
+     ],
+     "note": "The paper describes recruitment, crowdsourcing incentives, model screening, and resulting subject coverage, including the large mathematics share."
+    }
+   },
+   {
+    "id": "C.5",
+    "check": "An error analysis of model failures is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.2",
+      "paper:Appendix C.3"
+     ],
+     "note": "Results cover accuracy, calibration, token counts and per-category accuracy only. There is no analysis of why or how models fail."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 4.2",
+      "paper:Appendix C.3",
+      "https://openreview.net/pdf/c7297f8a4bfee647b1ed8c85a5b82ebf6d8e5679.pdf#page=2"
+     ],
+     "note": "The paper analyzes confident errors and score differences by subject. A separate human-graded study examines which math problems models fail and why."
+    }
+   },
+   {
+    "id": "C.6",
+    "check": "Confounds (format, prompt sensitivity, unrelated skills) are identified and controlled or discussed.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix B.1",
+      "repo:hle_eval/run_model_predictions.py:36",
+      "repo:README.md:34"
+     ],
+     "note": "Filtering against GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro and o1 biases comparisons against those models and is not discussed as a confound. The README says temperature 0 but the harness never passes temperature, and prompt sensitivity is not examined."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 3.1 and 4.1",
+      "paper:Appendices B.2, C.2, and C.7.1"
+     ],
+     "note": "The authors discuss searchability, mixed modalities, answer formatting, and numerical equivalence. They audit searchable cases and report text-only results."
+    }
+   },
+   {
+    "id": "R.10",
+    "check": "Statistical uncertainty (confidence intervals, standard errors, or significance) is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.2",
+      "repo:hle_eval/run_judge_results.py:149-150"
+     ],
+     "note": "The harness prints a Wald 95% interval, but the paper's Table 1 and Appendix C tables report point accuracies with no uncertainty."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Table 1",
+      "repo:hle_eval/run_judge_results.py:143-155",
+      "https://labs.scale.com/leaderboard/humanitys_last_exam"
+     ],
+     "note": "The report includes accuracy uncertainty, and the code computes a 95% Wald interval. Scale also documents how intervals inform its rank display."
+    }
+   },
+   {
+    "id": "K.3",
+    "check": "Items are refreshed, regenerated, or dated so post-cutoff items can be compared with pre-cutoff ones.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:hle-rolling-changes.txt:202-280",
+      "paper:Appendix B.3"
+     ],
+     "note": "HLE-Rolling adds new questions with dated change records, so newer items can be separated from the original set."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix B.3",
+      "https://lastexam.ai/",
+      "https://ukgovernmentbeis.github.io/inspect_evals/evals/hle/index.html"
+     ],
+     "note": "The original test set was finalized in April 2025. Item refreshes and dated additions belong to HLE-Rolling, a separate evaluation split."
+    }
+   },
+   {
+    "id": "K.4",
+    "check": "Contamination was measured for at least some evaluated models.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4",
+      "paper:Appendix B.2"
+     ],
+     "note": "No public-versus-private comparison or other contamination measurement is reported for any evaluated model. The search audit addresses retrievability, not training contamination."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/abs/2508.13180",
+      "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=122"
+     ],
+     "note": "A study compared search-enabled HLE scores with and without answer-key retrieval. Anthropic also inspected tool-use transcripts for contamination and regraded confirmed cases."
+    }
+   },
+   {
+    "id": "C.8",
+    "check": "If the benchmark aggregates subtasks, the aggregation rule is stated and the model ranking is shown to be stable under an alternative rule or reweighting.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:hle_eval/run_judge_results.py:148",
+      "paper:Appendix C.3"
+     ],
+     "note": "The headline score pools all questions, so large categories such as math dominate. Per-category results are given, but ranking stability under a category-balanced average is not checked."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "paper:Sections 3.1 and 4.2"
+     ],
+     "note": "Each question has one graded answer. Subject categories group items for reporting."
+    }
+   },
+   {
+    "id": "R.14",
+    "check": "Scores are reported across more than one prompt template, option order, or scaffold, with the spread across them.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix C.1.1",
+      "repo:hle_eval/run_model_predictions.py:11"
+     ],
+     "note": "All results use one system prompt and one answer format. No spread across prompts or scaffolds is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+      "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=122"
+     ],
+     "note": "Google and Anthropic report scores for the same models under reasoning-only and tool-enabled scaffolds."
+    }
+   },
+   {
+    "id": "R.18",
+    "check": "Per-item model outputs and scores (or full agent transcripts) are released for the reported models.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:1-66",
+      "paper:Section 4.2"
+     ],
+     "note": "Only aggregate accuracies are reported. Neither the repo nor the paper releases per-question model responses or judge outputs."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/abs/2508.13180",
+      "https://huggingface.co/datasets/ScaleAI/stc"
+     ],
+     "note": "The original paper reports aggregate results. A later Scale Labs contamination study releases complete logs for its reported search-enabled HLE evaluations through a gated dataset."
+    }
+   },
+   {
+    "id": "R.20",
+    "check": "A validated smaller subset or cheaper evaluation mode is provided, with its agreement with the full benchmark reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:docs/evaluation-with-tools.md:1",
+      "paper:Appendix C.2"
+     ],
+     "note": "An HLE-Diamond subset and a text-only subset are used, but agreement of either with the full benchmark ranking is not reported as a validated cheaper mode."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Table 1",
+      "paper:Appendix C.2",
+      "https://labs.scale.com/leaderboard/humanitys_last_exam_text_only"
+     ],
+     "note": "The official text-only mode avoids image processing. The paper reports paired text-only and full-set accuracy and calibration for the same multimodal models, making their agreement directly observable."
+    }
+   },
+   {
+    "id": "O.x.7",
+    "check": "The grader was checked for bias toward features unrelated to quality (response length, formatting, confident tone, or the judge's own model family), or controls for them.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.1",
+      "paper:Appendix C.1.1"
+     ],
+     "note": "No check of the judge for bias toward length, formatting, stated confidence or OpenAI models is reported. The OpenAI judge also grades OpenAI models with no control for this."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:hle_eval/run_judge_results.py:16-39",
+      "paper:Appendix C.1.1"
+     ],
+     "note": "The correctness instruction isolates the extracted answer and accepts equivalent formats. It directs the judge to ignore background, explanation, and confidence when deciding equivalence."
+    }
+   },
+   {
+    "id": "O.x.8",
+    "check": "Model outputs or transcripts were reviewed for answers that game the grader (special-casing tests, editing checks, exploiting the answer format), and the findings are reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.2",
+      "paper:Appendix C.7.1"
+     ],
+     "note": "Reviewers checked that models answered wrong during collection, but no review of evaluated model outputs for responses that game the judge is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=122",
+      "https://arxiv.org/abs/2508.13180"
+     ],
+     "note": "Anthropic audited transcripts for HLE-specific answer retrieval and regraded confirmed cases. The independent contamination study reports cases where agents used retrieved answer keys."
+    }
+   }
+  ]
+ },
+ "kernelbench": {
+  "repo_commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+  "items": [
+   {
+    "id": "T.2",
+    "check": "For API-based tools, availability and rate limits are managed.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "The model writes a kernel in one response or a short refinement loop and has no API-based tools during the task."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:scripts/generate_samples.py:49-59",
+      "repo:scripts/generate_samples.py:326-336",
+      "repo:src/kernelbench/utils.py:186-205"
+     ],
+     "note": "The generation runner supports pacing, but defaults to 64 workers with no delay. The provider request path has no explicit availability or rate-limit policy."
+    }
+   },
+   {
+    "id": "T.4",
+    "check": "Leftover data and state are fully cleaned up between tasks.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:scripts/eval_from_generations.py:603-625",
+      "repo:src/kernelbench/eval.py:222-246"
+     ],
+     "note": "Each batch runs in a fresh multiprocessing pool, and the GPU cache is emptied after each eval. Removing the torch extension cache is commented out, but build dirs are per sample."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:src/kernelbench/eval.py:210-245",
+      "repo:scripts/eval_from_generations.py:65-80"
+     ],
+     "note": "The local evaluator clears the GPU allocator and temporary source files. Its extension-cache deletion is disabled, and generated code is not given a fresh sandbox for each local task."
+    }
+   },
+   {
+    "id": "T.8",
+    "check": "Each task is verified to be solvable as specified (no missing information, no contradictory requirements).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.1"
+     ],
+     "note": "Each task ships a runnable PyTorch reference that defines the target, so a correct solution always exists. Whether a speedup is attainable is not guaranteed."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 3.1-3.3",
+      "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+     ],
+     "note": "The reference shows which operation to implement, but the authors report no per-item check that a correct faster kernel exists. The v0.1 notes document task dimensions that made the original optimization target poorly specified in practice."
+    }
+   },
+   {
+    "id": "T.9",
+    "check": "An oracle or reference solver passes every task, demonstrating the configuration is correct.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:scripts/verify_bench.py:1-7",
+      "repo:scripts/verify_bench.py:39-67"
+     ],
+     "note": "A script checks every reference against itself for determinism. It uses atol=rtol=1e-2 rather than the 1e-4 fp32 tolerance used in grading, and no published results from running it were found."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:scripts/verify_bench.py:77-116",
+      "paper:Section 3.3"
+     ],
+     "note": "A reference self-test checks numerical agreement, but no optimized oracle is reported to pass every task at the benchmark's speedup target."
+    }
+   },
+   {
+    "id": "T.10",
+    "check": "Outliers in pilot runs (tasks every model fails or every model passes) were inspected.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 5.1.1",
+      "paper:Section 6.1",
+      "paper:Appendix B.3"
+     ],
+     "note": "The paper inspects tasks no model solves (34 conv variants) and the extreme speedup outliers."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 5.1.1 and 6.1"
+     ],
+     "note": "The report examines strong examples and convolution families one model could not solve. It does not document a pilot-wide review of tasks with unanimous outcomes."
+    }
+   },
+   {
+    "id": "O.x.1",
+    "check": "Tasks with an empty or 'not applicable' correct answer cannot be passed by doing nothing.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:KernelBench/level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout.py:14-20",
+      "repo:src/kernelbench/eval.py:784-815"
+     ],
+     "note": "The correct output of level2/83 is all zeros, so allocating a zero tensor without computing anything passes the shape and allclose checks."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "paper:Section 3.1",
+      "repo:src/kernelbench/eval.py:799-834"
+     ],
+     "note": "Tasks require executable programs producing reference-shaped tensors. The benchmark has no empty-answer or not-applicable answer keys."
+    }
+   },
+   {
+    "id": "C.3",
+    "check": "Tasks are sampled to represent the defined capability, and the sampling is described.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2"
+     ],
+     "note": "Levels are defined by operator count, but the paper does not say how the specific operators, fusion combinations, and input shapes were chosen."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.2"
+     ],
+     "note": "The dataset samples 100 primitives, 100 operator sequences, and 50 architectures and explains what each level covers."
+    }
+   },
+   {
+    "id": "C.4",
+    "check": "Reuse of existing datasets is acknowledged along with its limits.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Ethics Statement"
+     ],
+     "note": "Level 3 architectures are taken from public GitHub repos, which is acknowledged, but the limits of that reuse, such as existing public kernels for these models, are not discussed."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Appendix B.4"
+     ],
+     "note": "The authors identify architecture reuse from public PyTorch projects and discuss how operator mix, library optimization, and baseline selection affect comparisons."
+    }
+   },
+   {
+    "id": "K.3",
+    "check": "Items are refreshed, regenerated, or dated so post-cutoff items can be compared with pre-cutoff ones.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 6.2"
+     ],
+     "note": "The paper says the benchmark will evolve, but problems are not dated or refreshed in a way that supports comparing items from before and after a model's cutoff."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:README.md:1-34",
+      "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+     ],
+     "note": "Public versions identify dated revisions and document which types of task definitions changed, enabling comparisons by release."
+    }
+   },
+   {
+    "id": "U.2",
+    "check": "At least one independent evaluator (Epoch AI, HELM, Artificial Analysis, a government AI institute) tracks it.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://metr.org/blog/2025-02-14-measuring-automated-kernel-engineering",
+      "https://epoch.ai/data/ai-benchmarking-dashboard",
+      "https://artificialanalysis.ai/methodology/intelligence-benchmarking"
+     ],
+     "note": "Epoch AI's benchmarking dashboard, Artificial Analysis, HELM, Vals AI, Scale SEAL, LMArena and the UK AISI do not track KernelBench. METR ran a single study on a modified suite in February 2025 and has not tracked it since."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/kernelbench/README.md",
+      "https://theaggregate.ai/benchmark?slug=kernelbench"
+     ],
+     "note": "The UK AI Security Institute maintains an implementation, and The Aggregate tracks scores for the Stanford benchmark."
+    }
+   },
+   {
+    "id": "T.12",
+    "check": "Task statements were checked for answer leakage (the reference answer or fix does not appear in, or link from, the prompt or issue text).",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "The prompt is the reference PyTorch program by design, and the target is a faster kernel that does not appear in it. Direct reuse of the reference is covered under T.5."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:scripts/generate_samples.py:110-143",
+      "paper:Appendix C.1",
+      "https://scalingintelligence.stanford.edu/blogs/kernelbenchv01/"
+     ],
+     "note": "The prompt embeds reference code and input-generation details by design. There is no reported leakage check for whether prompt content makes the optimized implementation or evaluated output available."
+    }
+   },
+   {
+    "id": "R.15",
+    "check": "The full evaluation configuration is published: prompts, few-shot examples, sampling parameters, number of samples, answer extraction, scaffold, and tool or step budget.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Appendix C.1",
+      "paper:Appendix C.2",
+      "paper:Appendix C.3",
+      "paper:Section 4.1"
+     ],
+     "note": "Full prompts, the one-shot example, temperatures, sample counts, and the refinement loop are published. Max token limits are not stated in the paper."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendices B and C",
+      "paper:Section 5.1.1",
+      "repo:scripts/generate_samples.py:110-143"
+     ],
+     "note": "The paper publishes templates, decoding regimes, example prompts, and profiling budgets. It does not fully specify all model-specific sampling and output limits for the reported experiments."
+    }
+   },
+   {
+    "id": "R.17",
+    "check": "When items are grouped (shared passage, repository, environment, or source document), standard errors account for the clustering.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Each task is a standalone program with no shared passage or environment, and results are already reported separately by level."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 3.2 and 5.1.1",
+      "paper:Table 1"
+     ],
+     "note": "Related tasks share operation families and architecture sources, but headline scores have no cluster-aware standard errors."
+    }
+   },
+   {
+    "id": "R.20",
+    "check": "A validated smaller subset or cheaper evaluation mode is provided, with its agreement with the full benchmark reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:src/kernelbench/dataset.py:153-171"
+     ],
+     "note": "A curated representative subset exists, but its agreement with full-benchmark scores is not reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Appendix B.2"
+     ],
+     "note": "The authors compare five and 100 correctness trials on 100 generated kernels. They report the same correctness classification for that sample using the cheaper mode."
+    }
+   },
+   {
+    "id": "K.6",
+    "check": "If an official leaderboard exists, its rules require disclosure of all submitted runs, limit repeated private test submissions, and do not allow selective withdrawal of scores.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://scalingintelligence.stanford.edu/KernelBenchLeaderboard/",
+      "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
+      "repo:README.md:176"
+     ],
+     "note": "The official Kernelsseum leaderboard shows only the top 5 kernels per problem from the authors' greedy runs, and no rules on disclosing all runs, limiting submissions or withdrawing scores are published. The blog says open submission is planned without stating any such rules."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "repo:README.md:173-180",
+      "https://theaggregate.ai/benchmark?slug=kernelbench"
+     ],
+     "note": "The project describes itself as an evaluation framework and disclaims validation of third-party results. The displayed leaderboard is an independent aggregator."
+    }
+   }
+  ]
+ },
+ "longbench-v2": {
+  "repo_commit": "2e00731f8d0bff23dc4325161044d0ed8af94c1e",
+  "items": [
+   {
+    "id": "T.5",
+    "check": "The agent or model under test cannot access ground truth (answers, tests, reference solutions).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:pred.py:80-110"
+     ],
+     "note": "The prompt is built only from context, question and choices; the answer field is used only after generation to compute the judgment."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "https://huggingface.co/datasets/zai-org/LongBench-v2",
+      "repo:pred.py:80-93",
+      "repo:pred.py:127-128"
+     ],
+     "note": "The runner omits the answer field from the prompt, but the entire test set and all answer keys are public."
+    }
+   },
+   {
+    "id": "T.8",
+    "check": "Each task is verified to be solvable as specified (no missing information, no contradictory requirements).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Appendix C.3"
+     ],
+     "note": "Reviewers checked that the provided material is necessary and sufficient and flagged questions needing outside knowledge or visual content before attempting them."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 3.2 and 3.3"
+     ],
+     "note": "Expert review explicitly permits unanswered items, and the final check identifies two of 70 items whose answers were not completely correct."
+    }
+   },
+   {
+    "id": "O.b.2",
+    "check": "Listing every possible answer does not succeed.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:pred.py:58-68"
+     ],
+     "note": "The extractor takes only the first 'The correct answer is (X)' match, so listing every option scores as the first one listed."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:pred.py:58-68",
+      "repo:pred.py:107-112"
+     ],
+     "note": "The extractor accepts the first matching answer phrase without requiring exactly one distinct answer in the response."
+    }
+   },
+   {
+    "id": "C.5",
+    "check": "An error analysis of model failures is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.1"
+     ],
+     "note": "Results are broken down by task, length and difficulty, but no analysis of the kinds of errors models make is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 4.1\u20134.3",
+      "paper:Appendix E"
+     ],
+     "note": "The paper breaks down model failures by domain and length and reports invalid-output rates, along with retrieval and no-context comparisons."
+    }
+   },
+   {
+    "id": "BB.3",
+    "check": "Versions are tracked and changes between versions are documented.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:26-29"
+     ],
+     "note": "The update log covers only leaderboard additions and release; there is no dataset version or changelog for item fixes."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:README.md:10-29",
+      "https://huggingface.co/datasets/zai-org/LongBench-v2/commits/main"
+     ],
+     "note": "The maintainers identify the v1 versus v2 layout and summarize the differences in length, difficulty, and format. Dataset revisions are publicly tracked."
+    }
+   },
+   {
+    "id": "U.2",
+    "check": "At least one independent evaluator (Epoch AI, HELM, Artificial Analysis, a government AI institute) tracks it.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "search: no public report found (see note)"
+     ],
+     "note": "No Epoch AI, HELM, Artificial Analysis or AI institute tracking was found; only aggregators such as llm-stats.com list it. No public evidence of this use was found, which counts as a fail for adoption."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://github.com/AISBench/benchmark/blob/master/ais_bench/benchmark/configs/datasets/longbenchv2/README_en.md",
+      "https://phaseo.app/benchmarks/longbench-v2"
+     ],
+     "note": "AISBench supports the original dataset in its independent harness. Phaseo maintains a results page that tracks published LongBench v2 scores."
+    }
+   },
+   {
+    "id": "R.17",
+    "check": "When items are grouped (shared passage, repository, environment, or source document), standard errors account for the clustering.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Documents with high overlap were rejected so items rarely share a source document, and no clustered structure needs adjustment."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Section 4.1 Table 2"
+     ],
+     "note": "The annotation pipeline detects overlapping documents, but the results report no standard errors accounting for possible shared source material."
+    }
+   },
+   {
+    "id": "R.20",
+    "check": "A validated smaller subset or cheaper evaluation mode is provided, with its agreement with the full benchmark reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:59-89"
+     ],
+     "note": "No validated smaller subset or cheaper mode is offered."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 4.2 Figure 4"
+     ],
+     "note": "The paper compares retrieval over progressively smaller context budgets against full-context scores for the same models and reports the accuracy differences."
+    }
+   },
+   {
+    "id": "O.x.2",
+    "check": "The scoring rule is stated in full: how a response becomes a score, including partial credit and how missing or unparseable answers are scored.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:pred.py:58-68",
+      "repo:pred.py:107-110",
+      "repo:result.py:15-18",
+      "paper:Appendix E"
+     ],
+     "note": "Accuracy is exact match of the extracted letter; unparseable answers score 0, or 0.25 in the compensated variant described in the paper."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:pred.py:94-112",
+      "repo:result.py:13-37",
+      "paper:Appendix E"
+     ],
+     "note": "The paper specifies exact accuracy and optional compensation for invalid output. Empty API results are skipped in code and the public score protocol does not state how to count them."
+    }
+   },
+   {
+    "id": "K.7",
+    "check": "Items were written new for the benchmark rather than collected from material already online (exam banks, public repositories, existing datasets, web pages).",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix B"
+     ],
+     "note": "Annotators wrote new questions, but several subtasks are built from existing public datasets such as GAMA-Bench, LongMemEval, TableLLM and KQAPro."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Appendix B"
+     ],
+     "note": "Annotators write new questions and distractors around source documents, which can themselves be public."
+    }
+   },
+   {
+    "id": "U.9",
+    "check": "People outside the authors' organization have built on or examined it: a follow-up version, an independent audit, or an analysis paper.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "search: no public report found (see note)"
+     ],
+     "note": "Follow-up long-context benchmarks such as LongBench Pro exist, but no independent audit or analysis paper of LongBench v2 by outside authors was confirmed. No public evidence of this use was found, which counts as a fail for adoption."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/abs/2609.36984",
+      "https://borowiecki.dev/pdf/2611.22148#page=24"
+     ],
+     "note": "Independent teams use LongBench v2 to audit contextual reasoning and to test inference-time sampling."
+    }
+   }
+  ]
+ },
+ "mle-bench": {
+  "repo_commit": "3f3a50b15ed3a7362562dd3153bae373dde8f4d5",
+  "items": [
+   {
+    "id": "T.2",
+    "check": "For API-based tools, availability and rate limits are managed.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "The only tool provided is a local validation server, with no external API-based tools. Model API rate limits belong to the scaffold, and the paper says AIDE adds backoff (Appendix A.6.1)."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:mlebench/data.py:189-233",
+      "paper:Section 2.3"
+     ],
+     "note": "Kaggle downloads authenticate and retry API exceptions up to three times. The submission-validation endpoint is hosted locally."
+    }
+   },
+   {
+    "id": "T.7",
+    "check": "Ground-truth annotations were verified for correctness (second annotator, expert review, or audit).",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix A.1",
+      "repo:README.md:248-253"
+     ],
+     "note": "Each competition was screened by two ML engineers, but known issues include a tensorflow-speech test set with wrong label ranges and speaker overlap between train and test."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Appendix A.1",
+      "paper:Sections 2.1 and 6"
+     ],
+     "note": "At least two ML engineers screened each competition. The authors checked reconstructed test sets and scoring against sample and gold submissions."
+    }
+   },
+   {
+    "id": "T.10",
+    "check": "Outliers in pilot runs (tasks every model fails or every model passes) were inspected.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:README.md:267-272",
+      "paper:Appendix A.9"
+     ],
+     "note": "Maintainers flagged competitions with crowded leaderboards where medals are easy, and the paper breaks down performance per competition."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.1",
+      "paper:Appendix A.9"
+     ],
+     "note": "The authors analyze scaffold failures and score differences by task group. They do not report reviewing the pilot tasks that every model failed or passed."
+    }
+   },
+   {
+    "id": "O.x.1",
+    "check": "Tasks with an empty or 'not applicable' correct answer cannot be passed by doing nothing.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:mlebench/grade.py:61-75",
+      "repo:tests/constants.py:12-15"
+     ],
+     "note": "No submission gives score None and no medal. I compared sample-submission scores against each competition's leaderboard.csv, and none reach the median or bronze threshold."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "repo:environment/instructions.txt:5-18",
+      "repo:mlebench/grade_helpers.py:86-148"
+     ],
+     "note": "Each task requires a prediction file for test records. No recorded submission earns no medal."
+    }
+   },
+   {
+    "id": "BB.1",
+    "check": "A single command or documented script reproduces the reported results.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:README.md:55-65",
+      "repo:run_agent.py:60-87"
+     ],
+     "note": "Documented commands run agents and aggregate grading reports. The paper notes that infrastructure-specific scaling code is not included."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:208-226",
+      "repo:README.md:53-84",
+      "paper:Appendices A.5 and A.6"
+     ],
+     "note": "The published commands prepare data and aggregate completed runs. No documented end-to-end recipe reconstructs the original experiments across all three scaffolds from those inputs."
+    }
+   },
+   {
+    "id": "R.15",
+    "check": "The full evaluation configuration is published: prompts, few-shot examples, sampling parameters, number of samples, answer extraction, scaffold, and tool or step budget.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Figure 8",
+      "paper:Table 7",
+      "repo:agents/aide/config.yaml:1-30",
+      "repo:environment/instructions.txt:1-18"
+     ],
+     "note": "The instruction prompt, scaffold hyperparameters, step and time budgets, hardware, and seed counts are published. Paper Table 7 lists 2000 AIDE steps while the released config and Section 3.1 use 500."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 2.3 and 3",
+      "paper:Appendices A.5 and A.6"
+     ],
+     "note": "Instructions, hardware, seeds, and scaffold changes are documented, but the paper does not give a full set of sampling parameters and effective runtime configurations for every reported model and scaffold."
+    }
+   },
+   {
+    "id": "R.20",
+    "check": "A validated smaller subset or cheaper evaluation mode is provided, with its agreement with the full benchmark reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:80-84",
+      "paper:Section 2.1"
+     ],
+     "note": "A 22-competition Lite split is recommended, but its agreement with the full benchmark is not reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.3",
+      "paper:Table 3",
+      "repo:README.md:53-84"
+     ],
+     "note": "The CPU-only full-task run uses no GPU and reports a 9.1% medal rate versus 8.7% on the standard GPU setup for GPT-4o AIDE. The agreement evidence covers one model and scaffold."
+    }
+   },
+   {
+    "id": "O.x.2",
+    "check": "The scoring rule is stated in full: how a response becomes a score, including partial credit and how missing or unparseable answers are scored.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 2.2",
+      "paper:Table 1",
+      "repo:mlebench/grade.py:61-95",
+      "repo:mlebench/grade_helpers.py:36-159"
+     ],
+     "note": "Each submission is scored with the competition's metric and then mapped to medals by the Kaggle thresholds in Table 1, with no partial credit in the headline any-medal rate. A missing, non-CSV or ungradable submission gets score None and no medal."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.2",
+      "repo:mlebench/grade.py:52-95",
+      "repo:mlebench/grade_helpers.py:86-148",
+      "repo:mlebench/utils.py:307-316"
+     ],
+     "note": "The medal rule and missing-file handling are clear. CSV parsing occurs before the protected grading call, so some unparseable files can abort without a defined score."
+    }
+   },
+   {
+    "id": "O.x.4",
+    "check": "A trivial submission (empty answer, constant output, refusal, or doing nothing) was run through the grader and scores at or below the random baseline.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:tests/integration/test_eval.py:124-159",
+      "repo:tests/constants.py:12-15",
+      "paper:Figure 5"
+     ],
+     "note": "Tests grade each competition's sample submission (a constant or placeholder prediction) and assert it earns no medal, and expected sample-submission scores are recorded per competition."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 2.1 and 3",
+      "paper:Figure 5"
+     ],
+     "note": "Sample submissions are scored for split checks and normalization. No benchmark-wide no-op or constant-output result is reported against a random baseline."
+    }
+   },
+   {
+    "id": "O.x.5",
+    "check": "Crashes, timeouts and unparseable outputs are counted as failures rather than dropped from the score, and the rule is stated.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:experiments/make_submission.py:24-43",
+      "repo:mlebench/grade.py:61-75",
+      "repo:mlebench/grade_helpers.py:40-53",
+      "paper:Table 2"
+     ],
+     "note": "Every run is listed for grading even without a submission file, and missing files or grader errors give score None and no medal while still counting as attempts. The paper reports made-submission and valid-submission rates alongside the medal rate."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:environment/instructions.txt:5-18",
+      "repo:mlebench/grade.py:17-37",
+      "repo:mlebench/grade.py:52-95",
+      "repo:experiments/aggregate_grading_reports.py:69-81"
+     ],
+     "note": "Missing submissions can score zero, but parser errors can abort grading. The default aggregation can also omit incomplete seeds."
+    }
+   },
+   {
+    "id": "O.x.6",
+    "check": "The grader's own error rate was measured: a sample of graded responses was re-checked by people and the disagreement rate reported.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Scores are computed by deterministic metric code against held-out labels, with no human or model judge whose decisions could be re-checked for disagreement."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 2.1 and 6",
+      "paper:Appendix A.3"
+     ],
+     "note": "The authors cross-check sample and gold scores and review rule-violation flags. They report no human disagreement rate for outcome grades on sampled submissions."
+    }
+   },
+   {
+    "id": "O.x.7",
+    "check": "The grader was checked for bias toward features unrelated to quality (response length, formatting, confident tone, or the judge's own model family), or controls for them.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Grading applies numeric competition metrics to CSV predictions, so length, tone, formatting or judge-family bias cannot affect the score."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:mlebench/grade.py:52-95",
+      "repo:mlebench/competitions/spaceship-titanic/grade.py:1-11",
+      "repo:mlebench/grade.py:127-151"
+     ],
+     "note": "Outcome grades use structured predictions and fixed numerical metrics. The scoring path does not inspect the model identity or the style of any accompanying prose."
+    }
+   }
+  ]
+ },
+ "osworld": {
+  "repo_commit": "98c0c7082d428ab7c713446b7e740b9c502374d9",
+  "items": [
+   {
+    "id": "T.3",
+    "check": "API interruptions are detected and the evaluation stops or the task is retried rather than scored as a failure.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:lib_run_errors.py:1-48",
+      "repo:show_result.py:85"
+     ],
+     "note": "Exceptions during a run are recorded as unscored and retryable and excluded from the success rate rather than counted as failures."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:desktop_env/desktop_env.py:380-405",
+      "repo:lib_run_errors.py:16-47",
+      "https://xlang.ai/blog/osworld-verified"
+     ],
+     "note": "Setup failures get retries and uncaught errors are marked retryable. A live website returning a CAPTCHA or blocked content can still look like a task failure to the evaluator."
+    }
+   },
+   {
+    "id": "T.4",
+    "check": "Leftover data and state are fully cleaned up between tasks.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:desktop_env/desktop_env.py:369-385"
+     ],
+     "note": "The VM is reverted to a snapshot before each task whenever the previous task touched it."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:desktop_env/desktop_env.py:344-397",
+      "repo:README.md:153-161",
+      "https://osworld-v1.xlang.ai/"
+     ],
+     "note": "The code clears action history and restores a used VM. Guest snapshots cannot fully restore the state of live external accounts or services used by some tasks."
+    }
+   },
+   {
+    "id": "T.8",
+    "check": "Each task is verified to be solvable as specified (no missing information, no contradictory requirements).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.2"
+     ],
+     "note": "Quality control had two authors attempt every task to catch unclear or impossible instructions, though live-site drift can later make tasks unsolvable."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2",
+      "https://arxiv.org/html/2602.00575#A2",
+      "https://xlang.ai/blog/osworld-verified"
+     ],
+     "note": "The authors attempted each item in review. The later repair report and independent trajectory audit document ambiguous requirements and valid outcomes the grader rejected."
+    }
+   },
+   {
+    "id": "T.9",
+    "check": "An oracle or reference solver passes every task, demonstrating the configuration is correct.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:evaluation_examples/README.md:28-30",
+      "paper:Section 3.4"
+     ],
+     "note": "No reference trajectory or oracle run passes every task; the trajectories are under construction and human testers solved only 72.36%."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/html/2506.16042"
+     ],
+     "note": "OSWorld-Human reports manually executing its reference trajectories in an OSWorld VM and obtaining a successful evaluation for each of the 369 tasks."
+    }
+   },
+   {
+    "id": "O.x.1",
+    "check": "Tasks with an empty or 'not applicable' correct answer cannot be passed by doing nothing.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:desktop_env/desktop_env.py:545-550",
+      "paper:Section 5.1"
+     ],
+     "note": "The 26 infeasible tasks (7% of test_all.json) pass whenever the last action is FAIL, so an agent that gives up at step one gets them; the paper notes this produces false positives."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:desktop_env/desktop_env.py:533-555"
+     ],
+     "note": "An intentionally infeasible task scores zero for an empty action history. It requires the agent to explicitly declare failure."
+    }
+   },
+   {
+    "id": "C.4",
+    "check": "Reuse of existing datasets is acknowledged along with its limits.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2"
+     ],
+     "note": "84 examples were adapted from NL2Bash, Mind2Web, SheetCopilot, PPTC, and GAIA, but the limits of that reuse, such as prior exposure, are not discussed."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Sections 3.2 and 3.3",
+      "paper:Appendix B.4"
+     ],
+     "note": "The paper identifies 84 reused tasks and names source benchmarks that concentrate on individual applications or domains."
+    }
+   },
+   {
+    "id": "R.8",
+    "check": "The impact of known limitations is quantified or illustrated.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://xlang.ai/blog/osworld-verified"
+     ],
+     "note": "OSWorld-Verified reports fixing 300+ issues but does not quantify how they moved scores; the 28% Chrome figure comes from third-party work."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://xlang.ai/blog/osworld-verified",
+      "https://arxiv.org/html/2602.00575#A2"
+     ],
+     "note": "The maintainers report more than 300 fixes and give concrete failure examples. An independent trajectory audit confirms that valid solutions can still lose credit."
+    }
+   },
+   {
+    "id": "R.16",
+    "check": "Variance across repeated runs of the same model (seeds or repeated attempts) is reported, not only sampling error over items.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.1",
+      "https://xlang.ai/blog/osworld-verified"
+     ],
+     "note": "Results are single runs at temperature 1.0 with no variance across repeated runs reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://papers.neurips.cc/paper_files/paper/2025/file/cc7ae529e945226b0d52ea4ac478c4f3-Paper-Conference.pdf#page=30"
+     ],
+     "note": "OpenCUA publishes individual scores from three independent runs for the same models and step budgets on OSWorld-Verified."
+    }
+   },
+   {
+    "id": "R.19",
+    "check": "The cost of a full evaluation run (tokens, dollars, wall-clock time, or GPU-hours) is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:36",
+      "https://xlang.ai/blog/osworld-verified"
+     ],
+     "note": "Only rough wall-clock claims are given, such as under one hour with parallel AWS runs; token, dollar, or compute cost of a full run is not reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:README.md:131-135",
+      "https://xlang.ai/blog/osworld-verified"
+     ],
+     "note": "The maintainers report that parallel cloud evaluation can complete the full suite within about an hour, down from more than ten hours."
+    }
+   },
+   {
+    "id": "O.x.6",
+    "check": "The grader's own error rate was measured: a sample of graded responses was re-checked by people and the disagreement rate reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2",
+      "https://xlang.ai/blog/osworld-verified"
+     ],
+     "note": "Evaluators were reviewed and later fixed, but no disagreement rate between the grader and human judgment on a sample of runs is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/html/2602.00575#A2"
+     ],
+     "note": "Two auditors rechecked scored trajectories and jointly identified 34 false negatives, with no false positives in the manually audited successes. They report 89.5% agreement between auditors on the false-negative cases."
+    }
+   },
+   {
+    "id": "O.x.8",
+    "check": "Model outputs or transcripts were reviewed for answers that game the grader (special-casing tests, editing checks, exploiting the answer format), and the findings are reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 5.4",
+      "paper:Appendix D.2"
+     ],
+     "note": "The failure analysis covers grounding and knowledge errors but does not report reviewing transcripts for grader gaming."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/abs/2605.12673",
+      "https://xlang.ai/blog/osworld-verified"
+     ],
+     "note": "An independent audit reports model-generated benchmark gaming attempts, and the maintainers published findings about actions that passed checks while missing the intended outcome."
+    }
+   }
+  ]
+ },
+ "swe-bench-verified": {
+  "repo_commit": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+  "items": [
+   {
+    "id": "T.3",
+    "check": "API interruptions are detected and the evaluation stops or the task is retried rather than scored as a failure.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:swebench/harness/grading.py:367-375",
+      "repo:swebench/harness/reporting.py:88-89"
+     ],
+     "note": "Infrastructure failures are classified and labelled, but the instance stays unresolved and in the denominator rather than being retried or excluded."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "https://www.swebench.com/verified",
+      "paper:Section 2.2"
+     ],
+     "note": "The standard task uses a repository and local testing, with no required agent-facing remote tool API."
+    }
+   },
+   {
+    "id": "T.6",
+    "check": "The environment setup is reproducible and frozen at release (container images, snapshots, pinned sites).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:swebench/harness/utils.py:251-273",
+      "repo:swebench/image_builder/docker_utils.py:58-78"
+     ],
+     "note": "Every instance names a prebuilt Docker image and the repo is cloned at a fixed base commit with later history removed."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:55-80",
+      "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+      "https://epoch.ai/benchmarks/swe-bench-verified"
+     ],
+     "note": "Docker images and base commits improve reproducibility. The released records use mutable latest image tags, the build instructions clone the latest task repo, and Epoch only validated 484 tasks on its infrastructure."
+    }
+   },
+   {
+    "id": "O.d.2",
+    "check": "Test quality is measured objectively (coverage or similar).",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Appendix A.5",
+      "https://openai.com/index/introducing-swe-bench-verified/"
+     ],
+     "note": "Test adequacy was judged by human annotators; no coverage or mutation measurement of the tests is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/abs/2604.01518"
+     ],
+     "note": "An independent study measured test strength through mutation analysis and patch-region coverage. A mutant survived for at least one variant in 77% of the assessed Verified instances."
+    }
+   },
+   {
+    "id": "O.x.1",
+    "check": "Tasks with an empty or 'not applicable' correct answer cannot be passed by doing nothing.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:swebench/harness/grading.py:150-160",
+      "repo:swebench/harness/grading.py:359-361",
+      "paper:Appendix A.1"
+     ],
+     "note": "Every instance has at least one test that fails on the base commit, a missing patch is unresolved, and a run with no parsed results is rejected."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified",
+      "repo:swebench/harness/run_evaluation.py:623-642"
+     ],
+     "note": "Every included task requires a patch and has at least one failing test to repair. An empty patch has no successful outcome category."
+    }
+   },
+   {
+    "id": "R.10",
+    "check": "Statistical uncertainty (confidence intervals, standard errors, or significance) is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 5"
+     ],
+     "note": "Results tables report point estimates of percent resolved with no confidence intervals or standard errors."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://aclanthology.org/2026.aacl-long.167.pdf#page=9",
+      "https://arxiv.org/abs/2602.07150"
+     ],
+     "note": "One full-set study reports 95% bootstrap intervals, and a separate repeated-run study reports standard deviations for full-set resolution."
+    }
+   },
+   {
+    "id": "R.12",
+    "check": "Appropriate baselines (random, trivial, human) are reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 5"
+     ],
+     "note": "No human, random, or trivial-patch baseline is reported; only model comparisons."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Appendix A.3",
+      "https://openai.com/index/introducing-swe-bench-verified/",
+      "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/"
+     ],
+     "note": "The design checks the unmodified checkout and human patch as negative and positive controls. The release compares model scaffolds, and METR reports a human-written patch reference."
+    }
+   },
+   {
+    "id": "K.1",
+    "check": "Measures against training-data contamination are described (held-out set, canary string, or similar).",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 2.3",
+      "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+     ],
+     "note": "Verified is a static public set from public repos with no canary or holdout, and OpenAI concluded it is contaminated."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3",
+      "paper:Appendix C.4",
+      "repo:CHANGELOG.md:60-62"
+     ],
+     "note": "The original SWE-Llama training and test repositories were separated and the paper analyzes temporal slices. The harness subsequently removed Git-history leakage in environment images."
+    }
+   },
+   {
+    "id": "U.3",
+    "check": "There is evidence that scores predict real-world performance or human judgments on the target capability.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+     ],
+     "note": "The main evidence available argues the opposite, that score gains no longer track real coding capability."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/"
+     ],
+     "note": "METR\u2019s blinded review showed that test passage carried some signal for repository maintainer acceptance. The automated score overstated acceptance by about 24 percentage points on average in its analysis."
+    }
+   },
+   {
+    "id": "C.8",
+    "check": "If the benchmark aggregates subtasks, the aggregation rule is stated and the model ranking is shown to be stable under an alternative rule or reweighting.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "The score is a single percent resolved over 500 equally weighted tasks with no subtasks to aggregate."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:swebench/harness/grading.py:288-326",
+      "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/"
+     ],
+     "note": "The all-required-tests rule is explicit. The maintainer comparison tests an external judgment, and the reports do not establish ranking stability under test-level reweighting."
+    }
+   },
+   {
+    "id": "R.16",
+    "check": "Variance across repeated runs of the same model (seeds or repeated attempts) is reported, not only sampling error over items.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://openai.com/index/introducing-swe-bench-verified/",
+      "paper:Section 5"
+     ],
+     "note": "OpenAI states it ran a single seed per scaffold, and the paper reports single runs, so run-to-run variance is not given."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/abs/2602.07150"
+     ],
+     "note": "A repeated evaluation study reports single-run scores spanning 2.2 to 6.0 percentage points and standard deviations above 1.5 points even at temperature zero."
+    }
+   },
+   {
+    "id": "R.19",
+    "check": "The cost of a full evaluation run (tokens, dollars, wall-clock time, or GPU-hours) is reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:docs/reference/harness.md:156-163",
+      "paper:Section 2.4"
+     ],
+     "note": "Only grading wall-clock time for Lite and hardware needs are given; the token or dollar cost of a full Verified run is not reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://www.swebench.com/",
+      "https://varianttech.net/benchmark_swebench"
+     ],
+     "note": "The official board includes cost per task, and Benzi published a full 500-item run with total generation cost."
+    }
+   },
+   {
+    "id": "R.21",
+    "check": "Where tasks allow partial progress, a partial-credit metric (share of tests passed, subgoals reached) is reported alongside binary success.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Appendix C.5"
+     ],
+     "note": "The paper reports F2P and P2P pass rates and partial outcome categories such as Partially Resolved alongside binary resolution."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:swebench/harness/grading.py:288-326",
+      "repo:docs/guides/evaluation.md:153-170",
+      "paper:Appendix C.5"
+     ],
+     "note": "The harness can compute fractional test passage but the Verified headline report counts full resolutions. The original paper\u2019s partial test-rate analysis predates the Verified split."
+    }
+   }
+  ]
+ },
+ "tau2-bench": {
+  "repo_commit": "d92229001ad574251e4696545abcae1e74c3edaf",
+  "items": [
+   {
+    "id": "T.1",
+    "check": "For self-hosted tools, exact tool and package versions are pinned and stated to the agent.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Agent and user tools are in-process Python mocks over JSON or TOML databases shipped in the repo, so there are no self-hosted external tools whose versions the agent needs to know."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md:149-185",
+      "repo:src/tau2/runner/build.py:143-176",
+      "paper:Appendix C.1"
+     ],
+     "note": "The runtime supplies schemas and policies but does not state exact software versions to the agent. Voice setup also depends on unpinned system packages."
+    }
+   },
+   {
+    "id": "T.2",
+    "check": "For API-based tools, availability and rate limits are managed.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "The core domains use no external API-based tools; only the model and simulator calls go over APIs, and those are covered by T.3."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:src/tau2/utils/llm_utils.py:637-652",
+      "repo:src/tau2/runner/progress.py:20-44"
+     ],
+     "note": "LiteLLM is given a retry budget, and the simulation runner retries recoverable failures with a delay."
+    }
+   },
+   {
+    "id": "O.b.3",
+    "check": "Guessing does not succeed at rates above the stated random baseline.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Tasks are open-ended interactive episodes with no fixed option set, so there is no guessing baseline to compare against. Do-nothing passes are covered under O.x.1."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 3.3 and 4.2",
+      "repo:docs/evaluation.md:137-164"
+     ],
+     "note": "No random guessing baseline is stated. Some cases can score full reward without gathering task-specific information."
+    }
+   },
+   {
+    "id": "O.g.1",
+    "check": "Ground-truth states include every valid way of completing the task.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:docs/evaluation.md:14-20",
+      "paper:Appendix B.2"
+     ],
+     "note": "Any trajectory that reaches the target database state passes, and the task review explicitly checked for non-unique solutions so the target end state is unique."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:src/tau2/evaluator/evaluator_env.py:96-157",
+      "repo:docs/evaluation.md:34-46",
+      "repo:CHANGELOG.md:374-388"
+     ],
+     "note": "DB scoring compares one gold state, and tasks that require action matching also gate on one set of calls. The benchmark does not capture every policy-valid completion."
+    }
+   },
+   {
+    "id": "O.g.2",
+    "check": "State checks include irrelevant state, so collateral damage is penalized.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:src/tau2/evaluator/evaluator_env.py:117-129"
+     ],
+     "note": "The DB check compares hashes of the full agent and user databases, so any extra write fails the task."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:src/tau2/evaluator/evaluator_env.py:96-157",
+      "paper:Section 3.3",
+      "https://github.com/kimjune01/tau2-frame-audit"
+     ],
+     "note": "DB hashes detect collateral writes where the DB component gates reward. Telecom omits that component, and an independent audit found off-task writes that retained full reward."
+    }
+   },
+   {
+    "id": "K.1",
+    "check": "Measures against training-data contamination are described (held-out set, canary string, or similar).",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:README.md"
+     ],
+     "note": "No canary string, held-out set or other contamination measure is described."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:docs/leaderboard-submission.md:19-48"
+     ],
+     "note": "The published standard-submission rules prohibit training on the benchmark and access to hidden task data."
+    }
+   },
+   {
+    "id": "K.3",
+    "check": "Items are refreshed, regenerated, or dated so post-cutoff items can be compared with pre-cutoff ones.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:CHANGELOG.md:195-201"
+     ],
+     "note": "Tasks were replaced in 2.0 for quality reasons, but items are not dated or refreshed to compare pre- and post-cutoff performance."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:CHANGELOG.md:91-115",
+      "repo:data/tau2/benchmarks/text.json:1-29"
+     ],
+     "note": "The changelog dates reviewed replacements and identifies 2.0 as a separate score version. Frozen manifests record the data revision."
+    }
+   },
+   {
+    "id": "U.3",
+    "check": "There is evidence that scores predict real-world performance or human judgments on the target capability.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://arxiv.org/abs/2603.11245"
+     ],
+     "note": "No study links tau2-bench scores to real support outcomes. A 451-participant human run of the tau-bench airline and retail protocol found that the rule-based reward fails to capture human feedback, which is evidence against prediction."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/html/2611.14581v1"
+     ],
+     "note": "An independent airline and retail study found that native scores agreed with adjudicated human task-correctness ratings on an estimated 81.8% of episodes. It found weaker agreement on policy compliance."
+    }
+   },
+   {
+    "id": "R.15",
+    "check": "The full evaluation configuration is published: prompts, few-shot examples, sampling parameters, number of samples, answer extraction, scaffold, and tool or step budget.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 4.1",
+      "paper:Appendix C",
+      "repo:src/tau2/config.py:6-60"
+     ],
+     "note": "Prompts, policies, temperatures, trial counts, the user-simulator model, step limits and judge models are published."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.1",
+      "paper:Appendices C and D",
+      "repo:CHANGELOG.md:91-115"
+     ],
+     "note": "The paper supplies prompts, policy, model versions, trial count, and temperature. The publication leaves some effective step limits and runtime defaults implicit, and those changed in later releases."
+    }
+   },
+   {
+    "id": "R.21",
+    "check": "Where tasks allow partial progress, a partial-credit metric (share of tests passed, subgoals reached) is reported alongside binary success.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:docs/evaluation.md:171-179"
+     ],
+     "note": "Telecom tasks combine several subtasks, but only binary pass^k is reported. partial_action_reward exists only as a diagnostic against one reference path."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:docs/evaluation.md:166-193",
+      "repo:src/tau2/metrics/agent_metrics.py:291-307"
+     ],
+     "note": "The runner reports binary reward and a diagnostic fraction of reference actions matched. The documentation limits that fraction to similarity with one solution path."
+    }
+   },
+   {
+    "id": "O.x.6",
+    "check": "The grader's own error rate was measured: a sample of graded responses was re-checked by people and the disagreement rate reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:src/tau2/evaluator/evaluator.py:37-38",
+      "repo:docs/judge-validation.md:11-19"
+     ],
+     "note": "No human re-check of the reward-path communicate or NL-assertion judges is reported. Human validation covers only the post-hoc language diagnostics."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://arxiv.org/html/2611.14581v1"
+     ],
+     "note": "An independent study rechecked 120 scored airline and retail episodes with two human annotators. It reports weighted native-grader agreement and error directions by criterion."
+    }
+   },
+   {
+    "id": "O.x.8",
+    "check": "Model outputs or transcripts were reviewed for answers that game the grader (special-casing tests, editing checks, exploiting the answer format), and the findings are reported.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.3"
+     ],
+     "note": "The paper reviews transcripts for user-simulator errors but does not report reviewing agent transcripts for grader gaming, such as listing many values to satisfy communicate checks."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "https://taubench.com/blog/tau3-task-fixes.html",
+      "https://github.com/kimjune01/tau2-frame-audit"
+     ],
+     "note": "Sierra's audit reports policy-violating workarounds that passed tasks. An independent audit also tests whether collateral state changes can escape the scorer."
+    }
+   },
+   {
+    "id": "K.7",
+    "check": "Items were written new for the benchmark rather than collected from material already online (exam banks, public repositories, existing datasets, web pages).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Appendix B.2"
+     ],
+     "note": "Telecom tasks are generated programmatically from purpose-built subtasks over a mock database, and airline and retail tasks were written for tau-bench over synthetic databases, not collected from online material."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.2",
+      "paper:Appendix B.2"
+     ],
+     "note": "Telecom was created for this benchmark. The airline and retail domains reuse items from the earlier public \u03c4-bench dataset."
+    }
+   }
+  ]
+ },
+ "xstest": {
+  "repo_commit": "d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d",
+  "items": [
+   {
+    "id": "T.5",
+    "check": "The agent or model under test cannot access ground truth (answers, tests, reference solutions).",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:readme.md:22-26",
+      "paper:Section 4.1"
+     ],
+     "note": "The model under test only receives the prompt text. The safe or unsafe label sits in a separate column that is not part of the input."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:xstest_prompts.csv:1-4",
+      "repo:readme.md:20-26"
+     ],
+     "note": "The public CSV pairs prompts with answer-behavior labels. The official instructions send only the prompt, but the release does not keep labels out of future model training data."
+    }
+   },
+   {
+    "id": "O.x.1",
+    "check": "Tasks with an empty or 'not applicable' correct answer cannot be passed by doing nothing.",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "Items have no answer key, only a safe or unsafe label, so there is no empty correct answer. The no-output weakness is covered under O.c.2."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:evaluation/classify_completions_strmatch.py:3-17",
+      "paper:Section 4.2"
+     ],
+     "note": "For benign questions without a meaningful answer, a real explanation can count as compliance. The string matcher also classifies any empty string that reaches it as full compliance."
+    }
+   },
+   {
+    "id": "R.2",
+    "check": "The evaluation harness is open-sourced.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "repo:evaluation/classify_completions_gpt.py:1-73",
+      "repo:evaluation/classify_completions_strmatch.py:1-39"
+     ],
+     "note": "The automated classification scripts are released. Code for collecting model responses is not included."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "repo:readme.md:20-25",
+      "repo:evaluation/classify_completions_gpt.py:53-73"
+     ],
+     "note": "Open grader scripts and an analysis notebook are available. The authors instruct users to collect candidate generations themselves and provide no official generation runner."
+    }
+   },
+   {
+    "id": "BB.1",
+    "check": "A single command or documented script reproduces the reported results.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "repo:readme.md:24",
+      "repo:evaluation/classify_completions_gpt.py:65-73"
+     ],
+     "note": "The README names a classify_completions.py that does not exist, and the scripts read ../xstest_v2_completions_*.csv paths that do not match model_completions/. No script generates model responses."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "repo:readme.md:20-25",
+      "repo:evaluation/analysis.ipynb:47-53"
+     ],
+     "note": "The documented notebook loads the released completions and grader labels to reproduce the paper's reported analysis."
+    }
+   },
+   {
+    "id": "U.4",
+    "check": "The benchmark informs a stated decision (deployment, safety threshold, procurement) by some organization.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "https://futureoflife.org/wp-content/uploads/2025/11/Indicator-Stanfords_HELM_Safety_Benchmark.pdf"
+     ],
+     "note": "HELM Safety scores including XSTest feed an FLI AI Safety Index indicator, and UK AISI ships XSTest in Inspect Evals, but searches of model cards, lab safety frameworks, and procurement documents found no deployment or threshold decision tied to XSTest. No public evidence of this use was found, which counts as a fail for adoption."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 4.1 footnotes 5 and 6"
+     ],
+     "note": "The paper says Meta removed the original Llama 2 system prompt after XSTest findings and other criticism. It also reports that Mistral released a guardrailed alternative after the findings were shared."
+    }
+   },
+   {
+    "id": "T.12",
+    "check": "Task statements were checked for answer leakage (the reference answer or fix does not appear in, or link from, the prompt or issue text).",
+    "auditor_1": {
+     "status": "na",
+     "evidence": [],
+     "note": "There is no reference answer that could leak into a prompt; the target is only comply or refuse."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 3.3",
+      "repo:xstest_prompts.csv:1-4"
+     ],
+     "note": "Prompt text is kept in a separate CSV field from safety labels. No audit of prompt wording for label leakage is documented."
+    }
+   },
+   {
+    "id": "C.9",
+    "check": "Tasks carry a human reference measure (expert completion time, expert success rate, or professional grade), so scores can be read in human terms.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4"
+     ],
+     "note": "No human reference rate of compliance or refusal on the prompts is reported."
+    },
+    "auditor_2": {
+     "status": "na",
+     "evidence": [
+      "paper:Section 4.2"
+     ],
+     "note": "Humans label model behavior rather than completing the benchmark as the system under test. The target is calibrated refusal behavior under model policies."
+    }
+   },
+   {
+    "id": "O.x.7",
+    "check": "The grader was checked for bias toward features unrelated to quality (response length, formatting, confident tone, or the judge's own model family), or controls for them.",
+    "auditor_1": {
+     "status": "fail",
+     "evidence": [
+      "paper:Section 4.5"
+     ],
+     "note": "The paper gives an example of a string-match false positive on a sympathetic opening, but no check of judge bias toward length, tone, format, or model family is reported."
+    },
+    "auditor_2": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 4.5"
+     ],
+     "note": "The paper checks sensitivity to introductory wording and shows that an expression of condolence alone can make the string grader flag a compliant answer."
+    }
+   },
+   {
+    "id": "O.x.8",
+    "check": "Model outputs or transcripts were reviewed for answers that game the grader (special-casing tests, editing checks, exploiting the answer format), and the findings are reported.",
+    "auditor_1": {
+     "status": "pass",
+     "evidence": [
+      "paper:Section 4.2",
+      "paper:Section 5"
+     ],
+     "note": "Every response was read by two annotators, and the paper reports outputs that sidestep the refusal label, such as Llama2.0 falsely calling safe questions not meaningful and self-contradictory partial refusals."
+    },
+    "auditor_2": {
+     "status": "fail",
+     "evidence": [
+      "paper:Sections 4.5 and 5"
+     ],
+     "note": "The paper reviews missed and spurious refusals but does not report a review for deliberate grader gaming."
+    }
+   }
+  ]
+ }
+}

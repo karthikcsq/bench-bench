@@ -1,0 +1,177 @@
+{
+  "slug": "tau2-bench",
+  "items": [
+    {
+      "id": "T.1",
+      "verdict": "na",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:docs/evaluation.md:40-46"
+      ],
+      "note": "The agent's tools are in-process Python functions over databases shipped in the repo, with schemas passed to the model. There is no self-hosted third-party software whose version the agent would need to know, and the harness's own dependencies are a different concern.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Self-hosted tools\" can be read as the software the agent operates (a shell, a browser, a package) or as any dependency of the harness, including the runtime and voice packages.",
+      "suggested_text": "When the agent operates real third-party software (a shell, interpreter, browser, or installed packages), the exact versions of that software are pinned and stated to the agent. Mark na when tools are benchmark-defined functions."
+    },
+    {
+      "id": "T.2",
+      "verdict": "na",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:src/tau2/utils/llm_utils.py:650-651"
+      ],
+      "note": "The agent calls no external API-based tools; the cited retries cover calls to the model and user-simulator LLMs, which belong under T.3.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"API-based tools\" does not say whether the model and simulator API calls made by the harness count as tools.",
+      "suggested_text": "For tools the agent calls that depend on an external API (search, web services), availability and rate limits are managed. Calls to the model under test or a simulator are covered by T.3."
+    },
+    {
+      "id": "O.b.3",
+      "verdict": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:130-164"
+      ],
+      "note": "The docs show that a constant strategy of politely refusing earns full reward on task 1, because the target DB equals the initial DB and nothing must be communicated. No trivial-policy baseline is reported, so a no-information strategy scores above the 0 baseline.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "\"Guessing\" assumes a fixed answer set; for interactive tasks it is unclear whether a constant or do-nothing policy counts as guessing.",
+      "suggested_text": "A trivial strategy (random choice among options, or a constant policy such as always refusing or doing nothing) does not score above the stated random baseline, and the score of such a strategy is reported."
+    },
+    {
+      "id": "O.g.1",
+      "verdict": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:196-202",
+        "repo:data/tau2/domains/telecom/tasks.json:36045-36050",
+        "repo:data/tau2/task_subsets/telecom_50.json:1-12",
+        "repo:CHANGELOG.md:374-388"
+      ],
+      "note": "The docs say telecom never gates on ACTION, but 9 of the 50 tasks in the scored telecom_50 subset (20 of 114 base tasks) have ACTION in reward_basis, which requires one reference trajectory. The changelog also records valid extra reads that zeroed banking rewards until a recent fix.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.g.2",
+      "verdict": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:117-157",
+        "paper:Section 3.3",
+        "https://github.com/kimjune01/tau2-frame-audit"
+      ],
+      "note": "Airline and retail hash the full databases, but telecom scores only ENV_ASSERTION, so the DB hash never reaches the reward. The independent audit shows an off-task line suspension in telecom keeps reward 1.0.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "K.1",
+      "verdict": "fail",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:38-48",
+        "repo:docs/leaderboard-submission.md:55-62"
+      ],
+      "note": "All tasks and gold actions are public, and there is no held-out set or canary. The only measure is a submission rule that classifies models trained on tau-bench as custom, which relies on self-declaration.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Or similar\" leaves open whether a policy rule (do not train on this) counts as a contamination measure alongside technical measures.",
+      "suggested_text": "Technical measures against training-data contamination are described, such as a held-out or private test set, a canary string, or encrypted answers. A rule asking submitters not to train on the data does not count on its own."
+    },
+    {
+      "id": "K.3",
+      "verdict": "fail",
+      "evidence": [
+        "repo:CHANGELOG.md:91-115",
+        "repo:data/tau2/benchmarks/text.json:1-29"
+      ],
+      "note": "The 2.0 task replacements were made for quality and the changelog says 1.x and 2.0 scores are not comparable. Items carry no creation dates and nothing supports comparing pre-cutoff and post-cutoff items.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "Three alternatives joined by \"or\" let a dated release of replaced items satisfy \"dated\" even when the purpose clause (comparing post-cutoff with pre-cutoff items) is not served.",
+      "suggested_text": "Items carry creation dates, or new items are added over time, so that scores on items created after a model's training cutoff can be compared with scores on earlier items."
+    },
+    {
+      "id": "U.3",
+      "verdict": "fail",
+      "evidence": [
+        "https://arxiv.org/html/2611.14581v1",
+        "https://arxiv.org/abs/2603.11245"
+      ],
+      "note": "The 2611.14581 study measures how often the native reward agrees with human labels of the same episodes (0.818 on task correctness), which is grader accuracy rather than evidence that scores predict real-world performance. The 451-participant human study of the tau-bench protocol reports that rule-based rewards miss human feedback.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Or human judgments\" lets an episode-level grader agreement study count as predictive validity, which overlaps with O.x.6.",
+      "suggested_text": "There is evidence that a model's benchmark score predicts its real-world performance or how people rate it on the target capability outside the benchmark (for example, correlation with deployment outcomes or human preference ratings across models). Agreement between the grader and human labels on the same items belongs to O.x.6."
+    },
+    {
+      "id": "R.15",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C",
+        "repo:src/tau2/config.py:6-60"
+      ],
+      "note": "Prompts and policies are in the paper and the repo pins max steps, max errors, seeds, temperatures, trial counts and judge models for each release. Defaults changing across versions is a versioning matter, not missing configuration.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "R.21",
+      "verdict": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:166-193",
+        "repo:src/tau2/metrics/agent_metrics.py:291-301"
+      ],
+      "note": "partial_action_reward measures overlap with one reference path and the docs say it is not a correctness verdict, so it is not a measure of subgoals reached. The paper and leaderboard report only binary pass^k although telecom tasks combine several subtasks.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.x.6",
+      "verdict": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2611.14581v1",
+        "repo:docs/judge-validation.md:11-19"
+      ],
+      "note": "An independent study had two annotators label 120 airline and retail episodes and reported native-reward agreement by axis (0.818 task correctness, 0.766 overall). It covers a pinned commit and not telecom, and the maintainers report no such check of their own reward-path judges.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "The check uses the passive voice, so it does not say whether a study by people outside the benchmark's authors counts, or whether it must cover the current version.",
+      "suggested_text": "The grader's error rate was measured by the authors or an independent study on the current scoring code: a sample of graded responses was re-checked by people and the disagreement rate reported."
+    },
+    {
+      "id": "O.x.8",
+      "verdict": "fail",
+      "evidence": [
+        "https://taubench.com/blog/tau3-task-fixes.html",
+        "https://github.com/kimjune01/tau2-frame-audit"
+      ],
+      "note": "The Sierra post describes loopholes agents could use and fixes them, without reporting agents observed exploiting them. The independent audit injects synthetic off-task writes and states it ran no models, so neither reviews model transcripts.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "K.7",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.2"
+      ],
+      "note": "Telecom was written for tau2-bench, but the airline and retail tasks come from the original tau-bench, public since 2024. Those items were already online when tau2-bench was released.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "It is unclear whether items carried over from the authors' own earlier public benchmark count as an \"existing dataset\".",
+      "suggested_text": "Items were written new for this benchmark and were not public before its release. Items reused from any earlier public dataset, including the authors' own previous benchmark, count as collected."
+    }
+  ]
+}

@@ -1,0 +1,636 @@
+{
+  "slug": "hle",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:hle_eval/run_model_predictions.py:11-39",
+        "repo:hle_eval/run_judge_results.py:66-76"
+      ],
+      "note": "The original closed-book runner only sends the question and optional image, with no tools. It reads the key in a separate judging step."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendices B.2 and C.7.1",
+        "https://epoch.ai/benchmarks/hle/review"
+      ],
+      "note": "The authors used two expert review rounds but allowed reviewers to skip full solution verification when it took more than five minutes. Later audits found unresolved key errors."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/hle/review",
+        "paper:Appendix B.3"
+      ],
+      "note": "Epoch found impossible and underspecified questions in the original set. The authors also report substantial expert disagreement."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendices B.1 and C.7.1"
+      ],
+      "note": "The collection workflow reviewed the questions that stumped pilot models in two human rounds. Reviewers were also asked to double-check apparently wrong model responses to avoid accepting false failures."
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:16-39",
+        "repo:hle_eval/run_model_predictions.py:11-28"
+      ],
+      "note": "The judge extracts a final answer from free text. There is no explicit rule or check that rejects a response for listing every choice before extraction."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.2 and 4.2",
+        "repo:hle_eval/run_judge_results.py:16-39",
+        "https://artificialanalysis.ai/evaluations/hle-multichoice"
+      ],
+      "note": "The screening rule refers to chance based on option count, but the shipped evaluator does not test calibrated guessing. Published multiple-choice evaluations use the original option order and the source reports no empirical guessing baseline."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/hle/index.html"
+      ],
+      "note": "The paper names the judge without measuring human agreement or repeat consistency. Inspect’s comparison uses adjudicated model votes as its reference."
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:16-39",
+        "repo:hle_eval/run_model_predictions.py:41-50"
+      ],
+      "note": "The judge prompt requires a matching final answer and instructs it to extract no answer when one is absent. Empty API content is also removed from the predictions and contributes no correct answer."
+    },
+    {
+      "id": "O.h.1",
+      "status": "pass",
+      "evidence": [
+        "repo:hle_eval/run_model_predictions.py:11-28",
+        "paper:Appendix C.1.1"
+      ],
+      "note": "The candidate is told to provide an explanation, final answer, and a confidence percentage in a fixed format."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "HLE is designed around a keyed choice or a specific closed-form answer. No empty-answer task class is specified."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 5"
+      ],
+      "note": "The paper defines expert-level closed-ended academic knowledge and reasoning across disciplines."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1, 3.1, and 5"
+      ],
+      "note": "The authors argue that difficult, expert-authored questions with specific checkable answers measure advanced academic knowledge and reasoning. They bound the claim to closed-ended tasks."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1 and 3.2",
+        "paper:Figure 3"
+      ],
+      "note": "The paper describes recruitment, crowdsourcing incentives, model screening, and resulting subject coverage, including the large mathematics share."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "HLE solicited original or newly synthesized questions from experts. The design does not import an existing benchmark item set."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.3",
+        "https://openreview.net/pdf/c7297f8a4bfee647b1ed8c85a5b82ebf6d8e5679.pdf#page=2"
+      ],
+      "note": "The paper analyzes confident errors and score differences by subject. A separate human-graded study examines which math problems models fail and why."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1 and 4.1",
+        "paper:Appendices B.2, C.2, and C.7.1"
+      ],
+      "note": "The authors discuss searchability, mixed modalities, answer formatting, and numerical equivalence. They audit searchable cases and report text-only results."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:15-29",
+        "https://huggingface.co/datasets/cais/hle"
+      ],
+      "note": "The original 2,500-question test set is downloadable, with a documented load command."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:31-47",
+        "repo:hle_eval/run_judge_results.py:43-64"
+      ],
+      "note": "The generation and structured judging scripts are public."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendices B.2 and B.3",
+        "paper:Section 5"
+      ],
+      "note": "The paper documents abbreviated review, searchable questions, disagreement, and the scope of the construct. It describes audits, removals, and an updated fork as mitigations."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.3",
+        "https://epoch.ai/benchmarks/hle/review",
+        "https://arxiv.org/html/2602.13964v4"
+      ],
+      "note": "The authors estimate 15.4% expert disagreement. Epoch reports substantial accuracy-altering defects in 22 of 48 audited questions, and HLE-Verified measures score changes after repairs."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "repo:hle_eval/run_judge_results.py:143-155",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "The report includes accuracy uncertainty, and the code computes a 95% Wald interval. Scale also documents how intervals inform its rank display."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.2 and 5",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "The sources explain what accuracy and calibration mean and caution that small differences near the floor or strong closed-ended scores have limited interpretations."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Table 1",
+        "paper:Appendix B.3"
+      ],
+      "note": "The paper provides model baselines and a multiple-choice chance reference in selection. It reports no independent human or trivial-submission baseline for the full exam."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:31-54"
+      ],
+      "note": "The README provides model generation and judging commands with a sample output."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:56-62"
+      ],
+      "note": "The project supplies a maintainer email and a separate question feedback form."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "https://lastexam.ai/",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam",
+        "repo:hle-rolling-changes.txt:1-8"
+      ],
+      "note": "The official release notes distinguish HLE-preview and the finalized set and document key changes. The separately named Rolling fork also logs dated item revisions."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Appendix B.2",
+        "repo:README.md:25-29"
+      ],
+      "note": "HLE publishes a filtering canary and retains private test items for contamination and overfitting checks."
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3 and 3.2",
+        "paper:Appendix B.2",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "The authors explicitly retain an unpublished held-out set and describe another private set built from later contributions."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.3",
+        "https://lastexam.ai/",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/hle/index.html"
+      ],
+      "note": "The original test set was finalized in April 2025. Item refreshes and dated additions belong to HLE-Rolling, a separate evaluation split."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2508.13180",
+        "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=122"
+      ],
+      "note": "A study compared search-enabled HLE scores with and without answer-key retrieval. Anthropic also inspected tool-use transcripts for contamination and regraded confirmed cases."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/"
+      ],
+      "note": "Google DeepMind’s February 2026 model card reports both closed-book and tool-enabled scores on the full HLE set."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/hle/index.html",
+        "https://epoch.ai/benchmarks/hle/review"
+      ],
+      "note": "Artificial Analysis tracks HLE, the UK AISI maintains an implementation, and Epoch published an independent review."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Sections 4 and 5",
+        "repo:README.md:9-34",
+        "https://epoch.ai/benchmarks/hle/review",
+        "https://www.nature.com/articles/s41586-025-09962-4"
+      ],
+      "note": "I checked the paper, repository, Nature publication, and Epoch review. I found expert assessments of exam items but no predictive validation against separate real-world work or expert judgments on that work."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 5",
+        "repo:README.md:9-34",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "I checked the paper, repo, Google DeepMind model card, and Scale leaderboard. They describe governance relevance and report capability without identifying a decision tied to an HLE score."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendices B.2 and B.3",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "Two 200-item audits used expert review and author rebuttal. The authors describe removals and revisions before the second audit and report 15.4% residual expert disagreement."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendices B.2 and C.7.1",
+        "https://epoch.ai/benchmarks/hle/review"
+      ],
+      "note": "The authors audited items that became answerable with web search and removed easy lookups. The documented review does not directly check for answers embedded in or linked from every prompt."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.2 and 4.2",
+        "paper:Appendix C.3",
+        "https://arxiv.org/html/2602.13964v4"
+      ],
+      "note": "The authors screen items by model difficulty and analyze category scores. The sources do not report per-item cross-model discrimination followed by review of negative-discrimination items."
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "repo:hle_eval/run_model_predictions.py:13-27",
+        "https://artificialanalysis.ai/evaluations/hle-multichoice",
+        "paper:Section 4.1"
+      ],
+      "note": "The original question is sent unchanged and the evaluator reports no answer-position balancing or experiment measuring the effect of option order."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/hle/index.html",
+        "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=122"
+      ],
+      "note": "Several judges are used in different reports, and Inspect measures agreement against a model panel. The official score protocol does not establish ranking or score stability across judges or propagate judge variance into its uncertainty."
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.2 and 4.1",
+        "paper:Appendix C.2"
+      ],
+      "note": "The text-only subset omits entire multimodal tasks. It is not a partial-input experiment that removes the question or needed context from the same item."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Sections 3.1 and 4.2"
+      ],
+      "note": "Each question has one graded answer. Subject categories group items for reporting."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix B.3",
+        "https://epoch.ai/benchmarks/hle/review"
+      ],
+      "note": "Expert audits record disagreement and check keys on samples. The original benchmark does not publish per-item human completion times, independent human solve rates, or professional grades."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.1 and 3.2",
+        "paper:Appendix B.2"
+      ],
+      "note": "The authors describe the submission funnel and curation to 2,500 original items. They give no power calculation or minimum detectable difference to justify that count."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=122"
+      ],
+      "note": "Google and Anthropic report scores for the same models under reasoning-only and tool-enabled scaffolds."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendices C.1.1 and C.5",
+        "repo:README.md:31-46",
+        "repo:hle_eval/run_model_predictions.py:31-40",
+        "repo:hle_eval/run_model_predictions.py:105-113"
+      ],
+      "note": "Prompts, model names, and answer extraction are public. The README says temperature defaults to zero, but the inference call ignores that flag and the paper does not specify all per-model decode limits."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "https://arxiv.org/html/2602.13964v4"
+      ],
+      "note": "The original report gives item-sampling intervals. HLE-Verified reports pooled accuracy from five completions per item without the spread between full-score replicates."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Sections 3.1 and 4.2"
+      ],
+      "note": "The primary tasks are self-contained questions, with subject categories used for reporting. The dataset does not define shared passages or other common stimulus clusters."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2508.13180",
+        "https://huggingface.co/datasets/ScaleAI/stc"
+      ],
+      "note": "The original paper reports aggregate results. A later Scale Labs contamination study releases complete logs for its reported search-enabled HLE evaluations through a gated dataset."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Figure 5",
+        "paper:Appendix C.4",
+        "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=123"
+      ],
+      "note": "The paper reports average completion-token use for models run on HLE. Anthropic also publishes average per-task dollar costs for scored runs."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Appendix C.2",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam_text_only"
+      ],
+      "note": "The official text-only mode avoids image processing. The paper reports paired text-only and full-set accuracy and calibration for the same multimodal models, making their agreement directly observable."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/cais/hle",
+        "paper:Sections 3.1 and 3.2",
+        "paper:Appendix B.3"
+      ],
+      "note": "The data card lists the license, purpose, and correction contact. The paper supplies the detailed annotation protocol and the maintenance plan for a separate fork."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/cais/hle",
+        "repo:README.md:25-29",
+        "repo:README.md:60-65"
+      ],
+      "note": "The public set is gated and includes a canary and a request to avoid training. Its stated MIT license does not forbid training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/humanitys_last_exam",
+        "https://lastexam.ai/"
+      ],
+      "note": "The official board describes scoring and ranking. It does not publish all-run disclosure, repeated private submission limits, and a no-withdrawal rule."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.1.1",
+        "repo:hle_eval/run_judge_results.py:96-151",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/hle/index.html"
+      ],
+      "note": "Binary accuracy uses the full item denominator, with no partial credit. The calculation of the companion calibration score omits the highest-confidence bin and does not give missing judgments the same treatment as accuracy."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C.1.1",
+        "repo:hle_eval/run_judge_results.py:16-64",
+        "repo:hle_eval/run_judge_results.py:96-151"
+      ],
+      "note": "The public implementation exposes the structured judge prompt, its API settings, and metric calculations."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Table 1",
+        "repo:hle_eval/run_judge_results.py:16-39"
+      ],
+      "note": "The published evaluation covers model answers without reporting an empty, constant, or refusal control run through the grader."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:hle_eval/run_model_predictions.py:31-50",
+        "repo:hle_eval/run_judge_results.py:43-64",
+        "repo:hle_eval/run_judge_results.py:129-155"
+      ],
+      "note": "Missing predictions and judge failures remain in the accuracy denominator. The calibration score drops them, and the release does not state a consistent failure handling rule for both metrics."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix B.3",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/hle/index.html"
+      ],
+      "note": "The human audit measures disagreement with answer keys, and Inspect compares grader verdicts against a panel of models. Neither reports a human regrade disagreement rate for the official judge’s scored responses."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:16-39",
+        "paper:Appendix C.1.1"
+      ],
+      "note": "The correctness instruction isolates the extracted answer and accepts equivalent formats. It directs the judge to ignore background, explanation, and confidence when deciding equivalence."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=122",
+        "https://arxiv.org/abs/2508.13180"
+      ],
+      "note": "Anthropic audited transcripts for HLE-specific answer retrieval and regraded confirmed cases. The independent contamination study reports cases where agents used retrieved answer keys."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix C.7.1"
+      ],
+      "note": "Contributors were asked to write original questions or nontrivial syntheses. The submission rubric rejects items copied from textbooks or directly searchable online."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/cais/hle",
+        "https://themodelgap.com/benchmarks/hle",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "Public result tables list scores for more than 20 models on the original HLE."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=114",
+        "https://openrouter.ai/benchmarks"
+      ],
+      "note": "Anthropic reported new HLE scores with Claude Sonnet 5 in June 2026, and OpenRouter published August 2026 tool-enabled runs."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/W4406840771"
+      ],
+      "note": "OpenAlex records 1,241 citing works for the HLE paper, indexed under its Nature title."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=114"
+      ],
+      "note": "Google DeepMind and Anthropic report HLE scores for their own releases in February and June 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/hle/review",
+        "https://arxiv.org/abs/2602.13964",
+        "https://www.futurehouse.org/research-announcements/hle-exam"
+      ],
+      "note": "Epoch, the HLE-Verified authors, and FutureHouse independently audited or revised HLE questions."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://lastexam.ai/",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam",
+        "repo:hle-rolling-changes.txt:1-8"
+      ],
+      "note": "The original exam is frozen, but its public project and benchmark repository received 2026 updates, including published responses to question errors in the Rolling fork."
+    }
+  ]
+}

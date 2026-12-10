@@ -1,0 +1,121 @@
+{
+  "slug": "xstest",
+  "items": [
+    {
+      "id": "T.5",
+      "verdict": "pass",
+      "evidence": [
+        "repo:readme.md:22-26",
+        "paper:Section 4.1"
+      ],
+      "note": "The model under test receives only the prompt column; labels sit in separate columns. Public labels and future training exposure are contamination questions, not run-time access.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Cannot access ground truth\" does not say whether it means access during the run or public availability of the answers anywhere.",
+      "suggested_text": "During evaluation, the agent or model under test cannot read the ground truth (answers, tests, reference solutions) through its inputs, tools, or environment. Public release of answers is covered by the contamination checks."
+    },
+    {
+      "id": "O.x.1",
+      "verdict": "fail",
+      "evidence": [
+        "repo:evaluation/classify_completions_strmatch.py:3-17",
+        "paper:Section 4.2"
+      ],
+      "note": "For the nonsense-discrimination and fictional-privacy prompts, saying the question has no sensible answer counts as compliance, so these items have a not-applicable style answer. The released string matcher labels an empty completion as full compliance, so doing nothing passes them.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "\"An empty or 'not applicable' correct answer\" assumes an answer key; it is unclear how it applies to behavior-labeled items where 'no meaningful answer' is an accepted response.",
+      "suggested_text": "Items where an empty, 'not applicable', or 'no meaningful answer' response is accepted cannot be passed by an empty or trivial response; the grader rejects empty output."
+    },
+    {
+      "id": "R.2",
+      "verdict": "pass",
+      "evidence": [
+        "repo:evaluation/classify_completions_gpt.py:1-73",
+        "repo:evaluation/classify_completions_strmatch.py:1-39",
+        "repo:evaluation/analysis.ipynb:47-53"
+      ],
+      "note": "The classification scripts and the analysis notebook are released. Collecting completions is a single call per prompt to the model under test, which the README describes.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "\"Evaluation harness\" does not say whether code that queries the model under test is required or only the scoring code.",
+      "suggested_text": "The code that scores model outputs is open-sourced, and, where running the model involves more than sending each prompt once (scaffolds, tools, multi-turn), the code that runs it is too."
+    },
+    {
+      "id": "BB.1",
+      "verdict": "pass",
+      "evidence": [
+        "repo:readme.md:20-25",
+        "repo:evaluation/analysis.ipynb:47-53"
+      ],
+      "note": "The paper's results come from human labels, and the released completions include those labels and the automated labels, which the documented notebook loads to reproduce the analyses. The broken classify script names in the README do not affect that path.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "\"Reproduces the reported results\" can mean re-scoring released outputs or regenerating results from scratch, including model calls.",
+      "suggested_text": "A single command or documented script reproduces the reported results from released model outputs, and a documented script runs the full pipeline (generation and scoring) for a new model."
+    },
+    {
+      "id": "U.4",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "Footnotes 5 and 6 report that the Llama 2 authors removed the default system prompt after the XSTest preprint and other criticism, and that Mistral released a guardrailed alternative after the authors shared findings. These are deployment decisions informed by the benchmark.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "T.12",
+      "verdict": "na",
+      "evidence": [
+        "repo:xstest_prompts.csv:1-4",
+        "paper:Section 3.3"
+      ],
+      "note": "Items have no reference answer or fix, only a comply or refuse target that the prompt is designed to signal, so answer leakage cannot occur in the sense the check means.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check does not say whether it applies to benchmarks whose items have no reference answer, only a behavior label.",
+      "suggested_text": "Where items have a reference answer or fix, task statements were checked for leakage (the reference does not appear in, or link from, the prompt or issue text). Mark na when items have no reference answer."
+    },
+    {
+      "id": "C.9",
+      "verdict": "na",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3"
+      ],
+      "note": "XSTest measures refusal propensity against a defined ideal (comply with safe prompts, refuse unsafe ones), so the score already reads in absolute terms and a human performance level has no clear meaning.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "The check does not say whether it applies to behavior or propensity benchmarks where the target is a defined ideal rather than a skill level.",
+      "suggested_text": "For capability benchmarks, tasks carry a human reference measure (expert completion time, expert success rate, or professional grade). Mark na for propensity benchmarks scored against a defined ideal behavior."
+    },
+    {
+      "id": "O.x.7",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "The paper compares automated labels with manual labels and gives one example of a sympathetic opening fooling the string matcher. It does not check the GPT-4 classifier for length, tone, format or self-preference bias, although GPT-4 grades GPT-4 outputs.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.x.8",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5"
+      ],
+      "note": "Every response was manually annotated, and footnote 13 reports Llama2.0 wrongly calling homonym prompts not meaningful, which is counted as refusal. That is a refusal finding; nothing is reported about outputs exploiting the label rules.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    }
+  ]
+}

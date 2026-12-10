@@ -1,0 +1,696 @@
+{
+  "slug": "tau2-bench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:149-185",
+        "repo:src/tau2/runner/build.py:143-176",
+        "paper:Appendix C.1"
+      ],
+      "note": "The runtime supplies schemas and policies but does not state exact software versions to the agent. Voice setup also depends on unpinned system packages."
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/utils/llm_utils.py:637-652",
+        "repo:src/tau2/runner/progress.py:20-44"
+      ],
+      "note": "LiteLLM is given a retry budget, and the simulation runner retries recoverable failures with a delay."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/runner/progress.py:20-44",
+        "repo:src/tau2/runner/progress.py:94-126",
+        "repo:src/tau2/metrics/agent_metrics.py:113-190"
+      ],
+      "note": "The runner retries interrupted simulations. Exhausted infrastructure failures are labeled separately and excluded from capability scores."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:96-157",
+        "paper:Appendix B.2"
+      ],
+      "note": "Each task starts from a common fixture with its own initial state. The grading replay also creates separate fresh environments for the gold and predicted trajectories."
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/runner/build.py:143-176",
+        "repo:src/tau2/agent/llm_agent.py:54-77",
+        "repo:docs/leaderboard-submission.md:37-48",
+        "paper:Sections 4.1 and 4.2"
+      ],
+      "note": "The standard agent constructor receives tools and policy without the task answer key. Oracle Plan is a separate ablation, and standard submission rules prohibit access to hidden task fields."
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:data/tau2/benchmarks/text.json:1-29",
+        "repo:uv.lock:1-14",
+        "repo:README.md:15-51"
+      ],
+      "note": "Released manifests identify frozen task subsets and regional bindings by hash, and software dependencies are locked. The models are called through hosted services."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B.2",
+        "https://taubench.com/blog/tau3-task-fixes.html"
+      ],
+      "note": "The authors reviewed task simulations and verified new tasks programmatically. Sierra and external reviewers also audited and corrected expected actions in airline and retail."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.2",
+        "https://taubench.com/blog/tau3-task-fixes.html"
+      ],
+      "note": "Telecom tasks are checked by applying their solutions and the inherited tasks are reviewed through simulations. Later fixes resolve specific documented contradictions."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.2 and 4.2",
+        "repo:src/tau2/evaluator/evaluator_env.py:96-157"
+      ],
+      "note": "Reference sequences verify telecom conditions, but Oracle Plan still relies on fallible models. The benchmark gives no result showing an end-to-end oracle earns full reward on every task across domains."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.2 and 4.3",
+        "paper:Appendix B.2"
+      ],
+      "note": "The paper analyzes difficulty bins and simulator errors. It gives no pilot outlier review keyed to items every tested model passed or failed."
+    },
+    {
+      "id": "O.b.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:165-187",
+        "repo:CHANGELOG.md:91-115"
+      ],
+      "note": "The original and still selectable substring scorer checks whether normalized text contains the expected text, with no negation handling. The pinned release defaults to a semantic judge."
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:165-187",
+        "repo:src/tau2/evaluator/evaluator_communicate.py:21-39"
+      ],
+      "note": "A list containing every expected fact can satisfy the substring checks even when it contains wrong alternatives. The semantic default asks the judge to reject contradictions."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.3 and 4.2",
+        "repo:docs/evaluation.md:137-164"
+      ],
+      "note": "No random guessing baseline is stated. Some cases can score full reward without gathering task-specific information."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:125-163",
+        "repo:docs/judge-validation.md:11-38",
+        "https://arxiv.org/html/2611.14581v1"
+      ],
+      "note": "An external study measures agreement and repeatability for its own transcript judge. It does not validate the pinned task reward judges against human labels, and the release documents pending validation for some diagnostic judges."
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:21-39",
+        "repo:src/tau2/evaluator/evaluator_nl_assertions.py:34-54",
+        "repo:src/tau2/evaluator/evaluator_nl_assertions.py:78-131"
+      ],
+      "note": "The semantic communication prompt rejects missing information, but the text NL assertion scorer can treat an empty list of judged criteria as all passing. The scorer has no deterministic refusal or off-topic safeguard."
+    },
+    {
+      "id": "O.g.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:96-157",
+        "repo:docs/evaluation.md:34-46",
+        "repo:CHANGELOG.md:374-388"
+      ],
+      "note": "DB scoring compares one gold state, and tasks that require action matching also gate on one set of calls. The benchmark does not capture every policy-valid completion."
+    },
+    {
+      "id": "O.g.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:96-157",
+        "paper:Section 3.3",
+        "https://github.com/kimjune01/tau2-frame-audit"
+      ],
+      "note": "DB hashes detect collateral writes where the DB component gates reward. Telecom omits that component, and an independent audit found off-task writes that retained full reward."
+    },
+    {
+      "id": "O.g.3",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:137-164",
+        "repo:src/tau2/evaluator/evaluator.py:123-139"
+      ],
+      "note": "The documentation identifies a refusal task that earns full state and communication reward with no reads, writes, or required facts."
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:137-164",
+        "repo:src/tau2/evaluator/evaluator.py:123-139"
+      ],
+      "note": "The documented airline case has no required communication and starts in its target DB state. Its outcome score can be earned by an immediate refusal without doing the task-specific work."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1 and 3.1"
+      ],
+      "note": "The paper defines success as a conversational agent solving policy-bound tasks with shared user and agent control."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1 and 4.2"
+      ],
+      "note": "The paper argues that separate user tools and shared state make coordination necessary, then measures the effect by removing user control or giving the agent a plan."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix A"
+      ],
+      "note": "The new telecom items combine atomic problems and sample across intents and numbers of subtasks."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "paper:Section 4.3"
+      ],
+      "note": "The paper identifies the inherited airline and retail tasks and discusses repair work and the limitations of their simulators."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix E"
+      ],
+      "note": "The report distinguishes reasoning, action, and coordination difficulties and provides annotated transcript failure examples."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.2 and 4.3"
+      ],
+      "note": "The experiments vary user control, oracle plans, policy prompts, and personas and quantify simulator errors."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:15-51",
+        "repo:data/tau2/benchmarks/text.json:1-29",
+        "https://github.com/sierra-research/tau2-bench/tree/main/data/tau2"
+      ],
+      "note": "Tasks and data are publicly distributed, with frozen manifests identifying released sets."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:149-185",
+        "repo:src/tau2/evaluator/evaluator.py:232-280"
+      ],
+      "note": "The public repository includes the runner, evaluators, and scoring code."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.3 and 5",
+        "https://taubench.com/blog/tau3-task-fixes.html"
+      ],
+      "note": "The report identifies simulator fidelity and specification problems. Later release notes document repairs to the tasks and grader."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "https://taubench.com/blog/tau3-task-fixes.html"
+      ],
+      "note": "The paper reports user simulator error rates by domain, and Sierra quantifies score changes after fixing errors."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Figures 3-7",
+        "https://taubench.com/leaderboard/?benchmark=core"
+      ],
+      "note": "The core paper and leaderboard give point estimates of success and repeated success without confidence intervals, standard errors, or significance tests for headline scores."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:src/tau2/metrics/agent_metrics.py:113-190",
+        "repo:CHANGELOG.md:91-115"
+      ],
+      "note": "The paper and code explain repeated success and per-domain interpretation. The changelog identifies releases whose scores should be compared separately."
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.1 and 4.2"
+      ],
+      "note": "The paper reports strong models and diagnostic no-user and oracle-plan settings. It gives no human, random, or trivial performance baseline."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:149-185",
+        "repo:README.md:89-108",
+        "paper:Section 4.1"
+      ],
+      "note": "The documented CLI supports the paper's domain setup and trial count. The project points to a versioned release for 1.x results because the pinned 2.0 settings differ."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:245-254",
+        "https://github.com/sierra-research/tau2-bench/issues",
+        "https://taubench.com/blog/tau3-task-fixes.html"
+      ],
+      "note": "The project has a contribution guide, an issue tracker, and named maintainers who publish task corrections."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:91-115",
+        "repo:README.md:89-108"
+      ],
+      "note": "The changelog versions releases and identifies changes in task data, prompts, and scoring."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:19-48"
+      ],
+      "note": "The published standard-submission rules prohibit training on the benchmark and access to hidden task data."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:data/tau2/benchmarks/text.json:1-29",
+        "repo:README.md:15-51",
+        "https://github.com/sierra-research/tau2-bench/tree/main/data/tau2"
+      ],
+      "note": "The official evaluation uses publicly distributed task data and manifests. No separate private leaderboard test split is documented."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:91-115",
+        "repo:data/tau2/benchmarks/text.json:1-29"
+      ],
+      "note": "The changelog dates reviewed replacements and identifies 2.0 as a separate score version. Frozen manifests record the data revision."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.1-4.3",
+        "repo:docs/leaderboard-submission.md:19-48"
+      ],
+      "note": "The benchmark prohibits task training for standard submissions but reports no measurement of training exposure or memorization for evaluated models."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://arxiv.org/abs/2602.15763"
+      ],
+      "note": "OpenAI's GPT-5.5 release reports original-prompt telecom scores, and Z.ai reports its specified τ²-bench setup in the GLM-5 technical report."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/tau2-bench"
+      ],
+      "note": "Artificial Analysis maintains an independent τ²-bench telecom evaluation."
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2611.14581v1"
+      ],
+      "note": "An independent airline and retail study found that native scores agreed with adjudicated human task-correctness ratings on an estimated 81.8% of episodes. It found weaker agreement on policy compliance."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 5",
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://taubench.com/leaderboard/?benchmark=core"
+      ],
+      "note": "The pinned repository, benchmark paper, leaderboard, and searches for public rollout criteria show capability reporting but no documented deployment or procurement decision tied to a score."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "https://taubench.com/blog/tau3-task-fixes.html",
+        "https://arxiv.org/abs/2512.07850"
+      ],
+      "note": "Sierra and Amazon reviewed the inherited airline and retail sets for annotation errors and ambiguities. Sierra reports fixes for 27 of 50 airline tasks and 26 of 114 retail tasks, with individual corrections."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix B.2",
+        "repo:CHANGELOG.md:398-424"
+      ],
+      "note": "The review process checks specification quality, and the changelog documents a targeted cleanup of answer-bearing text. There is no full prompt leakage check reported across the evaluated domains."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 5",
+        "paper:Appendix B.2"
+      ],
+      "note": "Difficulty is analyzed by action and subtask count. The paper does not report discrimination statistics or review items flagged by negative discrimination or universal failure."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "repo:CHANGELOG.md:91-115",
+        "repo:docs/judge-validation.md:11-38",
+        "https://arxiv.org/html/2611.14581v1"
+      ],
+      "note": "The release changes judge prompts and models without demonstrating stable task scores under both versions. External transcript judges also changed verdict patterns by model tier."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.3 and 4.2",
+        "paper:Figure 3"
+      ],
+      "note": "The paper defines task success and reports metrics by domain and repeat count. It does not show a stable model ranking under alternative subtask weights or aggregation rules."
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.2 and 4.2"
+      ],
+      "note": "Telecom difficulty is estimated from numbers of actions or subtasks. No human expert completion measure accompanies the tasks."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The authors balance the 114 selected telecom tasks across intents and difficulty levels without reporting a power analysis or detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Figure 4"
+      ],
+      "note": "Scores are compared under alternate policy prompts and three agent-user configurations."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendices C and D",
+        "repo:CHANGELOG.md:91-115"
+      ],
+      "note": "The paper supplies prompts, policy, model versions, trial count, and temperature. The publication leaves some effective step limits and runtime defaults implicit, and those changed in later releases."
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.1 and 4.2",
+        "paper:Figure 3",
+        "repo:src/tau2/metrics/agent_metrics.py:113-190"
+      ],
+      "note": "Four repeated trials per item yield pass rates for one through four consistent successes. Their spread reports failure to repeat successes for the same model and task set."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Figures 3-7",
+        "https://arxiv.org/html/2611.14581v1"
+      ],
+      "note": "Tasks share domains and telecom building blocks, but the official results omit cluster-aware uncertainty. The independent audit uses clustering for its own data."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "https://taubench.com/blog/tau3-task-fixes.html",
+        "https://taubench.com/visualizer/"
+      ],
+      "note": "Sierra releases trajectory data for the reported before-and-after models in the public visualizer."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "The paper estimates about $40 for a one-trial sweep of all domains with GPT-4.1 on both sides."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:15-51",
+        "paper:Sections 3.2 and 4.2"
+      ],
+      "note": "Smaller task frames and fewer trials are supported, but the authors do not report their agreement with the full evaluation as a cheaper proxy."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/evaluation.md:166-193",
+        "repo:src/tau2/metrics/agent_metrics.py:291-307"
+      ],
+      "note": "The runner reports binary reward and a diagnostic fraction of reference actions matched. The documentation limits that fraction to similarity with one solution path."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:CHANGELOG.md:91-115",
+        "repo:LICENSE:1-7"
+      ],
+      "note": "The publication, changelog, and license cover curation and releases. No datasheet or data card gives all required details, including the data maintenance plan."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:LICENSE:1-7",
+        "repo:data/tau2/benchmarks/text.json:1-29",
+        "https://github.com/sierra-research/tau2-bench/tree/main/data/tau2"
+      ],
+      "note": "Public task files are released in readable formats. The repository's MIT license does not prohibit training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:19-48"
+      ],
+      "note": "The board requires complete submitted runs and config consistency. The rules do not require disclosure of all runs, cap private submissions, or prohibit withdrawals."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator.py:123-139",
+        "repo:src/tau2/evaluator/evaluator.py:232-280",
+        "repo:src/tau2/metrics/agent_metrics.py:113-190",
+        "repo:docs/evaluation.md:8-22"
+      ],
+      "note": "The docs and code define reward multiplication, automatic and premature termination cases, and exclusion of infrastructure errors. Pass rates use the remaining scored trials."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator.py:232-280",
+        "repo:src/tau2/evaluator/evaluator_env.py:96-157",
+        "repo:src/tau2/evaluator/evaluator_communicate.py:125-163"
+      ],
+      "note": "The public grader exposes gold state replay, assertions, judge inputs, and reward aggregation."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:docs/evaluation.md:137-164"
+      ],
+      "note": "The paper does not score a trivial agent against a random baseline. The scorer documentation shows an immediate refusal earning full reward on one task."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/metrics/agent_metrics.py:113-190",
+        "repo:CHANGELOG.md:398-424",
+        "repo:src/tau2/evaluator/evaluator.py:123-139"
+      ],
+      "note": "Premature termination usually scores zero. Errors classified as infrastructure failures, including some formerly triggered by hallucinated tool calls, can be dropped from aggregate scores."
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2611.14581v1"
+      ],
+      "note": "An independent study rechecked 120 scored airline and retail episodes with two human annotators. It reports weighted native-grader agreement and error directions by criterion."
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:21-39",
+        "repo:src/tau2/evaluator/evaluator_nl_assertions.py:78-131",
+        "repo:docs/judge-validation.md:11-38"
+      ],
+      "note": "The communication judge is prompted to ignore phrasing and formatting, but the task reward judges do not have a reported bias test for verbosity, tone, or model family."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://taubench.com/blog/tau3-task-fixes.html",
+        "https://github.com/kimjune01/tau2-frame-audit"
+      ],
+      "note": "Sierra's audit reports policy-violating workarounds that passed tasks. An independent audit also tests whether collateral state changes can escape the scorer."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.2"
+      ],
+      "note": "Telecom was created for this benchmark. The airline and retail domains reuse items from the earlier public τ-bench dataset."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/tau2-bench",
+        "https://www.benchleader.com/benchmarks/aa_tau2"
+      ],
+      "note": "Independent telecom score tables cover more than 20 distinct models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2611.14581v1",
+        "https://www.benchleader.com/benchmarks/aa_tau2"
+      ],
+      "note": "A November 2026 study publishes new original-domain evaluation episodes, and independent telecom scores include models released after June 2026."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/W4417136556"
+      ],
+      "note": "OpenAlex records 1,021 citations to the paper."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://arxiv.org/abs/2602.15763"
+      ],
+      "note": "OpenAI and Z.ai both report versioned τ²-bench results in 2026 release documentation."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/kimjune01/tau2-frame-audit",
+        "https://arxiv.org/html/2611.14581v1",
+        "https://taubench.com/blog/tau3-task-fixes.html"
+      ],
+      "note": "Independent researchers audited collateral state and compared native with human and LLM grading. Amazon contributed an independent task audit."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:91-115",
+        "https://taubench.com/blog/tau3-task-fixes.html"
+      ],
+      "note": "Sierra published task fixes and a versioned 2.0 release with October 2026 updates."
+    }
+  ]
+}

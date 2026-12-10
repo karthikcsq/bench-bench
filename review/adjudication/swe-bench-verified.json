@@ -1,0 +1,125 @@
+{
+  "slug": "swe-bench-verified",
+  "items": [
+    {
+      "id": "T.3",
+      "verdict": "na",
+      "evidence": ["paper:Section 2.2", "repo:swebench/harness/grading.py:359-375", "repo:swebench/inference/run_api.py:122-168"],
+      "note": "The task gives the model an issue and a repository and grades a patch with local tests, so the agent has no API-based tools whose interruptions could be mis-scored. The infra-failure labels auditor_1 cites cover Docker environment faults, which T.3 does not ask about.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "The check does not say whether 'API interruptions' means only tools the agent calls, or also the model provider's API and the evaluation infrastructure, so one auditor graded environment-failure handling instead.",
+      "suggested_text": "If the agent calls external API-based tools during a task, interruptions of those APIs are detected and the task is retried or excluded rather than scored as a failure."
+    },
+    {
+      "id": "T.6",
+      "verdict": "fail",
+      "evidence": ["repo:swebench/task/checks.py:66-69", "repo:swebench/harness/utils.py:265-273", "https://epoch.ai/benchmarks/swe-bench-verified"],
+      "note": "Base commits are pinned and later history is removed, but instance images use the mutable ':latest' tag and Epoch reports that 16 of the 500 samples do not run reliably on its infrastructure, citing tests that need network access and dependency conflicts. The environment is not frozen for every task.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.d.2",
+      "verdict": "fail",
+      "evidence": ["https://openai.com/index/introducing-swe-bench-verified/", "https://arxiv.org/abs/2604.01518"],
+      "note": "The Verified curation judged test adequacy by human annotation and reported no coverage or mutation measure. A later independent paper measured patch-region coverage and found weak tests, which is evidence about the benchmark but not a test-quality measurement by its maintainers.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The passive 'is measured' does not say whether the benchmark's creators must measure test quality or whether an independent study after release counts.",
+      "suggested_text": "The benchmark's creators or maintainers measure test quality objectively (coverage, mutation testing or similar) and publish the result."
+    },
+    {
+      "id": "O.x.1",
+      "verdict": "na",
+      "evidence": ["paper:Appendix A.3", "repo:swebench/harness/grading.py:150-160", "repo:swebench/harness/run_evaluation.py:623-642"],
+      "note": "No SWE-bench Verified task has an empty correct answer: every instance needs a patch and has at least one test that fails before the fix. Empty patches are filtered out of grading and count as unresolved.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "When a benchmark has no tasks with an empty or not-applicable answer, the check does not say whether to mark it na or pass, and both auditors agreed on the facts.",
+      "suggested_text": "If some tasks have an empty or 'not applicable' correct answer, those tasks cannot be passed by doing nothing. Mark na when no task has such an answer."
+    },
+    {
+      "id": "R.10",
+      "verdict": "fail",
+      "evidence": ["paper:Section 5", "https://openai.com/index/introducing-swe-bench-verified/", "https://arxiv.org/abs/2602.07150"],
+      "note": "The paper, the Verified release post and the official leaderboard report point estimates without intervals or standard errors. Uncertainty estimates exist only in later independent studies.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check does not say who must report uncertainty, so one auditor credited independent papers published after release.",
+      "suggested_text": "The benchmark's paper, release or official leaderboard reports statistical uncertainty (confidence intervals, standard errors, or significance) for its results."
+    },
+    {
+      "id": "R.12",
+      "verdict": "fail",
+      "evidence": ["paper:Appendix A.3", "https://openai.com/index/introducing-swe-bench-verified/", "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/"],
+      "note": "Running the gold patch and the unmodified checkout is task validation, not a reported baseline score, and the Verified post only says a typical engineer would likely score below 100%. METR's 68% merge rate for gold patches is a baseline for maintainer acceptance, not for the benchmark score.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "K.1",
+      "verdict": "fail",
+      "evidence": ["paper:Section 2.3", "paper:Section 3", "paper:Appendix C.4", "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"],
+      "note": "Verified is a fixed public set from public repositories with no canary or held-out split. The disjoint training repos only protect the authors' own SWE-Llama, and the temporal analysis is a check for contamination rather than a measure against it; OpenAI later found the set contaminated.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "U.3",
+      "verdict": "fail",
+      "evidence": ["https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/", "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"],
+      "note": "METR found that roughly half of test-passing patches would not be merged, that maintainer acceptance runs about 24 points below the score and improves more slowly, and it reports no correlation between scores and acceptance. OpenAI concludes recent gains reflect training exposure more than coding ability, so the evidence does not show that scores predict real-world performance.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "C.8",
+      "verdict": "na",
+      "evidence": ["repo:swebench/harness/grading.py:306-326"],
+      "note": "The headline score is the share of 500 equally weighted tasks resolved, with no subtask or category aggregation. Requiring all tests in one task to pass is the task's own pass rule, not an aggregation of subtasks.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "'Subtasks' is undefined, so one auditor treated the unit tests inside a task as subtasks being aggregated.",
+      "suggested_text": "If the headline score combines separately scored subsets or categories of tasks (not the checks within a single task), the combination rule is stated and the model ranking is shown to be stable under an alternative rule or reweighting."
+    },
+    {
+      "id": "R.16",
+      "verdict": "fail",
+      "evidence": ["https://openai.com/index/introducing-swe-bench-verified/", "paper:Section 5", "https://arxiv.org/abs/2602.07150"],
+      "note": "OpenAI states it ran a single seed per scaffold and the paper reports single runs. Run-to-run variance appears only in a later independent study.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check does not say who must report run-to-run variance, so one auditor credited an independent study.",
+      "suggested_text": "The benchmark's paper, release or official leaderboard reports variance across repeated runs of the same model (seeds or repeated attempts), not only sampling error over items."
+    },
+    {
+      "id": "R.19",
+      "verdict": "pass",
+      "evidence": ["https://www.swebench.com/"],
+      "note": "The official leaderboard data for Verified includes total run cost and cost per instance for its mini-SWE-agent entries, for example about $377 for a full run of 20260217_mini-v2.0.0_claude-4-5-opus-high. Auditor_1 looked only at the repo docs and paper.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "R.21",
+      "verdict": "fail",
+      "evidence": ["paper:Appendix C.5", "repo:swebench/harness/grading.py:306-326", "repo:docs/guides/evaluation.md:153-170"],
+      "note": "The F2P and P2P rate analysis in Appendix C.5 is for the original full test set, and the harness report and Verified results count only full resolutions. The partial-status function exists in code but is not used in reports.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "For a subset such as Verified, the check does not say whether an analysis in the parent benchmark's paper counts as reporting for the subset.",
+      "suggested_text": "Where tasks allow partial progress, a partial-credit metric (share of tests passed, subgoals reached) is reported alongside binary success for this exact task set, in its paper, release or official leaderboard."
+    }
+  ]
+}

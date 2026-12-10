@@ -1,0 +1,611 @@
+{
+  "slug": "mle-bench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:environment/Dockerfile:26-57",
+        "repo:environment/instructions.txt:5-18"
+      ],
+      "note": "Some Python libraries are pinned, but the container installs live system packages and the latest Miniconda. The agent instructions contain no exact tool inventory."
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:mlebench/data.py:189-233",
+        "paper:Section 2.3"
+      ],
+      "note": "Kaggle downloads authenticate and retry API exceptions up to three times. The submission-validation endpoint is hosted locally."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:agents/run.py:46-63",
+        "repo:run_agent.py:59-88",
+        "repo:experiments/make_submission.py:24-43"
+      ],
+      "note": "The runner has no interruption-specific retry path for the model API. Failed runs can become missing submissions in the grading manifest."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:agents/run.py:113-135",
+        "repo:agents/run.py:66-84",
+        "repo:agents/run.py:137-156"
+      ],
+      "note": "Each competition starts in its own container with read-only dataset mounts. The default cleanup stops and removes the container in a finally block."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:environment/Dockerfile:72-86",
+        "repo:README.md:232-285",
+        "paper:Section 6"
+      ],
+      "note": "The mounted answer files require root access, but the maintainers document direct label leakage in some data supplied to agents."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:environment/Dockerfile:26-57",
+        "repo:README.md:137-160",
+        "paper:Appendix A.5"
+      ],
+      "note": "The paper describes the hardware and datasets, but setup downloads current upstream packages and Kaggle data. The environment image and all upstream artifacts are not frozen by digest."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.1",
+        "paper:Sections 2.1 and 6"
+      ],
+      "note": "At least two ML engineers screened each competition. The authors checked reconstructed test sets and scoring against sample and gold submissions."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.1",
+        "repo:README.md:232-285"
+      ],
+      "note": "The curation screened for solvability, but the pinned release documents missing images and incomplete submission templates in included tasks."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6",
+        "repo:README.md:232-285"
+      ],
+      "note": "The paper discusses sample and gold submissions without documenting a reference solver passing all prepared tasks. Several known task preparation and validation defects remained in the scored set."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.9"
+      ],
+      "note": "The authors analyze scaffold failures and score differences by task group. They do not report reviewing the pilot tasks that every model failed or passed."
+    },
+    {
+      "id": "O.i.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:232-285",
+        "paper:Section 6"
+      ],
+      "note": "Several listed tasks allow high scores from information already present in public test files. The official grader credits prediction quality regardless of how predictions were produced."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "repo:environment/instructions.txt:5-18",
+        "repo:mlebench/grade_helpers.py:86-148"
+      ],
+      "note": "Each task requires a prediction file for test records. No recorded submission earns no medal."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1 and 2"
+      ],
+      "note": "The paper defines its target as autonomous machine learning engineering on competition tasks."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2 and 6"
+      ],
+      "note": "The paper connects competition work to training, debugging, and managing data and compute in practical ML engineering, with explicit limits on AI research coverage."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix A.1"
+      ],
+      "note": "The authors show how they screened completed Kaggle contests for relevance, reproducible grading, and usable splits, then annotated problem types and complexity."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2.1 and 6"
+      ],
+      "note": "The paper identifies the Kaggle sources, explains the reconstructed splits, and discusses contamination and differences from original competitions."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Transcript analysis identifies early termination, excessive file output, resource exhaustion, and failures to use submission validation."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1-3.4",
+        "paper:Section 4.2"
+      ],
+      "note": "Experiments vary scaffolds, hardware, runtime, attempt count, and description wording and show their effects on scores."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:137-160"
+      ],
+      "note": "The README documents Kaggle access terms and commands for obtaining and preparing the tasks."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:3-15",
+        "repo:mlebench/grade.py:52-95"
+      ],
+      "note": "The repository publishes dataset preparation, the evaluation runner, and competition graders."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4 and 6",
+        "repo:README.md:232-285"
+      ],
+      "note": "The paper documents possible contamination, scoring comparability, and coverage limits. It describes obfuscation, plagiarism detection, and checks against historical submissions."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 4",
+        "paper:Section 6"
+      ],
+      "note": "The paper quantifies the effects of masking competition provenance and reports the GPU and token costs of evaluation."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Table 2"
+      ],
+      "note": "Table 2 reports means and standard errors over repeated seeds."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2.2 and 6"
+      ],
+      "note": "The authors explain how medal rates compare with Kaggle humans and discuss caveats about splits, newer technology, and time limits."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Figure 5"
+      ],
+      "note": "Historical Kaggle rankings provide a human baseline. Figure 5 normalizes scores against example submissions and gold thresholds."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:208-226",
+        "repo:README.md:53-84",
+        "paper:Appendices A.5 and A.6"
+      ],
+      "note": "The published commands prepare data and aggregate completed runs. No documented end-to-end recipe reconstructs the original experiments across all three scaffolds from those inputs."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:SECURITY.md:1-4",
+        "https://github.com/openai/mle-bench/issues",
+        "repo:README.md:232-285"
+      ],
+      "note": "The project accepts GitHub issues and links a disclosure channel. The README logs specific issue reports."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:232-285",
+        "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=106"
+      ],
+      "note": "The repository catalogs v1 problems and describes planned changes. It provides no released-version changelog mapping those fixes to a comparable v2 of the original 75 tasks."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2.3.1 and 4"
+      ],
+      "note": "The authors restrict solution access and use plagiarism checks, rule-violation review, and an obfuscated benchmark variant."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:137-160",
+        "repo:mlebench/competitions/spaceship-titanic/prepare.py:8-23"
+      ],
+      "note": "Test labels are withheld from the agent's prepared data view by design, but the deterministic held-out split is reconstructible from published source labels."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.9"
+      ],
+      "note": "The paper dates competitions and reports performance grouped by competition date."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.1 and 4.2"
+      ],
+      "note": "The authors measure GPT-4o familiarity with top solutions and compare original and obfuscated descriptions across repeated runs."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-4-thinking/ai-self-improvement-1",
+        "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-6_flash_model_evaluation.pdf#page=2"
+      ],
+      "note": "OpenAI and Google DeepMind each report results for a specified 30-task MLE-Bench subset in 2026 model documentation."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://llminfo.org/benchmarks/mle-bench",
+        "https://rsiprogress.com/benchmarks/mle-bench/"
+      ],
+      "note": "Independent trackers publish model and scaffold results, and RSI Progress records protocol and provenance for original MLE-bench runs."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.2 and 6"
+      ],
+      "note": "Scores are anchored to historical Kaggle submissions, but the paper presents no predictive validation on independent ML engineering work."
+    },
+    {
+      "id": "U.4",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-4-thinking/ai-self-improvement-1"
+      ],
+      "note": "OpenAI's GPT-5.4 Thinking system card uses MLE-Bench in its AI self-improvement preparedness assessment for deployment."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.1",
+        "repo:README.md:232-285"
+      ],
+      "note": "Two engineers screened task suitability, but no reannotation error rate is reported. The README keeps several defective tasks in the v1 total."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:mlebench/competitions/spaceship-titanic/description.md:49-55"
+      ],
+      "note": "The paper's experimental rewrite strips provenance as a contamination intervention. The standard prompt source still links to public solution-bearing discussion and notebook pages."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.9",
+        "paper:Figure 9",
+        "paper:Section 3.1"
+      ],
+      "note": "The paper plots per-competition medal rates for GPT-4o and o1-preview and breaks results down by task groups. It reports no discrimination statistic or review of tasks flagged by it."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Table 9"
+      ],
+      "note": "The any-medal rate averages over competitions. Table 9 shows that weighting only low-complexity competitions moves Claude 3.5 Sonnet ahead of GPT-4o AIDE, reversing their full-set order."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A.2"
+      ],
+      "note": "The benchmark uses per-competition human leaderboard thresholds and provides estimated expert effort by complexity."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix A.1"
+      ],
+      "note": "The item count comes from screening eligible Kaggle competitions, with no power or detectable-difference target."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Table 4"
+      ],
+      "note": "The paper reports score differences across three scaffolds and across original versus rewritten descriptions."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.3 and 3",
+        "paper:Appendices A.5 and A.6"
+      ],
+      "note": "Instructions, hardware, seeds, and scaffold changes are documented, but the paper does not give a full set of sampling parameters and effective runtime configurations for every reported model and scaffold."
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "repo:README.md:53-84"
+      ],
+      "note": "Standard errors are derived from repeated runs using separate seeds, including 16 seeds for o1-preview and 36 for GPT-4o under AIDE."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Sections 2.1 and 3"
+      ],
+      "note": "The scoring and uncertainty units are entire competitions within complete seeded runs. Rows within each competition's test set do not enter the standard error as separate items."
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:53-84",
+        "repo:runs/2024-09-24T01-12-14-GMT_run-group_aide/2024-09-26T09-03-59-GMT_grading_report.json:1-3",
+        "paper:Figure 2"
+      ],
+      "note": "Per-competition grading reports are available, but the original paper supplies selected transcript excerpts rather than a complete release of submissions or transcripts."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 6"
+      ],
+      "note": "The authors report 1,800 GPU-hours for one main run and give full-run token totals for o1-preview."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Table 3",
+        "repo:README.md:53-84"
+      ],
+      "note": "The CPU-only full-task run uses no GPU and reports a 9.1% medal rate versus 8.7% on the standard GPU setup for GPT-4o AIDE. The agreement evidence covers one model and scaffold."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Table 2"
+      ],
+      "note": "Raw competition scores, above-median status, and medal tiers show progress below or above the binary any-medal threshold."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:137-160",
+        "paper:Appendix A.1",
+        "paper:Appendix A.7"
+      ],
+      "note": "The paper and README describe curation and access. No data card documents dataset-specific license conditions and a maintenance plan together."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:137-160",
+        "repo:mlebench/competitions/spaceship-titanic/description.md:49-55"
+      ],
+      "note": "Kaggle files require an account, but descriptions and labeled source material can be public. No benchmark-wide training prohibition is supplied."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:3-15",
+        "repo:README.md:53-84"
+      ],
+      "note": "The leaderboard currently pauses new entries. Published submission guidance did not require all-run disclosure, cap submissions, or forbid withdrawals."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.2",
+        "repo:mlebench/grade.py:52-95",
+        "repo:mlebench/grade_helpers.py:86-148",
+        "repo:mlebench/utils.py:307-316"
+      ],
+      "note": "The medal rule and missing-file handling are clear. CSV parsing occurs before the protected grading call, so some unparseable files can abort without a defined score."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:mlebench/grade.py:52-95",
+        "repo:mlebench/grade_helpers.py:86-148",
+        "repo:mlebench/competitions/spaceship-titanic/grade.py:1-11"
+      ],
+      "note": "Competition-specific metric code and the common medal thresholds are public and inspectable."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.1 and 3",
+        "paper:Figure 5"
+      ],
+      "note": "Sample submissions are scored for split checks and normalization. No benchmark-wide no-op or constant-output result is reported against a random baseline."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:environment/instructions.txt:5-18",
+        "repo:mlebench/grade.py:17-37",
+        "repo:mlebench/grade.py:52-95",
+        "repo:experiments/aggregate_grading_reports.py:69-81"
+      ],
+      "note": "Missing submissions can score zero, but parser errors can abort grading. The default aggregation can also omit incomplete seeds."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.1 and 6",
+        "paper:Appendix A.3"
+      ],
+      "note": "The authors cross-check sample and gold scores and review rule-violation flags. They report no human disagreement rate for outcome grades on sampled submissions."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "repo:mlebench/grade.py:52-95",
+        "repo:mlebench/competitions/spaceship-titanic/grade.py:1-11",
+        "repo:mlebench/grade.py:127-151"
+      ],
+      "note": "Outcome grades use structured predictions and fixed numerical metrics. The scoring path does not inspect the model identity or the style of any accompanying prose."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendices A.3 and A.4"
+      ],
+      "note": "The authors review medal-winning logs and code for rule violations and plagiarism. Human review found that flagged rule violations were false positives."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "repo:README.md:137-160"
+      ],
+      "note": "The competitions are curated from existing public Kaggle material."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://llminfo.org/benchmarks/mle-bench",
+        "https://agmodb.com/benchmarks/mle-bench"
+      ],
+      "note": "Public aggregators list scores for more than 20 distinct models if declared original-task subsets are included. Several models have multiple scaffold entries."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2608.02143v1",
+        "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-6_flash_model_evaluation.pdf#page=2"
+      ],
+      "note": "The August 2026 Iris study reports fresh MLE-Bench runs and DeepMind released scores for the 30-task subset in July."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/W4403345800"
+      ],
+      "note": "OpenAlex records 828 citations to the paper."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-4-thinking/ai-self-improvement-1",
+        "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-6_flash_model_evaluation.pdf#page=2"
+      ],
+      "note": "OpenAI and Google DeepMind both report MLE-Bench subsets in 2026 model documentation, using different headline metrics."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/html/2608.02143v1",
+        "repo:README.md:3-15"
+      ],
+      "note": "Independent groups built new ML engineering agents and reported MLE-Bench results, including the Iris study."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:3-15",
+        "repo:README.md:232-285"
+      ],
+      "note": "The maintainers updated the board in April 2026 and published a catalog of reported task issues."
+    }
+  ]
+}

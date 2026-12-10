@@ -20,6 +20,11 @@ from .rubric import DATA_DIR, RESULTS_DIR, ROOT, SHORTCUT_CHECKS, applicable_ite
 
 REPOS_DIR = DATA_DIR / "repos"
 
+READING_RULES = """Reading rules: (1) Checks about what was done, measured or reported credit only the \
+benchmark's own paper, documentation, repository, or official site or leaderboard. Outside studies can show a flaw (a \
+fail) but do not earn a pass. Adoption checks (U.*) are the exception: they are about use by others. (2) A check that \
+starts with "If", "Where", "When" or "For <kind of> benchmarks" is na when that condition does not hold."""
+
 PROMPT = """You are auditing the AI benchmark "{name}" for Bench-Bench, which scores benchmarks as \
 measuring instruments. Work in {root}.
 
@@ -30,6 +35,8 @@ Inputs (already prepared for you):
 
 Record a verdict for every checklist item below, no more and no fewer:
 {checklist}
+
+{rules}
 
 Statuses:
 - pass: clearly satisfied. Needs evidence.
@@ -74,6 +81,8 @@ Inputs (already prepared for you):
 
 Add a verdict for each of these new checklist items, and only these:
 {checklist}
+
+{rules}
 {recheck}
 Append the new items to the "items" array in {out}. Do not change, remove or reorder the other existing entries, \
 and keep "slug", "model" and "repo_commit" as they are. Statuses, evidence rules and tone are the same as the existing \
@@ -269,6 +278,7 @@ def run_audit_cc(
             checklist="\n".join(f"- {i.id} [{i.axis}]: {i.text}" for i in todo) or "(none)",
             recheck=recheck_text,
             sc=", ".join(SHORTCUT_CHECKS),
+            rules=READING_RULES,
             out=out.relative_to(ROOT),
         )
         meta = _claude(prompt, card.slug, model, budget_usd, log)
@@ -287,6 +297,7 @@ def run_audit_cc(
 
     prompt = PROMPT.format(
         sc=", ".join(SHORTCUT_CHECKS),
+        rules=READING_RULES,
         name=card.name,
         root=ROOT,
         slug=card.slug,

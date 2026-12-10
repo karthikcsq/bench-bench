@@ -1,0 +1,85 @@
+{
+  "slug": "gdpval",
+  "items": [
+    {
+      "id": "T.1",
+      "verdict": "fail",
+      "evidence": ["paper:Appendix A.6.4", "paper:Section 3.1 footnote 2"],
+      "note": "The base image packages are listed, but several use compatible-release ranges (~=) rather than exact pins, libreoffice has no version, and only the additional packages are named in the prompt. Claude was sampled through its consumer UI, so its tool environment was neither pinned nor stated.",
+      "right": "auditor_2",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "T.9",
+      "verdict": "na",
+      "evidence": ["paper:Section 2.5", "paper:Appendix A.6.3"],
+      "note": "Grading is a pairwise preference against the expert deliverable, so there is no pass condition for an oracle to meet; the expert deliverable is itself the comparison standard. The 12 tasks the automated grader cannot grade are a grader coverage limit, which belongs under grading checks rather than an oracle run.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "The check assumes a binary pass outcome and does not say how it applies to preference or win-rate grading, where one auditor read it as running the reference through the grader and the other as not applicable.",
+      "suggested_text": "For benchmarks with a pass/fail outcome, an oracle or reference solver passes every task, demonstrating the configuration is correct. For preference or relative grading, mark na."
+    },
+    {
+      "id": "O.c.1",
+      "verdict": "fail",
+      "evidence": ["paper:Appendix A.6.1", "paper:Appendix A.6.2"],
+      "note": "Agreement with human experts (65.7% against 70.8% human inter-rater) is measured, but the three grader sweeps are only averaged and the grader's agreement with itself across sweeps is never reported. Self-consistency is therefore not measured.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "The check joins two conditions with 'and' and phrases both as 'measured against human labels', although self-consistency is measured against the judge's own repeated outputs. That lets an auditor treat averaged repeat sweeps as covering it.",
+      "suggested_text": "The LLM judge's accuracy was measured against human labels, and its self-consistency was measured by re-running it on the same items and reporting its agreement with itself."
+    },
+    {
+      "id": "BB.3",
+      "verdict": "fail",
+      "evidence": ["https://huggingface.co/datasets/openai/gdpval/commits/main", "https://huggingface.co/datasets/openai/gdpval", "paper:Appendix A.2.7"],
+      "note": "The only version record is a commit message, 'Release GDPval v2 (rubrics + deliverables)', and the dataset card has no changelog. The paper refers to an earlier version of the gold subset with different results but does not say what changed.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "T.11",
+      "verdict": "na",
+      "evidence": ["paper:Section 2.5", "paper:Appendix A.2.6"],
+      "note": "Tasks have no categorical answer key; model work is compared against an expert deliverable by preference. The A.2.6 re-rating measures disagreement between graders, not errors in a key, so it is evidence for grader reliability rather than this check.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "It is unclear whether a reference deliverable used as a comparison standard counts as an 'answer key', so one auditor applied the check to expert deliverables and the other did not.",
+      "suggested_text": "For benchmarks with answer keys (a fixed correct answer per item), the rate of wrong, ambiguous, or multiply-correct keys was estimated on a re-annotated sample and reported, and flagged items were fixed or removed. Mark na when grading compares against a reference by preference."
+    },
+    {
+      "id": "R.20",
+      "verdict": "pass",
+      "evidence": ["paper:Section 2.5", "paper:Appendix A.6.2", "https://evals.openai.com/gdpval/grading"],
+      "note": "The automated grader is a cheaper evaluation mode for the public gold subset, and its per-sample agreement with expert grading is reported with bootstrap intervals and broken down by model. That is agreement with the benchmark's standard grading, which is what the check asks for.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "'Agreement with the full benchmark' does not say whether item-level agreement with the full grading procedure is enough or whether the cheaper mode must be shown to reproduce headline scores or model rankings.",
+      "suggested_text": "A validated smaller subset or cheaper evaluation mode is provided, and its agreement with the full benchmark's headline scores or model rankings is reported."
+    },
+    {
+      "id": "K.6",
+      "verdict": "na",
+      "evidence": ["https://evals.openai.com/gdpval/leaderboard", "paper:Section 4"],
+      "note": "The evals.openai.com leaderboard page now states that the OpenAI-hosted GDPval leaderboard is no longer active and points to Artificial Analysis. With no official leaderboard in operation, the conditional check does not apply.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "'If an official leaderboard exists' does not say how to treat a leaderboard that once existed and has been retired, so one auditor read it as na and the other judged the retired board's missing rules.",
+      "suggested_text": "If an official leaderboard is currently active, its rules require disclosure of all submitted runs, limit repeated private test submissions, and do not allow selective withdrawal of scores. Mark na if no official leaderboard is active."
+    },
+    {
+      "id": "O.x.3",
+      "verdict": "pass",
+      "evidence": ["https://huggingface.co/datasets/openai/gdpval", "https://evals.openai.com/gdpval/grading", "paper:Section 2.5"],
+      "note": "The v2 dataset publishes per-task rubrics (rubric_pretty and rubric_json) with point values alongside the gold deliverables, and the grading page describes the pairwise expert procedure and rubric-based judging. The check accepts public rubrics, even though the automated grader's own prompt and code are not released.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    }
+  ]
+}

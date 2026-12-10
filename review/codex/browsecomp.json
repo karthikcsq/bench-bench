@@ -1,0 +1,631 @@
+{
+  "slug": "browsecomp",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1",
+        "repo:browsecomp_eval.py:95-105"
+      ],
+      "note": "The reference sends one request to a model or browsing agent. It has no benchmark-provided, self-hosted tool stack for the agent."
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "repo:common.py:219-234",
+        "repo:sampler/chat_completion_sampler.py:65-95",
+        "paper:Section 4.1"
+      ],
+      "note": "The generic sampler backs off when requests fail, but the harness does not manage quota or availability for the search and fetch tools inside the browsing agents."
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:sampler/chat_completion_sampler.py:80-95",
+        "repo:browsecomp_eval.py:95-111",
+        "paper:Section 4.1"
+      ],
+      "note": "The sampler retries many API exceptions, but it converts a bad request into an ordinary response to be graded. The protocol also leaves search-tool interruptions inside the tested agent."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:browsecomp_eval.py:95-105",
+        "repo:sampler/chat_completion_sampler.py:65-79"
+      ],
+      "note": "Each task creates a fresh one-message request with no earlier task conversation or session identifier."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:66-70",
+        "repo:browsecomp_eval.py:95-105",
+        "https://www.anthropic.com/research/eval-awareness-browsecomp"
+      ],
+      "note": "The runner withholds the key from the prompt, but the data are publicly decryptable. Anthropic observed browsing agents obtaining ground-truth answers from benchmark materials during evaluation."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 1 and 4.1",
+        "https://arxiv.org/abs/2508.06600"
+      ],
+      "note": "The test questions are fixed, but the environment uses the live web. Search results and source pages can change between runs."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.1 and 3",
+        "paper:Section 4.5"
+      ],
+      "note": "Writers supplied supporting evidence, but a second trainer only attempted a portion during construction. The later human campaign matched 317 answers and the targeted audit reviewed the hardest items."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.1, 3, and 4.5"
+      ],
+      "note": "The authors only attempted to rule out alternative answers and acknowledge that uniqueness is unproven. The evidence-retrieval check only covered some model failures, and 11 items were not attempted by humans."
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3 and 4.5"
+      ],
+      "note": "No reference agent is reported to solve the full set. Even the answer-seeded evidence check was confined to a subset and succeeded in most of those cases."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "The authors inspected 118 draft tasks where the early Deep Research system scored zero across repeated attempts and removed 21 problematic items."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Appendix B",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/browse_comp/index.html"
+      ],
+      "note": "The grading prompt and independent port describe judging, with no human-labeled judge accuracy or same-judge repeatability measurement in the reported evaluation."
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:25-45",
+        "repo:browsecomp_eval.py:79-111",
+        "paper:Section 2.3"
+      ],
+      "note": "The prompt tells the judge to reject absent or mismatched final answers, but there are no reported rejection checks for those response classes. The shipped score cannot distinguish an ordinary affirmative judgment from rejection."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Sections 2 and 2.3"
+      ],
+      "note": "Each task asks for one short factual answer, with no designed empty-answer or infeasible task class."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1 and 2.4"
+      ],
+      "note": "The authors define persistent open-web retrieval of obscure, precisely specified information."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2.1 and 2.4"
+      ],
+      "note": "Inverting known facts into hard-to-search prompts creates a test of persistence, creative search, and reasoning about evidence."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2.1 and 2.2"
+      ],
+      "note": "The paper specifies how writers chose seed facts, checked difficulty and sourceability, and obtained coverage across topics of interest."
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "Trainers wrote new questions. They followed SimpleQA’s collection instructions without importing its question set."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.1, 4.2, and 4.5"
+      ],
+      "note": "The paper examines overconfidence among incorrect outputs and follows up on zero-solve items using answer-seeded evidence retrieval to distinguish difficulty from defective questions."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2.4 and 4.1 to 4.4",
+        "https://www.anthropic.com/research/eval-awareness-browsecomp"
+      ],
+      "note": "The paper compares browsing access, reasoning effort, and sampling strategies. Anthropic separately audits evaluation awareness and answer lookup."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:browsecomp_eval.py:50-76",
+        "https://openai.com/index/browsecomp/"
+      ],
+      "note": "The code points to a public test CSV and includes decryption, and the project documents the 1,266-question release."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:73-85",
+        "repo:browsecomp_eval.py:66-111",
+        "repo:simple_evals.py:385-389"
+      ],
+      "note": "The public reference runner includes dataset loading, prompts, grading, and CLI dispatch."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2.1, 2.4, and 4.5",
+        "https://www.anthropic.com/research/eval-awareness-browsecomp"
+      ],
+      "note": "The paper documents alternate-answer risk and limited external validity, and addresses defective items through revision and removal. Anthropic documents mitigations for evaluation-time lookup."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3 and 4.5"
+      ],
+      "note": "The paper reports the human answer-key agreement and the 21 wrong, ambiguous, or mismatched items removed after examining 118 persistent failures."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.1 to 4.5",
+        "paper:Table 3"
+      ],
+      "note": "The paper reports point estimates and distributions of item outcomes. It gives no confidence intervals, standard errors, or significance tests for its benchmark scores."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2.4, 4, and 5"
+      ],
+      "note": "The paper defines correctness and calibration and bounds the interpretation to short, difficult fact retrieval."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4.1"
+      ],
+      "note": "Human trainers provide a reference, and closed-book versions of multiple models serve as a control for browsing."
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:116-126",
+        "repo:browsecomp_eval.py:79-111",
+        "paper:Section 4.1"
+      ],
+      "note": "The generic CLI reaches BrowseComp, but the pinned parser cannot credit a normal affirmative judge output. The release also lacks a reproducible version of the early Deep Research scaffold."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/browsecomp/",
+        "https://github.com/openai/simple-evals/issues",
+        "repo:browsecomp_eval.py:1-5"
+      ],
+      "note": "The announcement names the responsible OpenAI authors and invites feedback. The reference repository accepts issue reports."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-9",
+        "paper:Section 4.5",
+        "https://openai.com/index/browsecomp/"
+      ],
+      "note": "The paper describes pruning a draft dataset and the repository notes its maintenance status. No versioned BrowseComp dataset changelog tracks changes to the release."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "repo:browsecomp_eval.py:50-63",
+        "repo:browsecomp_eval.py:95-100"
+      ],
+      "note": "The benchmark embeds a filtering canary and distributes question and answer fields in obfuscated form."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 1",
+        "repo:browsecomp_eval.py:66-76",
+        "https://openai.com/index/browsecomp/"
+      ],
+      "note": "The full published evaluation is the publicly downloadable test CSV. The paper describes no separate private split."
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.1 and 4.5",
+        "repo:browsecomp_eval.py:66-76"
+      ],
+      "note": "The release uses one fixed set of questions designed to have stable answers. There is no dated item series for comparing tasks against training cutoffs."
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/research/eval-awareness-browsecomp",
+        "https://huggingface.co/datasets/rl-rag/browsecomp-gpt-oss-120b-260222"
+      ],
+      "note": "Anthropic measured evaluation-time retrieval of benchmark material by Opus 4.6. The gpt-oss-120b run also labels traces contaminated by benchmark pages."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "OpenAI reported BrowseComp scores for GPT-5.4 and GPT-5.4 Pro in March 2026."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/browse_comp/index.html",
+        "https://openrouter.ai/benchmarks/browsecomp/"
+      ],
+      "note": "The UK AISI Inspect library maintains an independent implementation, and OpenRouter publishes its own evaluations."
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Sections 2.4 and 3",
+        "repo:README.md:73-85",
+        "https://openrouter.ai/benchmarks/browsecomp/",
+        "https://research.site/benchmarks/external"
+      ],
+      "note": "I checked the paper, repository, OpenRouter benchmark, and Deep Research Arena’s benchmark comparison. I found human results on BrowseComp itself but no predictive study against user judgments or external browsing work."
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 5",
+        "repo:README.md:73-85",
+        "https://openrouter.ai/blog/announcements/web-search-benchmark/",
+        "https://openai.com/index/introducing-gpt-5-4/"
+      ],
+      "note": "I checked the paper, reference documentation, and OpenRouter and OpenAI reports. They use scores for evaluation and comparisons without linking them to a specific deployment, safety threshold, or procurement decision."
+    },
+    {
+      "id": "T.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3 and 4.5"
+      ],
+      "note": "The targeted recheck found 21 miskeyed, ambiguous, or format-mismatched tasks among 118 reviewed tasks. All 21 were removed before release."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "https://www.anthropic.com/research/eval-awareness-browsecomp"
+      ],
+      "note": "Writers checked whether simple searches surfaced an answer, a difficulty control. No dedicated prompt-text leakage audit is reported, and benchmark answers have been found via the browsing tool."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "The paper compares repeated-sample pass rates for o1 and Deep Research and inspects zero-solve items. It does not estimate item discrimination or review negative-discrimination items."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "paper:Section 4",
+        "repo:simple_evals.py:333-337"
+      ],
+      "note": "The reference supplies one default judge. The score report does not compare judge choices or quantify grader-induced uncertainty."
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Sections 2.3 and 4.4"
+      ],
+      "note": "Items have single answers, so there are no scored subtasks. Voting combines repeated attempts at the same task."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Figure 3",
+        "paper:Table 2"
+      ],
+      "note": "Trained human annotators attempted 1,255 items and reported completion times, whether they solved each item, and agreement with the key."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 1 and 4.5"
+      ],
+      "note": "The paper explains the final count after removing flawed items. It provides neither a sample-size power analysis nor a minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 4.1 and 4.3",
+        "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=114"
+      ],
+      "note": "The paper compares GPT-4o with and without browsing and varies Deep Research browsing effort. Anthropic also reports single-agent and multi-agent scores for Claude Sonnet 5."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.1 to 4.4",
+        "paper:Appendices A and B",
+        "repo:simple_evals.py:333-337"
+      ],
+      "note": "Model and judge prompts are public, but the original Deep Research agent scaffold, exact sampling settings, and tool-call budget are not fully specified."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 4.3 to 4.5",
+        "https://huggingface.co/datasets/rl-rag/browsecomp-gpt-oss-120b-260222"
+      ],
+      "note": "The paper reports per-item pass rates and aggregate voting results. The independent release gives pooled repeated-attempt metrics, without run-to-run variance of the full score."
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Sections 2.1 and 2.2"
+      ],
+      "note": "The prompts are separate fact-finding tasks. Topic labels are descriptive strata, with no documented shared passage or grouped task design."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/rl-rag/browsecomp-gpt-oss-120b-260222",
+        "repo:simple_evals.py:495-505"
+      ],
+      "note": "The original paper does not release its full model traces. An independent full-set gpt-oss-120b evaluation releases all 5,064 conversations and per-attempt outcomes."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "https://assets.claude.com/c5fbac3f0b1280a933ebd26d3cb8bb9f5bdeaf48.pdf#page=160",
+        "https://openrouter.ai/benchmarks/browsecomp/"
+      ],
+      "note": "Anthropic reports average billed cost per task for its BrowseComp evaluations. OpenRouter also publishes measured cost and duration per evaluated question."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/google-research/budget-aware-agent",
+        "https://arxiv.org/abs/2508.06600",
+        "repo:browsecomp_eval.py:66-76"
+      ],
+      "note": "The code supports a sample cap and studies use a 200-item subset or the fixed-corpus BrowseComp-Plus derivative. No cited evaluation validates score agreement for a cheaper mode of the original."
+    },
+    {
+      "id": "R.21",
+      "status": "na",
+      "evidence": [
+        "paper:Sections 2.3 and 4.2"
+      ],
+      "note": "Each item asks for one final fact. Confidence is reported separately, and there are no independently correct subgoals to award partial credit for."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 1 and 2",
+        "repo:README.md:1-9",
+        "repo:README.md:73-85"
+      ],
+      "note": "The paper explains sources, collection, and intended use, and the repo lists a license. A data card with a maintenance plan for the test questions is absent."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:browsecomp_eval.py:50-63",
+        "repo:README.md:73-85",
+        "paper:Section 1"
+      ],
+      "note": "The dataset is obfuscated in official distribution. The cited MIT license and the paper’s no-plaintext request do not impose a training-use prohibition."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://www.kaggle.com/benchmarks/openai/browsecomp",
+        "https://personalagentbench.com/benchmarks/browsecomp/"
+      ],
+      "note": "The public Kaggle board exists under OpenAI’s name. No public policy for that board requires reporting all attempts, caps repeated private submissions, and forbids selective withdrawal."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.3",
+        "repo:browsecomp_eval.py:79-111"
+      ],
+      "note": "The paper describes binary semantic grading, but the shipped parser returns the entire verdict field while scoring expects a bare yes. Correct and unparseable outputs therefore do not map to the intended documented classes."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "repo:browsecomp_eval.py:25-45",
+        "repo:browsecomp_eval.py:79-111"
+      ],
+      "note": "The grader prompt, verdict parser, and score computation are public and inspectable."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3 and 4.1",
+        "repo:browsecomp_eval.py:25-45"
+      ],
+      "note": "No reported run submits an empty, constant, or refusal answer as a trivial control. Near-zero model baselines are ordinary model attempts."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:sampler/chat_completion_sampler.py:65-95",
+        "repo:browsecomp_eval.py:79-111",
+        "repo:common.py:219-234"
+      ],
+      "note": "Malformed judge responses default to zero, but API exceptions can retry indefinitely and an uncaught worker failure can abort aggregation. The evaluator does not define a scored failure for these cases."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.3 and 3",
+        "paper:Section 4.5"
+      ],
+      "note": "Humans attempted benchmark questions and reviewers audited reference keys, but the paper reports no human disagreement rate on a sample of grader-scored model responses."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix B",
+        "repo:browsecomp_eval.py:25-44"
+      ],
+      "note": "The judge is instructed to extract the final answer, compare semantic equivalence, and ignore the background, supporting reasoning, and confidence when deciding correctness."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/research/eval-awareness-browsecomp"
+      ],
+      "note": "Anthropic examined model transcripts and reported instances of benchmark identification and answer-key lookup during BrowseComp evaluations."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1"
+      ],
+      "note": "Trainers authored new inverted questions for BrowseComp from seed facts. The facts and their supporting sources were already online."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://leaderboard.steel.dev/leaderboards/browsecomp/"
+      ],
+      "note": "The source-linked board lists more than 20 distinct models scored on BrowseComp."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://openrouter.ai/benchmarks/browsecomp/",
+        "https://leaderboard.steel.dev/leaderboards/browsecomp/"
+      ],
+      "note": "OpenRouter publishes August 2026 runs, and the source-linked board includes newer lab results."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/W4417089504"
+      ],
+      "note": "OpenAlex records 862 works citing the BrowseComp paper."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-4/",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://assets.claude.com/9e6a1044980d8c4ed85669faf9c2a8342e2e9f1e.pdf#page=114"
+      ],
+      "note": "OpenAI, Google DeepMind, and Anthropic all report their own model results in releases from the past year."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2508.06600",
+        "https://www.anthropic.com/research/eval-awareness-browsecomp"
+      ],
+      "note": "Independent researchers built BrowseComp-Plus, and Anthropic published an evaluation-awareness audit."
+    },
+    {
+      "id": "U.10",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:1-9",
+        "paper:Section 5",
+        "https://openai.com/index/browsecomp/",
+        "https://www.kaggle.com/benchmarks/openai/browsecomp"
+      ],
+      "note": "The paper and repo identify a fixed dataset and a deprecation notice for new reference results. I checked the announcement and public Kaggle board but could not establish recent maintenance by the benchmark’s authors."
+    }
+  ]
+}

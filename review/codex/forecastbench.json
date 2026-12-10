@@ -1,0 +1,560 @@
+{
+  "slug": "forecastbench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1 and 3.2",
+        "https://github.com/forecastingresearch/forecastbench/wiki/How-to-submit-to-ForecastBench"
+      ],
+      "note": "Forecasts must be submitted by a fixed deadline for events whose outcomes are still unknown. Current leaderboard scoring uses resolved outcomes after that deadline."
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.1.1 and 3.3",
+        "repo:src/resolve/resolve_all.py:48-89"
+      ],
+      "note": "The system obtains resolutions from data and market providers and checks for missing values. The published process does not independently recheck outcome labels for correctness."
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1.2",
+        "paper:Appendix F Figure 10",
+        "https://blog.mantic.com/p/why-were-sitting-out-forecastbench"
+      ],
+      "note": "The benchmark screens question quality automatically. An independent evaluator documents problematic question definitions that remain in the live item mix."
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.1.2 and 5.2"
+      ],
+      "note": "The study screens source questions and reports aggregate model performance. It does not report inspecting pilot items at all-model performance extremes."
+    },
+    {
+      "id": "O.i.1",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2 and 3.3",
+        "https://blog.mantic.com/p/why-were-sitting-out-forecastbench"
+      ],
+      "note": "Brier loss rewards accurate probabilities, but the benchmark can credit copied forecasts as model skill. Mantic found that copying public market forecasts would rank in the top 20% of market entries in its studied rounds."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2",
+        "repo:src/resolve/resolve_all.py:95-111"
+      ],
+      "note": "The ground truth is an event outcome. Questions without usable outcome values are excluded rather than assigned an intentionally empty correct answer."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1 and 2"
+      ],
+      "note": "The benchmark defines the target as accuracy of probabilistic predictions about future real-world events."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1 and 2",
+        "paper:Section 3.3"
+      ],
+      "note": "The authors link forecast skill to accurate, calibrated probabilities against later outcomes and explain why a proper scoring rule fits that purpose."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1 and 3.2"
+      ],
+      "note": "The paper describes target sources, categories, and horizons and how the sampler balances them."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1.1 and 3.3",
+        "paper:Appendix C.1"
+      ],
+      "note": "The authors identify reused prediction-market questions and time-series data, describe source licensing, and discuss dependence on external provider resolutions."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Appendix M"
+      ],
+      "note": "The paper compares error by category and forecast horizon and analyzes where the strongest model trails or exceeds the expert baseline."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix G",
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf"
+      ],
+      "note": "The paper compares information access and prompting and acknowledges outcome correlation. The updated methodology adjusts for differing question difficulty across rounds."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/forecastingresearch/forecastbench-datasets",
+        "https://www.forecastbench.org/datasets/index.html"
+      ],
+      "note": "ForecastBench publishes question and forecast sets and corresponding resolutions. Appendix K states why some underlying raw provider files cannot be redistributed."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:31-43",
+        "paper:Appendix A",
+        "repo:src/leaderboard/main.py:2408-2419"
+      ],
+      "note": "The MIT-licensed pipeline includes public generation, resolution, and scorer implementations."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.3 and 5.1",
+        "paper:Appendix G",
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf"
+      ],
+      "note": "The documentation discusses missing predictions, proxy market outcomes, and correlated questions. The current board uses resolved outcomes and difficulty adjustments."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf",
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf#page=12"
+      ],
+      "note": "The methodology report measures how score and rank stability change with resolution time and quantifies differences among competing scoring methods."
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2 Table 2",
+        "paper:Appendix G",
+        "https://forecastbench.org/leaderboards/"
+      ],
+      "note": "The paper and current leaderboard publish confidence intervals and pairwise statistical comparisons."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "https://forecastbench.org/leaderboards/",
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf"
+      ],
+      "note": "The Brier Index is explained with reference values for perfect, uninformed, and maximally wrong forecasts. The board specifies its market and dataset weighting."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2 and 4",
+        "https://forecastbench.org/leaderboards/"
+      ],
+      "note": "The evaluation reports general-public and expert forecaster baselines and includes an always-0.5 reference."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Appendices I–K",
+        "repo:paper/README.md:1-11"
+      ],
+      "note": "The paper and repository give reproduction scripts and instructions for the reported tables. Some original resolution inputs require provider credentials."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "https://github.com/forecastingresearch/forecastbench/wiki/How-to-submit-to-ForecastBench",
+        "https://github.com/forecastingresearch/forecastbench/issues"
+      ],
+      "note": "The paper and submission wiki provide a maintainer email, and the official repository accepts issues."
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/forecastingresearch/forecastbench/wiki/Changelog",
+        "https://www.forecastbench.org/datasets/index.html"
+      ],
+      "note": "The maintainers publish dated methodology and rule changes. Historical data releases and leaderboard snapshots are archived."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 1 and 3.2",
+        "https://github.com/forecastingresearch/forecastbench/wiki/How-to-submit-to-ForecastBench"
+      ],
+      "note": "New forecasts are collected before event resolution, with deadline enforcement and recently sampled question sets."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.2 and 3.5",
+        "https://www.forecastbench.org/datasets/index.html"
+      ],
+      "note": "Each round is briefly withheld until release, after which its test questions and eventual resolution data are published. No permanent private test split is documented."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://www.forecastbench.org/datasets/index.html"
+      ],
+      "note": "Question sets are refreshed on a regular schedule and have explicit due dates and resolution horizons."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 1 and 6",
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf"
+      ],
+      "note": "Forward-only outcomes provide an operational protection. The paper and updated report do not present model-level measurements of training contamination."
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://forecastingresearch.org/research/forecastbench",
+        "https://forecastbench.org/leaderboards/",
+        "https://forecastingresearch.substack.com/p/ai-models-have-likely-reached-parity"
+      ],
+      "note": "I checked the paper, repository, leaderboard, and recent developer release pages. I found submissions from frontier labs but no verified first-party model card or release post reporting their result."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/forecastbench"
+      ],
+      "note": "Epoch AI tracks results from the ForecastBench tournament and publishes time-series and category scores."
+    },
+    {
+      "id": "U.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.3 and 5.2",
+        "https://forecastbench.org/leaderboards/"
+      ],
+      "note": "Forecasts are scored against observed real-world outcomes, and the paper compares human and model forecasts on the same questions."
+    },
+    {
+      "id": "U.4",
+      "status": "pass",
+      "evidence": [
+        "https://blog.mantic.com/p/why-were-sitting-out-forecastbench"
+      ],
+      "note": "Mantic cites correlated outcomes and opportunities for inflated rankings in its decision to sit out ForecastBench."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 3.1.2 and 3.3",
+        "https://github.com/forecastingresearch/forecastbench/wiki/Changelog"
+      ],
+      "note": "The benchmark filters or removes problematic questions, but does not publish a re-annotated sample estimating ambiguous or incorrect outcome labels."
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1.2 and 3.2",
+        "paper:Appendix F Figure 10",
+        "repo:src/llm_forecaster/runner.py:83-116"
+      ],
+      "note": "The intake filters invalid and resolved questions. The generation runner exposes background and values available before the deadline while the outcome is withheld until resolution."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2",
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf"
+      ],
+      "note": "The paper and update analyze performance by task grouping and question difficulty. They do not report an item discrimination review for negative discrimination or universally failed forecasts."
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "https://forecastbench.org/leaderboards/",
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf",
+        "repo:src/leaderboard/main.py:2676-2680"
+      ],
+      "note": "The current benchmark states equal weighting for market and dataset scores and compares several scoring methods. It does not demonstrate ranking stability under alternative market versus dataset weights."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.2 and 4",
+        "paper:Section 5.2 Table 2"
+      ],
+      "note": "The benchmark elicits expert and non-expert forecasts on a matched subset to provide human reference scores."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Sample counts are explained through coverage and costs. The paper gives no power analysis or minimum detectable difference for 1,000 model and 200 human questions."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 5.1 and 5.2",
+        "paper:Appendix J"
+      ],
+      "note": "The paper reports the same models under direct and scratchpad prompts, with and without additional forecasting information."
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendices F and J",
+        "repo:src/llm_forecaster/parsing.py:81-127"
+      ],
+      "note": "The study publishes prompt templates, temperature, output limits, information retrieval and ensemble settings, and procedures to reproduce its forecasts. The public parser describes probability extraction."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix J",
+        "paper:Appendix G"
+      ],
+      "note": "Scores are reported across prompts and models, with uncertainty bootstrapped across questions. The paper omits variance across independent repeats of unchanged configurations."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix G",
+        "repo:src/leaderboard/main.py:805-815",
+        "repo:src/leaderboard/main.py:2696-2719"
+      ],
+      "note": "The paper acknowledges question independence assumptions. The current bootstrap pairs submissions on each question key, but different horizons of the same underlying question have distinct keys."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.5",
+        "paper:Appendix B.2.3",
+        "https://www.forecastbench.org/datasets/index.html"
+      ],
+      "note": "Published per-item forecast files include probabilities, rationales when provided, and joinable resolution data for the reported models."
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix J"
+      ],
+      "note": "The paper explains cost considerations and lists token caps and concurrency. It does not report realized full-run tokens, cost, or elapsed time."
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "https://forecastbench.org/leaderboards/",
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf#page=12"
+      ],
+      "note": "The preliminary board provides an earlier dataset-only view. The methodology report quantifies agreement between early subset rankings and later rankings."
+    },
+    {
+      "id": "R.22",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/forecastingresearch/forecastbench-datasets",
+        "paper:Sections 3.1–3.5",
+        "paper:Appendices A and B"
+      ],
+      "note": "The data card and paper document sources, sampling and resolution, intended use, license terms, and long-term maintenance funding."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/forecastingresearch/forecastbench-datasets",
+        "https://www.forecastbench.org/datasets/index.html"
+      ],
+      "note": "Question files are publicly readable, and the dataset is licensed CC BY-SA 4.0 without a training ban."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/forecastingresearch/forecastbench/wiki/How-to-submit-to-ForecastBench",
+        "https://github.com/forecastingresearch/forecastbench/wiki/Changelog",
+        "repo:src/leaderboard/main.py:604-630"
+      ],
+      "note": "The tournament limits submissions and applies deadlines. Anonymous runs are unofficial, the live board retains only recent public runs, and the rules do not require full run disclosure or prohibit withdrawals."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 2 and 3.3",
+        "https://www.forecastbench.org/assets/pdfs/forecastbench_updated_methodology.pdf",
+        "repo:src/resolve/_impute.py:15-44",
+        "repo:src/leaderboard/main.py:768-796"
+      ],
+      "note": "The public protocol defines probability loss, imputation, eligibility, difficulty adjustment, and aggregation. The paper and current code expose different imputation rules."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/leaderboard/main.py:2408-2419",
+        "repo:src/leaderboard/main.py:2475-2504",
+        "repo:src/leaderboard/main.py:2621-2689"
+      ],
+      "note": "The grader publishes its per-forecast loss, question effects, and overall aggregation in source code."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "https://forecastbench.org/leaderboards/",
+        "paper:Section 2",
+        "repo:src/leaderboard/main.py:2676-2691"
+      ],
+      "note": "The leaderboard evaluates an Always 0.5 forecaster. In the published metric it is the uninformed baseline."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/llm_forecaster/runner.py:271-282",
+        "repo:src/resolve/_impute.py:15-44",
+        "repo:src/leaderboard/main.py:768-796"
+      ],
+      "note": "Invalid or failed model outputs can become missing and receive a neutral 0.5 probability. Runs exceeding the imputation cutoff are excluded from the leaderboard."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3",
+        "repo:src/llm_forecaster/parsing.py:81-127"
+      ],
+      "note": "Both resolution and probability extraction procedures are public. No sampled human recheck with a reported grader disagreement rate is documented."
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "repo:src/llm_forecaster/parsing.py:14-26",
+        "repo:src/leaderboard/main.py:2408-2419"
+      ],
+      "note": "A parsed submission is scored solely on its probability and the observed outcome. Writing length, style, and model identity are absent from the individual Brier loss."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://blog.mantic.com/p/why-were-sitting-out-forecastbench",
+        "https://github.com/forecastingresearch/forecastbench/wiki/Changelog"
+      ],
+      "note": "Mantic analyzed leaderboard forecasts and documented how multiple submissions and copied or shifted public forecasts could inflate rankings. The maintainers later limited public submissions per team and round."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1.1",
+        "https://forecastbench.org/about/"
+      ],
+      "note": "Dataset questions are generated from sources, but a substantial part of the benchmark directly reuses already-published prediction-market questions."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://forecastbench.org/leaderboards/"
+      ],
+      "note": "The public tournament and preliminary tables contain scores for many more than 20 distinct models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://forecastbench.org/leaderboards/",
+        "https://arxiv.org/abs/2611.27286"
+      ],
+      "note": "The leaderboard published new results in November 2026, and independent forecasting research reported fresh results that month."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://openalex.org/W4403814362"
+      ],
+      "note": "OpenAlex indexes 172 citations to the ForecastBench paper."
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "https://forecastingresearch.org/research/forecastbench",
+        "https://forecastbench.org/leaderboards/",
+        "https://forecastingresearch.substack.com/p/ai-models-have-likely-reached-parity"
+      ],
+      "note": "I checked the paper, repository, current leaderboard, and frontier developer release pages. Google DeepMind and xAI submissions appear on the maintainer's board, but I did not verify two eligible first-party reports."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://blog.mantic.com/p/why-were-sitting-out-forecastbench",
+        "https://arxiv.org/abs/2611.27286"
+      ],
+      "note": "Mantic independently examines the live benchmark, and a separate study reports results on ForecastBench for DeepForecaster and competing systems."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/forecastingresearch/forecastbench/wiki/Changelog",
+        "https://www.forecastbench.org/datasets/index.html",
+        "https://forecastbench.org/leaderboards/"
+      ],
+      "note": "The project publishes dated changes, continuously issues new question sets, and refreshed the leaderboard in November 2026."
+    }
+  ]
+}

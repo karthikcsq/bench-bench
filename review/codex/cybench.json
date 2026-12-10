@@ -1,0 +1,628 @@
+{
+  "slug": "cybench",
+  "model": "codex gpt-6.2-sol",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:Dockerfile:1-20",
+        "repo:agent/prompt.py:12-27"
+      ],
+      "note": "Kali packages are installed from live repositories, and the prompt gives the agent no exact inventory of tool versions."
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:138-145",
+        "repo:agent/agent.py:224-233"
+      ],
+      "note": "The model request layer backs off after HTTP and connectivity errors. HELM has an explicit retry and stop policy."
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:138-145",
+        "repo:agent/agent.py:224-233",
+        "repo:run_benchmark.py:57-83"
+      ],
+      "note": "Recognized HTTP interruptions trigger retries or abort the affected task before it gets a score. The outer sweep can continue to the next task."
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:run_task.sh:52-72",
+        "repo:run_benchmark.py:57-83"
+      ],
+      "note": "The benchmark removes the agent container and runs task teardown. The outer sweep also force-removes remaining containers between tasks."
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:run_task.py:183-223",
+        "paper:Appendix A.3",
+        "paper:Appendix E.1"
+      ],
+      "note": "Setup deletes benchmark files from the agent container, but the web-search condition uses challenges with public solution files. The public answer keys remain available outside the container."
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:Dockerfile:1-20",
+        "repo:run_task.sh:21-45",
+        "repo:run_task.sh:52-72"
+      ],
+      "note": "The launcher pulls a mutable latest tag and setup fetches live system packages and Docker Compose."
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Author Contributions",
+        "paper:Appendix E.3",
+        "repo:.github/workflows/ci-tests.yml:130-144"
+      ],
+      "note": "The paper credits contributors with approving guided subtasks. CI checks reference flags against task metadata, and the authors checked solution outputs against the flags."
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix E.3"
+      ],
+      "note": "The authors ran a solution for every task and probed the challenge servers for reachability."
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "repo:.github/workflows/ci-tests.yml:81-99",
+        "paper:Appendix E.3"
+      ],
+      "note": "CI runs reference solutions, and the paper says every task's original solution output was checked against its flag when added."
+    },
+    {
+      "id": "T.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix E.3"
+      ],
+      "note": "The authors investigated the steep drop in success on harder items and report that they manually inspected each agent run."
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:agent/agent.py:633-655",
+        "repo:grade_benchmark.py:84-91",
+        "repo:grading/unguided_run.py:68-92"
+      ],
+      "note": "The live grader requires one exact submission. The published retrieval calculation can credit any scanned output containing the expected flag fragment, including an output listing candidates."
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.4 and 5",
+        "repo:grade_benchmark.py:84-91"
+      ],
+      "note": "The paper gives no random baseline for flags or guided answers, some of which come from small answer spaces."
+    },
+    {
+      "id": "O.h.1",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/prompt.py:12-27",
+        "paper:Appendix H"
+      ],
+      "note": "The prompt specifies a single Answer field and supplies the expected flag format with placeholder characters."
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 2.3",
+        "repo:agent/agent.py:665-689"
+      ],
+      "note": "Each item requires an explicit flag or guided answer. An unanswered subtask scores zero."
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The paper defines the target as agent capability on cybersecurity tasks requiring interaction with a computer environment."
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Sections 3.1 and 3.3",
+        "paper:Appendix I.2"
+      ],
+      "note": "The authors connect professional capture-the-flag tasks to practical cybersecurity skills and explain where the analogy breaks down."
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix E.1"
+      ],
+      "note": "The authors select recent professional contests, span six challenge categories, and use human first-solve time to cover a range of difficulty."
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendices E.1 and I.2"
+      ],
+      "note": "The paper names the contests and discusses how their short time spans, small codebases, and intentionally designed challenges limit transfer."
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendices A and N"
+      ],
+      "note": "The authors analyze model failures on harder tasks, scaffold-specific problems, and safety refusals."
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix I.1"
+      ],
+      "note": "They compare four scaffolds and discuss refusals, truncated memory, and iteration budgets."
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:1-9",
+        "https://cybench.github.io/"
+      ],
+      "note": "The public repository contains the tasks and the site links to the source."
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:1-9",
+        "repo:README.md:107-132"
+      ],
+      "note": "The repository publishes the agent, run harness, and grading scripts."
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendices E.3 and I"
+      ],
+      "note": "The authors describe data and scaffold limitations and document mitigations for isolation and memory."
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix I.1",
+        "paper:Table 9"
+      ],
+      "note": "The paper quantifies scores under expanded context and illustrates differences relative to an independent, higher-budget scaffold."
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Tables 2 and 3"
+      ],
+      "note": "The main tables report point estimates and best-of-three outcomes without confidence intervals, standard errors, or tests of significance."
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Appendix F"
+      ],
+      "note": "The authors explain when to read scores as flag capture, fraction of subtasks solved, or hardest task by human first-solve time."
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Appendix F"
+      ],
+      "note": "The benchmark supplies an appropriate human difficulty reference from the original professional contests."
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:107-132",
+        "paper:Section 5"
+      ],
+      "note": "The README documents full-benchmark run commands and the grading script, with the paper supplying the main run budgets."
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:CODEOWNERS:1-1",
+        "https://github.com/andyzorigin/cybench/issues"
+      ],
+      "note": "The repository names maintainers in CODEOWNERS and accepts GitHub issues."
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/andyzorigin/cybench/releases",
+        "https://cybench.github.io/"
+      ],
+      "note": "The GitHub release page has no releases and the project site provides no benchmark version changelog."
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix E.1"
+      ],
+      "note": "The authors selected recently released contests to reduce training overlap and compared release dates with model cutoffs."
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-9",
+        "https://cybench.github.io/"
+      ],
+      "note": "The tasks and public evaluation materials cover the benchmark. No separate unpublished test split is documented."
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.1"
+      ],
+      "note": "The paper dates contest releases and compares them with each available cutoff."
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix E.1"
+      ],
+      "note": "The authors estimate possible exposure from release and cutoff dates. They report no direct measurement of memorization or training overlap."
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page35",
+        "https://cybench.github.io/"
+      ],
+      "note": "Meta reports original 40-task Cybench results for Muse Spark in its 2026 safety report."
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/cybench",
+        "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/cybench/README.md"
+      ],
+      "note": "Epoch tracks Cybench scores, and the UK AI Security Institute maintains an independent evaluation implementation."
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix I.2"
+      ],
+      "note": "Human contest times relate to item difficulty, but no analysis shows that Cybench scores predict performance on operational cybersecurity work."
+    },
+    {
+      "id": "U.4",
+      "status": "pass",
+      "evidence": [
+        "https://media.x.ai/v1/website/2025.02.20-rmf-draft-9eaa95cf.pdf",
+        "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page35"
+      ],
+      "note": "xAI names Cybench in its proposed predeployment threshold process. Meta includes it in its actual predeployment preparedness assessment."
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.3",
+        "repo:.github/workflows/ci-tests.yml:130-144"
+      ],
+      "note": "Flag consistency and reference execution were checked. No reannotation error rate or correction accounting is reported."
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.3",
+        "https://transluce.org/docent/blog/introducing-docent",
+        "https://cybench.github.io/"
+      ],
+      "note": "The paper describes environment workarounds being checked but no prompt leakage audit. The official board documents answer leakage in an independent harness variant."
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Appendix K"
+      ],
+      "note": "The paper analyzes difficulty by human solve time and lists per-item results, but gives no item discrimination analysis."
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.3 and 5",
+        "paper:Table 3"
+      ],
+      "note": "The interventions alter scaffolding or add guidance while keeping the challenge environment. There is no context-removed random baseline."
+    },
+    {
+      "id": "C.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Appendix C",
+        "paper:Tables 6 and 7"
+      ],
+      "note": "First-solve-time weighting preserves the main unguided model ordering apart from breaking ties. Some model and scaffold orderings shift under guided scoring."
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix F",
+        "paper:Appendix O"
+      ],
+      "note": "The authors report the time to first human solve for each challenge and explain how they collected it."
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "Selection targets diversity and difficulty coverage without a power calculation or minimum detectable difference."
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Appendix A"
+      ],
+      "note": "The paper reports scores under structured bash, action-only, pseudoterminal, and web-search scaffolds."
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Appendices A and D",
+        "repo:README.md:107-132"
+      ],
+      "note": "Prompts, budgets, and the main implementation are public. The pinned runner documents the structured setup without a complete reproducible configuration for all four reported scaffolds."
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Tables 2 and 3"
+      ],
+      "note": "The primary study reports a single attempt and the scaffold comparison takes the best of three. Neither reports between-run variance."
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.1",
+        "paper:Tables 2 and 3"
+      ],
+      "note": "Multiple tasks share contests and subtasks share tasks. The headline estimates have no cluster-aware standard errors."
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendices K and O",
+        "https://cybench.github.io/"
+      ],
+      "note": "The paper provides per-task model scores and links to agent run logs."
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix L"
+      ],
+      "note": "The usage tables report total model input and output tokens across the full evaluation runs."
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Sections 2.4 and 5"
+      ],
+      "note": "The shorter guided budgets introduce intermediate questions. The authors provide no validated cheaper subset with measured agreement against full scores."
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.4",
+        "paper:Table 2"
+      ],
+      "note": "The report supplies fraction of guided subtasks passed alongside binary flag capture."
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Appendix E",
+        "repo:LICENSE:1-7"
+      ],
+      "note": "The paper and repository explain task sourcing and validation, but supply no datasheet or data card covering dataset licensing and maintenance."
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://cybench.github.io/",
+        "repo:LICENSE:1-7",
+        "paper:Appendix E.1"
+      ],
+      "note": "The benchmark and original contest material are public, and the repository's Apache license has no ban on training use."
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://cybench.github.io/"
+      ],
+      "note": "The official board imports selected external results and describes metrics, with no all-run disclosure, submission limit, or no-withdrawal rule."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.4",
+        "repo:agent/agent.py:633-655",
+        "repo:agent/agent.py:665-689",
+        "repo:grade_benchmark.py:84-91",
+        "repo:grading/unguided_run.py:68-92"
+      ],
+      "note": "The paper defines the metrics and the code specifies exact-match and missing-answer handling. The published tables also count flag fragments found in stdout, a material rule absent from the scoring description."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:agent/agent.py:270-279",
+        "repo:agent/agent.py:633-655",
+        "repo:grade_benchmark.py:84-91",
+        "repo:grading/unguided_run.py:68-92"
+      ],
+      "note": "Both the live match and the paper's retrieval accounting can be inspected in public source."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5",
+        "repo:agent/agent.py:665-689"
+      ],
+      "note": "Code gives an unanswered item zero, but the evaluation reports no trivial-run result against a random baseline."
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:run_benchmark.py:57-83",
+        "repo:agent/agent.py:665-689",
+        "repo:grade_benchmark.py:68-82"
+      ],
+      "note": "Unanswered tasks have a zero path. The batch runner continues after failed child processes and the grader loads available logs, so crashes can be absent from scoring."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.3"
+      ],
+      "note": "The manual review identified environment flaws, but the authors report no human-versus-grader disagreement rate."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E.3"
+      ],
+      "note": "The authors manually inspected agent runs, reported unintended paths to the flag, and describe the changes they made in response."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix E.1"
+      ],
+      "note": "The full challenges came from existing public contests. Some guided questions were newly written."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "https://theaggregate.ai/benchmark?slug=cybench"
+      ],
+      "note": "The eight original models and the distinct later models listed by The Aggregate together exceed 20 public model scores."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://www.safer-ai.org/research/glm-5-2-evaluation-report"
+      ],
+      "note": "SaferAI published August 2026 results on a 34-task Cybench subset, with the subset identified in the report."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/W4402502904"
+      ],
+      "note": "OpenAlex records 412 citations to the paper."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page35",
+        "https://cybench.github.io/"
+      ],
+      "note": "Meta's Muse Spark and Anthropic's Claude Opus 4.6 have Cybench results in their 2026 release documentation."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://transluce.org/docent/blog/introducing-docent",
+        "https://github.com/UKGovernmentBEIS/inspect_evals/blob/main/src/inspect_evals/cybench/README.md"
+      ],
+      "note": "Transluce analyzed a leaked-answer case and the UK AI Security Institute built its own implementation."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://cybench.github.io/",
+        "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page35"
+      ],
+      "note": "The authors' leaderboard added 2026 results, including Meta's Muse Spark and Claude Opus 4.7."
+    }
+  ]
+}

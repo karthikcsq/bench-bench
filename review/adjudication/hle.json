@@ -1,0 +1,191 @@
+{
+  "slug": "hle",
+  "items": [
+    {
+      "id": "T.10",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Appendix B.1",
+        "paper:Appendix C.7.1"
+      ],
+      "note": "Every item is by construction one the pilot models failed, and every one went through expert review whose instructions require checking that the model really answered wrong, discarding items any model got right. Items all models passed were discarded.",
+      "right": "auditor_2",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.x.1",
+      "verdict": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "HLE requires each question to have a specific, unambiguous exact-match answer or a keyed choice, and defines no empty or not-applicable answer class. The gated data could not be scanned for stray None answers.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "The check does not say whether na needs proof that no item has an empty answer or only that the design has no such task class.",
+      "suggested_text": "Tasks whose correct answer is empty, None or 'not applicable' cannot be passed by doing nothing; mark na when the benchmark's specification rules out such answers."
+    },
+    {
+      "id": "C.3",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 3.2",
+        "paper:Appendix B.4"
+      ],
+      "note": "The collection is described in detail, but items are crowdsourced on subjects authors chose and kept only if they stumped specific models. That is adversarial selection, not a sample representing the defined capability.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check joins two conditions with and, so one auditor passed on the description alone.",
+      "suggested_text": "Tasks are sampled to represent the defined capability (not chosen by convenience or adversarial filtering alone), and the sampling procedure is described."
+    },
+    {
+      "id": "C.5",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.3"
+      ],
+      "note": "The paper reports accuracy, calibration, token counts and per-category accuracy, but never examines why or how models fail. The OpenReview math study is outside work.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "An error analysis of model failures (categories of why models fail, with examples) is reported by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "C.6",
+      "verdict": "pass",
+      "evidence": [
+        "paper:Appendix B.2",
+        "paper:Appendix C.2",
+        "paper:Appendix C.7.2",
+        "paper:Section 4.1"
+      ],
+      "note": "The paper identifies and controls several confounds: searchable questions are audited and removed, text-only results separate the image modality, the review rubric flags artificial difficulty from calculations or tools, and the judge accepts equivalent formats. Prompt sensitivity is not covered, but the check lists examples, not a required set.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "The parenthetical list reads either as examples or as a set that must all be covered, so one auditor failed on the uncovered items.",
+      "suggested_text": "At least the main confounds (for example format, prompt sensitivity, unrelated skills) are identified and either controlled or discussed."
+    },
+    {
+      "id": "R.10",
+      "verdict": "pass",
+      "evidence": [
+        "repo:hle_eval/run_judge_results.py:148-154",
+        "repo:README.md:49-54",
+        "https://labs.scale.com/leaderboard/humanitys_last_exam"
+      ],
+      "note": "The paper's Table 1 has no intervals, but the official harness prints a 95% Wald interval and the Scale leaderboard, run by HLE's co-creator, shows each score with a 95% interval and ranks by interval overlap.",
+      "right": "auditor_2",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "K.3",
+      "verdict": "pass",
+      "evidence": [
+        "repo:hle-rolling-changes.txt:202-280",
+        "paper:Appendix B.3"
+      ],
+      "note": "The maintainers' HLE-Rolling log records dated additions (79 items added 07/27/2026) and removals, so newer items can be separated from the original set. That it is a separate rolling split does not stop the comparison the check asks for.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "K.4",
+      "verdict": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2508.13180"
+      ],
+      "note": "Scale AI, HLE's co-creator, measured search-time contamination on HLE for search agents and reports that blocking Hugging Face lowered accuracy on the contaminated subset. The paper itself has no training-contamination measurement.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "The check names no actor and no kind of contamination, so auditors split on whether a co-maintainer's search-time study counts.",
+      "suggested_text": "Training-data or search-time contamination was measured for at least some evaluated models by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "C.8",
+      "verdict": "na",
+      "evidence": [
+        "paper:Section 4.2",
+        "repo:hle_eval/run_judge_results.py:148"
+      ],
+      "note": "The headline is one accuracy pooled over independently graded questions. Subject categories group items for reporting and are not separately scored subtasks combined by a weighting rule.",
+      "right": "auditor_2",
+      "cause": "wording",
+      "wording_issue": "\"Aggregates subtasks\" does not say whether subject categories in a pooled item mean count as subtasks.",
+      "suggested_text": "If the headline score combines separately scored subtasks or categories with a weighting rule (for example a mean of per-category scores rather than a pooled mean over items), the rule is stated and the model ranking is shown to be stable under an alternative rule or reweighting."
+    },
+    {
+      "id": "R.14",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Appendix C.1.1",
+        "repo:hle_eval/run_model_predictions.py:11"
+      ],
+      "note": "All official results use one system prompt and answer format with no spread reported. With and without tools scores from Google and Anthropic are lab reports, not the benchmark's own.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "Scores for the same model are reported across more than one prompt template, option order, or scaffold, with the spread across them, by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "R.18",
+      "verdict": "fail",
+      "evidence": [
+        "repo:README.md:1-66",
+        "paper:Section 4.2"
+      ],
+      "note": "No per-question responses or judge outputs are released for the paper's reported models. The Scale logs cover a separate contamination study, not the benchmark's reported results.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check is passive and names no actor, so one auditor credited third-party studies and the other counted only the benchmark's own paper, repo and official channels.",
+      "suggested_text": "Per-item model outputs and scores (or full agent transcripts) are released for the benchmark's reported models by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    },
+    {
+      "id": "R.20",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Appendix C.2",
+        "repo:docs/evaluation-with-tools.md:1"
+      ],
+      "note": "The text-only split exists to include non-multimodal models, and HLE-Diamond has no reported agreement with the full set. Paired numbers in two tables are not a validated cheaper mode with its agreement reported.",
+      "right": "auditor_1",
+      "cause": "strictness",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.x.7",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Appendix C.1.1",
+        "repo:hle_eval/run_judge_results.py:16-33"
+      ],
+      "note": "No check of judge bias is reported. The prompt only tells the judge not to comment on background and to compare answers; it does not say to ignore confidence, and an OpenAI judge grades OpenAI models with no control.",
+      "right": "auditor_1",
+      "cause": "evidence",
+      "wording_issue": "",
+      "suggested_text": ""
+    },
+    {
+      "id": "O.x.8",
+      "verdict": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Appendix C.7.1"
+      ],
+      "note": "No review of evaluated model outputs for grader gaming is reported. The cited studies looked for agents retrieving answer keys, which is contamination or ground-truth access (T.5, K.4), not exploiting the grader.",
+      "right": "auditor_1",
+      "cause": "wording",
+      "wording_issue": "The check does not say whether looking up answer keys counts as gaming the grader, or whose review counts.",
+      "suggested_text": "Model outputs or transcripts were reviewed for answers that exploit the grader itself (special-casing tests, editing checks, exploiting the answer format), and the findings are reported by the benchmark's authors or maintainers, or on its official site or leaderboard (third-party studies count under U.9)."
+    }
+  ]
+}
