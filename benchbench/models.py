@@ -71,6 +71,9 @@ class ChecklistItem(BaseModel):
     source: str
     text: str
     applies_to: list[str] = Field(default_factory=lambda: ["all"])
+    # False for checks that almost no benchmark passes: still audited and shown on Findings, but
+    # left out of rubric scores, since a check everyone fails cannot separate benchmarks.
+    scored: bool = True
 
     def applies(self, card: BenchmarkCard) -> bool:
         if "all" in self.applies_to:

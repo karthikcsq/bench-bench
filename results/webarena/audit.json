@@ -10,13 +10,15 @@
       "evidence": [
         "repo:requirements.txt:1-13"
       ],
-      "note": "Only some packages are pinned (playwright, openai, beartype, transformers); gymnasium, nltk, evaluate, and others float, and versions are not stated to the agent."
+      "note": "Only some packages are pinned (playwright, openai, beartype, transformers); gymnasium, nltk, evaluate, and others float, and versions are not stated to the agent.",
+      "flaw_shown": null
     },
     {
       "id": "T.2",
       "status": "na",
       "evidence": [],
-      "note": "The agent's tools are self-hosted websites, not third-party APIs."
+      "note": "The agent's tools are self-hosted websites, not third-party APIs.",
+      "flaw_shown": null
     },
     {
       "id": "T.3",
@@ -24,7 +26,8 @@
       "evidence": [
         "repo:run.py:350-365"
       ],
-      "note": "An OpenAI error or other exception drops the task without retry, and the average is computed over the remaining tasks with no flag in the score."
+      "note": "An OpenAI error or other exception drops the task without retry, and the average is computed over the remaining tasks with no flag in the score.",
+      "flaw_shown": null
     },
     {
       "id": "T.4",
@@ -34,7 +37,8 @@
         "repo:run.py:280-283",
         "repo:config_files/test.raw.json:17"
       ],
-      "note": "Sites are reset only after all 812 tasks; run.py resets just the browser per task and every task has require_reset false, so state-changing tasks can affect later ones."
+      "note": "Sites are reset only after all 812 tasks; run.py resets just the browser per task and every task has require_reset false, so state-changing tasks can affect later ones.",
+      "flaw_shown": null
     },
     {
       "id": "T.5",
@@ -53,7 +57,8 @@
         "repo:environment_docker/README.md:128-187",
         "paper:Appendix A.2"
       ],
-      "note": "Each site ships as a fixed Docker image tarball mirrored on archive.org."
+      "note": "Each site ships as a fixed Docker image tarball mirrored on archive.org.",
+      "flaw_shown": null
     },
     {
       "id": "T.7",
@@ -62,7 +67,8 @@
         "paper:Section 3.2 (Annotation Process)",
         "repo:README.md:37"
       ],
-      "note": "Information-seeking answers were annotated twice with a third annotator resolving disagreements, and the dataset was re-examined for v0.2.0."
+      "note": "Information-seeking answers were annotated twice with a third annotator resolving disagreements, and the dataset was re-examined for v0.2.0.",
+      "flaw_shown": null
     },
     {
       "id": "T.8",
@@ -70,7 +76,8 @@
       "evidence": [
         "paper:Section 3.2 (Annotation Process)"
       ],
-      "note": "Annotators executed each task fully and inspected intermediate states while writing the evaluation."
+      "note": "Annotators executed each task fully and inspected intermediate states while writing the evaluation.",
+      "flaw_shown": null
     },
     {
       "id": "T.9",
@@ -78,7 +85,8 @@
       "evidence": [
         "paper:Section 3.2 (Human Performance)"
       ],
-      "note": "No oracle or reference solver is run on all 812 tasks; humans completed 78.24% of 170 sampled tasks."
+      "note": "No oracle or reference solver is run on all 812 tasks; humans completed 78.24% of 170 sampled tasks.",
+      "flaw_shown": null
     },
     {
       "id": "T.10",
@@ -86,7 +94,8 @@
       "evidence": [
         "paper:Section 5.1"
       ],
-      "note": "The paper analyzes per-template success rates but does not report inspecting tasks that every model fails or passes."
+      "note": "The paper analyzes per-template success rates but does not report inspecting tasks that every model fails or passes.",
+      "flaw_shown": null
     },
     {
       "id": "O.a.1",
@@ -94,7 +103,8 @@
       "evidence": [
         "repo:evaluation_harness/evaluators.py:80-94"
       ],
-      "note": "exact_match only strips surrounding quotes and lowercases, so formatting variants such as a trailing period or different number formats fail."
+      "note": "exact_match only strips surrounding quotes and lowercases, so formatting variants such as a trailing period or different number formats fail.",
+      "flaw_shown": null
     },
     {
       "id": "O.a.2",
@@ -102,7 +112,8 @@
       "evidence": [
         "repo:evaluation_harness/evaluators.py:88-94"
       ],
-      "note": "A correct answer wrapped in extra words, such as 'The answer is Yes', fails exact_match."
+      "note": "A correct answer wrapped in extra words, such as 'The answer is Yes', fails exact_match.",
+      "flaw_shown": null
     },
     {
       "id": "O.b.1",
@@ -141,7 +152,8 @@
         "paper:Appendix A.8",
         "repo:evaluation_harness/helper_functions.py:161-167"
       ],
-      "note": "fuzzy_match was checked on only 40 human-labeled examples plus synthetic date formats, the unachievable-reason judge was never validated, self-consistency was not measured, and the code uses gpt-4-1106-preview while Section 3.2 says gpt-4-0613."
+      "note": "fuzzy_match was checked on only 40 human-labeled examples plus synthetic date formats, the unachievable-reason judge was never validated, self-consistency was not measured, and the code uses gpt-4-1106-preview while Section 3.2 says gpt-4-0613.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.2",
@@ -160,7 +172,8 @@
         "repo:evaluation_harness/evaluators.py:213-236",
         "repo:evaluation_harness/evaluators.py:315-327"
       ],
-      "note": "Checks allow |OR| alternatives and URL substring matching, but I could not confirm per task that every valid completion is covered."
+      "note": "Checks allow |OR| alternatives and URL substring matching, but I could not confirm per task that every valid completion is covered.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.2",
@@ -168,7 +181,8 @@
       "evidence": [
         "repo:evaluation_harness/evaluators.py:258-333"
       ],
-      "note": "program_html only checks the listed locators for required content, so unrelated changes or deletions elsewhere on the sites are not penalized."
+      "note": "program_html only checks the listed locators for required content, so unrelated changes or deletions elsewhere on the sites are not penalized.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.3",
@@ -176,7 +190,8 @@
       "evidence": [
         "repo:evaluation_harness/evaluators.py:212-236"
       ],
-      "note": "Whether a no-op passes depends on each task's start URL and initial page state, which I could not check without the site images."
+      "note": "Whether a no-op passes depends on each task's start URL and initial page state, which I could not check without the site images.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.1",
@@ -196,7 +211,8 @@
         "paper:Section 1",
         "paper:Section 2.1"
       ],
-      "note": "The capability is executing high-level natural-language web tasks to functional correctness."
+      "note": "The capability is executing high-level natural-language web tasks to functional correctness.",
+      "flaw_shown": null
     },
     {
       "id": "C.2",
@@ -205,7 +221,8 @@
         "paper:Section 1",
         "paper:Section 3.2"
       ],
-      "note": "The paper argues that functional outcome checks reflect task completion better than action-sequence matching."
+      "note": "The paper argues that functional outcome checks reflect task completion better than action-sequence matching.",
+      "flaw_shown": null
     },
     {
       "id": "C.3",
@@ -214,7 +231,8 @@
         "paper:Section 2.2",
         "paper:Section 3.1"
       ],
-      "note": "Site categories come from about 200 author browsing-history examples and intents follow stated templating criteria."
+      "note": "Site categories come from about 200 author browsing-history examples and intents follow stated templating criteria.",
+      "flaw_shown": null
     },
     {
       "id": "C.4",
@@ -222,7 +240,8 @@
       "evidence": [
         "paper:Appendix A.1"
       ],
-      "note": "Reuse of WebShop product data, Reddit, GitLab, and OpenStreetMap content is acknowledged, but its limits are not discussed."
+      "note": "Reuse of WebShop product data, Reddit, GitLab, and OpenStreetMap content is acknowledged, but its limits are not discussed.",
+      "flaw_shown": null
     },
     {
       "id": "C.5",
@@ -231,7 +250,8 @@
         "paper:Section 5.1",
         "paper:Appendix A.10"
       ],
-      "note": "Error analysis covers false unachievable claims, template inconsistency, and observation misreading."
+      "note": "Error analysis covers false unachievable claims, template inconsistency, and observation misreading.",
+      "flaw_shown": null
     },
     {
       "id": "C.6",
@@ -240,7 +260,8 @@
         "paper:Section 5 (Table 2)",
         "paper:Appendix A.6 (Table 5)"
       ],
-      "note": "Prompt confounds (CoT and the unachievable hint) and sampling temperature are ablated."
+      "note": "Prompt confounds (CoT and the unachievable hint) and sampling temperature are ablated.",
+      "flaw_shown": null
     },
     {
       "id": "R.1",
@@ -248,7 +269,8 @@
       "evidence": [
         "repo:config_files/test.raw.json:1"
       ],
-      "note": "All 812 tasks with reference answers are public."
+      "note": "All 812 tasks with reference answers are public.",
+      "flaw_shown": null
     },
     {
       "id": "R.2",
@@ -257,7 +279,8 @@
         "repo:run.py:1",
         "repo:evaluation_harness/evaluators.py:1"
       ],
-      "note": "The harness and evaluators are open source."
+      "note": "The harness and evaluators are open source.",
+      "flaw_shown": null
     },
     {
       "id": "R.7",
@@ -266,7 +289,8 @@
         "paper:Section 7",
         "paper:Appendix A.5"
       ],
-      "note": "The paper has no limitations section on evaluator weaknesses such as substring matching or N/A handling."
+      "note": "The paper has no limitations section on evaluator weaknesses such as substring matching or N/A handling.",
+      "flaw_shown": null
     },
     {
       "id": "R.8",
@@ -274,7 +298,8 @@
       "evidence": [
         "paper:Appendix A.8"
       ],
-      "note": "Only the LLM judge's agreement on date and time formats is quantified; other limitations are not measured."
+      "note": "Only the LLM judge's agreement on date and time formats is quantified; other limitations are not measured.",
+      "flaw_shown": null
     },
     {
       "id": "R.10",
@@ -282,7 +307,8 @@
       "evidence": [
         "paper:Section 5 (Table 2)"
       ],
-      "note": "Success rates are single point estimates with no intervals or standard errors."
+      "note": "Success rates are single point estimates with no intervals or standard errors.",
+      "flaw_shown": null
     },
     {
       "id": "R.11",
@@ -291,7 +317,8 @@
         "paper:Section 5.1",
         "paper:Section 5 (Table 2)"
       ],
-      "note": "Scores are split into achievable and unachievable tasks and the effect of the unachievable hint on scores is explained."
+      "note": "Scores are split into achievable and unachievable tasks and the effect of the unachievable hint on scores is explained.",
+      "flaw_shown": null
     },
     {
       "id": "R.12",
@@ -299,7 +326,8 @@
       "evidence": [
         "paper:Section 3.2 (Human Performance)"
       ],
-      "note": "A human baseline of 78.24% is reported, though no trivial baseline such as always answering N/A is given."
+      "note": "A human baseline of 78.24% is reported, though no trivial baseline such as always answering N/A is given.",
+      "flaw_shown": null
     },
     {
       "id": "BB.1",
@@ -307,7 +335,8 @@
       "evidence": [
         "repo:README.md:110-118"
       ],
-      "note": "A documented run.py command runs the evaluation once the sites are hosted."
+      "note": "A documented run.py command runs the evaluation once the sites are hosted.",
+      "flaw_shown": null
     },
     {
       "id": "BB.2",
@@ -316,7 +345,8 @@
         "paper:Title page (author emails)",
         "repo:README.md:20"
       ],
-      "note": "Author emails are given and the project has a public repo and leaderboard."
+      "note": "Author emails are given and the project has a public repo and leaderboard.",
+      "flaw_shown": null
     },
     {
       "id": "BB.3",
@@ -324,7 +354,8 @@
       "evidence": [
         "repo:README.md:26-40"
       ],
-      "note": "The README keeps a dated news log and a tagged v0.2.0 release with annotation fixes."
+      "note": "The README keeps a dated news log and a tagged v0.2.0 release with annotation fixes.",
+      "flaw_shown": null
     },
     {
       "id": "K.1",
@@ -333,7 +364,8 @@
         "repo:config_files/test.raw.json:1",
         "paper:Section 3"
       ],
-      "note": "No canary string or contamination measure; reference answers are public on GitHub."
+      "note": "No canary string or contamination measure; reference answers are public on GitHub.",
+      "flaw_shown": null
     },
     {
       "id": "K.2",
@@ -341,7 +373,8 @@
       "evidence": [
         "repo:config_files/test.raw.json:1"
       ],
-      "note": "The only split is the public 812-task test set."
+      "note": "The only split is the public 812-task test set.",
+      "flaw_shown": null
     },
     {
       "id": "K.3",
@@ -349,7 +382,8 @@
       "evidence": [
         "repo:README.md:37"
       ],
-      "note": "Items are fixed since v0.2.0 and are not dated or refreshed."
+      "note": "Items are fixed since v0.2.0 and are not dated or refreshed.",
+      "flaw_shown": null
     },
     {
       "id": "K.4",
@@ -357,7 +391,8 @@
       "evidence": [
         "paper:Section 5"
       ],
-      "note": "No contamination measurement is reported."
+      "note": "No contamination measurement is reported.",
+      "flaw_shown": null
     },
     {
       "id": "U.1",
@@ -366,7 +401,8 @@
         "https://www-cdn.anthropic.com/bbd8ef16d70b7a1665f14f306ee88b53f686aa75/Claude%20Sonnet%204.6%20System%20Card.pdf",
         "https://www.anthropic.com/claude-sonnet-4-6-system-card"
       ],
-      "note": "Anthropic's Claude Sonnet 4.6 system card, dated February 17, 2026, has a WebArena section reporting 65.6% for Sonnet 4.6 and 68.0% for Opus 4.6 as single-agent systems, averaged over 5 runs."
+      "note": "Anthropic's Claude Sonnet 4.6 system card, dated February 17, 2026, has a WebArena section reporting 65.6% for Sonnet 4.6 and 68.0% for Opus 4.6 as single-agent systems, averaged over 5 runs.",
+      "flaw_shown": null
     },
     {
       "id": "U.2",
@@ -376,7 +412,8 @@
         "https://epoch.ai/benchmarks",
         "https://ukgovernmentbeis.github.io/inspect_evals/"
       ],
-      "note": "WebArena does not appear on Princeton's HAL, Artificial Analysis, UK AISI Inspect Evals, or CAISI reports, and this project's card has no Epoch AI mapping. Its scores come from the authors' self-reported sheet and from aggregators like Steel.dev."
+      "note": "WebArena does not appear on Princeton's HAL, Artificial Analysis, UK AISI Inspect Evals, or CAISI reports, and this project's card has no Epoch AI mapping. Its scores come from the authors' self-reported sheet and from aggregators like Steel.dev.",
+      "flaw_shown": null
     },
     {
       "id": "U.3",
@@ -386,7 +423,8 @@
         "https://arxiv.org/abs/2510.02418",
         "https://arxiv.org/abs/2504.08942"
       ],
-      "note": "The paper gives only a 78.24% human baseline, and later work checks grader agreement with experts, but no study shows that WebArena scores predict performance on live websites. BrowserArena argues that closed sandboxes miss real-web failure modes."
+      "note": "The paper gives only a 78.24% human baseline, and later work checks grader agreement with experts, but no study shows that WebArena scores predict performance on live websites. BrowserArena argues that closed sandboxes miss real-web failure modes.",
+      "flaw_shown": null
     },
     {
       "id": "U.4",
@@ -394,7 +432,8 @@
       "evidence": [
         "https://www.anthropic.com/claude-sonnet-4-6-system-card"
       ],
-      "note": "System cards report WebArena as a capability result only, and searches of lab safety frameworks, CAISI and AISI reports, and procurement material found no deployment, threshold, or procurement decision tied to it."
+      "note": "System cards report WebArena as a capability result only, and searches of lab safety frameworks, CAISI and AISI reports, and procurement material found no deployment, threshold, or procurement decision tied to it.",
+      "flaw_shown": null
     },
     {
       "id": "T.11",
@@ -403,13 +442,15 @@
         "repo:README.md:37",
         "paper:Section 3.2 (Annotation Process)"
       ],
-      "note": "The dataset was re-examined and annotation bugs were fixed for v0.2.0, but no error rate for wrong or ambiguous reference answers was estimated or reported."
+      "note": "The dataset was re-examined and annotation bugs were fixed for v0.2.0, but no error rate for wrong or ambiguous reference answers was estimated or reported.",
+      "flaw_shown": null
     },
     {
       "id": "T.12",
       "status": "unverifiable",
       "evidence": [],
-      "note": "Intents are short natural-language requests and the sampled ones do not contain their answers, but I did not check all 812 tasks for leakage and the authors report no such check."
+      "note": "Intents are short natural-language requests and the sampled ones do not contain their answers, but I did not check all 812 tasks for leakage and the authors report no such check.",
+      "flaw_shown": null
     },
     {
       "id": "T.13",
@@ -417,7 +458,8 @@
       "evidence": [
         "paper:Section 5.1"
       ],
-      "note": "Only per-template success rates are plotted; there is no item difficulty or discrimination analysis and no review of tasks no model solves."
+      "note": "Only per-template success rates are plotted; there is no item difficulty or discrimination analysis and no review of tasks no model solves.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.3",
@@ -426,7 +468,8 @@
         "paper:Appendix A.8",
         "repo:evaluation_harness/helper_functions.py:161-167"
       ],
-      "note": "Two GPT-4 versions are compared only on synthetic date and duration formats; benchmark scores are not shown to be stable across judges and judge variance is not in any reported uncertainty."
+      "note": "Two GPT-4 versions are compared only on synthetic date and duration formats; benchmark scores are not shown to be stable across judges and judge variance is not in any reported uncertainty.",
+      "flaw_shown": null
     },
     {
       "id": "C.8",
@@ -435,7 +478,8 @@
         "repo:run.py:338-365",
         "paper:Section 5 (Table 2)"
       ],
-      "note": "The score is an unweighted mean over tasks, and no ranking under an alternative such as per-site or per-template weighting is shown, even though templates have different numbers of instances."
+      "note": "The score is an unweighted mean over tasks, and no ranking under an alternative such as per-site or per-template weighting is shown, even though templates have different numbers of instances.",
+      "flaw_shown": null
     },
     {
       "id": "C.9",
@@ -444,7 +488,8 @@
         "paper:Section 3.2 (Human Performance)",
         "repo:resources/README.md:2-7"
       ],
-      "note": "Human success rate and average time are reported only for about 170 sampled tasks, one per template, so most tasks carry no human reference."
+      "note": "Human success rate and average time are reported only for about 170 sampled tasks, one per template, so most tasks carry no human reference.",
+      "flaw_shown": null
     },
     {
       "id": "R.13",
@@ -452,7 +497,8 @@
       "evidence": [
         "paper:Section 3.1 (Intent Analysis)"
       ],
-      "note": "The 812 tasks from 241 templates are not justified by a power analysis or a minimum detectable difference."
+      "note": "The 812 tasks from 241 templates are not justified by a power analysis or a minimum detectable difference.",
+      "flaw_shown": null
     },
     {
       "id": "R.14",
@@ -461,7 +507,8 @@
         "paper:Section 5 (Table 2)",
         "paper:Appendix A.6 (Table 5)"
       ],
-      "note": "Scores are reported for direct and CoT prompts, with and without the unachievable hint, and at two temperatures for GPT-3.5."
+      "note": "Scores are reported for direct and CoT prompts, with and without the unachievable hint, and at two temperatures for GPT-3.5.",
+      "flaw_shown": null
     },
     {
       "id": "R.15",
@@ -471,7 +518,8 @@
         "paper:Appendix A.9",
         "repo:run.py:91-121"
       ],
-      "note": "Prompts with their two examples, temperature, top-p, max tokens, the 30-step budget, early-stop rules, and the action-parsing prompt constructor are all published."
+      "note": "Prompts with their two examples, temperature, top-p, max tokens, the 30-step budget, early-stop rules, and the action-parsing prompt constructor are all published.",
+      "flaw_shown": null
     },
     {
       "id": "R.16",
@@ -480,7 +528,8 @@
         "paper:Appendix A.6",
         "paper:Section 5 (Table 2)"
       ],
-      "note": "Agents are sampled at temperature 1.0, yet each configuration is run once and no run-to-run variance is reported."
+      "note": "Agents are sampled at temperature 1.0, yet each configuration is run once and no run-to-run variance is reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.17",
@@ -489,7 +538,8 @@
         "paper:Section 3.1 (Intent Analysis)",
         "paper:Section 5 (Table 2)"
       ],
-      "note": "Tasks are grouped into templates averaging 3.3 instances and share five websites, but no standard errors are reported, clustered or otherwise."
+      "note": "Tasks are grouped into templates averaging 3.3 instances and share five websites, but no standard errors are reported, clustered or otherwise.",
+      "flaw_shown": null
     },
     {
       "id": "R.18",
@@ -497,7 +547,8 @@
       "evidence": [
         "repo:resources/README.md:10-28"
       ],
-      "note": "Execution traces with per-task pass or fail logs are released for the GPT-4, GPT-3.5, and text-bison configurations in the paper."
+      "note": "Execution traces with per-task pass or fail logs are released for the GPT-4, GPT-3.5, and text-bison configurations in the paper.",
+      "flaw_shown": null
     },
     {
       "id": "R.19",
@@ -506,7 +557,8 @@
         "paper:Appendix A.2",
         "paper:Appendix A.6"
       ],
-      "note": "Inference cost is mentioned only qualitatively; no tokens, dollars, or wall-clock time for a full run are reported."
+      "note": "Inference cost is mentioned only qualitatively; no tokens, dollars, or wall-clock time for a full run are reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.20",
@@ -514,7 +566,8 @@
       "evidence": [
         "repo:README.md:77-119"
       ],
-      "note": "Only the full 812-task evaluation is described; no validated smaller subset or cheaper mode is provided."
+      "note": "Only the full 812-task evaluation is described; no validated smaller subset or cheaper mode is provided.",
+      "flaw_shown": null
     },
     {
       "id": "R.21",
@@ -523,7 +576,8 @@
         "repo:evaluation_harness/evaluators.py:260-327",
         "paper:Section 5 (Table 2)"
       ],
-      "note": "Multi-check tasks are scored as the product of their checks, so only binary success is reported and partial progress is not credited."
+      "note": "Multi-check tasks are scored as the product of their checks, so only binary success is reported and partial progress is not credited.",
+      "flaw_shown": null
     },
     {
       "id": "R.22",
@@ -532,7 +586,8 @@
         "paper:Appendix A.1",
         "repo:LICENSE:1-2"
       ],
-      "note": "Data sources are described in the appendix, but there is no datasheet covering data license, intended uses, and a maintenance plan."
+      "note": "Data sources are described in the appendix, but there is no datasheet covering data license, intended uses, and a maintenance plan.",
+      "flaw_shown": null
     },
     {
       "id": "K.5",
@@ -541,13 +596,15 @@
         "repo:config_files/test.raw.json:1-31",
         "repo:LICENSE:66-71"
       ],
-      "note": "Tasks and reference answers are plain JSON in the public GitHub repo under Apache 2.0, which does not forbid training use."
+      "note": "Tasks and reference answers are plain JSON in the public GitHub repo under Apache 2.0, which does not forbid training use.",
+      "flaw_shown": null
     },
     {
       "id": "K.6",
       "status": "unverifiable",
       "evidence": [],
-      "note": "The leaderboard is a linked Google Sheet and I found no stated rules on disclosing all runs or withdrawing scores; with no private test set, submission limits would not apply."
+      "note": "The leaderboard is a linked Google Sheet and I found no stated rules on disclosing all runs or withdrawing scores; with no private test set, submission limits would not apply.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.2",
@@ -557,7 +614,8 @@
         "repo:evaluation_harness/evaluators.py:340-352",
         "repo:run.py:350-365"
       ],
-      "note": "The code scores each task as the product of its binary checks, but neither the paper nor the README states how missing answers or crashed tasks are scored, and crashed tasks are silently left out of the average."
+      "note": "The code scores each task as the product of its binary checks, but neither the paper nor the README states how missing answers or crashed tasks are scored, and crashed tasks are silently left out of the average.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.3",
@@ -566,7 +624,8 @@
         "repo:evaluation_harness/evaluators.py:71-374",
         "repo:config_files/test.raw.json:1"
       ],
-      "note": "The grading code and every task's reference answers and checks are public."
+      "note": "The grading code and every task's reference answers and checks are public.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.4",
@@ -575,7 +634,8 @@
         "paper:Section 5 (Table 2)",
         "repo:evaluation_harness/evaluators.py:152-155"
       ],
-      "note": "No trivial submission was reported, and answering N/A on every task passes the 36 unachievable tasks, so a do-nothing agent scores above zero."
+      "note": "No trivial submission was reported, and answering N/A on every task passes the 36 unachievable tasks, so a do-nothing agent scores above zero.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.5",
@@ -583,7 +643,8 @@
       "evidence": [
         "repo:run.py:350-365"
       ],
-      "note": "OpenAI errors and other exceptions skip the score append, so crashed tasks are dropped from the average instead of counted as failures, and this rule is not stated."
+      "note": "OpenAI errors and other exceptions skip the score append, so crashed tasks are dropped from the average instead of counted as failures, and this rule is not stated.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.6",
@@ -591,7 +652,8 @@
       "evidence": [
         "paper:Appendix A.8"
       ],
-      "note": "Only the fuzzy_match judge was checked on 40 human-labeled examples; the string, URL, and program_html checks were never compared with human grading of agent outputs."
+      "note": "Only the fuzzy_match judge was checked on 40 human-labeled examples; the string, URL, and program_html checks were never compared with human grading of agent outputs.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.7",
@@ -600,7 +662,8 @@
         "paper:Appendix A.8",
         "repo:evaluation_harness/helper_functions.py:161-167"
       ],
-      "note": "No check for grader bias toward length, formatting, or tone is reported, and the GPT-4 judge is the same model family as the main agent evaluated."
+      "note": "No check for grader bias toward length, formatting, or tone is reported, and the GPT-4 judge is the same model family as the main agent evaluated.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.8",
@@ -609,7 +672,8 @@
         "paper:Section 5.1",
         "paper:Appendix A.10"
       ],
-      "note": "The error analysis covers agent failures but does not report reviewing transcripts for answers that game the grader, such as listing many candidates or answering N/A."
+      "note": "The error analysis covers agent failures but does not report reviewing transcripts for answers that game the grader, such as listing many candidates or answering N/A.",
+      "flaw_shown": null
     },
     {
       "id": "K.7",
@@ -618,7 +682,8 @@
         "paper:Section 3.1",
         "paper:Section 3.2 (Annotation Process)"
       ],
-      "note": "Intents, reference answers, and checks were written by the authors' annotators for this benchmark, though the site content they run on comes from existing public data."
+      "note": "Intents, reference answers, and checks were written by the authors' annotators for this benchmark, though the site content they run on comes from existing public data.",
+      "flaw_shown": null
     },
     {
       "id": "U.5",
@@ -627,25 +692,27 @@
         "https://docs.google.com/spreadsheets/d/1M801lEpBbKSNwP-vDBkC_pF7LdyGU1f_ufZb_NWNBZQ",
         "https://leaderboard.steel.dev/leaderboards/webarena"
       ],
-      "note": "The official leaderboard and the Steel.dev tracker list results for well over 20 models and agent systems."
+      "note": "The official leaderboard and the Steel.dev tracker list results for well over 20 models and agent systems.",
+      "flaw_shown": null
     },
     {
       "id": "U.6",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "https://leaderboard.steel.dev/leaderboards/webarena",
         "https://arxiv.org/abs/2602.13559"
       ],
-      "note": "The newest results I found are from February to May 2026, more than six months ago; searches did not confirm any new WebArena result since June 2026."
+      "note": "The newest results I found are from February to May 2026, more than six months ago; searches did not confirm any new WebArena result since June 2026. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
     },
     {
       "id": "U.7",
       "status": "pass",
       "evidence": [
-        "https://www.semanticscholar.org/arxiv/2307.13854",
-        "https://arxiv.org/abs/2307.13854"
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2307.13854"
       ],
-      "note": "The ICLR 2024 WebArena paper is a standard reference for web agents and is cited by far more than 100 papers."
+      "note": "OpenAlex counts 1578 citations on 2026-12-10, at or above the threshold of 100.",
+      "flaw_shown": null
     },
     {
       "id": "U.8",
@@ -654,7 +721,8 @@
         "https://www.anthropic.com/claude-sonnet-4-6-system-card",
         "https://benchlm.ai/benchmarks/webarena-verified"
       ],
-      "note": "Only Anthropic's Sonnet 4.6 system card reports original WebArena in the past 12 months; Meta reported the separate WebArena-Verified variant, and OpenAI's Operator result dates from early 2025."
+      "note": "Only Anthropic's Sonnet 4.6 system card reports original WebArena in the past 12 months; Meta reported the separate WebArena-Verified variant, and OpenAI's Operator result dates from early 2025.",
+      "flaw_shown": null
     },
     {
       "id": "U.9",
@@ -664,15 +732,17 @@
         "https://arxiv.org/abs/2504.08942",
         "https://arxiv.org/abs/2611.17955"
       ],
-      "note": "ServiceNow built WebArena-Verified as an audited version, and AgentRewardBench and WebArena-Pro come from outside groups."
+      "note": "ServiceNow built WebArena-Verified as an audited version, and AgentRewardBench and WebArena-Pro come from outside groups.",
+      "flaw_shown": null
     },
     {
       "id": "U.10",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
         "repo:README.md:26-31"
       ],
-      "note": "The latest README news entry is from December 2024 and points users to AgentLab; I could not confirm whether the repo or leaderboard sheet changed in the past 12 months."
+      "note": "The latest README news entry is from December 2024 and points users to AgentLab; I could not confirm whether the repo or leaderboard sheet changed in the past 12 months. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
     }
   ],
   "cost_estimate_usd": null,

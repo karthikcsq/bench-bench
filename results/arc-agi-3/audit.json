@@ -8,7 +8,8 @@
       "id": "T.1",
       "status": "na",
       "evidence": [],
-      "note": "The official evaluation gives the model no tools, only the game frames and a fixed system prompt (paper Section 4.3.1), so there are no self-hosted tools to pin."
+      "note": "The official evaluation gives the model no tools, only the game frames and a fixed system prompt (paper Section 4.3.1), so there are no self-hosted tools to pin.",
+      "flaw_shown": null
     },
     {
       "id": "T.2",
@@ -17,7 +18,8 @@
         "repo:agents/agent.py:133-142",
         "repo:agents/templates/llm_agents.py:117-127"
       ],
-      "note": "Game API steps and model calls are made with no rate limiting, backoff, or retry; API errors are logged and re-raised."
+      "note": "Game API steps and model calls are made with no rate limiting, backoff, or retry; API errors are logged and re-raised.",
+      "flaw_shown": null
     },
     {
       "id": "T.3",
@@ -26,7 +28,8 @@
         "repo:agents/agent.py:68-89",
         "repo:agents/swarm.py:89-103"
       ],
-      "note": "An exception in an agent thread ends that game, and the swarm still closes the scorecard, so an interrupted game is scored at whatever progress it reached. Epoch notes incomplete runs are not flagged on the leaderboard (https://epoch.ai/benchmarks/arc-agi-3/review)."
+      "note": "An exception in an agent thread ends that game, and the swarm still closes the scorecard, so an interrupted game is scored at whatever progress it reached. Epoch notes incomplete runs are not flagged on the leaderboard (https://epoch.ai/benchmarks/arc-agi-3/review).",
+      "flaw_shown": null
     },
     {
       "id": "T.4",
@@ -34,7 +37,8 @@
       "evidence": [
         "repo:agents/swarm.py:76-87"
       ],
-      "note": "Each game gets a fresh agent instance and a fresh environment from Arcade.make under the scorecard, so no state carries between games."
+      "note": "Each game gets a fresh agent instance and a fresh environment from Arcade.make under the scorecard, so no state carries between games.",
+      "flaw_shown": null
     },
     {
       "id": "T.5",
@@ -43,7 +47,8 @@
         "repo:agents/agent.py:144-157",
         "paper:Section 3.6"
       ],
-      "note": "The agent only receives rendered frames, level counts and available actions; scored environments run on ARC Prize servers and their code is never exposed."
+      "note": "The agent only receives rendered frames, level counts and available actions; scored environments run on ARC Prize servers and their code is never exposed.",
+      "flaw_shown": null
     },
     {
       "id": "T.6",
@@ -53,7 +58,8 @@
         "https://epoch.ai/benchmarks/arc-agi-3/review",
         "https://arcprize.org/blog/arc-agi-3-human-dataset"
       ],
-      "note": "Game IDs carry versions, but Epoch reports the harness, prompt and leaderboard entries are unversioned and the system prompt changed on 2026-05-20 without re-running older results. Scoring also changed after launch, and the arc-agi dependency is only lower-bounded."
+      "note": "Game IDs carry versions, but Epoch reports the harness, prompt and leaderboard entries are unversioned and the system prompt changed on 2026-05-20 without re-running older results. Scoring also changed after launch, and the arc-agi dependency is only lower-bounded.",
+      "flaw_shown": null
     },
     {
       "id": "T.7",
@@ -63,7 +69,8 @@
         "paper:Section 3.5",
         "paper:Section 5"
       ],
-      "note": "Win conditions go through team review, internal and external playtesting with 10 people, and automated validation before inclusion."
+      "note": "Win conditions go through team review, internal and external playtesting with 10 people, and automated validation before inclusion.",
+      "flaw_shown": null
     },
     {
       "id": "T.8",
@@ -71,7 +78,8 @@
       "evidence": [
         "paper:Section 5"
       ],
-      "note": "Every environment was fully solved by at least two of ten first-time human testers before inclusion."
+      "note": "Every environment was fully solved by at least two of ten first-time human testers before inclusion.",
+      "flaw_shown": null
     },
     {
       "id": "T.9",
@@ -80,7 +88,8 @@
         "paper:Section 3.5.1",
         "paper:Section 4.3.1"
       ],
-      "note": "Known-good developer recordings are replayed under win and loss conditions, and a human-replay harness scores 100% on the public set."
+      "note": "Known-good developer recordings are replayed under win and loss conditions, and a human-replay harness scores 100% on the public set.",
+      "flaw_shown": null
     },
     {
       "id": "T.10",
@@ -89,7 +98,8 @@
         "paper:Section 5",
         "paper:Section 6"
       ],
-      "note": "Outlier inspection is done on human drop-off points; there is no review of environments every model fails or passes in pilot AI runs."
+      "note": "Outlier inspection is done on human drop-off points; there is no review of environments every model fails or passes in pilot AI runs.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.1",
@@ -97,13 +107,15 @@
       "evidence": [
         "paper:Section 2.3"
       ],
-      "note": "Success is the game reaching its win state, so any action sequence that reaches it counts."
+      "note": "Success is the game reaching its win state, so any action sequence that reaches it counts.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.2",
       "status": "na",
       "evidence": [],
-      "note": "Tasks are self-contained games with no external state that could be damaged; wasted actions are penalized through the efficiency score instead."
+      "note": "Tasks are self-contained games with no external state that could be damaged; wasted actions are penalized through the efficiency score instead.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.3",
@@ -112,13 +124,15 @@
         "paper:Section 3.5.1",
         "paper:Section 3.5.2"
       ],
-      "note": "Random play up to 1,000,000 steps must not beat non-tutorial levels, and a level is rejected if a random policy wins more than 1 in 10,000 times."
+      "note": "Random play up to 1,000,000 steps must not beat non-tutorial levels, and a level is rejected if a random policy wins more than 1 in 10,000 times.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.1",
       "status": "na",
       "evidence": [],
-      "note": "There are no tasks with an empty or not-applicable answer; every level requires reaching a win state."
+      "note": "There are no tasks with an empty or not-applicable answer; every level requires reaching a win state.",
+      "flaw_shown": null
     },
     {
       "id": "C.1",
@@ -127,7 +141,8 @@
         "paper:Section 2.1",
         "paper:Section 2.2"
       ],
-      "note": "Agentic intelligence is defined as exploration, modeling, goal-setting and planning, measured as action efficiency."
+      "note": "Agentic intelligence is defined as exploration, modeling, goal-setting and planning, measured as action efficiency.",
+      "flaw_shown": null
     },
     {
       "id": "C.2",
@@ -136,7 +151,8 @@
         "paper:Section 2.2",
         "paper:Section 4.3.1"
       ],
-      "note": "The paper argues why action efficiency relative to first-contact humans reflects skill-acquisition efficiency and why harness-free runs are used."
+      "note": "The paper argues why action efficiency relative to first-contact humans reflects skill-acquisition efficiency and why harness-free runs are used.",
+      "flaw_shown": null
     },
     {
       "id": "C.3",
@@ -144,13 +160,15 @@
       "evidence": [
         "paper:Section 3.6"
       ],
-      "note": "The paper describes the public and private splits but not how the 55 scored environments were chosen or how they cover the four stated components."
+      "note": "The paper describes the public and private splits but not how the 55 scored environments were chosen or how they cover the four stated components.",
+      "flaw_shown": null
     },
     {
       "id": "C.4",
       "status": "na",
       "evidence": [],
-      "note": "All environments were built new by the in-house studio; no existing dataset is reused."
+      "note": "All environments were built new by the in-house studio; no existing dataset is reused.",
+      "flaw_shown": null
     },
     {
       "id": "C.5",
@@ -159,7 +177,8 @@
         "paper:Section 4.3.1",
         "paper:Section 8"
       ],
-      "note": "Only aggregate model scores and one harness anecdote are reported; there is no analysis of how or where models fail."
+      "note": "Only aggregate model scores and one harness anecdote are reported; there is no analysis of how or where models fail.",
+      "flaw_shown": null
     },
     {
       "id": "C.6",
@@ -168,7 +187,8 @@
         "paper:Section 3.4",
         "paper:Section 4.3.1"
       ],
-      "note": "Language and cultural knowledge are excluded by design, and the harness experiment is used to argue that perception and API format are not limiting."
+      "note": "Language and cultural knowledge are excluded by design, and the harness experiment is used to argue that perception and API format are not limiting.",
+      "flaw_shown": null
     },
     {
       "id": "R.1",
@@ -176,7 +196,8 @@
       "evidence": [
         "paper:Section 3.6"
       ],
-      "note": "25 public environments are released, and the purpose and access rules of the semi-private and fully private sets are documented."
+      "note": "25 public environments are released, and the purpose and access rules of the semi-private and fully private sets are documented.",
+      "flaw_shown": null
     },
     {
       "id": "R.2",
@@ -185,7 +206,8 @@
         "repo:README.md:1-32",
         "repo:README.md:135-137"
       ],
-      "note": "The agent harness is open source under MIT and runs agents against the game API."
+      "note": "The agent harness is open source under MIT and runs agents against the game API.",
+      "flaw_shown": null
     },
     {
       "id": "R.7",
@@ -195,7 +217,8 @@
         "paper:Section 4.3",
         "paper:Section 4.3.1"
       ],
-      "note": "Leakage risk of the semi-private set, the 5x action budget, and harness overfitting are documented with mitigations."
+      "note": "Leakage risk of the semi-private set, the 5x action budget, and harness overfitting are documented with mitigations.",
+      "flaw_shown": null
     },
     {
       "id": "R.8",
@@ -203,7 +226,8 @@
       "evidence": [
         "paper:Section 4.3.1"
       ],
-      "note": "The harness effect is illustrated with Opus 4.6 going from 0.0% to 97.1% on TR87 while staying at 0.0% on BP35."
+      "note": "The harness effect is illustrated with Opus 4.6 going from 0.0% to 97.1% on TR87 while staying at 0.0% on BP35.",
+      "flaw_shown": null
     },
     {
       "id": "R.10",
@@ -211,7 +235,8 @@
       "evidence": [
         "paper:Section 4.3.1"
       ],
-      "note": "Leaderboard scores in Table 2 are point estimates with no confidence intervals or standard errors."
+      "note": "Leaderboard scores in Table 2 are point estimates with no confidence intervals or standard errors.",
+      "flaw_shown": null
     },
     {
       "id": "R.11",
@@ -221,7 +246,8 @@
         "paper:Section 4.3.1",
         "paper:Section 4.3.2"
       ],
-      "note": "The paper explains what a score means and warns that public-set and community-leaderboard scores are not evidence of progress."
+      "note": "The paper explains what a score means and warns that public-set and community-leaderboard scores are not evidence of progress.",
+      "flaw_shown": null
     },
     {
       "id": "R.12",
@@ -230,7 +256,8 @@
         "paper:Section 5.3.2",
         "paper:Section 3.5.2"
       ],
-      "note": "Per-level human baselines are the scoring reference, and random-policy win rates are measured for every level."
+      "note": "Per-level human baselines are the scoring reference, and random-policy win rates are measured for every level.",
+      "flaw_shown": null
     },
     {
       "id": "R.13",
@@ -238,7 +265,8 @@
       "evidence": [
         "paper:Section 3.6"
       ],
-      "note": "The set sizes of 25, 55 and 55 environments are not justified by any power analysis or minimum detectable difference."
+      "note": "The set sizes of 25, 55 and 55 environments are not justified by any power analysis or minimum detectable difference.",
+      "flaw_shown": null
     },
     {
       "id": "R.14",
@@ -247,7 +275,8 @@
         "https://arcprize.org/leaderboard",
         "paper:Section 4.3.1"
       ],
-      "note": "The leaderboard reports models under both a Standard and a Provider-adapter harness, and the paper reports harness versus no-harness results."
+      "note": "The leaderboard reports models under both a Standard and a Provider-adapter harness, and the paper reports harness versus no-harness results.",
+      "flaw_shown": null
     },
     {
       "id": "R.15",
@@ -256,7 +285,8 @@
         "paper:Section 4.3.1",
         "https://epoch.ai/benchmarks/arc-agi-3/review"
       ],
-      "note": "The system prompt and action budget are published, but Epoch notes the harness and API settings per model are not always disclosed, and the official harness is not in this repo."
+      "note": "The system prompt and action budget are published, but Epoch notes the harness and API settings per model are not always disclosed, and the official harness is not in this repo.",
+      "flaw_shown": null
     },
     {
       "id": "R.16",
@@ -264,7 +294,8 @@
       "evidence": [
         "paper:Section 4.3.1"
       ],
-      "note": "Each model is reported from a single run with no variance across repeated runs."
+      "note": "Each model is reported from a single run with no variance across repeated runs.",
+      "flaw_shown": null
     },
     {
       "id": "R.17",
@@ -272,7 +303,8 @@
       "evidence": [
         "paper:Section 4.1"
       ],
-      "note": "Levels are nested in environments, but no standard errors are reported at all, clustered or otherwise."
+      "note": "Levels are nested in environments, but no standard errors are reported at all, clustered or otherwise.",
+      "flaw_shown": null
     },
     {
       "id": "R.18",
@@ -280,7 +312,8 @@
       "evidence": [
         "https://arcprize.org/policy"
       ],
-      "note": "ARC Prize publishes replays of the exact run each model made on each task."
+      "note": "ARC Prize publishes replays of the exact run each model made on each task.",
+      "flaw_shown": null
     },
     {
       "id": "R.19",
@@ -288,7 +321,8 @@
       "evidence": [
         "paper:Section 4.3"
       ],
-      "note": "The leaderboard plots cost per run on the x-axis and the paper states full runs cost tens of thousands of dollars."
+      "note": "The leaderboard plots cost per run on the x-axis and the paper states full runs cost tens of thousands of dollars.",
+      "flaw_shown": null
     },
     {
       "id": "R.20",
@@ -296,7 +330,8 @@
       "evidence": [
         "paper:Section 4.3.1"
       ],
-      "note": "No validated cheaper subset is offered; the public set is explicitly declared not a valid measure."
+      "note": "No validated cheaper subset is offered; the public set is explicitly declared not a valid measure.",
+      "flaw_shown": null
     },
     {
       "id": "R.21",
@@ -304,7 +339,8 @@
       "evidence": [
         "paper:Section 4.1"
       ],
-      "note": "RHAE gives per-level partial credit and levels completed are reported, not just full-environment success."
+      "note": "RHAE gives per-level partial credit and levels completed are reported, not just full-environment success.",
+      "flaw_shown": null
     },
     {
       "id": "R.22",
@@ -313,7 +349,8 @@
         "paper:Section 3",
         "repo:README.md:1-137"
       ],
-      "note": "There is no datasheet covering sources, license, intended use and maintenance plan for the environment sets."
+      "note": "There is no datasheet covering sources, license, intended use and maintenance plan for the environment sets.",
+      "flaw_shown": null
     },
     {
       "id": "BB.1",
@@ -322,7 +359,8 @@
         "repo:main.py:69-203",
         "paper:Section 4.3.1"
       ],
-      "note": "main.py runs template agents, but the official system prompt and scoring harness are not in this repo and the scored environments are private."
+      "note": "main.py runs template agents, but the official system prompt and scoring harness are not in this repo and the scored environments are private.",
+      "flaw_shown": null
     },
     {
       "id": "BB.2",
@@ -330,7 +368,8 @@
       "evidence": [
         "repo:README.md:105-123"
       ],
-      "note": "Users are pointed to GitHub issues and a contest submission form."
+      "note": "Users are pointed to GitHub issues and a contest submission form.",
+      "flaw_shown": null
     },
     {
       "id": "BB.3",
@@ -338,7 +377,8 @@
       "evidence": [
         "repo:README.md:34-55"
       ],
-      "note": "The harness has a versioned changelog with breaking changes listed, though changes to the private environment sets are not documented."
+      "note": "The harness has a versioned changelog with breaking changes listed, though changes to the private environment sets are not documented.",
+      "flaw_shown": null
     },
     {
       "id": "K.1",
@@ -348,7 +388,8 @@
         "paper:Section 3.6",
         "paper:Section 4.3.1"
       ],
-      "note": "Scoring uses private sets made out-of-distribution from the public set, and public-set scores are never reported."
+      "note": "Scoring uses private sets made out-of-distribution from the public set, and public-set scores are never reported.",
+      "flaw_shown": null
     },
     {
       "id": "K.2",
@@ -356,7 +397,8 @@
       "evidence": [
         "paper:Section 3.6"
       ],
-      "note": "A 55-environment semi-private set and a 55-environment fully private set are held back."
+      "note": "A 55-environment semi-private set and a 55-environment fully private set are held back.",
+      "flaw_shown": null
     },
     {
       "id": "K.3",
@@ -364,7 +406,8 @@
       "evidence": [
         "paper:Section 2.1"
       ],
-      "note": "New benchmark versions are planned, but items are not dated or refreshed so pre- and post-cutoff performance can be compared."
+      "note": "New benchmark versions are planned, but items are not dated or refreshed so pre- and post-cutoff performance can be compared.",
+      "flaw_shown": null
     },
     {
       "id": "K.4",
@@ -372,13 +415,15 @@
       "evidence": [
         "paper:Section 1.3.3"
       ],
-      "note": "Contamination evidence is given only for ARC-AGI-1 and 2; none is measured for ARC-AGI-3."
+      "note": "Contamination evidence is given only for ARC-AGI-1 and 2; none is measured for ARC-AGI-3.",
+      "flaw_shown": null
     },
     {
       "id": "K.5",
       "status": "na",
       "evidence": [],
-      "note": "The scored environments are never distributed; the public set is a demonstration that is excluded from scoring."
+      "note": "The scored environments are never distributed; the public set is a demonstration that is excluded from scoring.",
+      "flaw_shown": null
     },
     {
       "id": "K.6",
@@ -387,7 +432,8 @@
         "https://arcprize.org/policy",
         "https://epoch.ai/benchmarks/arc-agi-3/review"
       ],
-      "note": "Testing is at ARC Prize's discretion with no rule requiring disclosure of all runs, and Epoch found unexplained incomplete runs and entries above the stated cost cap."
+      "note": "Testing is at ARC Prize's discretion with no rule requiring disclosure of all runs, and Epoch found unexplained incomplete runs and entries above the stated cost cap.",
+      "flaw_shown": null
     },
     {
       "id": "U.1",
@@ -396,7 +442,8 @@
         "https://www.llmreference.com/benchmark/arc-agi-3-standard",
         "https://epoch.ai/benchmarks/arc-agi-3/review"
       ],
-      "note": "An Anthropic system card score for Claude Fable 5.2 (November 2026) is listed, and Epoch cites an OpenAI claim for a GPT-5.6 result."
+      "note": "An Anthropic system card score for Claude Fable 5.2 (November 2026) is listed, and Epoch cites an OpenAI claim for a GPT-5.6 result.",
+      "flaw_shown": null
     },
     {
       "id": "U.2",
@@ -404,7 +451,8 @@
       "evidence": [
         "https://epoch.ai/benchmarks/arc-agi-3/review"
       ],
-      "note": "Epoch AI published a review of ARC-AGI-3 on 2026-10-30, though it is not in Epoch's data dump."
+      "note": "Epoch AI published a review of ARC-AGI-3 on 2026-10-30, though it is not in Epoch's data dump.",
+      "flaw_shown": null
     },
     {
       "id": "U.3",
@@ -414,7 +462,8 @@
         "https://arcprize.org/blog/arc-agi-3-gpt-5-5-opus-4-7-analysis",
         "https://epoch.ai/benchmarks/arc-agi-3/review"
       ],
-      "note": "The predictive-power evidence covers ARC-AGI-1 and 2 only, and ARC Prize posts only assert that the games reflect real-world agent demands. Neither they nor Epoch's review report any measured link between ARC-AGI-3 scores and real-world performance."
+      "note": "The predictive-power evidence covers ARC-AGI-1 and 2 only, and ARC Prize posts only assert that the games reflect real-world agent demands. Neither they nor Epoch's review report any measured link between ARC-AGI-3 scores and real-world performance.",
+      "flaw_shown": null
     },
     {
       "id": "U.4",
@@ -423,13 +472,15 @@
         "paper:Section 2.2",
         "paper:Section 7"
       ],
-      "note": "The score decides ARC Prize 2026 awards from a $2M pool and defines when the benchmark counts as beaten."
+      "note": "The score decides ARC Prize 2026 awards from a $2M pool and defines when the benchmark counts as beaten.",
+      "flaw_shown": null
     },
     {
       "id": "T.11",
       "status": "na",
       "evidence": [],
-      "note": "There are no answer keys; success is a programmatic win state, and solvability is checked separately under T.8."
+      "note": "There are no answer keys; success is a programmatic win state, and solvability is checked separately under T.8.",
+      "flaw_shown": null
     },
     {
       "id": "T.12",
@@ -437,7 +488,8 @@
       "evidence": [
         "paper:Section 3.4"
       ],
-      "note": "Agents get no instructions, and environment IDs are four opaque characters so names do not leak goals or mechanics."
+      "note": "Agents get no instructions, and environment IDs are four opaque characters so names do not leak goals or mechanics.",
+      "flaw_shown": null
     },
     {
       "id": "T.13",
@@ -445,7 +497,8 @@
       "evidence": [
         "paper:Section 5"
       ],
-      "note": "Difficulty analysis uses human completion rates only; there is no item discrimination analysis across models."
+      "note": "Difficulty analysis uses human completion rates only; there is no item discrimination analysis across models.",
+      "flaw_shown": null
     },
     {
       "id": "C.8",
@@ -455,7 +508,8 @@
         "paper:Section 4.2",
         "https://epoch.ai/benchmarks/arc-agi-3/review"
       ],
-      "note": "The squared, capped, level-weighted aggregation is stated, but ranking stability under another rule is never shown, and Epoch rates the benchmark Flawed for mixing completion and efficiency."
+      "note": "The squared, capped, level-weighted aggregation is stated, but ranking stability under another rule is never shown, and Epoch rates the benchmark Flawed for mixing completion and efficiency.",
+      "flaw_shown": null
     },
     {
       "id": "C.9",
@@ -464,7 +518,8 @@
         "paper:Section 4.2",
         "paper:Section 5.3.2"
       ],
-      "note": "Every level carries an upper-median human action count from first-time players, and scores are defined relative to it."
+      "note": "Every level carries an upper-median human action count from first-time players, and scores are defined relative to it.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.2",
@@ -473,7 +528,8 @@
         "paper:Section 4.1",
         "https://docs.arcprize.org/methodology"
       ],
-      "note": "The RHAE formula, partial credit and zero for uncompleted levels are stated in full, but neither the paper nor the docs say how a reply with no valid action is scored."
+      "note": "The RHAE formula, partial credit and zero for uncompleted levels are stated in full, but neither the paper nor the docs say how a reply with no valid action is scored.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.3",
@@ -482,7 +538,8 @@
         "paper:Section 4.1",
         "https://github.com/arcprize/ARC-AGI/blob/main/arc_agi/scorecard.py"
       ],
-      "note": "The paper gives the full formulas, and the public toolkit's scorecard.py implements the squared, capped, level-weighted RHAE score."
+      "note": "The paper gives the full formulas, and the public toolkit's scorecard.py implements the squared, capped, level-weighted RHAE score.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.4",
@@ -491,7 +548,8 @@
         "paper:Section 3.5.1",
         "paper:Section 3.5.2"
       ],
-      "note": "Random agents are run on every environment for up to 1,000,000 steps as a sanity check against trivial reward paths, and non-tutorial levels must stay unbeaten. Doing nothing cannot complete a level, so it scores 0."
+      "note": "Random agents are run on every environment for up to 1,000,000 steps as a sanity check against trivial reward paths, and non-tutorial levels must stay unbeaten. Doing nothing cannot complete a level, so it scores 0.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.5",
@@ -501,7 +559,8 @@
         "https://arcprize.org/policy",
         "https://github.com/arcprize/arc-agi-3-benchmarking/blob/main/benchmarking/agent.py"
       ],
-      "note": "No rule for crashes, timeouts or unparseable replies is stated; the benchmarking harness retries unparseable replies and then raises an error, and the policy allows omitting configurations hit by API timeouts."
+      "note": "No rule for crashes, timeouts or unparseable replies is stated; the benchmarking harness retries unparseable replies and then raises an error, and the policy allows omitting configurations hit by API timeouts.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.6",
@@ -510,7 +569,8 @@
         "paper:Section 3.5.1",
         "paper:Section 4.1"
       ],
-      "note": "Win states are checked programmatically and replays are tested, but no sample of graded runs was re-checked by people and no grader error rate is reported."
+      "note": "Win states are checked programmatically and replays are tested, but no sample of graded runs was re-checked by people and no grader error rate is reported.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.8",
@@ -519,7 +579,8 @@
         "paper:Section 4.2",
         "https://arcprize.org/blog/arc-agi-3-gpt-5-5-opus-4-7-analysis"
       ],
-      "note": "The paper only caps scores against a hypothetical exploit, and ARC Prize's replay analysis looked at capability failure modes, not at runs that game the scoring."
+      "note": "The paper only caps scores against a hypothetical exploit, and ARC Prize's replay analysis looked at capability failure modes, not at runs that game the scoring.",
+      "flaw_shown": null
     },
     {
       "id": "K.7",
@@ -528,7 +589,8 @@
         "paper:Section 3.1",
         "paper:Section 3.2"
       ],
-      "note": "All environments were designed and built new by an in-house game studio on a custom engine."
+      "note": "All environments were designed and built new by an in-house game studio on a custom engine.",
+      "flaw_shown": null
     },
     {
       "id": "U.5",
@@ -536,7 +598,8 @@
       "evidence": [
         "https://arcprize.org/leaderboard"
       ],
-      "note": "The official leaderboard lists ARC-AGI-3 scores for 33 distinct models."
+      "note": "The official leaderboard lists ARC-AGI-3 scores for 33 distinct models.",
+      "flaw_shown": null
     },
     {
       "id": "U.6",
@@ -545,15 +608,17 @@
         "https://arcprize.org/leaderboard",
         "https://openai.com/index/gpt-6-astra/"
       ],
-      "note": "ARC Prize added verified results through December 2026, including Claude Fable 5.2 on 2026-11-09 and Tufa Labs on 2026-12-04."
+      "note": "ARC Prize added verified results through December 2026, including Claude Fable 5.2 on 2026-11-09 and Tufa Labs on 2026-12-04.",
+      "flaw_shown": null
     },
     {
       "id": "U.7",
       "status": "pass",
       "evidence": [
-        "https://api.openalex.org/works?search=ARC-AGI-3%20A%20New%20Challenge%20for%20Frontier%20Agentic%20Intelligence"
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2603.24621"
       ],
-      "note": "OpenAlex lists 112 citations for arXiv:2603.24621. The Semantic Scholar API was rate-limited, so its count could not be checked."
+      "note": "OpenAlex counts 114 citations on 2026-12-10, at or above the threshold of 100.",
+      "flaw_shown": null
     },
     {
       "id": "U.8",
@@ -562,7 +627,8 @@
         "https://openai.com/index/gpt-6-astra/",
         "https://www.anthropic.com/news/claude-opus-5"
       ],
-      "note": "OpenAI's GPT-6 Astra post (September 2026) reports 99.9% on ARC-AGI-3, and Anthropic's Claude Opus 5 post (July 2026) reports its ARC-AGI-3 result."
+      "note": "OpenAI's GPT-6 Astra post (September 2026) reports 99.9% on ARC-AGI-3, and Anthropic's Claude Opus 5 post (July 2026) reports its ARC-AGI-3 result.",
+      "flaw_shown": null
     },
     {
       "id": "U.9",
@@ -572,7 +638,8 @@
         "https://arxiv.org/pdf/2611.06793",
         "https://arxiv.org/pdf/2607.15439"
       ],
-      "note": "Epoch AI published an independent review, and outside analysis papers study what limits agents on ARC-AGI-3."
+      "note": "Epoch AI published an independent review, and outside analysis papers study what limits agents on ARC-AGI-3.",
+      "flaw_shown": null
     },
     {
       "id": "U.10",
@@ -581,7 +648,8 @@
         "https://github.com/arcprize/ARC-AGI-3-Agents/commits/main",
         "https://arcprize.org/leaderboard"
       ],
-      "note": "The harness repo was last updated on 2026-08-03 and the leaderboard on 2026-12-04."
+      "note": "The harness repo was last updated on 2026-08-03 and the leaderboard on 2026-12-04.",
+      "flaw_shown": null
     }
   ],
   "cost_estimate_usd": null,

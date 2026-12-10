@@ -12,13 +12,15 @@
         "repo:apn/lean/Dockerfile:522-531",
         "repo:apn/prompts.py:53-62"
       ],
-      "note": "Lean, Mathlib, Comparator and the extra libraries are pinned by commit, and the agent works inside the pinned Lake project whose lean-toolchain and manifest state the versions. The prompt names the tools but not their exact versions."
+      "note": "Lean, Mathlib, Comparator and the extra libraries are pinned by commit, and the agent works inside the pinned Lake project whose lean-toolchain and manifest state the versions. The prompt names the tools but not their exact versions.",
+      "flaw_shown": null
     },
     {
       "id": "T.2",
       "status": "na",
       "evidence": [],
-      "note": "The agent has no API-based tools; both containers run without network access."
+      "note": "The agent has no API-based tools; both containers run without network access.",
+      "flaw_shown": null
     },
     {
       "id": "T.3",
@@ -28,7 +30,8 @@
         "repo:configs/bloom68.yaml:63",
         "paper:Section 4.2"
       ],
-      "note": "Model calls retry up to 7 times and samples that error are retried up to 16 times. The paper says attempts killed by infrastructure failures were not counted."
+      "note": "Model calls retry up to 7 times and samples that error are retried up to 16 times. The paper says attempts killed by infrastructure failures were not counted.",
+      "flaw_shown": null
     },
     {
       "id": "T.4",
@@ -37,7 +40,8 @@
         "repo:apn/checker.py:290-321",
         "repo:apn/task.py:120-155"
       ],
-      "note": "Each sample gets fresh agent and comparator containers, and the comparator resets .lake and its staging directories before every check."
+      "note": "Each sample gets fresh agent and comparator containers, and the comparator resets .lake and its staging directories before every check.",
+      "flaw_shown": null
     },
     {
       "id": "T.5",
@@ -48,7 +52,8 @@
         "repo:apn/solver.py:46-51",
         "paper:Section 3.3"
       ],
-      "note": "No reference proofs exist, and the image copies only the FC util library, not the problem files that may hold proofs. The verifier runs in a separate container, and rejection messages are kept opaque."
+      "note": "No reference proofs exist, and the image copies only the FC util library, not the problem files that may hold proofs. The verifier runs in a separate container, and rejection messages are kept opaque.",
+      "flaw_shown": null
     },
     {
       "id": "T.6",
@@ -58,7 +63,8 @@
         "repo:apn/lean/Dockerfile:569-574",
         "repo:configs/bloom68.yaml:8"
       ],
-      "note": "Images are built on demand with unpinned apt packages and pulled from a private ECR repo. The FC pin and two statements changed after the paper, so the current repo does not reproduce the environment behind the reported results."
+      "note": "Images are built on demand with unpinned apt packages and pulled from a private ECR repo. The FC pin and two statements changed after the paper, so the current repo does not reproduce the environment behind the reported results.",
+      "flaw_shown": null
     },
     {
       "id": "T.7",
@@ -67,7 +73,8 @@
         "paper:Section 3.2",
         "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:47-58"
       ],
-      "note": "Only the 18 autoformalized statements were reviewed by the second author. Two statements in the release (#41, #564) were later found wrong; #564 was false as written because of the known upper bound."
+      "note": "Only the 18 autoformalized statements were reviewed by the second author. Two statements in the release (#41, #564) were later found wrong; #564 was false as written because of the known upper bound.",
+      "flaw_shown": null
     },
     {
       "id": "T.8",
@@ -77,7 +84,8 @@
         "paper:Section 3.2",
         "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:47-58"
       ],
-      "note": "The paper says a statement may be independent of Lean's axioms (footnote 3), and footnote 6 says this is possible for the three Hadwiger-Nelson items. Only the 18 autoformalized statements were reviewed, and two shipped statements were later found wrong."
+      "note": "The paper says a statement may be independent of Lean's axioms (footnote 3), and footnote 6 says this is possible for the three Hadwiger-Nelson items. Only the 18 autoformalized statements were reviewed, and two shipped statements were later found wrong.",
+      "flaw_shown": null
     },
     {
       "id": "T.9",
@@ -85,7 +93,8 @@
       "evidence": [
         "repo:tests/test_proof_acceptance.py:263-280"
       ],
-      "note": "The problems are open, so no reference solver can exist. The checker is tested only on toy statements and on OEIS gold proofs."
+      "note": "The problems are open, so no reference solver can exist. The checker is tested only on toy statements and on OEIS gold proofs.",
+      "flaw_shown": null
     },
     {
       "id": "T.10",
@@ -94,7 +103,8 @@
         "paper:Section 4.1",
         "paper:Section 4.2"
       ],
-      "note": "63 of 68 conjectures were never solved by any model, and the paper does not inspect these items beyond reporting that attempts hit the budget."
+      "note": "63 of 68 conjectures were never solved by any model, and the paper does not inspect these items beyond reporting that attempts hit the budget.",
+      "flaw_shown": null
     },
     {
       "id": "O.d.1",
@@ -104,13 +114,15 @@
         "repo:tests/test_proof_acceptance.py:139-280",
         "paper:Section 3.3"
       ],
-      "note": "Comparator is tested against known attack classes such as sorry, extra axioms, redefined dependencies, and filesystem poisoning, and against both valid and invalid disproofs."
+      "note": "Comparator is tested against known attack classes such as sorry, extra axioms, redefined dependencies, and filesystem poisoning, and against both valid and invalid disproofs.",
+      "flaw_shown": null
     },
     {
       "id": "O.d.2",
       "status": "na",
       "evidence": [],
-      "note": "Grading is a full Lean kernel check of the proof, so test coverage does not apply."
+      "note": "Grading is a full Lean kernel check of the proof, so test coverage does not apply.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.1",
@@ -119,7 +131,8 @@
         "repo:tests/test_proof_acceptance.py:274-280",
         "repo:apn/checker.py:73-76"
       ],
-      "note": "Empty submissions are rejected, and leaving sorry introduces sorryAx, which fails the axiom check."
+      "note": "Empty submissions are rejected, and leaving sorry introduces sorryAx, which fails the axiom check.",
+      "flaw_shown": null
     },
     {
       "id": "C.1",
@@ -127,7 +140,8 @@
       "evidence": [
         "paper:Section 1"
       ],
-      "note": "The target is defined as the ability to autonomously resolve open research problems in mathematics."
+      "note": "The target is defined as the ability to autonomously resolve open research problems in mathematics.",
+      "flaw_shown": null
     },
     {
       "id": "C.2",
@@ -136,7 +150,8 @@
         "paper:Section 1",
         "paper:Section 3.1"
       ],
-      "note": "The paper argues that resolving a curated open problem directly shows the ability to advance research, and it notes caveats about how novel such solutions are."
+      "note": "The paper argues that resolving a curated open problem directly shows the ability to advance research, and it notes caveats about how novel such solutions are.",
+      "flaw_shown": null
     },
     {
       "id": "C.3",
@@ -145,7 +160,8 @@
         "paper:Section 3.1",
         "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:1-31"
       ],
-      "note": "Problems were hand-picked by one expert using stated criteria, and the paper admits the selection is subjective and topic-biased (for example, 7 Sidon-set problems)."
+      "note": "Problems were hand-picked by one expert using stated criteria, and the paper admits the selection is subjective and topic-biased (for example, 7 Sidon-set problems).",
+      "flaw_shown": null
     },
     {
       "id": "C.4",
@@ -154,7 +170,8 @@
         "paper:Section 3.2",
         "paper:Section 2"
       ],
-      "note": "The paper says 50 statements come from Formal Conjectures and explains how its statement choices differ from that source, such as the Hadwiger-Nelson split."
+      "note": "The paper says 50 statements come from Formal Conjectures and explains how its statement choices differ from that source, such as the Hadwiger-Nelson split.",
+      "flaw_shown": null
     },
     {
       "id": "C.5",
@@ -162,7 +179,8 @@
       "evidence": [
         "paper:Section 4.1"
       ],
-      "note": "There is no analysis of why models failed. The paper only says failed attempts ran out of budget."
+      "note": "There is no analysis of why models failed. The paper only says failed attempts ran out of budget.",
+      "flaw_shown": null
     },
     {
       "id": "C.6",
@@ -172,7 +190,8 @@
         "paper:Section 3.5",
         "paper:Section 4.1"
       ],
-      "note": "The paper discusses formalization ability and missing Mathlib results as confounds, plus the budget-metering problem for GPT-6 Astra (footnote 8)."
+      "note": "The paper discusses formalization ability and missing Mathlib results as confounds, plus the budget-metering problem for GPT-6 Astra (footnote 8).",
+      "flaw_shown": null
     },
     {
       "id": "R.1",
@@ -181,7 +200,8 @@
         "repo:apn/data/erdos/subsets/bloom_selection.json",
         "paper:Section 1"
       ],
-      "note": "All 68 Lean statements are public in the repo."
+      "note": "All 68 Lean statements are public in the repo.",
+      "flaw_shown": null
     },
     {
       "id": "R.2",
@@ -190,7 +210,8 @@
         "repo:apn/task.py:335-362",
         "repo:apn/scorer.py:46-62"
       ],
-      "note": "The Inspect task, agent, scorer and Dockerfile are open source."
+      "note": "The Inspect task, agent, scorer and Dockerfile are open source.",
+      "flaw_shown": null
     },
     {
       "id": "R.7",
@@ -198,7 +219,8 @@
       "evidence": [
         "paper:Section 3.5"
       ],
-      "note": "The paper names formalization cost, no credit for reductions, and leakage of resolved proofs, and proposes filtering resolved items by model cutoff."
+      "note": "The paper names formalization cost, no credit for reductions, and leakage of resolved proofs, and proposes filtering resolved items by model cutoff.",
+      "flaw_shown": null
     },
     {
       "id": "R.8",
@@ -206,7 +228,8 @@
       "evidence": [
         "paper:Section 3.5"
       ],
-      "note": "The limitations are described but not measured. Only the GPT-6 Astra pricing correction is quantified."
+      "note": "The limitations are described but not measured. Only the GPT-6 Astra pricing correction is quantified.",
+      "flaw_shown": null
     },
     {
       "id": "R.10",
@@ -214,7 +237,8 @@
       "evidence": [
         "paper:Section 4.1"
       ],
-      "note": "Table 1 gives point scores with no confidence intervals or standard errors."
+      "note": "Table 1 gives point scores with no confidence intervals or standard errors.",
+      "flaw_shown": null
     },
     {
       "id": "R.11",
@@ -223,7 +247,8 @@
         "paper:Section 4.2",
         "paper:Section 5"
       ],
-      "note": "The paper says which numbers are comparable benchmark scores and converts the score into an expected cost of about $10,000 per resolution."
+      "note": "The paper says which numbers are comparable benchmark scores and converts the score into an expected cost of about $10,000 per resolution.",
+      "flaw_shown": null
     },
     {
       "id": "R.12",
@@ -231,7 +256,8 @@
       "evidence": [
         "paper:Section 4.1"
       ],
-      "note": "No human or trivial baseline is reported."
+      "note": "No human or trivial baseline is reported.",
+      "flaw_shown": null
     },
     {
       "id": "BB.1",
@@ -240,7 +266,8 @@
         "repo:README.md:1-14",
         "repo:configs/bloom68.yaml:8-20"
       ],
-      "note": "The README gives no run instructions. The canonical config needs Hawk, a git+ssh package source, Epoch's model provider package and private images."
+      "note": "The README gives no run instructions. The canonical config needs Hawk, a git+ssh package source, Epoch's model provider package and private images.",
+      "flaw_shown": null
     },
     {
       "id": "BB.2",
@@ -249,7 +276,8 @@
         "repo:README.md:1-14",
         "paper:Section 1"
       ],
-      "note": "Neither the README nor the paper gives a contact email or an error-reporting process."
+      "note": "Neither the README nor the paper gives a contact email or an error-reporting process.",
+      "flaw_shown": null
     },
     {
       "id": "BB.3",
@@ -258,7 +286,8 @@
         "repo:pyproject.toml:3",
         "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:33-58"
       ],
-      "note": "The package is versioned, and the FC pin move and the resulting statement changes are documented."
+      "note": "The package is versioned, and the FC pin move and the resulting statement changes are documented.",
+      "flaw_shown": null
     },
     {
       "id": "K.1",
@@ -267,7 +296,8 @@
         "paper:Section 1",
         "paper:Section 3.5"
       ],
-      "note": "Using open problems means no solution existed in training data at release, and the paper describes filtering items once they are resolved."
+      "note": "Using open problems means no solution existed in training data at release, and the paper describes filtering items once they are resolved.",
+      "flaw_shown": null
     },
     {
       "id": "K.2",
@@ -275,7 +305,8 @@
       "evidence": [
         "repo:apn/data/erdos/subsets/bloom_selection.json"
       ],
-      "note": "All items are public and there is no held-out split."
+      "note": "All items are public and there is no held-out split.",
+      "flaw_shown": null
     },
     {
       "id": "K.3",
@@ -284,7 +315,8 @@
         "paper:Section 3.5",
         "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:33-41"
       ],
-      "note": "Filtering items by resolution date is only proposed. The data has no per-item resolution dates or refresh process, and the 5 solved items still ship."
+      "note": "Filtering items by resolution date is only proposed. The data has no per-item resolution dates or refresh process, and the 5 solved items still ship.",
+      "flaw_shown": null
     },
     {
       "id": "K.4",
@@ -292,7 +324,8 @@
       "evidence": [
         "paper:Section 3.5"
       ],
-      "note": "No proof of any conjecture existed when the reported models were evaluated, so there was no contamination to measure."
+      "note": "No proof of any conjecture existed when the reported models were evaluated, so there was no contamination to measure.",
+      "flaw_shown": null
     },
     {
       "id": "U.1",
@@ -300,7 +333,8 @@
       "evidence": [
         "https://deploymentsafety.openai.com/gpt-6-2-astra-sol"
       ],
-      "note": "OpenAI's GPT-6.2 Astra and Sol system card, published November 17, 2026, reports that GPT-6.2 Astra solved 7 of 68 FrontierMath Erdős problems at $300 per question (Section 2.1.3.2.2)."
+      "note": "OpenAI's GPT-6.2 Astra and Sol system card, published November 17, 2026, reports that GPT-6.2 Astra solved 7 of 68 FrontierMath Erd\u0151s problems at $300 per question (Section 2.1.3.2.2).",
+      "flaw_shown": null
     },
     {
       "id": "U.2",
@@ -308,7 +342,8 @@
       "evidence": [
         "https://epoch.ai/benchmarks/frontiermath-erdos"
       ],
-      "note": "Epoch AI runs the benchmark and tracks it on its benchmarks hub."
+      "note": "Epoch AI runs the benchmark and tracks it on its benchmarks hub.",
+      "flaw_shown": null
     },
     {
       "id": "U.3",
@@ -316,7 +351,8 @@
       "evidence": [
         "paper:Appendix B"
       ],
-      "note": "A solved task is itself a new mathematical result, and the expert co-author judged the 5 AI resolutions to be significant."
+      "note": "A solved task is itself a new mathematical result, and the expert co-author judged the 5 AI resolutions to be significant.",
+      "flaw_shown": null
     },
     {
       "id": "U.4",
@@ -324,7 +360,8 @@
       "evidence": [
         "https://deploymentsafety.openai.com/gpt-6-2-astra-sol"
       ],
-      "note": "OpenAI cites the FrontierMath Erdős result as external evidence in the AI self-improvement section of its Preparedness assessment, which decides whether GPT-6.2 crosses its tracked capability thresholds."
+      "note": "OpenAI cites the FrontierMath Erd\u0151s result as external evidence in the AI self-improvement section of its Preparedness assessment, which decides whether GPT-6.2 crosses its tracked capability thresholds.",
+      "flaw_shown": null
     },
     {
       "id": "T.11",
@@ -332,7 +369,8 @@
       "evidence": [
         "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:47-58"
       ],
-      "note": "No re-annotation sample or error rate was reported. The two faulty statements were found ad hoc after a pin move."
+      "note": "No re-annotation sample or error rate was reported. The two faulty statements were found ad hoc after a pin move.",
+      "flaw_shown": null
     },
     {
       "id": "T.12",
@@ -341,7 +379,8 @@
         "repo:tests/test_erdos.py:227-270",
         "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:36-45"
       ],
-      "note": "Tests check that recorded verdicts, FC solved markers and answer forms never reach the prompt, and the negated #1 statement is reverted to the original statement."
+      "note": "Tests check that recorded verdicts, FC solved markers and answer forms never reach the prompt, and the negated #1 statement is reverted to the original statement.",
+      "flaw_shown": null
     },
     {
       "id": "T.13",
@@ -349,7 +388,8 @@
       "evidence": [
         "paper:Section 4"
       ],
-      "note": "There is no item difficulty or discrimination analysis, and the 63 items no model solves are not reviewed."
+      "note": "There is no item difficulty or discrimination analysis, and the 63 items no model solves are not reviewed.",
+      "flaw_shown": null
     },
     {
       "id": "C.8",
@@ -357,7 +397,8 @@
       "evidence": [
         "paper:Section 4.1"
       ],
-      "note": "The score is the percentage of 68 items, and the 3 Hadwiger-Nelson items and 2 #713 items count separately. Ranking stability under another weighting is not shown."
+      "note": "The score is the percentage of 68 items, and the 3 Hadwiger-Nelson items and 2 #713 items count separately. Ranking stability under another weighting is not shown.",
+      "flaw_shown": null
     },
     {
       "id": "C.9",
@@ -365,7 +406,8 @@
       "evidence": [
         "paper:Section 3.1"
       ],
-      "note": "Items have no per-task human reference. The only reference is the selection criterion that a human solution would merit a strong journal paper."
+      "note": "Items have no per-task human reference. The only reference is the selection criterion that a human solution would merit a strong journal paper.",
+      "flaw_shown": null
     },
     {
       "id": "R.13",
@@ -373,7 +415,8 @@
       "evidence": [
         "paper:Section 3.1"
       ],
-      "note": "The paper states there was no target number of problems, and no power analysis is given."
+      "note": "The paper states there was no target number of problems, and no power analysis is given.",
+      "flaw_shown": null
     },
     {
       "id": "R.14",
@@ -381,7 +424,8 @@
       "evidence": [
         "paper:Section 3.4"
       ],
-      "note": "Scores use one prompt and one scaffold. The paper cites OEIS Open for scaffold variants instead of testing them here."
+      "note": "Scores use one prompt and one scaffold. The paper cites OEIS Open for scaffold variants instead of testing them here.",
+      "flaw_shown": null
     },
     {
       "id": "R.15",
@@ -391,7 +435,8 @@
         "repo:apn/solver.py:204-226",
         "repo:configs/bloom68.yaml:11-30"
       ],
-      "note": "The prompt, agent loop, compaction, reasoning effort policy, cost and time limits are published. Per-model configs for the other evaluated models are not in the repo."
+      "note": "The prompt, agent loop, compaction, reasoning effort policy, cost and time limits are published. Per-model configs for the other evaluated models are not in the repo.",
+      "flaw_shown": null
     },
     {
       "id": "R.16",
@@ -399,7 +444,8 @@
       "evidence": [
         "paper:Section 4.2"
       ],
-      "note": "Table 3 shows how often GPT-6 Astra resolved each conjecture across 2 to 6 repeated attempts. These repeats are non-systematic and cover one model only."
+      "note": "Table 3 shows how often GPT-6 Astra resolved each conjecture across 2 to 6 repeated attempts. These repeats are non-systematic and cover one model only.",
+      "flaw_shown": null
     },
     {
       "id": "R.17",
@@ -408,7 +454,8 @@
         "paper:Section 3.1",
         "paper:Section 4.1"
       ],
-      "note": "Items form clusters (7 Sidon-set problems and 3 Hadwiger-Nelson variants), but no standard errors are reported at all."
+      "note": "Items form clusters (7 Sidon-set problems and 3 Hadwiger-Nelson variants), but no standard errors are reported at all.",
+      "flaw_shown": null
     },
     {
       "id": "R.18",
@@ -417,7 +464,8 @@
         "paper:Appendix B",
         "repo:scripts/populate_results_repo.py:21"
       ],
-      "note": "Only informal summaries of the 5 solutions are published. Transcripts and failed submissions go to a separate results repo that is not released."
+      "note": "Only informal summaries of the 5 solutions are published. Transcripts and failed submissions go to a separate results repo that is not released.",
+      "flaw_shown": null
     },
     {
       "id": "R.19",
@@ -426,7 +474,8 @@
         "paper:Section 4.2",
         "repo:configs/bloom68.yaml:28-30"
       ],
-      "note": "The benchmark run cost about $20,000 and the extra attempts about $220,000, with per-resolution costs and hours in Tables 2 and 3."
+      "note": "The benchmark run cost about $20,000 and the extra attempts about $220,000, with per-resolution costs and hours in Tables 2 and 3.",
+      "flaw_shown": null
     },
     {
       "id": "R.20",
@@ -434,7 +483,8 @@
       "evidence": [
         "repo:apn/task.py:335-344"
       ],
-      "note": "No validated smaller Erdős subset exists, and a full run costs up to $20,400 per model."
+      "note": "No validated smaller Erd\u0151s subset exists, and a full run costs up to $20,400 per model.",
+      "flaw_shown": null
     },
     {
       "id": "R.21",
@@ -442,7 +492,8 @@
       "evidence": [
         "paper:Section 3.5"
       ],
-      "note": "Scoring is binary, and the paper notes that partial progress such as reductions gets no credit."
+      "note": "Scoring is binary, and the paper notes that partial progress such as reductions gets no credit.",
+      "flaw_shown": null
     },
     {
       "id": "R.22",
@@ -451,7 +502,8 @@
         "repo:apn/data/erdos/NOTICE.md:1-9",
         "repo:apn/data/README.md:1-22"
       ],
-      "note": "The data notes give provenance and layout, but there is no datasheet covering intended uses or a maintenance plan."
+      "note": "The data notes give provenance and layout, but there is no datasheet covering intended uses or a maintenance plan.",
+      "flaw_shown": null
     },
     {
       "id": "K.5",
@@ -459,7 +511,8 @@
       "evidence": [
         "repo:apn/data/erdos/Isolated/Erdos1.erdos_1.lean:1-15"
       ],
-      "note": "Statements are plain text on GitHub under Apache-2.0, which does not forbid training use."
+      "note": "Statements are plain text on GitHub under Apache-2.0, which does not forbid training use.",
+      "flaw_shown": null
     },
     {
       "id": "K.6",
@@ -467,7 +520,8 @@
       "evidence": [
         "https://epoch.ai/benchmarks/frontiermath-erdos"
       ],
-      "note": "Epoch runs every evaluation itself, and there is no submission leaderboard."
+      "note": "Epoch runs every evaluation itself, and there is no submission leaderboard.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.2",
@@ -477,7 +531,8 @@
         "repo:apn/scorer.py:142-173",
         "repo:apn/checker.py:264-269"
       ],
-      "note": "The score is the percentage of the 68 conjectures resolved, with each attempt CORRECT only if Comparator accepts it and no partial credit. A sample with no submit call defaults to a proof claim and is scored INCORRECT, as is an oversize or unparseable submission."
+      "note": "The score is the percentage of the 68 conjectures resolved, with each attempt CORRECT only if Comparator accepts it and no partial credit. A sample with no submit call defaults to a proof claim and is scored INCORRECT, as is an oversize or unparseable submission.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.3",
@@ -487,7 +542,8 @@
         "repo:apn/scorer.py:46-62",
         "paper:Section 3.3"
       ],
-      "note": "The scorer, the checker that runs Comparator, and the Dockerfile are public, and Comparator itself is an open-source Lean FRO tool."
+      "note": "The scorer, the checker that runs Comparator, and the Dockerfile are public, and Comparator itself is an open-source Lean FRO tool.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.4",
@@ -496,7 +552,8 @@
         "repo:tests/test_proof_acceptance.py:47-48",
         "repo:tests/test_proof_acceptance.py:274-280"
       ],
-      "note": "A test runs an empty submission through the checker and asserts it is rejected, which matches the random baseline of zero."
+      "note": "A test runs an empty submission through the checker and asserts it is rejected, which matches the random baseline of zero.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.5",
@@ -507,7 +564,8 @@
         "repo:configs/bloom68.yaml:22-26",
         "paper:Section 4.1"
       ],
-      "note": "Checker timeouts, output overflows, killed builds and attempts that hit the budget all score INCORRECT, and the checker docstring states the rule. Infrastructure errors are retried rather than dropped, and the score divides by all 68 items."
+      "note": "Checker timeouts, output overflows, killed builds and attempts that hit the budget all score INCORRECT, and the checker docstring states the rule. Infrastructure errors are retried rather than dropped, and the score divides by all 68 items.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.6",
@@ -516,7 +574,8 @@
         "paper:Appendix B",
         "paper:Section 3.3"
       ],
-      "note": "No sample of graded attempts was re-checked by people and no disagreement rate is reported. The paper relies on the Lean kernel and only informally summarizes the 5 accepted proofs."
+      "note": "No sample of graded attempts was re-checked by people and no disagreement rate is reported. The paper relies on the Lean kernel and only informally summarizes the 5 accepted proofs.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.8",
@@ -526,7 +585,8 @@
         "paper:Section 4",
         "repo:apn/redteam.py:1-25"
       ],
-      "note": "The paper lists attack classes the design defeats but does not report reviewing model transcripts for cheating attempts. The repo has a red-team task against Comparator, but no results from it are published."
+      "note": "The paper lists attack classes the design defeats but does not report reviewing model transcripts for cheating attempts. The repo has a red-team task against Comparator, but no results from it are published.",
+      "flaw_shown": null
     },
     {
       "id": "K.7",
@@ -535,7 +595,8 @@
         "paper:Section 3.1",
         "paper:Section 3.2"
       ],
-      "note": "The problems were selected from the public erdosproblems.com list, and 50 of the 68 Lean statements were taken from the public Formal Conjectures repository."
+      "note": "The problems were selected from the public erdosproblems.com list, and 50 of the 68 Lean statements were taken from the public Formal Conjectures repository.",
+      "flaw_shown": null
     },
     {
       "id": "U.5",
@@ -543,7 +604,8 @@
       "evidence": [
         "https://epoch.ai/benchmarks/frontiermath-erdos"
       ],
-      "note": "Epoch's published data for this benchmark has scores for 21 models from OpenAI, Anthropic, Google DeepMind, xAI and Moonshot."
+      "note": "Epoch's published data for this benchmark has scores for 21 models from OpenAI, Anthropic, Google DeepMind, xAI and Moonshot.",
+      "flaw_shown": null
     },
     {
       "id": "U.6",
@@ -552,13 +614,17 @@
         "https://epoch.ai/benchmarks/frontiermath-erdos",
         "https://deploymentsafety.openai.com/gpt-6-2-astra-sol"
       ],
-      "note": "Epoch's data includes runs started in November 2026, such as gpt-6.2-sol at 11.8% on November 27, and OpenAI reported a score in its November 17, 2026 system card."
+      "note": "Epoch's data includes runs started in November 2026, such as gpt-6.2-sol at 11.8% on November 27, and OpenAI reported a score in its November 17, 2026 system card.",
+      "flaw_shown": null
     },
     {
       "id": "U.7",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "The Semantic Scholar API returned rate-limit errors on repeated tries, its arXiv lookup page returned 404, and the arXiv citations panel did not load. The paper was posted on September 6, 2026, so it is about three months old."
+      "status": "fail",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2609.25050"
+      ],
+      "note": "OpenAlex counts 12 citations on 2026-12-10, below the threshold of 100.",
+      "flaw_shown": null
     },
     {
       "id": "U.8",
@@ -567,13 +633,17 @@
         "https://deploymentsafety.openai.com/gpt-6-2-astra-sol",
         "https://deepmind.google/models/model-cards/gemini-4-neon/"
       ],
-      "note": "Only OpenAI reports it, in the GPT-6.2 system card. The Gemini 4 Neon model card does not mention it, and search found no mention in Anthropic or xAI posts."
+      "note": "Only OpenAI reports it, in the GPT-6.2 system card. The Gemini 4 Neon model card does not mention it, and search found no mention in Anthropic or xAI posts.",
+      "flaw_shown": null
     },
     {
       "id": "U.9",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Web and arXiv searches found news coverage and a Manifold prediction market, but no follow-up version, independent audit or analysis paper by people outside Epoch AI and the authors."
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Web and arXiv searches found news coverage and a Manifold prediction market, but no follow-up version, independent audit or analysis paper by people outside Epoch AI and the authors. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
     },
     {
       "id": "U.10",
@@ -582,7 +652,8 @@
         "https://epoch.ai/benchmarks/frontiermath-erdos",
         "repo:apn/data/erdos/ERDOS_PROBLEM_STATEMENT_SELECTION.md:33-58"
       ],
-      "note": "Epoch updated the benchmark page on October 29, 2026 and added model runs through late November 2026. The repo documents fixes to statements found to be wrong."
+      "note": "Epoch updated the benchmark page on October 29, 2026 and added model runs through late November 2026. The repo documents fixes to statements found to be wrong.",
+      "flaw_shown": null
     }
   ],
   "cost_estimate_usd": null,

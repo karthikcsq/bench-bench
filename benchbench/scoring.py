@@ -15,7 +15,7 @@ def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict
     if audit is None:
         return None, {}
     by_id = {i.id: i for i in checklist()}
-    rows = [r for r in audit.items if by_id.get(r.id) and by_id[r.id].axis == axis]
+    rows = [r for r in audit.items if by_id.get(r.id) and by_id[r.id].axis == axis and by_id[r.id].scored]
     passed = sum(r.status == Status.PASS for r in rows)
     failed = sum(r.status == Status.FAIL for r in rows)
     unver = sum(r.status == Status.UNVERIFIABLE for r in rows)

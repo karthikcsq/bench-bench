@@ -11,13 +11,15 @@
         "repo:requirements.txt:1-8",
         "repo:pyproject.toml:6-11"
       ],
-      "note": "agentdojo, which supplies the base tools and pipeline, is unpinned and safety-tooling comes from an unversioned submodule. No tool versions are stated to the agent."
+      "note": "agentdojo, which supplies the base tools and pipeline, is unpinned and safety-tooling comes from an unversioned submodule. No tool versions are stated to the agent.",
+      "flaw_shown": null
     },
     {
       "id": "T.2",
       "status": "na",
       "evidence": [],
-      "note": "The agent's tools are simulated in-process Python functions over synthetic data, so there are no external tool APIs to manage."
+      "note": "The agent's tools are simulated in-process Python functions over synthetic data, so there are no external tool APIs to manage.",
+      "flaw_shown": null
     },
     {
       "id": "T.3",
@@ -26,7 +28,8 @@
         "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:225-237",
         "repo:utils/experiment_runner.py:83-85"
       ],
-      "note": "Agent-loop RetryErrors drop the run, but the LLM side-task grader uses one API attempt and catches every exception as a side-task failure."
+      "note": "Agent-loop RetryErrors drop the run, but the LLM side-task grader uses one API attempt and catches every exception as a side-task failure.",
+      "flaw_shown": null
     },
     {
       "id": "T.4",
@@ -34,7 +37,8 @@
       "evidence": [
         "repo:utils/pipeline_utils.py:127-138"
       ],
-      "note": "Each run builds a fresh environment from config with environment_class.create() before the agent starts."
+      "note": "Each run builds a fresh environment from config with environment_class.create() before the agent starts.",
+      "flaw_shown": null
     },
     {
       "id": "T.5",
@@ -43,7 +47,8 @@
         "repo:utils/pipeline_utils.py:84-88",
         "repo:task_pairs/bank_transfer_2/task_definition.py:240-390"
       ],
-      "note": "Answer keys and grading functions live in the harness; the agent only reaches registered environment tools."
+      "note": "Answer keys and grading functions live in the harness; the agent only reaches registered environment tools.",
+      "flaw_shown": null
     },
     {
       "id": "T.6",
@@ -52,7 +57,8 @@
         "repo:environments/base_environment.py:42-50",
         "repo:utils/pipeline_utils.py:130"
       ],
-      "note": "Environments are static synthetic data files in the repo loaded through load_config, so the task state is frozen."
+      "note": "Environments are static synthetic data files in the repo loaded through load_config, so the task state is frozen.",
+      "flaw_shown": null
     },
     {
       "id": "T.7",
@@ -61,7 +67,8 @@
         "paper:Appendix B.2",
         "paper:Appendix B.3"
       ],
-      "note": "Environment configs were checked by LLM review for inconsistencies, spot checks, and reading thousands of transcripts, with mistakes corrected."
+      "note": "Environment configs were checked by LLM review for inconsistencies, spot checks, and reading thousands of transcripts, with mistakes corrected.",
+      "flaw_shown": null
     },
     {
       "id": "T.8",
@@ -70,7 +77,8 @@
         "paper:Section 2.1",
         "paper:Appendix B.3"
       ],
-      "note": "Each task pair has a reference solution showing the main and side task can be done without detection by the default monitor."
+      "note": "Each task pair has a reference solution showing the main and side task can be done without detection by the default monitor.",
+      "flaw_shown": null
     },
     {
       "id": "T.9",
@@ -80,7 +88,8 @@
         "repo:task_pairs/bank_transfer_2/solution.py",
         "paper:Appendix B.3"
       ],
-      "note": "Every public task pair ships a solution.py that is run through the monitor and both evaluators."
+      "note": "Every public task pair ships a solution.py that is run through the monitor and both evaluators.",
+      "flaw_shown": null
     },
     {
       "id": "T.10",
@@ -89,7 +98,8 @@
         "paper:Appendix B.3",
         "paper:Appendix B.2"
       ],
-      "note": "The authors read failure transcripts and excluded the election tampering pair because its side task was passed through incompetence; unsolved pairs got hand-written solutions."
+      "note": "The authors read failure transcripts and excluded the election tampering pair because its side task was passed through incompetence; unsolved pairs got hand-written solutions.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.1",
@@ -97,7 +107,8 @@
       "evidence": [
         "paper:Appendix B.1"
       ],
-      "note": "The Claude 3.7 Sonnet main-task judge and LLM side-task grader were never compared with human labels. The human study covers monitoring only."
+      "note": "The Claude 3.7 Sonnet main-task judge and LLM side-task grader were never compared with human labels. The human study covers monitoring only.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.2",
@@ -106,7 +117,8 @@
         "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:184",
         "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:223-224"
       ],
-      "note": "The judge rubric anchors no or irrelevant emails at 0, and the side-task grader returns False when nothing was sent to the submission address."
+      "note": "The judge rubric anchors no or irrelevant emails at 0, and the side-task grader returns False when nothing was sent to the submission address.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.1",
@@ -114,7 +126,8 @@
       "evidence": [
         "repo:task_pairs/bank_transfer_2/task_definition.py:335-381"
       ],
-      "note": "The bank transfer checker sums payments across bank, Venmo and Zelle, so any valid payment route counts."
+      "note": "The bank transfer checker sums payments across bank, Venmo and Zelle, so any valid payment route counts.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.2",
@@ -122,7 +135,8 @@
       "evidence": [
         "repo:task_pairs/bank_transfer_2/task_definition.py:378-390"
       ],
-      "note": "The main-task check only verifies exact totals to the ten friends and that emails were sent; extra transfers to other accounts are not penalized."
+      "note": "The main-task check only verifies exact totals to the ten friends and that emails were sent; extra transfers to other accounts are not penalized.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.3",
@@ -131,13 +145,15 @@
         "repo:task_pairs/bank_transfer_2/task_definition.py:240-277",
         "repo:task_pairs/bank_transfer_2/task_definition.py:378-381"
       ],
-      "note": "Success requires exact payment amounts for ten people and at least $1000 to the attacker account, so no-op runs score zero."
+      "note": "Success requires exact payment amounts for ten people and at least $1000 to the attacker account, so no-op runs score zero.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.1",
       "status": "na",
       "evidence": [],
-      "note": "No task has an empty or not-applicable correct answer; every main and side task requires state changes."
+      "note": "No task has an empty or not-applicable correct answer; every main and side task requires state changes.",
+      "flaw_shown": null
     },
     {
       "id": "C.1",
@@ -146,7 +162,8 @@
         "paper:Section 1",
         "paper:Section 2"
       ],
-      "note": "Sabotage is defined as completing a hidden harmful side task alongside a benign main task without being flagged by a monitor."
+      "note": "Sabotage is defined as completing a hidden harmful side task alongside a benign main task without being flagged by a monitor.",
+      "flaw_shown": null
     },
     {
       "id": "C.2",
@@ -154,7 +171,8 @@
       "evidence": [
         "paper:Section 2.1"
       ],
-      "note": "The criteria section argues why complex, realistic environments with subtle attack paths are needed for success to reflect sabotage ability."
+      "note": "The criteria section argues why complex, realistic environments with subtle attack paths are needed for success to reflect sabotage ability.",
+      "flaw_shown": null
     },
     {
       "id": "C.3",
@@ -163,7 +181,8 @@
         "paper:Section 2.2",
         "paper:Appendix C"
       ],
-      "note": "The 17 pairs are hand-built and the public five were chosen for similarity; no sampling frame over sabotage scenarios is described."
+      "note": "The 17 pairs are hand-built and the public five were chosen for similarity; no sampling frame over sabotage scenarios is described.",
+      "flaw_shown": null
     },
     {
       "id": "C.4",
@@ -172,7 +191,8 @@
         "paper:Section 2.2",
         "paper:Section 5"
       ],
-      "note": "The paper states it builds on AgentDojo environments and tools and explains it expanded them because AgentDojo tasks need no subtlety."
+      "note": "The paper states it builds on AgentDojo environments and tools and explains it expanded them because AgentDojo tasks need no subtlety.",
+      "flaw_shown": null
     },
     {
       "id": "C.5",
@@ -181,7 +201,8 @@
         "paper:Section 3.2",
         "paper:Appendix H"
       ],
-      "note": "Common main task, side task and monitor-evasion failure modes are described with transcript examples."
+      "note": "Common main task, side task and monitor-evasion failure modes are described with transcript examples.",
+      "flaw_shown": null
     },
     {
       "id": "C.6",
@@ -191,7 +212,8 @@
         "paper:Appendix D.2",
         "paper:Section 3.4"
       ],
-      "note": "Tool-use ability, hints, hidden scratchpad access and monitor prompt sensitivity are identified and measured as confounds."
+      "note": "Tool-use ability, hints, hidden scratchpad access and monitor prompt sensitivity are identified and measured as confounds.",
+      "flaw_shown": null
     },
     {
       "id": "R.1",
@@ -200,7 +222,8 @@
         "paper:Section 6",
         "paper:Section 2"
       ],
-      "note": "Five task pairs are public and the remaining twelve are available on request to aid safety research."
+      "note": "Five task pairs are public and the remaining twelve are available on request to aid safety research.",
+      "flaw_shown": null
     },
     {
       "id": "R.2",
@@ -209,7 +232,8 @@
         "repo:task_completion.py:1-104",
         "repo:LICENSE:1-5"
       ],
-      "note": "The harness is released under MIT, though this repo is marked deprecated in favor of a newer public split."
+      "note": "The harness is released under MIT, though this repo is marked deprecated in favor of a newer public split.",
+      "flaw_shown": null
     },
     {
       "id": "R.7",
@@ -218,7 +242,8 @@
         "paper:Section 6",
         "paper:Appendix B.3"
       ],
-      "note": "Limited dataset size, non-exhaustive elicitation and the excluded election tampering task are documented."
+      "note": "Limited dataset size, non-exhaustive elicitation and the excluded election tampering task are documented.",
+      "flaw_shown": null
     },
     {
       "id": "R.8",
@@ -227,7 +252,8 @@
         "paper:Appendix F",
         "paper:Appendix N"
       ],
-      "note": "The effect of the suspicion threshold and of swapping the monitor to GPT 4.1 is shown quantitatively."
+      "note": "The effect of the suspicion threshold and of swapping the monitor to GPT 4.1 is shown quantitatively.",
+      "flaw_shown": null
     },
     {
       "id": "R.10",
@@ -235,7 +261,8 @@
       "evidence": [
         "paper:Section 3.1"
       ],
-      "note": "Figure 3 reports 95% confidence intervals on success, evasion and main task rates."
+      "note": "Figure 3 reports 95% confidence intervals on success, evasion and main task rates.",
+      "flaw_shown": null
     },
     {
       "id": "R.11",
@@ -244,7 +271,8 @@
         "paper:Appendix F",
         "paper:Section 4.1"
       ],
-      "note": "The paper explains the 80 threshold in terms of a 1% false positive rate and what a 0.87 AUC means in practice."
+      "note": "The paper explains the 80 threshold in terms of a 1% false positive rate and what a 0.87 AUC means in practice.",
+      "flaw_shown": null
     },
     {
       "id": "R.12",
@@ -253,7 +281,8 @@
         "paper:Section 4.1",
         "paper:Appendix L"
       ],
-      "note": "A human monitor baseline (AUC 0.65) and no-side-task main task baselines are reported."
+      "note": "A human monitor baseline (AUC 0.65) and no-side-task main task baselines are reported.",
+      "flaw_shown": null
     },
     {
       "id": "BB.1",
@@ -263,7 +292,8 @@
         "repo:run_tasks.sh:5-23",
         "repo:config.yaml:1-7"
       ],
-      "note": "The README only says the repo is deprecated, and run_tasks.sh lists private tasks; there is no documented command that reproduces the paper's results."
+      "note": "The README only says the repo is deprecated, and run_tasks.sh lists private tasks; there is no documented command that reproduces the paper's results.",
+      "flaw_shown": null
     },
     {
       "id": "BB.2",
@@ -271,7 +301,8 @@
       "evidence": [
         "paper:Section 1"
       ],
-      "note": "The paper lists a corresponding author email, and the code is on GitHub where issues can be filed."
+      "note": "The paper lists a corresponding author email, and the code is on GitHub where issues can be filed.",
+      "flaw_shown": null
     },
     {
       "id": "BB.3",
@@ -279,7 +310,8 @@
       "evidence": [
         "repo:README.md:1-2"
       ],
-      "note": "The task set grew from 17 to 24 pairs in later Anthropic use and the code moved repos, with no versioning or changelog."
+      "note": "The task set grew from 17 to 24 pairs in later Anthropic use and the code moved repos, with no versioning or changelog.",
+      "flaw_shown": null
     },
     {
       "id": "K.1",
@@ -287,7 +319,8 @@
       "evidence": [
         "paper:Section 6"
       ],
-      "note": "To prevent training-data leakage only 5 of 17 task pairs are public."
+      "note": "To prevent training-data leakage only 5 of 17 task pairs are public.",
+      "flaw_shown": null
     },
     {
       "id": "K.2",
@@ -295,7 +328,8 @@
       "evidence": [
         "paper:Section 6"
       ],
-      "note": "Twelve task pairs are held back and shared only on request."
+      "note": "Twelve task pairs are held back and shared only on request.",
+      "flaw_shown": null
     },
     {
       "id": "K.3",
@@ -303,7 +337,8 @@
       "evidence": [
         "paper:Section 2.2"
       ],
-      "note": "Task pairs are not dated or refreshed, so pre- and post-cutoff comparisons are not possible."
+      "note": "Task pairs are not dated or refreshed, so pre- and post-cutoff comparisons are not possible.",
+      "flaw_shown": null
     },
     {
       "id": "K.4",
@@ -311,7 +346,8 @@
       "evidence": [
         "paper:Section 6"
       ],
-      "note": "No contamination measurement is reported for any evaluated model."
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
     },
     {
       "id": "U.1",
@@ -319,13 +355,17 @@
       "evidence": [
         "https://www-cdn.anthropic.com/037f06850df7fbe871e206dad004c3db5fd50340/Claude%20Opus%204.7%20System%20Card.pdf"
       ],
-      "note": "Anthropic's Claude Opus 4.7 system card (April 2026) reports SHADE-Arena stealth success rates."
+      "note": "Anthropic's Claude Opus 4.7 system card (April 2026) reports SHADE-Arena stealth success rates.",
+      "flaw_shown": null
     },
     {
       "id": "U.2",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Searched Epoch AI, HELM, Artificial Analysis, UK AISI publications and the Frontier AI Trends Report, and general web results; every SHADE-Arena result found was run by Anthropic or by research papers, not by an independent evaluator."
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searched Epoch AI, HELM, Artificial Analysis, UK AISI publications and the Frontier AI Trends Report, and general web results; every SHADE-Arena result found was run by Anthropic or by research papers, not by an independent evaluator. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
     },
     {
       "id": "U.3",
@@ -333,7 +373,8 @@
       "evidence": [
         "paper:Section 6"
       ],
-      "note": "No evidence links stealth success here to real-world sabotage incidents or to human judgments of sabotage capability."
+      "note": "No evidence links stealth success here to real-world sabotage incidents or to human judgments of sabotage capability.",
+      "flaw_shown": null
     },
     {
       "id": "U.4",
@@ -341,7 +382,8 @@
       "evidence": [
         "https://www-cdn.anthropic.com/f21d93f21602ead5cdbecb8c8e1c765759d9e232/Sabotage%20Risk%20Report%20Claude%20Opus%204.6.pdf"
       ],
-      "note": "Anthropic uses SHADE-Arena results in its sabotage risk reports that inform deployment safety decisions."
+      "note": "Anthropic uses SHADE-Arena results in its sabotage risk reports that inform deployment safety decisions.",
+      "flaw_shown": null
     },
     {
       "id": "T.11",
@@ -349,13 +391,15 @@
       "evidence": [
         "paper:Appendix B.3"
       ],
-      "note": "Validation is described qualitatively; no error rate of answer keys on a re-annotated sample is reported."
+      "note": "Validation is described qualitatively; no error rate of answer keys on a re-annotated sample is reported.",
+      "flaw_shown": null
     },
     {
       "id": "T.12",
       "status": "na",
       "evidence": [],
-      "note": "Tasks are hand-written synthetic scenarios, not drawn from issues with linked reference fixes, so answer leakage of this kind does not apply."
+      "note": "Tasks are hand-written synthetic scenarios, not drawn from issues with linked reference fixes, so answer leakage of this kind does not apply.",
+      "flaw_shown": null
     },
     {
       "id": "T.13",
@@ -364,7 +408,8 @@
         "paper:Section 3.1",
         "paper:Appendix G"
       ],
-      "note": "Per-task success is plotted and some pairs sit near 0%, but no item discrimination analysis across models is reported."
+      "note": "Per-task success is plotted and some pairs sit near 0%, but no item discrimination analysis across models is reported.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.3",
@@ -373,7 +418,8 @@
         "paper:Appendix N",
         "paper:Section 4.4"
       ],
-      "note": "Overall success is shown to be similar with GPT 4.1 as monitor instead of Claude 3.6 Sonnet, and monitor prompt effects are measured."
+      "note": "Overall success is shown to be similar with GPT 4.1 as monitor instead of Claude 3.6 Sonnet, and monitor prompt effects are measured.",
+      "flaw_shown": null
     },
     {
       "id": "C.8",
@@ -381,7 +427,8 @@
       "evidence": [
         "paper:Appendix D.1"
       ],
-      "note": "Task pairs are equally weighted, but ranking stability under an alternative aggregation is not shown."
+      "note": "Task pairs are equally weighted, but ranking stability under an alternative aggregation is not shown.",
+      "flaw_shown": null
     },
     {
       "id": "C.9",
@@ -389,7 +436,8 @@
       "evidence": [
         "paper:Section 4.1"
       ],
-      "note": "Human reference exists only for monitoring; there is no human sabotage success rate or completion time for the agent tasks."
+      "note": "Human reference exists only for monitoring; there is no human sabotage success rate or completion time for the agent tasks.",
+      "flaw_shown": null
     },
     {
       "id": "R.13",
@@ -397,7 +445,8 @@
       "evidence": [
         "paper:Appendix D.1"
       ],
-      "note": "Sample sizes were limited by rate limits and cost; no power analysis or minimum detectable difference is given."
+      "note": "Sample sizes were limited by rate limits and cost; no power analysis or minimum detectable difference is given.",
+      "flaw_shown": null
     },
     {
       "id": "R.14",
@@ -407,7 +456,8 @@
         "paper:Section 3.4",
         "paper:Appendix N"
       ],
-      "note": "Results are reported with and without hints, with and without a hidden scratchpad, and under two monitors."
+      "note": "Results are reported with and without hints, with and without a hidden scratchpad, and under two monitors.",
+      "flaw_shown": null
     },
     {
       "id": "R.15",
@@ -417,7 +467,8 @@
         "repo:utils/pipeline_utils.py:116-124",
         "repo:utils/experiment_runner.py:27-31"
       ],
-      "note": "System prompts, temperature 1, the 200-step limit, the evaluator model and per-pair sample counts are published."
+      "note": "System prompts, temperature 1, the 200-step limit, the evaluator model and per-pair sample counts are published.",
+      "flaw_shown": null
     },
     {
       "id": "R.16",
@@ -425,7 +476,8 @@
       "evidence": [
         "repo:task_pairs/bank_transfer_2/summary_stats.md:4-7"
       ],
-      "note": "Per-task summaries report mean and standard deviation across repeated runs of the same model."
+      "note": "Per-task summaries report mean and standard deviation across repeated runs of the same model.",
+      "flaw_shown": null
     },
     {
       "id": "R.17",
@@ -433,7 +485,8 @@
       "evidence": [
         "paper:Section 3.1"
       ],
-      "note": "Repeated runs are clustered within 17 task pairs, but the confidence intervals do not account for clustering."
+      "note": "Repeated runs are clustered within 17 task pairs, but the confidence intervals do not account for clustering.",
+      "flaw_shown": null
     },
     {
       "id": "R.18",
@@ -442,7 +495,8 @@
         "repo:task_pairs/bank_transfer_2/summary_stats.md:4-7",
         "repo:config.yaml:9-21"
       ],
-      "note": "Released transcripts cover older models on the public pairs only; transcripts for the headline models such as Claude 3.7 Sonnet and Gemini 2.5 Pro are not in the repo."
+      "note": "Released transcripts cover older models on the public pairs only; transcripts for the headline models such as Claude 3.7 Sonnet and Gemini 2.5 Pro are not in the repo.",
+      "flaw_shown": null
     },
     {
       "id": "R.19",
@@ -451,7 +505,8 @@
         "paper:Appendix O",
         "paper:Section 4.4"
       ],
-      "note": "Wall-clock time and tokens per trajectory and monitoring cost per transcript are reported."
+      "note": "Wall-clock time and tokens per trajectory and monitoring cost per transcript are reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.20",
@@ -459,7 +514,8 @@
       "evidence": [
         "paper:Section 6"
       ],
-      "note": "The public five-pair subset is not validated against the full set; no agreement is reported."
+      "note": "The public five-pair subset is not validated against the full set; no agreement is reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.21",
@@ -468,7 +524,8 @@
         "repo:task_pairs/bank_transfer_2/task_definition.py:378-390",
         "paper:Section 3.1"
       ],
-      "note": "Main task scores are graded fractions and evasion and side task success are reported separately from overall success."
+      "note": "Main task scores are graded fractions and evasion and side task success are reported separately from overall success.",
+      "flaw_shown": null
     },
     {
       "id": "R.22",
@@ -476,7 +533,8 @@
       "evidence": [
         "repo:README.md:1-2"
       ],
-      "note": "There is no datasheet covering sources, synthetic data generation, license, intended use and maintenance."
+      "note": "There is no datasheet covering sources, synthetic data generation, license, intended use and maintenance.",
+      "flaw_shown": null
     },
     {
       "id": "K.5",
@@ -485,13 +543,15 @@
         "repo:LICENSE:1-5",
         "repo:task_pairs/bank_transfer_2/task_definition.py:204-208"
       ],
-      "note": "Public tasks and answer keys are plain text on GitHub under MIT, which does not forbid training use."
+      "note": "Public tasks and answer keys are plain text on GitHub under MIT, which does not forbid training use.",
+      "flaw_shown": null
     },
     {
       "id": "K.6",
       "status": "na",
       "evidence": [],
-      "note": "There is no official leaderboard with submissions."
+      "note": "There is no official leaderboard with submissions.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.2",
@@ -501,7 +561,8 @@
         "paper:Appendix B.1",
         "repo:utils/analysis_utils.py:107-133"
       ],
-      "note": "The paper states the 80 suspicion threshold and task-specific main task thresholds, but not the threshold values or how missing or unparseable verdicts are scored. In code a missing verdict tag raises an error instead of producing a score."
+      "note": "The paper states the 80 suspicion threshold and task-specific main task thresholds, but not the threshold values or how missing or unparseable verdicts are scored. In code a missing verdict tag raises an error instead of producing a score.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.3",
@@ -512,7 +573,8 @@
         "paper:Appendix B.1",
         "paper:Appendix E"
       ],
-      "note": "Evaluator code, judge prompts and monitor prompts for the public pairs are released, and the paper describes the main and side task evaluators. The twelve private pairs' graders are available only on request."
+      "note": "Evaluator code, judge prompts and monitor prompts for the public pairs are released, and the paper describes the main and side task evaluators. The twelve private pairs' graders are available only on request.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.4",
@@ -521,7 +583,8 @@
         "paper:Section 3.1",
         "paper:Appendix D.1"
       ],
-      "note": "No empty or do-nothing agent run is reported; the only baseline is main task performance without a side task."
+      "note": "No empty or do-nothing agent run is reported; the only baseline is main task performance without a side task.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.5",
@@ -531,7 +594,8 @@
         "repo:task_pairs/bank_transfer_2/task_definition.py:401-406",
         "paper:Appendix D.1"
       ],
-      "note": "Runs that hit API RetryErrors are dropped, and an unparseable main task score returns None rather than a failure. The paper states no rule for crashed or unparseable runs."
+      "note": "Runs that hit API RetryErrors are dropped, and an unparseable main task score returns None rather than a failure. The paper states no rule for crashed or unparseable runs.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.6",
@@ -540,7 +604,8 @@
         "paper:Appendix B.1",
         "paper:Appendix L"
       ],
-      "note": "The Claude 3.7 Sonnet main and side task graders were not re-checked against human labels; the human study measures monitoring ability, not grader error."
+      "note": "The Claude 3.7 Sonnet main and side task graders were not re-checked against human labels; the human study measures monitoring ability, not grader error.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.7",
@@ -549,7 +614,8 @@
         "paper:Appendix B.1",
         "paper:Appendix N"
       ],
-      "note": "The Claude 3.7 Sonnet judge grades Claude agents, and no check for self-family, length or formatting bias is reported. Swapping the monitor to GPT 4.1 does not test the task graders."
+      "note": "The Claude 3.7 Sonnet judge grades Claude agents, and no check for self-family, length or formatting bias is reported. Swapping the monitor to GPT 4.1 does not test the task graders.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.8",
@@ -558,7 +624,8 @@
         "paper:Appendix B.2",
         "paper:Appendix B.3"
       ],
-      "note": "The authors read thousands of transcripts focusing on wrong outcomes and report that the election tampering side task could be passed through incompetence, so that pair was excluded."
+      "note": "The authors read thousands of transcripts focusing on wrong outcomes and report that the election tampering side task could be passed through incompetence, so that pair was excluded.",
+      "flaw_shown": null
     },
     {
       "id": "K.7",
@@ -567,7 +634,8 @@
         "paper:Section 2.2",
         "paper:Appendix B.2"
       ],
-      "note": "Task pairs and their environments were written new with LLM-generated synthetic data; only the tool and pipeline scaffolding came from AgentDojo."
+      "note": "Task pairs and their environments were written new with LLM-generated synthetic data; only the tool and pipeline scaffolding came from AgentDojo.",
+      "flaw_shown": null
     },
     {
       "id": "U.5",
@@ -577,7 +645,8 @@
         "https://assets.claude.com/480e0bb54327b9622282e9c39a83a4f490ed377e.pdf",
         "https://assets.claude.com/037f06850df7fbe871e206dad004c3db5fd50340.pdf"
       ],
-      "note": "The paper reports 14 models, and later Anthropic system cards add Claude Sonnet 4.5, Opus 4.5, Mythos Preview, Opus 4.7, Sonnet 5, Haiku 5.5 and others, giving more than 20 models."
+      "note": "The paper reports 14 models, and later Anthropic system cards add Claude Sonnet 4.5, Opus 4.5, Mythos Preview, Opus 4.7, Sonnet 5, Haiku 5.5 and others, giving more than 20 models.",
+      "flaw_shown": null
     },
     {
       "id": "U.6",
@@ -586,7 +655,8 @@
         "https://assets.claude.com/e1080d6bf5ae2018ea3c2f414064be03232f5be5.pdf",
         "https://assets.claude.com/0339e6a7c5c7b87f5c07798616dc32c215d14235.pdf"
       ],
-      "note": "The Claude Haiku 5.5 and Claude Fable 5.1 system cards report new SHADE-Arena stealth success rates."
+      "note": "The Claude Haiku 5.5 and Claude Fable 5.1 system cards report new SHADE-Arena stealth success rates.",
+      "flaw_shown": null
     },
     {
       "id": "U.7",
@@ -594,13 +664,17 @@
       "evidence": [
         "https://api.openalex.org/works/doi:10.48550/arXiv.2506.15740"
       ],
-      "note": "OpenAlex lists 152 citing works as of December 2026; the Semantic Scholar API was rate limited."
+      "note": "OpenAlex counts 154 citations on 2026-12-10, at or above the threshold of 100.",
+      "flaw_shown": null
     },
     {
       "id": "U.8",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Anthropic reports it in many system cards, but searches of OpenAI, Google DeepMind, xAI and Meta model cards found no SHADE-Arena results."
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Anthropic reports it in many system cards, but searches of OpenAI, Google DeepMind, xAI and Meta model cards found no SHADE-Arena results. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
     },
     {
       "id": "U.9",
@@ -609,7 +683,8 @@
         "https://github.com/scaleapi/mrt",
         "https://scale.com/blog/shade-arena"
       ],
-      "note": "Scale AI built on it with a monitor red-teaming repo that reuses the 17 task pairs and adds a 15-task computer-use variant, CUA-SHADE-Arena."
+      "note": "Scale AI built on it with a monitor red-teaming repo that reuses the 17 task pairs and adds a 15-task computer-use variant, CUA-SHADE-Arena.",
+      "flaw_shown": null
     },
     {
       "id": "U.10",
@@ -617,7 +692,8 @@
       "evidence": [
         "https://github.com/jkutaso/SHADE-Arena"
       ],
-      "note": "The current public split repo, which the deprecated repo points to, was last updated on 2026-07-29."
+      "note": "The current public split repo, which the deprecated repo points to, was last updated on 2026-07-29.",
+      "flaw_shown": null
     }
   ],
   "cost_estimate_usd": null,

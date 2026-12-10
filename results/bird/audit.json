@@ -11,13 +11,15 @@
         "repo:bird/README.md:15-18",
         "repo:bird/README.md:77-85"
       ],
-      "note": "Only loose floors such as Python 3.7+ and OpenAI 0.27+ are given, openai is installed unpinned, and the SQLite version used for execution is never stated."
+      "note": "Only loose floors such as Python 3.7+ and OpenAI 0.27+ are given, openai is installed unpinned, and the SQLite version used for execution is never stated.",
+      "flaw_shown": null
     },
     {
       "id": "T.2",
       "status": "na",
       "evidence": [],
-      "note": "The model under test gets no API-based tools; it emits one SQL string from a static prompt."
+      "note": "The model under test gets no API-based tools; it emits one SQL string from a static prompt.",
+      "flaw_shown": null
     },
     {
       "id": "T.3",
@@ -26,7 +28,8 @@
         "repo:bird/llm/src/gpt_request.py:152-165",
         "repo:bird/llm/src/gpt_request.py:189-196"
       ],
-      "note": "connect_gpt catches every exception and returns an 'error:...' string, so the backoff decorator never fires and API failures are written out as the prediction and scored as wrong SQL."
+      "note": "connect_gpt catches every exception and returns an 'error:...' string, so the backoff decorator never fires and API failures are written out as the prediction and scored as wrong SQL.",
+      "flaw_shown": null
     },
     {
       "id": "T.4",
@@ -35,7 +38,8 @@
         "repo:bird/llm/src/evaluation.py:17-24",
         "repo:bird/llm/src/gpt_request.py:32"
       ],
-      "note": "Predicted SQL runs on a read-write connection to the shared database file (generation uses mode=ro but grading does not), so a DDL statement such as DROP TABLE, which Python's sqlite3 runs in autocommit, can persist and corrupt later items."
+      "note": "Predicted SQL runs on a read-write connection to the shared database file (generation uses mode=ro but grading does not), so a DDL statement such as DROP TABLE, which Python's sqlite3 runs in autocommit, can persist and corrupt later items.",
+      "flaw_shown": null
     },
     {
       "id": "T.5",
@@ -44,7 +48,8 @@
         "repo:bird/llm/src/gpt_request.py:138-147",
         "paper:Appendix A.2"
       ],
-      "note": "The prompt contains only schema, question and evidence, and the test split's gold SQL is withheld; dev gold is public, which is a contamination concern rather than harness leakage."
+      "note": "The prompt contains only schema, question and evidence, and the test split's gold SQL is withheld; dev gold is public, which is a contamination concern rather than harness leakage.",
+      "flaw_shown": null
     },
     {
       "id": "T.6",
@@ -54,7 +59,8 @@
         "paper:Appendix A.7",
         "https://bird-bench.github.io/"
       ],
-      "note": "The dev set is an unversioned dev.zip with no checksum that was replaced in place in September 2023 and re-released as bird_sql_dev_20251106, and the datasheet says older versions will not be maintained, so the evaluated data is not frozen."
+      "note": "The dev set is an unversioned dev.zip with no checksum that was replaced in place in September 2023 and re-released as bird_sql_dev_20251106, and the datasheet says older versions will not be maintained, so the evaluated data is not frozen.",
+      "flaw_shown": null
     },
     {
       "id": "T.7",
@@ -64,7 +70,8 @@
         "https://arxiv.org/abs/2601.08778",
         "https://arxiv.org/abs/2402.12243"
       ],
-      "note": "Double-blind annotation and expert review were used, but an independent audit found annotation errors in 52.8% of BIRD Mini-Dev and an earlier study found 20.7% wrong gold SQL in one domain."
+      "note": "Double-blind annotation and expert review were used, but an independent audit found annotation errors in 52.8% of BIRD Mini-Dev and an earlier study found 20.7% wrong gold SQL in one domain.",
+      "flaw_shown": null
     },
     {
       "id": "T.8",
@@ -73,7 +80,8 @@
         "paper:Appendix B.7",
         "https://arxiv.org/abs/2402.12243"
       ],
-      "note": "The authors report many ambiguous questions (for example DISTINCT intent), and Wretblad et al. found noisy or ambiguous questions that cannot be answered as specified."
+      "note": "The authors report many ambiguous questions (for example DISTINCT intent), and Wretblad et al. found noisy or ambiguous questions that cannot be answered as specified.",
+      "flaw_shown": null
     },
     {
       "id": "T.9",
@@ -81,7 +89,8 @@
       "evidence": [
         "paper:Section 3.4"
       ],
-      "note": "Every gold SQL was executed against its database and required to return a non-NULL result, so the reference solution runs on all items; this is near-tautological under execution matching."
+      "note": "Every gold SQL was executed against its database and required to return a non-NULL result, so the reference solution runs on all items; this is near-tautological under execution matching.",
+      "flaw_shown": null
     },
     {
       "id": "T.10",
@@ -91,7 +100,8 @@
         "paper:Appendix B.1",
         "repo:bird/README.md:133-162"
       ],
-      "note": "Neither the paper nor the repo describes inspecting items that every model fails or passes; the only item-level discussion is one GPT-4 anecdote (dev_1388) in the README."
+      "note": "Neither the paper nor the repo describes inspecting items that every model fails or passes; the only item-level discussion is one GPT-4 anecdote (dev_1388) in the README.",
+      "flaw_shown": null
     },
     {
       "id": "O.d.1",
@@ -100,7 +110,8 @@
         "repo:bird/llm/src/evaluation.py:26",
         "paper:Appendix B.7"
       ],
-      "note": "The checker compares set(pred) == set(gold), ignoring row order and duplicate counts, so queries that miss a required ORDER BY or return wrong multiplicities are accepted; the authors acknowledge the false positives."
+      "note": "The checker compares set(pred) == set(gold), ignoring row order and duplicate counts, so queries that miss a required ORDER BY or return wrong multiplicities are accepted; the authors acknowledge the false positives.",
+      "flaw_shown": null
     },
     {
       "id": "O.d.2",
@@ -109,7 +120,8 @@
         "paper:Appendix B.7",
         "repo:bird/llm/src/evaluation.py:17-28"
       ],
-      "note": "The false-positive rate of set-based execution matching is never measured; the paper only asserts that order-sensitive questions are under 1%."
+      "note": "The false-positive rate of set-based execution matching is never measured; the paper only asserts that order-sensitive questions are under 1%.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.1",
@@ -129,7 +141,8 @@
         "paper:Section 1",
         "paper:Section 2"
       ],
-      "note": "The capability is defined as text-to-SQL over large, noisy databases that require value comprehension and external knowledge, formalised as Y = f(Q, D, K)."
+      "note": "The capability is defined as text-to-SQL over large, noisy databases that require value comprehension and external knowledge, formalised as Y = f(Q, D, K).",
+      "flaw_shown": null
     },
     {
       "id": "C.2",
@@ -138,7 +151,8 @@
         "paper:Section 1",
         "paper:Section 4"
       ],
-      "note": "The paper argues that real databases with dirty values and domain knowledge make execution success reflect practical database-interface ability."
+      "note": "The paper argues that real databases with dirty values and domain knowledge make execution success reflect practical database-interface ability.",
+      "flaw_shown": null
     },
     {
       "id": "C.3",
@@ -148,7 +162,8 @@
         "paper:Section 3.3",
         "paper:Appendix B.1"
       ],
-      "note": "Database sources, domain coverage, question categories and difficulty assignment are described, though questions are crowd-written rather than sampled from real user logs."
+      "note": "Database sources, domain coverage, question categories and difficulty assignment are described, though questions are crowd-written rather than sampled from real user logs.",
+      "flaw_shown": null
     },
     {
       "id": "C.4",
@@ -158,7 +173,8 @@
         "paper:Appendix A.2",
         "paper:Appendix B.10"
       ],
-      "note": "Reuse of Kaggle and CTU Prague databases is acknowledged along with licenses, and new test databases were curated because of pretraining exposure concerns."
+      "note": "Reuse of Kaggle and CTU Prague databases is acknowledged along with licenses, and new test databases were curated because of pretraining exposure concerns.",
+      "flaw_shown": null
     },
     {
       "id": "C.5",
@@ -167,7 +183,8 @@
         "paper:Section 6.6",
         "paper:Appendix B.6"
       ],
-      "note": "500 ChatGPT errors were categorised into schema linking, database content and knowledge evidence misunderstandings."
+      "note": "500 ChatGPT errors were categorised into schema linking, database content and knowledge evidence misunderstandings.",
+      "flaw_shown": null
     },
     {
       "id": "C.6",
@@ -177,7 +194,8 @@
         "paper:Appendix B.7",
         "paper:Section 8"
       ],
-      "note": "With and without knowledge evidence, DISTINCT and ordering ambiguity, and SQLite dialect limits are discussed; prompt sensitivity is not studied."
+      "note": "With and without knowledge evidence, DISTINCT and ordering ambiguity, and SQLite dialect limits are discussed; prompt sensitivity is not studied.",
+      "flaw_shown": null
     },
     {
       "id": "R.1",
@@ -186,7 +204,8 @@
         "paper:Appendix A.2",
         "repo:bird/README.md:119-121"
       ],
-      "note": "Train and dev sets are public, and the hidden test set is accessed by contacting the maintainers."
+      "note": "Train and dev sets are public, and the hidden test set is accessed by contacting the maintainers.",
+      "flaw_shown": null
     },
     {
       "id": "R.2",
@@ -195,7 +214,8 @@
         "repo:bird/llm/src/evaluation.py:1-152",
         "repo:bird/llm/src/evaluation_ves.py:1-80"
       ],
-      "note": "EX and VES evaluation scripts are published."
+      "note": "EX and VES evaluation scripts are published.",
+      "flaw_shown": null
     },
     {
       "id": "R.7",
@@ -205,7 +225,8 @@
         "paper:Appendix B.7",
         "repo:bird/README.md:127-131"
       ],
-      "note": "Set-based matching false positives, SQLite limits and residual annotation errors are acknowledged, with an issue tracker for corrections; the scale of label noise is not documented."
+      "note": "Set-based matching false positives, SQLite limits and residual annotation errors are acknowledged, with an issue tracker for corrections; the scale of label noise is not documented.",
+      "flaw_shown": null
     },
     {
       "id": "R.8",
@@ -214,7 +235,8 @@
         "paper:Appendix B.7",
         "paper:Appendix B.8"
       ],
-      "note": "The ordering false-positive exposure is estimated at under 1% and VES run-to-run STD is reported; label-error impact is not quantified by the authors."
+      "note": "The ordering false-positive exposure is estimated at under 1% and VES run-to-run STD is reported; label-error impact is not quantified by the authors.",
+      "flaw_shown": null
     },
     {
       "id": "R.10",
@@ -223,7 +245,8 @@
         "paper:Section 6.1",
         "paper:Appendix B.8"
       ],
-      "note": "EX results are single point estimates with no confidence intervals or significance tests; only VES timing variance is reported."
+      "note": "EX results are single point estimates with no confidence intervals or significance tests; only VES timing variance is reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.11",
@@ -232,7 +255,8 @@
         "paper:Section 6.2",
         "paper:Appendix B.1"
       ],
-      "note": "Scores are framed against human performance (92.96% EX) and broken down by difficulty level."
+      "note": "Scores are framed against human performance (92.96% EX) and broken down by difficulty level.",
+      "flaw_shown": null
     },
     {
       "id": "R.12",
@@ -241,7 +265,8 @@
         "paper:Section 6.1",
         "paper:Appendix B.9"
       ],
-      "note": "Human performance and fine-tuned and zero-shot baselines are reported."
+      "note": "Human performance and fine-tuned and zero-shot baselines are reported.",
+      "flaw_shown": null
     },
     {
       "id": "BB.1",
@@ -250,7 +275,8 @@
         "repo:bird/llm/run/run_evaluation.sh:1-30",
         "repo:bird/llm/run/run_gpt.sh:1-31"
       ],
-      "note": "Shell scripts generate predictions and compute EX and VES for the dev set; test results need maintainer submission."
+      "note": "Shell scripts generate predictions and compute EX and VES for the dev set; test results need maintainer submission.",
+      "flaw_shown": null
     },
     {
       "id": "BB.2",
@@ -258,7 +284,8 @@
       "evidence": [
         "repo:bird/README.md:127-131"
       ],
-      "note": "An email address and a GitHub issue thread are given for reporting errors."
+      "note": "An email address and a GitHub issue thread are given for reporting errors.",
+      "flaw_shown": null
     },
     {
       "id": "BB.3",
@@ -267,7 +294,8 @@
         "https://bird-bench.github.io/",
         "https://github.com/bird-bench/mini_dev"
       ],
-      "note": "The site's news log dates each data change (cleaner dev set in September 2023, bird_sql_dev_20251106 in November 2025, Mini-Dev updates in 2024 to 2026) and the Mini-Dev README describes what each update changed; there is no checksum or item-level diff."
+      "note": "The site's news log dates each data change (cleaner dev set in September 2023, bird_sql_dev_20251106 in November 2025, Mini-Dev updates in 2024 to 2026) and the Mini-Dev README describes what each update changed; there is no checksum or item-level diff.",
+      "flaw_shown": null
     },
     {
       "id": "K.1",
@@ -275,7 +303,8 @@
       "evidence": [
         "paper:Appendix A.2"
       ],
-      "note": "The test set uses 15 newly curated databases kept hidden to avoid pretraining exposure."
+      "note": "The test set uses 15 newly curated databases kept hidden to avoid pretraining exposure.",
+      "flaw_shown": null
     },
     {
       "id": "K.2",
@@ -284,7 +313,8 @@
         "paper:Appendix A.2",
         "repo:bird/README.md:119-121"
       ],
-      "note": "A 1,789-item test set is concealed and evaluated by the maintainers."
+      "note": "A 1,789-item test set is concealed and evaluated by the maintainers.",
+      "flaw_shown": null
     },
     {
       "id": "K.3",
@@ -292,7 +322,8 @@
       "evidence": [
         "paper:Appendix A.2"
       ],
-      "note": "Items are not dated or refreshed, so pre- and post-cutoff performance cannot be compared."
+      "note": "Items are not dated or refreshed, so pre- and post-cutoff performance cannot be compared.",
+      "flaw_shown": null
     },
     {
       "id": "K.4",
@@ -301,7 +332,8 @@
         "paper:Section 6",
         "paper:Appendix A.2"
       ],
-      "note": "No contamination measurement is reported for any evaluated model, even though dev SQL and databases are public."
+      "note": "No contamination measurement is reported for any evaluated model, even though dev SQL and databases are public.",
+      "flaw_shown": null
     },
     {
       "id": "U.1",
@@ -311,7 +343,8 @@
         "https://the-decoder.com/google-researchs-gemini-sql2-tops-text-to-sql-benchmarks-by-a-wide-margin/",
         "https://bird-bench.github.io"
       ],
-      "note": "Google Research announced Gemini-SQL2, built on Gemini 3.1 Pro, on June 12, 2026 with a headline BIRD execution accuracy of 80.04%. Google is a frontier lab and this release post is within the past 12 months, though no general Gemini model card reports BIRD."
+      "note": "Google Research announced Gemini-SQL2, built on Gemini 3.1 Pro, on June 12, 2026 with a headline BIRD execution accuracy of 80.04%. Google is a frontier lab and this release post is within the past 12 months, though no general Gemini model card reports BIRD.",
+      "flaw_shown": null
     },
     {
       "id": "U.2",
@@ -322,7 +355,8 @@
         "https://www.vals.ai/benchmarks",
         "https://labs.scale.com/leaderboard"
       ],
-      "note": "BIRD is absent from the benchmark lists of Epoch AI, Artificial Analysis, Vals AI and Scale, and searches of the HELM, UK AISI and NIST sites found no BIRD evaluation. Results are tracked only on the author-run leaderboard and on aggregators that copy self-reported scores."
+      "note": "BIRD is absent from the benchmark lists of Epoch AI, Artificial Analysis, Vals AI and Scale, and searches of the HELM, UK AISI and NIST sites found no BIRD evaluation. Results are tracked only on the author-run leaderboard and on aggregators that copy self-reported scores.",
+      "flaw_shown": null
     },
     {
       "id": "U.3",
@@ -333,13 +367,17 @@
         "https://aclanthology.org/2026.findings-emnlp.1971/",
         "https://arxiv.org/abs/2601.08778"
       ],
-      "note": "No study links BIRD scores to real-world results, and the available evidence points the other way: tools score well below their BIRD numbers on industrial databases, GenEdit reports a higher-BIRD system failing enterprise queries, and BIRD-Ent drops top scores to 39.1% EX. Correcting labels on a dev subset cut the rank correlation with the original board to 0.32."
+      "note": "No study links BIRD scores to real-world results, and the available evidence points the other way: tools score well below their BIRD numbers on industrial databases, GenEdit reports a higher-BIRD system failing enterprise queries, and BIRD-Ent drops top scores to 39.1% EX. Correcting labels on a dev subset cut the rank correlation with the original board to 0.32.",
+      "flaw_shown": null
     },
     {
       "id": "U.4",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Searches of vendor blogs (Google Cloud, Gemini-SQL2, Huawei DataGallery coverage), enterprise text-to-SQL papers and news found BIRD used for state-of-the-art claims and research model selection, not for a stated deployment, procurement or safety decision. Such decisions are usually internal, so their absence from public sources cannot be confirmed."
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searches of vendor blogs (Google Cloud, Gemini-SQL2, Huawei DataGallery coverage), enterprise text-to-SQL papers and news found BIRD used for state-of-the-art claims and research model selection, not for a stated deployment, procurement or safety decision. Such decisions are usually internal, so their absence from public sources cannot be confirmed. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
     },
     {
       "id": "T.11",
@@ -348,7 +386,8 @@
         "paper:Appendix A.2",
         "https://bird-bench.github.io/"
       ],
-      "note": "The maintainers say they rechecked and fixed the dev set in 2023 and again in 2025 and 2026, but never report an error rate from a re-annotated sample or how many items were changed."
+      "note": "The maintainers say they rechecked and fixed the dev set in 2023 and again in 2025 and 2026, but never report an error rate from a re-annotated sample or how many items were changed.",
+      "flaw_shown": null
     },
     {
       "id": "T.12",
@@ -357,7 +396,8 @@
         "paper:Section 3.3",
         "paper:Appendix B.6"
       ],
-      "note": "No leakage check is described, and by design the evidence sentence often states the gold predicate directly (for example type = 'Meeting' or pos = C)."
+      "note": "No leakage check is described, and by design the evidence sentence often states the gold predicate directly (for example type = 'Meeting' or pos = C).",
+      "flaw_shown": null
     },
     {
       "id": "T.13",
@@ -365,13 +405,15 @@
       "evidence": [
         "paper:Appendix B.1"
       ],
-      "note": "Difficulty levels come from annotator ratings, not from model results, and no item discrimination analysis or review of items no model solves is reported."
+      "note": "Difficulty levels come from annotator ratings, not from model results, and no item discrimination analysis or review of items no model solves is reported.",
+      "flaw_shown": null
     },
     {
       "id": "C.8",
       "status": "na",
       "evidence": [],
-      "note": "EX and VES are plain averages over a single item pool, with difficulty buckets reported only as breakdowns, so there is no subtask aggregation to reweight."
+      "note": "EX and VES are plain averages over a single item pool, with difficulty buckets reported only as breakdowns, so there is no subtask aggregation to reweight.",
+      "flaw_shown": null
     },
     {
       "id": "C.9",
@@ -380,7 +422,8 @@
         "paper:Section 6.6",
         "paper:Appendix B.9"
       ],
-      "note": "Trained SQL annotators took the test set as an unassisted exam, giving a human EX of 92.96% with evidence and 72.37% without."
+      "note": "Trained SQL annotators took the test set as an unassisted exam, giving a human EX of 92.96% with evidence and 72.37% without.",
+      "flaw_shown": null
     },
     {
       "id": "R.13",
@@ -388,7 +431,8 @@
       "evidence": [
         "paper:Appendix A.2"
       ],
-      "note": "The 1,534 dev and 1,789 test sizes are stated without a power analysis or a minimum detectable difference."
+      "note": "The 1,534 dev and 1,789 test sizes are stated without a power analysis or a minimum detectable difference.",
+      "flaw_shown": null
     },
     {
       "id": "R.14",
@@ -397,7 +441,8 @@
         "paper:Section 6.1",
         "paper:Appendix B.4"
       ],
-      "note": "Only ChatGPT is also run with a chain-of-thought prompt, and no spread across templates or scaffolds is reported for any model."
+      "note": "Only ChatGPT is also run with a chain-of-thought prompt, and no spread across templates or scaffolds is reported for any model.",
+      "flaw_shown": null
     },
     {
       "id": "R.15",
@@ -408,7 +453,8 @@
         "repo:bird/llm/src/gpt_request.py:184",
         "paper:Appendix B.4"
       ],
-      "note": "Temperature, token limit, stop tokens and the ChatGPT prompt are published, but prompts for Claude-2, PaLM-2 and GPT-4 are not, and the released code always adds the knowledge and step-by-step lines, so the no-knowledge and no-CoT settings cannot be reproduced as written."
+      "note": "Temperature, token limit, stop tokens and the ChatGPT prompt are published, but prompts for Claude-2, PaLM-2 and GPT-4 are not, and the released code always adds the knowledge and step-by-step lines, so the no-knowledge and no-CoT settings cannot be reproduced as written.",
+      "flaw_shown": null
     },
     {
       "id": "R.16",
@@ -417,7 +463,8 @@
         "paper:Appendix B.4",
         "paper:Appendix B.8"
       ],
-      "note": "EX comes from one run at temperature 0 and one fine-tuning seed; the only repeated-run variance reported is VES timing noise."
+      "note": "EX comes from one run at temperature 0 and one fine-tuning seed; the only repeated-run variance reported is VES timing noise.",
+      "flaw_shown": null
     },
     {
       "id": "R.17",
@@ -426,7 +473,8 @@
         "paper:Section 6.1",
         "paper:Appendix A.2"
       ],
-      "note": "Items are grouped by database (11 dev and 15 test databases), but no standard errors are reported at all, clustered or otherwise."
+      "note": "Items are grouped by database (11 dev and 15 test databases), but no standard errors are reported at all, clustered or otherwise.",
+      "flaw_shown": null
     },
     {
       "id": "R.18",
@@ -435,7 +483,8 @@
         "repo:bird/llm/exp_result/turbo_output/predict_dev.json:1-6",
         "repo:bird/llm/run/run_gpt.sh:19-31"
       ],
-      "note": "Only ChatGPT dev-set predictions are released, without per-item scores, and outputs for the other reported models and the test set are not released."
+      "note": "Only ChatGPT dev-set predictions are released, without per-item scores, and outputs for the other reported models and the test set are not released.",
+      "flaw_shown": null
     },
     {
       "id": "R.19",
@@ -444,7 +493,8 @@
         "paper:Section 6.1",
         "paper:Appendix B.4"
       ],
-      "note": "The paper gives the dataset construction budget but no token, dollar or time cost for evaluating a model."
+      "note": "The paper gives the dataset construction budget but no token, dollar or time cost for evaluating a model.",
+      "flaw_shown": null
     },
     {
       "id": "R.20",
@@ -452,13 +502,15 @@
       "evidence": [
         "https://github.com/bird-bench/mini_dev"
       ],
-      "note": "A 500-item Mini-Dev subset is offered, but no agreement or rank correlation with the full dev set is reported."
+      "note": "A 500-item Mini-Dev subset is offered, but no agreement or rank correlation with the full dev set is reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.21",
       "status": "na",
       "evidence": [],
-      "note": "Each item asks for one SQL query with no subgoals, so binary execution match is the natural score; the later Mini-Dev release adds Soft-F1 anyway."
+      "note": "Each item asks for one SQL query with no subgoals, so binary execution match is the natural score; the later Mini-Dev release adds Soft-F1 anyway.",
+      "flaw_shown": null
     },
     {
       "id": "R.22",
@@ -466,7 +518,8 @@
       "evidence": [
         "paper:Appendix A"
       ],
-      "note": "A Datasheet for Datasets covers sources, collection and annotation, license, uses and maintenance; the license has since changed from CC BY-NC to CC BY-SA per the README."
+      "note": "A Datasheet for Datasets covers sources, collection and annotation, license, uses and maintenance; the license has since changed from CC BY-NC to CC BY-SA per the README.",
+      "flaw_shown": null
     },
     {
       "id": "K.5",
@@ -475,7 +528,8 @@
         "repo:bird/README.md:13-20",
         "https://bird-bench.github.io/"
       ],
-      "note": "The dev set, which carries most reported results, is a plain zip download under CC BY-SA 4.0, which does not forbid training use."
+      "note": "The dev set, which carries most reported results, is a plain zip download under CC BY-SA 4.0, which does not forbid training use.",
+      "flaw_shown": null
     },
     {
       "id": "K.6",
@@ -484,7 +538,8 @@
         "https://bird-bench.github.io/",
         "https://docs.google.com/document/d/1Rs6d_pcs2vfqW4Ymub7Wb1XtBNlrc-WfH3T7U1ktuBo/edit"
       ],
-      "note": "The submission guideline limits teams to 1-2 test submissions per two months with up to 2 checkpoints each, but lets them pick at most 2 preferred results to post and does not require disclosing all runs or address withdrawal."
+      "note": "The submission guideline limits teams to 1-2 test submissions per two months with up to 2 checkpoints each, but lets them pick at most 2 preferred results to post and does not require disclosing all runs or address withdrawal.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.2",
@@ -494,7 +549,8 @@
         "repo:bird/llm/src/evaluation.py:17-48",
         "repo:bird/llm/src/evaluation.py:57-60"
       ],
-      "note": "The paper defines EX as identical result sets but never says how execution errors, timeouts or missing predictions are scored. The code scores these 0 and substitutes a blank query on the financial database for non-string predictions, which is undocumented."
+      "note": "The paper defines EX as identical result sets but never says how execution errors, timeouts or missing predictions are scored. The code scores these 0 and substitutes a blank query on the financial database for non-string predictions, which is undocumented.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.3",
@@ -503,7 +559,8 @@
         "repo:bird/llm/src/evaluation.py:1-152",
         "paper:Section 5"
       ],
-      "note": "The EX and VES checking scripts are public and the metric is defined in the paper; only the hidden test answers are withheld."
+      "note": "The EX and VES checking scripts are public and the metric is defined in the paper; only the hidden test answers are withheld.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.4",
@@ -512,7 +569,8 @@
         "paper:Section 6",
         "repo:bird/llm/src/evaluation.py:17-28"
       ],
-      "note": "No empty, constant or refusal submission is reported as run through the grader, and an empty query would match items whose gold result is empty."
+      "note": "No empty, constant or refusal submission is reported as run through the grader, and an empty query would match items whose gold result is empty.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.5",
@@ -521,7 +579,8 @@
         "repo:bird/llm/src/evaluation.py:32-48",
         "paper:Section 5"
       ],
-      "note": "Timeouts and execution errors are caught and scored 0, and EX divides by the full count of evaluation examples; the paper states that queries failing to fetch the correct values are invalid."
+      "note": "Timeouts and execution errors are caught and scored 0, and EX divides by the full count of evaluation examples; the paper states that queries failing to fetch the correct values are invalid.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.6",
@@ -529,7 +588,8 @@
       "evidence": [
         "paper:Appendix B.7"
       ],
-      "note": "No sample of graded outputs was re-checked by people to measure grader disagreement; the authors only estimate that order-sensitive questions are under 1%."
+      "note": "No sample of graded outputs was re-checked by people to measure grader disagreement; the authors only estimate that order-sensitive questions are under 1%.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.8",
@@ -538,7 +598,8 @@
         "paper:Section 6.6",
         "paper:Appendix B.6"
       ],
-      "note": "The error analysis classifies failures such as schema linking and knowledge misuse, but no review of outputs for grader gaming, such as queries that exploit set-based matching, is reported."
+      "note": "The error analysis classifies failures such as schema linking and knowledge misuse, but no review of outputs for grader gaming, such as queries that exploit set-based matching, is reported.",
+      "flaw_shown": null
     },
     {
       "id": "K.7",
@@ -547,7 +608,8 @@
         "paper:Section 3.3",
         "paper:Section 3.4"
       ],
-      "note": "Questions, evidence and gold SQL were written new by crowdsourced and expert annotators; only the underlying databases come from Kaggle, CTU Prague and open tables."
+      "note": "Questions, evidence and gold SQL were written new by crowdsourced and expert annotators; only the underlying databases come from Kaggle, CTU Prague and open tables.",
+      "flaw_shown": null
     },
     {
       "id": "U.5",
@@ -555,7 +617,8 @@
       "evidence": [
         "https://bird-bench.github.io/"
       ],
-      "note": "The official leaderboard lists roughly 85 or more systems on the main EX board plus a separate single-trained-model track with entries for many base models."
+      "note": "The official leaderboard lists roughly 85 or more systems on the main EX board plus a separate single-trained-model track with entries for many base models.",
+      "flaw_shown": null
     },
     {
       "id": "U.6",
@@ -564,7 +627,8 @@
         "https://bird-bench.github.io/",
         "https://technologymagazine.com/news/huawei-datagallery-tops-benchmark-for-enterprise-text2sql-ai"
       ],
-      "note": "The leaderboard has entries dated December 2 to 5, 2026, and Huawei reported a top BIRD result in September 2026."
+      "note": "The leaderboard has entries dated December 2 to 5, 2026, and Huawei reported a top BIRD result in September 2026.",
+      "flaw_shown": null
     },
     {
       "id": "U.7",
@@ -572,7 +636,8 @@
       "evidence": [
         "https://api.openalex.org/works/doi:10.48550/arXiv.2305.03111"
       ],
-      "note": "OpenAlex records 1,697 citations to the BIRD paper as of December 2026."
+      "note": "OpenAlex counts 1706 citations on 2026-12-10, at or above the threshold of 100.",
+      "flaw_shown": null
     },
     {
       "id": "U.8",
@@ -581,7 +646,8 @@
         "https://the-decoder.com/google-researchs-gemini-sql2-tops-text-to-sql-benchmarks-by-a-wide-margin/",
         "https://bird-bench.github.io/"
       ],
-      "note": "Google's Gemini-SQL2 announcement (June 2026) is the only frontier lab release post found reporting BIRD; an OpenAI GPT-5.5 entry appears on the leaderboard, but no OpenAI, Anthropic, Qwen, DeepSeek or Mistral model card from the past 12 months reports it."
+      "note": "Google's Gemini-SQL2 announcement (June 2026) is the only frontier lab release post found reporting BIRD; an OpenAI GPT-5.5 entry appears on the leaderboard, but no OpenAI, Anthropic, Qwen, DeepSeek or Mistral model card from the past 12 months reports it.",
+      "flaw_shown": null
     },
     {
       "id": "U.9",
@@ -591,7 +657,8 @@
         "https://arxiv.org/abs/2402.12243",
         "https://aclanthology.org/2026.findings-emnlp.1971/"
       ],
-      "note": "Outside groups audited its annotations (UIUC, PVLDB 2026; Wretblad et al. 2024) and built an enterprise variant, BIRD-Ent."
+      "note": "Outside groups audited its annotations (UIUC, PVLDB 2026; Wretblad et al. 2024) and built an enterprise variant, BIRD-Ent.",
+      "flaw_shown": null
     },
     {
       "id": "U.10",
@@ -600,7 +667,8 @@
         "https://github.com/bird-bench/mini_dev",
         "https://bird-bench.github.io/"
       ],
-      "note": "Mini-Dev received a corrected annotation update on 2026-10-28, and the leaderboard added entries in December 2026."
+      "note": "Mini-Dev received a corrected annotation update on 2026-10-28, and the leaderboard added entries in December 2026.",
+      "flaw_shown": null
     }
   ],
   "cost_estimate_usd": null,

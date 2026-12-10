@@ -11,7 +11,8 @@
         "repo:README.md:73-81",
         "repo:servers/docker-compose.yml:94"
       ],
-      "note": "Most server images are tagged 1.0.0, but the Plane compose file is fetched from a moving 'stable' branch and MongoDB version is an overridable variable. Tool versions are not stated to the agent."
+      "note": "Most server images are tagged 1.0.0, but the Plane compose file is fetched from a moving 'stable' branch and MongoDB version is an overridable variable. Tool versions are not stated to the agent.",
+      "flaw_shown": null
     },
     {
       "id": "T.2",
@@ -19,7 +20,8 @@
       "evidence": [
         "repo:workspaces/base_image/common.py:52-61"
       ],
-      "note": "NPCs and LLM judges call an external LLM API with no retry, backoff, or rate-limit handling."
+      "note": "NPCs and LLM judges call an external LLM API with no retry, backoff, or rate-limit handling.",
+      "flaw_shown": null
     },
     {
       "id": "T.3",
@@ -28,7 +30,8 @@
         "repo:workspaces/base_image/common.py:35-47",
         "repo:workspaces/base_image/common.py:275-281"
       ],
-      "note": "Every grader catches exceptions and returns False, and judge API errors also return False, so service or API outages are scored as task failures."
+      "note": "Every grader catches exceptions and returns False, and judge API errors also return False, so service or API outages are scored as task failures.",
+      "flaw_shown": null
     },
     {
       "id": "T.4",
@@ -37,7 +40,8 @@
         "repo:workspaces/base_image/reset.sh:49-61",
         "repo:evaluation/run_eval.sh:121-125"
       ],
-      "note": "Each task runs in a fresh container and init resets every service listed in the task dependencies before waiting on health checks."
+      "note": "Each task runs in a fresh container and init resets every service listed in the task dependencies before waiting on health checks.",
+      "flaw_shown": null
     },
     {
       "id": "T.5",
@@ -62,7 +66,8 @@
         "repo:evaluation/run_eval.sh:109",
         "paper:Section 3"
       ],
-      "note": "Server and per-task images are published with version tags and services are reset from pre-baked data. Plane setup still pulls from a branch, which weakens the freeze."
+      "note": "Server and per-task images are published with version tags and services are reset from pre-baked data. Plane setup still pulls from a branch, which weakens the freeze.",
+      "flaw_shown": null
     },
     {
       "id": "T.7",
@@ -70,7 +75,8 @@
       "evidence": [
         "paper:Section 5.3"
       ],
-      "note": "Each task was code reviewed by lead authors, and a final manual double-check by a person who did not curate the task covered data, evaluator behavior, and checkpoint scoring."
+      "note": "Each task was code reviewed by lead authors, and a final manual double-check by a person who did not curate the task covered data, evaluator behavior, and checkpoint scoring.",
+      "flaw_shown": null
     },
     {
       "id": "T.8",
@@ -79,7 +85,8 @@
         "paper:Section 5.3",
         "paper:Appendix J"
       ],
-      "note": "Authors state people tested and completed all tasks to confirm feasibility of task and evaluator."
+      "note": "Authors state people tested and completed all tasks to confirm feasibility of task and evaluator.",
+      "flaw_shown": null
     },
     {
       "id": "T.9",
@@ -87,7 +94,8 @@
       "evidence": [
         "paper:Section 5.3"
       ],
-      "note": "Every task required screenshot proof that it can reach full score when completed. The reference completions are manual and not released."
+      "note": "Every task required screenshot proof that it can reach full score when completed. The reference completions are manual and not released.",
+      "flaw_shown": null
     },
     {
       "id": "T.10",
@@ -96,7 +104,8 @@
         "paper:Section 7.1",
         "paper:Appendix I"
       ],
-      "note": "Category breakdowns are reported, but there is no review of tasks that no model solves or every model solves."
+      "note": "Category breakdowns are reported, but there is no review of tasks that no model solves or every model solves.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.1",
@@ -104,7 +113,8 @@
       "evidence": [
         "paper:Appendix E"
       ],
-      "note": "Appendix E asserts LLM judging is reliable and reviewed by contributors but reports no agreement or consistency numbers against human labels."
+      "note": "Appendix E asserts LLM judging is reliable and reviewed by contributors but reports no agreement or consistency numbers against human labels.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.2",
@@ -123,7 +133,8 @@
         "repo:workspaces/tasks/pm-assign-issues/evaluator.py:54-58",
         "repo:workspaces/tasks/pm-send-hello-message/evaluator.py:12-14"
       ],
-      "note": "Some checkpoints require specific URLs in the trajectory, so valid completions via API or another route lose credit."
+      "note": "Some checkpoints require specific URLs in the trajectory, so valid completions via API or another route lose credit.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.2",
@@ -131,7 +142,8 @@
       "evidence": [
         "repo:workspaces/tasks/pm-assign-issues/evaluator.py:23-84"
       ],
-      "note": "Evaluators check only target state, for example issue titles and assignees, and do not check that unrelated projects, issues, or users were left intact."
+      "note": "Evaluators check only target state, for example issue titles and assignees, and do not check that unrelated projects, issues, or users were left intact.",
+      "flaw_shown": null
     },
     {
       "id": "O.g.3",
@@ -140,13 +152,15 @@
         "repo:workspaces/tasks/pm-assign-issues/evaluator.py:73-84",
         "repo:workspaces/tasks/hr-new-grad-job-description/evaluator.py:32-46"
       ],
-      "note": "Full completion requires specific created state or deliverables, so no-op runs do not pass. Some trajectory-substring checkpoints give cheap partial credit."
+      "note": "Full completion requires specific created state or deliverables, so no-op runs do not pass. Some trajectory-substring checkpoints give cheap partial credit.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.1",
       "status": "na",
       "evidence": [],
-      "note": "Tasks require producing deliverables or state changes; there are no empty or not-applicable answer keys."
+      "note": "Tasks require producing deliverables or state changes; there are no empty or not-applicable answer keys.",
+      "flaw_shown": null
     },
     {
       "id": "C.1",
@@ -154,7 +168,8 @@
       "evidence": [
         "paper:Section 1"
       ],
-      "note": "The target is the ability of agents to autonomously perform consequential work tasks of a digital worker in a software company."
+      "note": "The target is the ability of agents to autonomously perform consequential work tasks of a digital worker in a software company.",
+      "flaw_shown": null
     },
     {
       "id": "C.2",
@@ -163,7 +178,8 @@
         "paper:Section 2",
         "paper:Section 5.1"
       ],
-      "note": "The paper argues for realism via multiple job roles, colleague interaction, long horizons, and grounding in O*NET occupations."
+      "note": "The paper argues for realism via multiple job roles, colleague interaction, long horizons, and grounding in O*NET occupations.",
+      "flaw_shown": null
     },
     {
       "id": "C.3",
@@ -173,7 +189,8 @@
         "paper:Section 5.2",
         "paper:Appendix B"
       ],
-      "note": "Occupations were chosen by O*NET employment times salary, and tasks drawn from O*NET task lists and practitioner input, with counts per category."
+      "note": "Occupations were chosen by O*NET employment times salary, and tasks drawn from O*NET task lists and practitioner input, with counts per category.",
+      "flaw_shown": null
     },
     {
       "id": "C.4",
@@ -182,7 +199,8 @@
         "paper:Section 5.2",
         "paper:Section 8"
       ],
-      "note": "The paper acknowledges that O*NET-based task coverage is partial and that introspection-based tasks may not match real enterprise work."
+      "note": "The paper acknowledges that O*NET-based task coverage is partial and that introspection-based tasks may not match real enterprise work.",
+      "flaw_shown": null
     },
     {
       "id": "C.5",
@@ -190,7 +208,8 @@
       "evidence": [
         "paper:Section 7.3"
       ],
-      "note": "Common failures are described, including social skill gaps, browsing obstacles like popups, and fake shortcuts."
+      "note": "Common failures are described, including social skill gaps, browsing obstacles like popups, and fake shortcuts.",
+      "flaw_shown": null
     },
     {
       "id": "C.6",
@@ -200,7 +219,8 @@
         "paper:Section 8",
         "paper:Appendix F"
       ],
-      "note": "UI obstacles, scaffold dependence, and NPC reliability are discussed as factors beyond the target capability."
+      "note": "UI obstacles, scaffold dependence, and NPC reliability are discussed as factors beyond the target capability.",
+      "flaw_shown": null
     },
     {
       "id": "C.8",
@@ -209,7 +229,8 @@
         "paper:Section 4.1",
         "paper:Section 7.1"
       ],
-      "note": "Full completion and partial score rules are defined and Table 1 reports both, with consistent model ordering."
+      "note": "Full completion and partial score rules are defined and Table 1 reports both, with consistent model ordering.",
+      "flaw_shown": null
     },
     {
       "id": "C.9",
@@ -218,7 +239,8 @@
         "paper:Appendix J",
         "paper:Section 8"
       ],
-      "note": "No human completion times or success rates were collected for the tasks."
+      "note": "No human completion times or success rates were collected for the tasks.",
+      "flaw_shown": null
     },
     {
       "id": "R.1",
@@ -227,7 +249,8 @@
         "repo:README.md:139",
         "repo:LICENSE"
       ],
-      "note": "All 175 tasks and evaluators are public under MIT."
+      "note": "All 175 tasks and evaluators are public under MIT.",
+      "flaw_shown": null
     },
     {
       "id": "R.2",
@@ -235,7 +258,8 @@
       "evidence": [
         "repo:evaluation/run_eval.py:1-299"
       ],
-      "note": "The OpenHands-based harness and grading entrypoint are open source."
+      "note": "The OpenHands-based harness and grading entrypoint are open source.",
+      "flaw_shown": null
     },
     {
       "id": "R.7",
@@ -244,7 +268,8 @@
         "paper:Section 8",
         "paper:Appendix J"
       ],
-      "note": "Limitations on task simplicity, scaffold choice, missing human baselines, and task realism are stated."
+      "note": "Limitations on task simplicity, scaffold choice, missing human baselines, and task realism are stated.",
+      "flaw_shown": null
     },
     {
       "id": "R.8",
@@ -253,7 +278,8 @@
         "paper:Section 8",
         "paper:Appendix E"
       ],
-      "note": "Apart from one NPC error count in Appendix F, the impact of limitations such as judge error or scaffold choice is not quantified."
+      "note": "Apart from one NPC error count in Appendix F, the impact of limitations such as judge error or scaffold choice is not quantified.",
+      "flaw_shown": null
     },
     {
       "id": "R.10",
@@ -261,7 +287,8 @@
       "evidence": [
         "paper:Section 7.1"
       ],
-      "note": "Table 1 reports point estimates only with no intervals or significance tests."
+      "note": "Table 1 reports point estimates only with no intervals or significance tests.",
+      "flaw_shown": null
     },
     {
       "id": "R.11",
@@ -269,7 +296,8 @@
       "evidence": [
         "paper:Section 5.2"
       ],
-      "note": "Authors caution against reading scores as evidence that whole occupations are automatable."
+      "note": "Authors caution against reading scores as evidence that whole occupations are automatable.",
+      "flaw_shown": null
     },
     {
       "id": "R.12",
@@ -277,7 +305,8 @@
       "evidence": [
         "paper:Appendix J"
       ],
-      "note": "No human, random, or trivial-agent baseline is reported."
+      "note": "No human, random, or trivial-agent baseline is reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.13",
@@ -285,7 +314,8 @@
       "evidence": [
         "paper:Section 5.3"
       ],
-      "note": "The 175-task size is not justified by power analysis or a minimum detectable difference."
+      "note": "The 175-task size is not justified by power analysis or a minimum detectable difference.",
+      "flaw_shown": null
     },
     {
       "id": "R.14",
@@ -293,7 +323,8 @@
       "evidence": [
         "paper:Section 7.1"
       ],
-      "note": "GPT-4o is reported under both OpenHands (8.6%) and OWL RolePlay (4.0%), showing scaffold spread for one model only."
+      "note": "GPT-4o is reported under both OpenHands (8.6%) and OWL RolePlay (4.0%), showing scaffold spread for one model only.",
+      "flaw_shown": null
     },
     {
       "id": "R.15",
@@ -302,7 +333,8 @@
         "repo:evaluation/run_eval.py:37-63",
         "repo:evaluation/run_eval.py:129-132"
       ],
-      "note": "Prompt, step limit, and budget are in the harness, but sampling parameters such as temperature are not specified, and baseline runs mixed OpenHands versions."
+      "note": "Prompt, step limit, and budget are in the harness, but sampling parameters such as temperature are not specified, and baseline runs mixed OpenHands versions.",
+      "flaw_shown": null
     },
     {
       "id": "R.16",
@@ -310,7 +342,8 @@
       "evidence": [
         "paper:Section 7.1"
       ],
-      "note": "Each model appears to be run once; no run-to-run variance is reported."
+      "note": "Each model appears to be run once; no run-to-run variance is reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.17",
@@ -318,7 +351,8 @@
       "evidence": [
         "paper:Section 7.1"
       ],
-      "note": "Tasks share environments and repositories, but no clustered standard errors are reported."
+      "note": "Tasks share environments and repositories, but no clustered standard errors are reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.18",
@@ -327,7 +361,8 @@
         "https://github.com/TheAgentCompany/experiments",
         "repo:evaluation/README.md:89-98"
       ],
-      "note": "Trajectories, per-task eval results, and screenshots for baseline runs are released in the experiments repo."
+      "note": "Trajectories, per-task eval results, and screenshots for baseline runs are released in the experiments repo.",
+      "flaw_shown": null
     },
     {
       "id": "R.19",
@@ -336,7 +371,8 @@
         "paper:Section 7.1",
         "repo:evaluation/README.md:61"
       ],
-      "note": "Average steps and dollar cost per task are reported per model, and full runs are said to take a few days."
+      "note": "Average steps and dollar cost per task are reported per model, and full runs are said to take a few days.",
+      "flaw_shown": null
     },
     {
       "id": "R.20",
@@ -344,7 +380,8 @@
       "evidence": [
         "repo:evaluation/README.md:46-58"
       ],
-      "note": "An NPC-only filter exists, but no validated subset with reported agreement to the full benchmark."
+      "note": "An NPC-only filter exists, but no validated subset with reported agreement to the full benchmark.",
+      "flaw_shown": null
     },
     {
       "id": "R.21",
@@ -353,7 +390,8 @@
         "paper:Section 4.1",
         "paper:Section 7.1"
       ],
-      "note": "A checkpoint-based partial completion score is reported alongside full success."
+      "note": "A checkpoint-based partial completion score is reported alongside full success.",
+      "flaw_shown": null
     },
     {
       "id": "R.22",
@@ -361,7 +399,8 @@
       "evidence": [
         "repo:README.md:1-219"
       ],
-      "note": "No datasheet covering sources, annotation, intended use, and maintenance plan was found."
+      "note": "No datasheet covering sources, annotation, intended use, and maintenance plan was found.",
+      "flaw_shown": null
     },
     {
       "id": "T.11",
@@ -369,7 +408,8 @@
       "evidence": [
         "paper:Section 5.3"
       ],
-      "note": "Tasks were double-checked, but no error rate for answer keys was estimated or reported on a re-annotated sample."
+      "note": "Tasks were double-checked, but no error rate for answer keys was estimated or reported on a re-annotated sample.",
+      "flaw_shown": null
     },
     {
       "id": "T.12",
@@ -378,7 +418,8 @@
         "paper:Section 5.3",
         "repo:workspaces/tasks/finance-apply-tax-credit/scenarios.json:1-6"
       ],
-      "note": "No leakage check of task inputs is described, and NPC answer hints sit in plain text in the agent container."
+      "note": "No leakage check of task inputs is described, and NPC answer hints sit in plain text in the agent container.",
+      "flaw_shown": null
     },
     {
       "id": "T.13",
@@ -387,7 +428,8 @@
         "paper:Section 7.2",
         "paper:Appendix I"
       ],
-      "note": "Only category and platform breakdowns are given; there is no item-level difficulty or discrimination analysis."
+      "note": "Only category and platform breakdowns are given; there is no item-level difficulty or discrimination analysis.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.3",
@@ -396,7 +438,8 @@
         "paper:Section 7",
         "paper:Appendix E"
       ],
-      "note": "The judge is fixed to Claude-3.5-Sonnet with one prompt and stability across judges is not tested, though users may substitute any environment LLM."
+      "note": "The judge is fixed to Claude-3.5-Sonnet with one prompt and stability across judges is not tested, though users may substitute any environment LLM.",
+      "flaw_shown": null
     },
     {
       "id": "BB.1",
@@ -405,7 +448,8 @@
         "repo:evaluation/run_eval.sh:91-126",
         "repo:evaluation/summarise_results.py"
       ],
-      "note": "run_eval.sh runs all tasks and summarise_results.py aggregates scores."
+      "note": "run_eval.sh runs all tasks and summarise_results.py aggregates scores.",
+      "flaw_shown": null
     },
     {
       "id": "BB.2",
@@ -413,7 +457,8 @@
       "evidence": [
         "repo:README.md:214-216"
       ],
-      "note": "Issues are accepted on GitHub and maintainer emails are listed."
+      "note": "Issues are accepted on GitHub and maintainer emails are listed.",
+      "flaw_shown": null
     },
     {
       "id": "BB.3",
@@ -421,7 +466,8 @@
       "evidence": [
         "repo:evaluation/run_eval.sh:35-39"
       ],
-      "note": "Images carry a 1.0.0 version tag, but there is no changelog documenting changes, despite tasks being fixed after release."
+      "note": "Images carry a 1.0.0 version tag, but there is no changelog documenting changes, despite tasks being fixed after release.",
+      "flaw_shown": null
     },
     {
       "id": "K.1",
@@ -429,7 +475,8 @@
       "evidence": [
         "repo:docs/EVALUATION.md:13-15"
       ],
-      "note": "Encryption targets agent peeking at runtime with a published key; there is no canary string or training contamination measure."
+      "note": "Encryption targets agent peeking at runtime with a published key; there is no canary string or training contamination measure.",
+      "flaw_shown": null
     },
     {
       "id": "K.2",
@@ -437,7 +484,8 @@
       "evidence": [
         "repo:README.md:139"
       ],
-      "note": "All tasks are public; there is no held-out split."
+      "note": "All tasks are public; there is no held-out split.",
+      "flaw_shown": null
     },
     {
       "id": "K.3",
@@ -445,7 +493,8 @@
       "evidence": [
         "paper:Section 5.3"
       ],
-      "note": "Tasks are a fixed set created once with no refresh or dating scheme."
+      "note": "Tasks are a fixed set created once with no refresh or dating scheme.",
+      "flaw_shown": null
     },
     {
       "id": "K.4",
@@ -453,7 +502,8 @@
       "evidence": [
         "paper:Section 7"
       ],
-      "note": "No contamination analysis is reported."
+      "note": "No contamination analysis is reported.",
+      "flaw_shown": null
     },
     {
       "id": "K.5",
@@ -462,7 +512,8 @@
         "repo:LICENSE",
         "repo:workspaces/tasks/finance-apply-tax-credit/scenarios.json:1-6"
       ],
-      "note": "Task text, NPC answer hints, and checkpoints are plain text on GitHub under MIT, which does not forbid training."
+      "note": "Task text, NPC answer hints, and checkpoints are plain text on GitHub under MIT, which does not forbid training.",
+      "flaw_shown": null
     },
     {
       "id": "K.6",
@@ -471,13 +522,17 @@
         "https://github.com/TheAgentCompany/experiments",
         "https://github.com/TheAgentCompany/experiments/commits/main"
       ],
-      "note": "The leaderboard takes results by pull request with optional verification on a random subset, and its README says nothing about disclosing all runs or limiting repeat submissions. An IRIS-GraphAgent result added in June 2026 was reverted by its submitter in July 2026, so withdrawal is allowed."
+      "note": "The leaderboard takes results by pull request with optional verification on a random subset, and its README says nothing about disclosing all runs or limiting repeat submissions. An IRIS-GraphAgent result added in June 2026 was reverted by its submitter in July 2026, so withdrawal is allowed.",
+      "flaw_shown": null
     },
     {
       "id": "U.1",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Web searches for TheAgentCompany in model cards, system cards and release posts from OpenAI, Anthropic, Google, DeepSeek, Qwen and others found none from the past 12 months. Leaderboard entries for lab models were run by the authors or third parties, not reported by the labs."
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Web searches for TheAgentCompany in model cards, system cards and release posts from OpenAI, Anthropic, Google, DeepSeek, Qwen and others found none from the past 12 months. Leaderboard entries for lab models were run by the authors or third parties, not reported by the labs. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
     },
     {
       "id": "U.2",
@@ -485,7 +540,8 @@
       "evidence": [
         "https://epoch.ai/benchmarks"
       ],
-      "note": "Epoch AI includes TheAgentCompany results for 13 models in its benchmark data, though coverage ends in late 2025."
+      "note": "Epoch AI includes TheAgentCompany results for 13 models in its benchmark data, though coverage ends in late 2025.",
+      "flaw_shown": null
     },
     {
       "id": "U.3",
@@ -493,13 +549,17 @@
       "evidence": [
         "paper:Appendix J"
       ],
-      "note": "No human performance or real-world outcome data were collected to validate scores against the target capability."
+      "note": "No human performance or real-world outcome data were collected to validate scores against the target capability.",
+      "flaw_shown": null
     },
     {
       "id": "U.4",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Searched model cards, lab release posts, the UK AISI Inspect Evals listing, news coverage and the project site; none cite it for a deployment, safety threshold or procurement decision."
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Searched model cards, lab release posts, the UK AISI Inspect Evals listing, news coverage and the project site; none cite it for a deployment, safety threshold or procurement decision. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.2",
@@ -509,7 +569,8 @@
         "repo:workspaces/base_image/scoring.py:65-156",
         "repo:evaluation/summarise_results.py:162-178"
       ],
-      "note": "The paper defines the full and partial completion formulas, but per-task bonus rules that award unearned checkpoint credit appear only in code. How crashed or missing runs are scored is not stated."
+      "note": "The paper defines the full and partial completion formulas, but per-task bonus rules that award unearned checkpoint credit appear only in code. How crashed or missing runs are scored is not stated.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.3",
@@ -519,7 +580,8 @@
         "repo:workspaces/base_image/common.py:221-281",
         "repo:workspaces/tasks/pm-assign-issues/evaluator.py:23-84"
       ],
-      "note": "Every task's evaluator, the scoring strategies and the LLM judge prompt code are public in the repository."
+      "note": "Every task's evaluator, the scoring strategies and the LLM judge prompt code are public in the repository.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.4",
@@ -528,7 +590,8 @@
         "paper:Appendix J",
         "paper:Section 7.1"
       ],
-      "note": "No empty or do-nothing agent was run through the evaluators, and no random or trivial baseline is reported."
+      "note": "No empty or do-nothing agent was run through the evaluators, and no random or trivial baseline is reported.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.5",
@@ -539,7 +602,8 @@
         "repo:evaluation/summarise_results.py:135-142",
         "repo:evaluation/summarise_results.py:300"
       ],
-      "note": "If the agent or evaluator crashes, no eval file is written, and the summary averages only over eval files that exist, so crashed tasks drop out of the denominator. No rule for crashes is stated."
+      "note": "If the agent or evaluator crashes, no eval file is written, and the summary averages only over eval files that exist, so crashed tasks drop out of the denominator. No rule for crashes is stated.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.6",
@@ -547,7 +611,8 @@
       "evidence": [
         "paper:Appendix E"
       ],
-      "note": "Appendix E says LLM evaluators were reviewed by 3 to 5 contributors but reports no human re-check of graded outputs or disagreement rate."
+      "note": "Appendix E says LLM evaluators were reviewed by 3 to 5 contributors but reports no human re-check of graded outputs or disagreement rate.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.7",
@@ -556,7 +621,8 @@
         "paper:Appendix E",
         "paper:Section 7.1"
       ],
-      "note": "No test for length, format or tone bias is reported, and the Claude-3.5-Sonnet judge also grades Claude agents without a same-family check."
+      "note": "No test for length, format or tone bias is reported, and the Claude-3.5-Sonnet judge also grades Claude agents without a same-family check.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.8",
@@ -564,7 +630,8 @@
       "evidence": [
         "paper:Section 7.3"
       ],
-      "note": "Trajectory analysis reports agents creating fake shortcuts, such as renaming another user to the intended colleague's name to get past a step."
+      "note": "Trajectory analysis reports agents creating fake shortcuts, such as renaming another user to the intended colleague's name to get past a step.",
+      "flaw_shown": null
     },
     {
       "id": "K.7",
@@ -573,7 +640,8 @@
         "paper:Section 5.2",
         "paper:Section 5.3"
       ],
-      "note": "All tasks, checkpoints and evaluators were written by coauthors for the benchmark, using O*NET task lists only as reference."
+      "note": "All tasks, checkpoints and evaluators were written by coauthors for the benchmark, using O*NET task lists only as reference.",
+      "flaw_shown": null
     },
     {
       "id": "U.5",
@@ -582,7 +650,8 @@
         "https://github.com/TheAgentCompany/experiments",
         "https://epoch.ai/benchmarks"
       ],
-      "note": "The official leaderboard has 19 submissions covering about 17 distinct models, and Epoch lists 13, mostly overlapping. No source reaching 20 distinct models was found."
+      "note": "The official leaderboard has 19 submissions covering about 17 distinct models, and Epoch lists 13, mostly overlapping. No source reaching 20 distinct models was found.",
+      "flaw_shown": null
     },
     {
       "id": "U.6",
@@ -591,21 +660,26 @@
         "https://github.com/TheAgentCompany/experiments/commits/main",
         "https://epoch.ai/benchmarks"
       ],
-      "note": "The only leaderboard submission since June 2026, IRIS-GraphAgent with GPT-5.4, was reverted, with the revert merged in August 2026, and Epoch results end in late 2025."
+      "note": "The only leaderboard submission since June 2026, IRIS-GraphAgent with GPT-5.4, was reverted, with the revert merged in August 2026, and Epoch results end in late 2025.",
+      "flaw_shown": null
     },
     {
       "id": "U.7",
       "status": "pass",
       "evidence": [
-        "https://api.openalex.org/works?search=TheAgentCompany%20Benchmarking%20LLM%20Agents%20on%20Consequential%20Real%20World%20Tasks"
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2412.14161"
       ],
-      "note": "OpenAlex lists 579 citing works. Semantic Scholar was rate limited when checked."
+      "note": "OpenAlex counts 585 citations on 2026-12-10, at or above the threshold of 100.",
+      "flaw_shown": null
     },
     {
       "id": "U.8",
-      "status": "unverifiable",
-      "evidence": [],
-      "note": "Web searches of model cards, system cards and release posts from major labs in the past 12 months found none reporting TheAgentCompany."
+      "status": "fail",
+      "evidence": [
+        "search: no public report found (see note)"
+      ],
+      "note": "Web searches of model cards, system cards and release posts from major labs in the past 12 months found none reporting TheAgentCompany. No public evidence of this use was found, which counts as a fail for adoption.",
+      "flaw_shown": null
     },
     {
       "id": "U.9",
@@ -613,7 +687,8 @@
       "evidence": [
         "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/theagentcompany"
       ],
-      "note": "UK AISI's Inspect Evals includes an adaptation of TheAgentCompany contributed by a developer outside the authors' group."
+      "note": "UK AISI's Inspect Evals includes an adaptation of TheAgentCompany contributed by a developer outside the authors' group.",
+      "flaw_shown": null
     },
     {
       "id": "U.10",
@@ -622,7 +697,8 @@
         "https://github.com/TheAgentCompany/experiments/commits/main",
         "https://github.com/TheAgentCompany/TheAgentCompany/commits/main"
       ],
-      "note": "A maintainer merged leaderboard pull requests in June and August 2026. The main repository's last commit is from November 2025 and recent fix pull requests have no maintainer replies."
+      "note": "A maintainer merged leaderboard pull requests in June and August 2026. The main repository's last commit is from November 2025 and recent fix pull requests have no maintainer replies.",
+      "flaw_shown": null
     }
   ],
   "cost_estimate_usd": null,

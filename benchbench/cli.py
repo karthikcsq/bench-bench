@@ -170,6 +170,13 @@ def _audit_one(slug: str, via: str = "claude-code", model: str | None = None, bu
 
         result, meta = run_audit_cc(card, model=model, budget_usd=budget, missing_only=missing, recheck=recheck, log=log)
         cost = f"{meta.get('num_turns', '?')} turns"
+    from . import citations
+
+    cache = json.loads(citations.CACHE.read_text()) if citations.CACHE.exists() else {}
+    if card.slug not in cache:
+        cache[card.slug] = citations.fetch(card)
+        citations.CACHE.write_text(json.dumps(cache, indent=1) + "\n")
+    result = citations.apply(result, cache[card.slug])
     path = store.save(result, card.slug, "audit")
     counts: dict[str, int] = {}
     for i in result.items:
@@ -343,6 +350,24 @@ def cmd_probe_one(args) -> int:  # internal, runs inside the sandbox
     return 0
 
 
+def cmd_citations(args) -> int:
+    """Refresh OpenAlex citation counts and write checklist item U.7 into each audit."""
+    from . import citations
+
+    cache = json.loads(citations.CACHE.read_text()) if citations.CACHE.exists() else {}
+    for card in _cards(args.slugs):
+        if args.refresh or card.slug not in cache:
+            cache[card.slug] = citations.fetch(card)
+        audit = store.load_audit(card.slug)
+        if audit is None:
+            continue
+        store.save(citations.apply(audit, cache[card.slug]), card.slug, "audit")
+        print(f"{card.slug:28} {cache[card.slug].get('count')}")
+    citations.CACHE.parent.mkdir(parents=True, exist_ok=True)
+    citations.CACHE.write_text(json.dumps(cache, indent=1) + "\n")
+    return 0
+
+
 def cmd_score(args) -> int:
     from .scoring import rescore_with_cohort
 
@@ -433,6 +458,11 @@ def main(argv: list[str] | None = None) -> int:
         s = sub.add_parser(name)
         s.add_argument("slug")
         s.set_defaults(fn=fn)
+
+    s = sub.add_parser("citations", help="measure checklist item U.7 from OpenAlex citation counts")
+    s.add_argument("slugs", nargs="*")
+    s.add_argument("--refresh", action="store_true", help="refetch counts already cached")
+    s.set_defaults(fn=cmd_citations)
 
     s = sub.add_parser("resolve-gaps", help="re-examine rubric parts whose items are all unverifiable")
     s.add_argument("--parallel", type=int, default=3)

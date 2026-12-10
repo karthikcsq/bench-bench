@@ -12,7 +12,8 @@
         "repo:uv.lock:3489-3490",
         "repo:pyproject.toml:1-30"
       ],
-      "note": "The retriever stack is pinned through uv.lock, including pyserini 1.2.0 and a fixed tevatron commit. The agent sees only a fixed search tool whose behavior is described in its tool definition."
+      "note": "The retriever stack is pinned through uv.lock, including pyserini 1.2.0 and a fixed tevatron commit. The agent sees only a fixed search tool whose behavior is described in its tool definition.",
+      "flaw_shown": null
     },
     {
       "id": "T.2",
@@ -21,7 +22,8 @@
         "repo:search_agent/anthropic_client.py:78-132",
         "repo:search_agent/openai_client.py:84-129"
       ],
-      "note": "The search tool is a local index, so there is no external search API to rate limit. The Anthropic client backs off on rate limits, though the OpenAI client's --max-retries flag is never used."
+      "note": "The search tool is a local index, so there is no external search API to rate limit. The Anthropic client backs off on rate limits, though the OpenAI client's --max-retries flag is never used.",
+      "flaw_shown": null
     },
     {
       "id": "T.3",
@@ -31,13 +33,15 @@
         "repo:scripts_evaluation/evaluate_run.py:689-694",
         "https://github.com/texttron/BrowseComp-Plus/issues/29"
       ],
-      "note": "Agent-side API errors stop the run and are resumable, but a failed judge batch is skipped with no retry. Those items vanish from the accuracy denominator, which inflates the score."
+      "note": "Agent-side API errors stop the run and are resumable, but a failed judge batch is skipped with no retry. Those items vanish from the accuracy denominator, which inflates the score.",
+      "flaw_shown": null
     },
     {
       "id": "T.4",
       "status": "na",
       "evidence": [],
-      "note": "Each query is a fresh stateless conversation against a read-only index, so there is no state to clean up."
+      "note": "Each query is a fresh stateless conversation against a read-only index, so there is no state to clean up.",
+      "flaw_shown": null
     },
     {
       "id": "T.5",
@@ -46,7 +50,8 @@
         "repo:search_agent/openai_client.py:84-129",
         "repo:scripts_evaluation/evaluate_run.py:41-51"
       ],
-      "note": "The agent can only call search and get_document over the corpus. Answers are loaded only by the evaluation script after the run."
+      "note": "The agent can only call search and get_document over the corpus. Answers are loaded only by the evaluation script after the run.",
+      "flaw_shown": null
     },
     {
       "id": "T.6",
@@ -56,7 +61,8 @@
         "repo:README.md:73-79",
         "repo:scripts_build_index/download_indexes.sh:1-4"
       ],
-      "note": "The corpus of about 100K documents and prebuilt BM25 and embedding indexes are frozen on Hugging Face. Downloads do not pin a dataset revision, which is a minor gap."
+      "note": "The corpus of about 100K documents and prebuilt BM25 and embedding indexes are frozen on Hugging Face. Downloads do not pin a dataset revision, which is a minor gap.",
+      "flaw_shown": null
     },
     {
       "id": "T.7",
@@ -64,7 +70,8 @@
       "evidence": [
         "paper:Section 3.2.2"
       ],
-      "note": "Fourteen annotators verified that evidence supports every clue and answer, with cross-annotator samples showing over 80% agreement. No chance-corrected agreement is reported."
+      "note": "Fourteen annotators verified that evidence supports every clue and answer, with cross-annotator samples showing over 80% agreement. No chance-corrected agreement is reported.",
+      "flaw_shown": null
     },
     {
       "id": "T.8",
@@ -73,7 +80,8 @@
         "paper:Section 3.2.2",
         "paper:Section 4.8.1"
       ],
-      "note": "Only queries whose evidence was confirmed to support every clue were kept (830 of 1,005). Oracle errors were reviewed and the questions confirmed answerable."
+      "note": "Only queries whose evidence was confirmed to support every clue were kept (830 of 1,005). Oracle errors were reviewed and the questions confirmed answerable.",
+      "flaw_shown": null
     },
     {
       "id": "T.9",
@@ -81,7 +89,8 @@
       "evidence": [
         "paper:Section 4.8.1"
       ],
-      "note": "The oracle setting with gold evidence reaches 93.49% for gpt-4.1, not every task. The remaining failures are attributed to model reasoning rather than shown solvable by a reference solver."
+      "note": "The oracle setting with gold evidence reaches 93.49% for gpt-4.1, not every task. The remaining failures are attributed to model reasoning rather than shown solvable by a reference solver.",
+      "flaw_shown": null
     },
     {
       "id": "T.10",
@@ -89,7 +98,8 @@
       "evidence": [
         "paper:Section 4"
       ],
-      "note": "The paper reports aggregate accuracy only. Items that every model fails or passes are not inspected."
+      "note": "The paper reports aggregate accuracy only. Items that every model fails or passes are not inspected.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.1",
@@ -98,7 +108,8 @@
         "paper:Section 4.4",
         "repo:docs/llm_as_judge.md:1-12"
       ],
-      "note": "No comparison of judge verdicts with human labels is reported. Only agreement between two judges is mentioned."
+      "note": "No comparison of judge verdicts with human labels is reported. Only agreement between two judges is mentioned.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.2",
@@ -107,13 +118,15 @@
         "repo:scripts_evaluation/evaluate_run.py:516-553",
         "repo:scripts_evaluation/evaluate_run.py:17-38"
       ],
-      "note": "Empty or incomplete responses are marked incorrect without calling the judge, and the judge must answer no on any non-equivalence. The prompt does allow more verbose answers, which could let hedged answers through."
+      "note": "Empty or incomplete responses are marked incorrect without calling the judge, and the judge must answer no on any non-equivalence. The prompt does allow more verbose answers, which could let hedged answers through.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.1",
       "status": "na",
       "evidence": [],
-      "note": "Every item has a non-empty short factual answer, so there are no empty or not-applicable answer keys."
+      "note": "Every item has a non-empty short factual answer, so there are no empty or not-applicable answer keys.",
+      "flaw_shown": null
     },
     {
       "id": "C.1",
@@ -122,7 +135,8 @@
         "paper:Section 1",
         "paper:Section 3.1"
       ],
-      "note": "The paper describes queries as reasoning-intensive and targets Deep-Research agents but never defines the capability being measured."
+      "note": "The paper describes queries as reasoning-intensive and targets Deep-Research agents but never defines the capability being measured.",
+      "flaw_shown": null
     },
     {
       "id": "C.2",
@@ -130,7 +144,8 @@
       "evidence": [
         "paper:Section 1"
       ],
-      "note": "There is no argument that success on these puzzle-style queries reflects a defined research capability. The motivation is fairness and reproducibility of comparisons."
+      "note": "There is no argument that success on these puzzle-style queries reflects a defined research capability. The motivation is fairness and reproducibility of comparisons.",
+      "flaw_shown": null
     },
     {
       "id": "C.3",
@@ -139,7 +154,8 @@
         "paper:Section 3.2",
         "paper:Section 3.2.2"
       ],
-      "note": "The 830 queries are those for which o3 found evidence and scraping succeeded, so selection depends on one model's search success. No representativeness argument is given."
+      "note": "The 830 queries are those for which o3 found evidence and scraping succeeded, so selection depends on one model's search success. No representativeness argument is given.",
+      "flaw_shown": null
     },
     {
       "id": "C.4",
@@ -148,7 +164,8 @@
         "paper:Section 3.1",
         "paper:Appendix C"
       ],
-      "note": "Reuse of BrowseComp queries is stated and some upstream pairs are noted as flawed and removed. Contamination of BrowseComp answers is not discussed."
+      "note": "Reuse of BrowseComp queries is stated and some upstream pairs are noted as flawed and removed. Contamination of BrowseComp answers is not discussed.",
+      "flaw_shown": null
     },
     {
       "id": "C.5",
@@ -156,7 +173,8 @@
       "evidence": [
         "paper:Section 4.8.1"
       ],
-      "note": "Error discussion is limited to attributing oracle errors to reasoning and context overflow. There is no categorized analysis of failures in the main agent runs."
+      "note": "Error discussion is limited to attributing oracle errors to reasoning and context overflow. There is no categorized analysis of failures in the main agent runs.",
+      "flaw_shown": null
     },
     {
       "id": "C.6",
@@ -167,7 +185,8 @@
         "paper:Section 4.8.3",
         "paper:Section 4.8.4"
       ],
-      "note": "Retriever choice, snippet truncation, document reading tool, reasoning effort and corpus size are varied and reported. Prompt sensitivity is not tested."
+      "note": "Retriever choice, snippet truncation, document reading tool, reasoning effort and corpus size are varied and reported. Prompt sensitivity is not tested.",
+      "flaw_shown": null
     },
     {
       "id": "R.1",
@@ -176,7 +195,8 @@
         "repo:README.md:15-33",
         "https://huggingface.co/datasets/Tevatron/browsecomp-plus"
       ],
-      "note": "Queries, answers, relevance judgments and corpus are public on Hugging Face."
+      "note": "Queries, answers, relevance judgments and corpus are public on Hugging Face.",
+      "flaw_shown": null
     },
     {
       "id": "R.2",
@@ -185,7 +205,8 @@
         "repo:scripts_evaluation/evaluate_run.py:1-819",
         "repo:search_agent/openai_client.py:1-687"
       ],
-      "note": "Agent clients, retrievers and the judge script are open-sourced."
+      "note": "Agent clients, retrievers and the judge script are open-sourced.",
+      "flaw_shown": null
     },
     {
       "id": "R.7",
@@ -193,7 +214,8 @@
       "evidence": [
         "paper:Section 5"
       ],
-      "note": "The paper has no limitations section, and contamination, judge error and selection bias are not documented."
+      "note": "The paper has no limitations section, and contamination, judge error and selection bias are not documented.",
+      "flaw_shown": null
     },
     {
       "id": "R.8",
@@ -202,7 +224,8 @@
         "paper:Section 4.3",
         "paper:Section 4.8.4"
       ],
-      "note": "The effect of 512-token truncation is quantified (86.5% of queries keep the answer in a gold document) and adding FineWeb documents lowers one configuration from 10.36% to 7.11%."
+      "note": "The effect of 512-token truncation is quantified (86.5% of queries keep the answer in a gold document) and adding FineWeb documents lowers one configuration from 10.36% to 7.11%.",
+      "flaw_shown": null
     },
     {
       "id": "R.10",
@@ -210,7 +233,8 @@
       "evidence": [
         "paper:Section 4"
       ],
-      "note": "No confidence intervals, standard errors or significance tests are reported."
+      "note": "No confidence intervals, standard errors or significance tests are reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.11",
@@ -219,7 +243,8 @@
         "paper:Section 4",
         "repo:README.md:93-138"
       ],
-      "note": "No guidance is given on how to read accuracy differences or what a given score implies."
+      "note": "No guidance is given on how to read accuracy differences or what a given score implies.",
+      "flaw_shown": null
     },
     {
       "id": "R.12",
@@ -227,7 +252,8 @@
       "evidence": [
         "paper:Section 4.8.1"
       ],
-      "note": "There is no human, random or no-retrieval baseline. The oracle setting is only an upper bound."
+      "note": "There is no human, random or no-retrieval baseline. The oracle setting is only an upper bound.",
+      "flaw_shown": null
     },
     {
       "id": "BB.1",
@@ -236,7 +262,8 @@
         "repo:docs/openai.md:7-33",
         "repo:README.md:110-115"
       ],
-      "note": "Each model family has documented run and evaluate commands. Exact max_tokens for some models is left to the user."
+      "note": "Each model family has documented run and evaluate commands. Exact max_tokens for some models is left to the user.",
+      "flaw_shown": null
     },
     {
       "id": "BB.2",
@@ -245,7 +272,8 @@
         "repo:README.md:210-215",
         "https://github.com/texttron/BrowseComp-Plus/issues"
       ],
-      "note": "Maintainer emails are listed and GitHub issues are open. Several reported answer errors remain unanswered."
+      "note": "Maintainer emails are listed and GitHub issues are open. Several reported answer errors remain unanswered.",
+      "flaw_shown": null
     },
     {
       "id": "BB.3",
@@ -254,7 +282,8 @@
         "repo:pyproject.toml:3",
         "https://huggingface.co/datasets/Tevatron/browsecomp-plus/commits/main"
       ],
-      "note": "There are no releases, tags or changelog. The judge switch from GPT-4.1 to Qwen3-32B is noted in a doc but not versioned."
+      "note": "There are no releases, tags or changelog. The judge switch from GPT-4.1 to Qwen3-32B is noted in a doc but not versioned.",
+      "flaw_shown": null
     },
     {
       "id": "K.1",
@@ -263,7 +292,8 @@
         "repo:scripts_build_index/decrypt_dataset.py:39",
         "repo:scripts_build_index/decrypt_dataset.py:16-20"
       ],
-      "note": "Queries and answers are distributed XOR-obfuscated with the BrowseComp canary string as key."
+      "note": "Queries and answers are distributed XOR-obfuscated with the BrowseComp canary string as key.",
+      "flaw_shown": null
     },
     {
       "id": "K.2",
@@ -271,7 +301,8 @@
       "evidence": [
         "repo:scripts_build_index/decrypt_dataset.py:71"
       ],
-      "note": "All 830 queries are in the single public test split. No held-out set exists."
+      "note": "All 830 queries are in the single public test split. No held-out set exists.",
+      "flaw_shown": null
     },
     {
       "id": "K.3",
@@ -279,7 +310,8 @@
       "evidence": [
         "paper:Section 3.1"
       ],
-      "note": "Items are a fixed subset of 2025 BrowseComp queries with no refresh or dating."
+      "note": "Items are a fixed subset of 2025 BrowseComp queries with no refresh or dating.",
+      "flaw_shown": null
     },
     {
       "id": "K.4",
@@ -287,7 +319,8 @@
       "evidence": [
         "paper:Section 4"
       ],
-      "note": "No contamination check, such as no-search accuracy, is reported even though answers come from public BrowseComp."
+      "note": "No contamination check, such as no-search accuracy, is reported even though answers come from public BrowseComp.",
+      "flaw_shown": null
     },
     {
       "id": "U.1",
@@ -295,7 +328,8 @@
       "evidence": [
         "https://llm-stats.com/benchmarks/browsecomp-plus"
       ],
-      "note": "No frontier lab model card or release post in the past year reports BrowseComp-Plus. The only self-report found is from Inception, not a frontier lab."
+      "note": "No frontier lab model card or release post in the past year reports BrowseComp-Plus. The only self-report found is from Inception, not a frontier lab.",
+      "flaw_shown": null
     },
     {
       "id": "U.2",
@@ -303,7 +337,8 @@
       "evidence": [
         "https://benchmarklist.com/benchmarks/browsecomp_plus/"
       ],
-      "note": "Epoch AI, HELM, Artificial Analysis and government institutes do not track it. Only small aggregators list scores."
+      "note": "Epoch AI, HELM, Artificial Analysis and government institutes do not track it. Only small aggregators list scores.",
+      "flaw_shown": null
     },
     {
       "id": "U.3",
@@ -311,7 +346,8 @@
       "evidence": [
         "https://arxiv.org/abs/2508.06600"
       ],
-      "note": "No evidence was found that scores predict live-web deep research performance or human judgments."
+      "note": "No evidence was found that scores predict live-web deep research performance or human judgments.",
+      "flaw_shown": null
     },
     {
       "id": "U.4",
@@ -319,7 +355,8 @@
       "evidence": [
         "https://github.com/texttron/BrowseComp-Plus/issues/28"
       ],
-      "note": "No organization states a deployment or safety decision based on it. One project is only assessing whether to adopt it."
+      "note": "No organization states a deployment or safety decision based on it. One project is only assessing whether to adopt it.",
+      "flaw_shown": null
     },
     {
       "id": "T.11",
@@ -329,7 +366,8 @@
         "https://github.com/texttron/BrowseComp-Plus/issues/30",
         "paper:Section 3.2.2"
       ],
-      "note": "No error rate for the answer key was estimated. Users have reported a malformed answer and ten flawed or multiply-correct entries that remain unfixed."
+      "note": "No error rate for the answer key was estimated. Users have reported a malformed answer and ten flawed or multiply-correct entries that remain unfixed.",
+      "flaw_shown": null
     },
     {
       "id": "T.12",
@@ -338,7 +376,8 @@
         "paper:Section 3.2.2",
         "paper:Appendix C"
       ],
-      "note": "Annotators checked that evidence supports each clue and removed some flawed pairs, but no check that the answer is absent from or linked by the question text is described. The paper, README and dataset card were searched."
+      "note": "Annotators checked that evidence supports each clue and removed some flawed pairs, but no check that the answer is absent from or linked by the question text is described. The paper, README and dataset card were searched.",
+      "flaw_shown": null
     },
     {
       "id": "T.13",
@@ -346,7 +385,8 @@
       "evidence": [
         "paper:Section 4"
       ],
-      "note": "No per-item difficulty or discrimination analysis is reported."
+      "note": "No per-item difficulty or discrimination analysis is reported.",
+      "flaw_shown": null
     },
     {
       "id": "O.c.3",
@@ -354,13 +394,15 @@
       "evidence": [
         "repo:docs/llm_as_judge.md:5"
       ],
-      "note": "The maintainers report that GPT-4.1 and Qwen3-32B judges differ by under 1% on average for baselines. The judge samples at temperature 0.7 once, and that variance is not reported."
+      "note": "The maintainers report that GPT-4.1 and Qwen3-32B judges differ by under 1% on average for baselines. The judge samples at temperature 0.7 once, and that variance is not reported.",
+      "flaw_shown": null
     },
     {
       "id": "C.8",
       "status": "na",
       "evidence": [],
-      "note": "The headline score is plain accuracy over one set of queries with no subtask aggregation."
+      "note": "The headline score is plain accuracy over one set of queries with no subtask aggregation.",
+      "flaw_shown": null
     },
     {
       "id": "C.9",
@@ -368,7 +410,8 @@
       "evidence": [
         "paper:Section 3.2.2"
       ],
-      "note": "No human success rate or completion time is reported for the queries."
+      "note": "No human success rate or completion time is reported for the queries.",
+      "flaw_shown": null
     },
     {
       "id": "R.13",
@@ -376,7 +419,8 @@
       "evidence": [
         "paper:Section 3.4"
       ],
-      "note": "The item count follows from filtering, not from a power analysis or minimum detectable difference."
+      "note": "The item count follows from filtering, not from a power analysis or minimum detectable difference.",
+      "flaw_shown": null
     },
     {
       "id": "R.14",
@@ -385,7 +429,8 @@
         "paper:Table 1",
         "paper:Section 4.8.3"
       ],
-      "note": "Every model is scored with two retrievers, and a variant with a document reading tool is also reported. Prompt templates are not varied."
+      "note": "Every model is scored with two retrievers, and a variant with a document reading tool is also reported. Prompt templates are not varied.",
+      "flaw_shown": null
     },
     {
       "id": "R.15",
@@ -395,7 +440,8 @@
         "repo:docs/openai.md:14",
         "https://github.com/texttron/BrowseComp-Plus/issues/16"
       ],
-      "note": "Prompts, k=5 and 512-token snippets are published, but per-model max tokens and sampling settings are left as suggestions. Users have had to ask which settings the leaderboard used."
+      "note": "Prompts, k=5 and 512-token snippets are published, but per-model max tokens and sampling settings are left as suggestions. Users have had to ask which settings the leaderboard used.",
+      "flaw_shown": null
     },
     {
       "id": "R.16",
@@ -403,13 +449,15 @@
       "evidence": [
         "paper:Section 4"
       ],
-      "note": "Each configuration is run once and no run-to-run variance is reported."
+      "note": "Each configuration is run once and no run-to-run variance is reported.",
+      "flaw_shown": null
     },
     {
       "id": "R.17",
       "status": "na",
       "evidence": [],
-      "note": "Queries are independent questions without shared passages or environments that would form clusters."
+      "note": "Queries are independent questions without shared passages or environments that would form clusters.",
+      "flaw_shown": null
     },
     {
       "id": "R.18",
@@ -418,7 +466,8 @@
         "repo:scripts_build_index/download_run_files.sh:7-17",
         "repo:README.md:182-190"
       ],
-      "note": "Full trajectories are released for GPT-5 and o3 with both retrievers, and per-query correctness is in the leaderboard JSON. Other models' transcripts are not released."
+      "note": "Full trajectories are released for GPT-5 and o3 with both retrievers, and per-query correctness is in the leaderboard JSON. Other models' transcripts are not released.",
+      "flaw_shown": null
     },
     {
       "id": "R.19",
@@ -427,7 +476,8 @@
         "repo:README.md:184",
         "paper:Appendix H"
       ],
-      "note": "Dollar costs per configuration are reported, for example about $836 for o3 with BM25."
+      "note": "Dollar costs per configuration are reported, for example about $836 for o3 with BM25.",
+      "flaw_shown": null
     },
     {
       "id": "R.20",
@@ -435,7 +485,8 @@
       "evidence": [
         "repo:README.md:93-117"
       ],
-      "note": "No validated subset or cheaper mode is provided."
+      "note": "No validated subset or cheaper mode is provided.",
+      "flaw_shown": null
     },
     {
       "id": "R.21",
@@ -444,7 +495,8 @@
         "repo:scripts_evaluation/evaluate_run.py:680-699",
         "paper:Table 1"
       ],
-      "note": "Evidence-document recall and citation precision and recall are reported next to binary accuracy."
+      "note": "Evidence-document recall and citation precision and recall are reported next to binary accuracy.",
+      "flaw_shown": null
     },
     {
       "id": "R.22",
@@ -452,7 +504,8 @@
       "evidence": [
         "https://huggingface.co/datasets/Tevatron/browsecomp-plus"
       ],
-      "note": "The dataset card covers source and intended use but not collection process, corpus document licenses or a maintenance plan."
+      "note": "The dataset card covers source and intended use but not collection process, corpus document licenses or a maintenance plan.",
+      "flaw_shown": null
     },
     {
       "id": "K.5",
@@ -461,7 +514,8 @@
         "repo:scripts_build_index/decrypt_dataset.py:39",
         "https://huggingface.co/datasets/Tevatron/browsecomp-plus"
       ],
-      "note": "Answers are obfuscated with a public key, but the dataset is not gated and its MIT license does not forbid training use."
+      "note": "Answers are obfuscated with a public key, but the dataset is not gated and its MIT license does not forbid training use.",
+      "flaw_shown": null
     },
     {
       "id": "K.6",
@@ -470,7 +524,8 @@
         "repo:README.md:119-138",
         "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
       ],
-      "note": "Submissions are emailed JSON files with no rules on disclosing all runs, limiting submissions or withdrawing scores."
+      "note": "Submissions are emailed JSON files with no rules on disclosing all runs, limiting submissions or withdrawing scores.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.2",
@@ -480,7 +535,8 @@
         "repo:scripts_evaluation/evaluate_run.py:523-553",
         "repo:scripts_evaluation/evaluate_run.py:578-586"
       ],
-      "note": "The paper states binary judge-graded accuracy but not how missing, incomplete or unparseable answers are scored. The code marks empty or incomplete responses wrong and silently drops items from failed judge batches, which no document states."
+      "note": "The paper states binary judge-graded accuracy but not how missing, incomplete or unparseable answers are scored. The code marks empty or incomplete responses wrong and silently drops items from failed judge batches, which no document states.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.3",
@@ -490,7 +546,8 @@
         "repo:scripts_evaluation/evaluate_run.py:60-149",
         "paper:Appendix F"
       ],
-      "note": "The judge prompt, answer parsing and accuracy computation are public, and the judge prompt is also printed in the paper."
+      "note": "The judge prompt, answer parsing and accuracy computation are public, and the judge prompt is also printed in the paper.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.4",
@@ -499,7 +556,8 @@
         "paper:Section 4",
         "repo:README.md:93-138"
       ],
-      "note": "No empty, constant or refusal submission is reported as run through the judge. The lowest reported scores are real agents such as Qwen3-32B with BM25."
+      "note": "No empty, constant or refusal submission is reported as run through the judge. The lowest reported scores are real agents such as Qwen3-32B with BM25.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.5",
@@ -509,7 +567,8 @@
         "repo:scripts_evaluation/evaluate_run.py:578-586",
         "repo:scripts_evaluation/evaluate_run.py:689-693"
       ],
-      "note": "Incomplete runs and unparseable judge outputs count as wrong, but a failed judge batch or a run file without a matching query id is dropped from the denominator. The rule is not stated in the paper or README."
+      "note": "Incomplete runs and unparseable judge outputs count as wrong, but a failed judge batch or a run file without a matching query id is dropped from the denominator. The rule is not stated in the paper or README.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.6",
@@ -518,7 +577,8 @@
         "paper:Section 4.4",
         "repo:docs/llm_as_judge.md:1-12"
       ],
-      "note": "No sample of judge verdicts was re-checked by people. Only agreement between the GPT-4.1 and Qwen3-32B judges is reported."
+      "note": "No sample of judge verdicts was re-checked by people. Only agreement between the GPT-4.1 and Qwen3-32B judges is reported.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.7",
@@ -527,7 +587,8 @@
         "paper:Section 4.4",
         "repo:scripts_evaluation/evaluate_run.py:32"
       ],
-      "note": "No test of judge bias toward length, format, tone or model family is reported. The judge prompt explicitly accepts more verbose answers, and Qwen3-32B judges Qwen-family agents."
+      "note": "No test of judge bias toward length, format, tone or model family is reported. The judge prompt explicitly accepts more verbose answers, and Qwen3-32B judges Qwen-family agents.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.8",
@@ -536,7 +597,8 @@
         "paper:Section 4",
         "paper:Section 4.8.1"
       ],
-      "note": "Transcripts are released, but no review of outputs for answers that exploit the judge, such as listing several candidates, is reported."
+      "note": "Transcripts are released, but no review of outputs for answers that exploit the judge, such as listing several candidates, is reported.",
+      "flaw_shown": null
     },
     {
       "id": "K.7",
@@ -545,7 +607,8 @@
         "paper:Section 3.1",
         "paper:Section 3.2.1"
       ],
-      "note": "All queries and answers are taken from the existing public BrowseComp dataset. Only the corpus and evidence labels are new."
+      "note": "All queries and answers are taken from the existing public BrowseComp dataset. Only the corpus and evidence labels are new.",
+      "flaw_shown": null
     },
     {
       "id": "U.5",
@@ -553,7 +616,8 @@
       "evidence": [
         "https://huggingface.co/datasets/Tevatron/BrowseComp-Plus-results"
       ],
-      "note": "The official results dataset lists 29 distinct LLMs, including GPT-5, o3, Opus 4, Gemini 2.5 Pro, GLM-4.6 and DeepSeek-R1."
+      "note": "The official results dataset lists 29 distinct LLMs, including GPT-5, o3, Opus 4, Gemini 2.5 Pro, GLM-4.6 and DeepSeek-R1.",
+      "flaw_shown": null
     },
     {
       "id": "U.6",
@@ -561,15 +625,17 @@
       "evidence": [
         "https://huggingface.co/datasets/Tevatron/BrowseComp-Plus-results"
       ],
-      "note": "Leaderboard entries carry evaluation dates in October 2026, within the past 6 months."
+      "note": "Leaderboard entries carry evaluation dates in October 2026, within the past 6 months.",
+      "flaw_shown": null
     },
     {
       "id": "U.7",
       "status": "pass",
       "evidence": [
-        "https://api.openalex.org/works?search=BrowseComp-Plus%20Fair%20Transparent%20Evaluation%20Benchmark&select=title,cited_by_count"
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2508.06600"
       ],
-      "note": "OpenAlex reports 286 citations for the arXiv paper. Semantic Scholar's API was rate limited."
+      "note": "OpenAlex counts 286 citations on 2026-12-10, at or above the threshold of 100.",
+      "flaw_shown": null
     },
     {
       "id": "U.8",
@@ -578,7 +644,8 @@
         "https://llm-stats.com/benchmarks/browsecomp-plus",
         "https://benchlm.ai/benchmarks/browsecomp-plus"
       ],
-      "note": "No model card or release post from a frontier lab in the past 12 months reporting BrowseComp-Plus was found. Aggregators list only a self-report from Inception."
+      "note": "No model card or release post from a frontier lab in the past 12 months reporting BrowseComp-Plus was found. Aggregators list only a self-report from Inception.",
+      "flaw_shown": null
     },
     {
       "id": "U.9",
@@ -586,7 +653,8 @@
       "evidence": [
         "https://arxiv.org/abs/2606.15345"
       ],
-      "note": "Researchers at Waseda, Tokyo, RIKEN and other institutions built Cross-Lingual BrowseComp-Plus on its question set and corpus."
+      "note": "Researchers at Waseda, Tokyo, RIKEN and other institutions built Cross-Lingual BrowseComp-Plus on its question set and corpus.",
+      "flaw_shown": null
     },
     {
       "id": "U.10",
@@ -595,7 +663,8 @@
         "https://github.com/texttron/BrowseComp-Plus/commits/main",
         "https://huggingface.co/datasets/Tevatron/BrowseComp-Plus-results"
       ],
-      "note": "The repository was last updated in May 2026 and the leaderboard added new results in October 2026. Several reported answer errors remain open."
+      "note": "The repository was last updated in May 2026 and the leaderboard added new results in October 2026. Several reported answer errors remain open.",
+      "flaw_shown": null
     }
   ],
   "cost_estimate_usd": null,

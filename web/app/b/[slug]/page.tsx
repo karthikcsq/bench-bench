@@ -282,6 +282,43 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
         </div>
       </section>
 
+      {b.probes.length > 0 && b.probe_meta && (
+        <section className="card mt-6 px-6 py-6 sm:px-8">
+          <h2 className="font-serif text-[24px]">Probes</h2>
+          <p className="mt-2 max-w-2xl text-[14px] text-fg-2">
+            Answers that make no attempt at the task, run through this benchmark&apos;s own questions and answer checker.
+            Each should score at or below chance, which is {Math.round(b.probe_meta.random_baseline * 1000) / 10}% here.
+          </p>
+          <table className="num mt-4 w-full max-w-2xl text-[14px]">
+            <tbody>
+              {[...b.probes]
+                .sort((x, y) => y.mean - x.mean)
+                .map((o) => {
+                  const edge = o.mean - (b.probe_meta?.random_baseline ?? 0);
+                  const skew = !o.exploit && edge > 2 * o.stderr && edge > 0.01;
+                  return (
+                    <tr key={o.probe} className="border-t border-line first:border-t-0">
+                      <td className="py-2 pr-4 text-fg-2">{o.description}</td>
+                      <td className="whitespace-nowrap py-2 pr-4 text-right">{(o.mean * 100).toFixed(1)}%</td>
+                      <td className="w-20 py-2 text-right text-[12px]">
+                        {o.exploit ? (
+                          <span className="font-medium text-fail">Exploit</span>
+                        ) : skew ? (
+                          <span className="text-warn">Skew</span>
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
+          <p className="mt-3 max-w-2xl text-[13px] text-muted">
+            Exploit: at least 5 points above chance, which lowers Grading and the Rating. Skew: above chance by more than
+            its error bar but by less than 5 points, usually from an uneven answer key. Skew is reported but not scored.
+          </p>
+        </section>
+      )}
+
       {fails.length > 0 && (
         <section className="card mt-6 px-6 py-6 sm:px-8">
           <h2 className="font-serif text-[24px]">
