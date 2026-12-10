@@ -64,8 +64,12 @@ def cmd_metrics(args) -> int:
         scores = data.scores(card.epoch)
         rb, ceil = _bounds(card, data)
         target_name = card.epoch.benchmark or card.name
+        released = _released(card, data)
         out = {
-            "discrimination": metrics.discriminative_power(scores, rb, ceil),
+            "discrimination": metrics.headroom_curve(data, target_name, scores, rb, ceil)
+            or metrics.discriminative_power(scores, rb, ceil),
+            "reliability": metrics.reliability(scores),
+            "drift": metrics.release_drift(data, target_name, scores, released, rb, ceil),
             "novelty": metrics.novelty(data, target_name, scores, _released(card, data)),
             "n_scores": len(scores),
         }
@@ -74,7 +78,10 @@ def cmd_metrics(args) -> int:
         path.write_text(json.dumps(out, indent=2, default=str) + "\n")
         d, n = out["discrimination"], out["novelty"]
         fmt = lambda x: f"{x['score']:.2f}" if x else "–"  # noqa: E731
-        print(f"{card.slug:24} {len(scores):4} models  discrimination={fmt(d)}  novelty={fmt(n)}")
+        print(
+            f"{card.slug:20} {len(scores):4} models  headroom={fmt(d)}  novelty={fmt(n)}"
+            f"  reliable={fmt(out['reliability'])}  drift={fmt(out['drift'])}"
+        )
     return 0
 
 
@@ -255,6 +262,8 @@ def cmd_score(args) -> int:
                 probes=store.load_probes(card.slug),
                 discrimination=m.get("discrimination"),
                 novelty=m.get("novelty"),
+                reliability=m.get("reliability"),
+                drift=m.get("drift"),
             )
         )
     # Composites depend on cohort medians, so every scorecard is refreshed together.

@@ -30,6 +30,8 @@ def build_scorecard(
     probes: ProbeReport | None = None,
     discrimination: dict | None = None,
     novelty: dict | None = None,
+    reliability: dict | None = None,
+    drift: dict | None = None,
 ) -> Scorecard:
     axes: list[AxisScore] = []
 
@@ -51,6 +53,21 @@ def build_scorecard(
             score = discrimination["score"] if discrimination else None
             ver = "measured" if discrimination else "unverifiable"
             detail = {k: v for k, v in (discrimination or {}).items() if k != "score"}
+        elif axis == "reliability":
+            score = reliability["score"] if reliability else None
+            ver = "measured" if reliability else "unverifiable"
+            detail = {k: v for k, v in (reliability or {}).items() if k != "score"}
+        elif axis == "contamination":
+            d_score = drift["score"] if drift else None
+            parts = [x for x in (a_score, d_score) if x is not None]
+            score = float(sum(parts) / len(parts)) if parts else None
+            ver = (
+                "mixed" if a_score is not None and d_score is not None
+                else "measured" if d_score is not None
+                else "audited" if a_score is not None
+                else "unverifiable"
+            )
+            detail = {**a_detail, "audit_score": a_score, "drift": drift}
         elif axis == "novelty":
             score = novelty["score"] if novelty else None
             ver = "measured" if novelty else "unverifiable"
@@ -96,6 +113,10 @@ def composite(axes: list[AxisScore], impute: dict[str, float] | None = None) -> 
             imputed.append(a.axis)
     gates = [a.score for a in axes if AXES[a.axis].get("gate") and a.score is not None]
     gate = min(gates) if gates else None
+    if gate is None:
+        # Grading and Tasks have not been checked: no Rating until the audit exists.
+        real_w = sum(AXES[a.axis]["weight"] for a in axes if a.score is not None)
+        return {"composite": None, "coverage": real_w / total_w if total_w else 0.0, "gate": None, "imputed": []}
     coverage = real_w / total_w if total_w else 0.0
     if not real_w:
         return {"composite": None, "coverage": 0.0, "gate": gate, "imputed": []}

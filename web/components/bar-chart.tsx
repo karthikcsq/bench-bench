@@ -74,7 +74,7 @@ function Columns({ bars }: { bars: Bar[] }) {
   const y = (v: number) => Math.max(0, Math.min(1, v)) * H;
 
   return (
-    <div className="-mx-2 mt-4 overflow-x-auto px-2">
+    <div className="-mx-2 mt-4 overflow-x-auto px-2 pl-20">
       <div className="relative min-w-[760px]">
         {/* gridlines */}
         <div className="pointer-events-none absolute inset-x-0 top-8" style={{ height: H }}>

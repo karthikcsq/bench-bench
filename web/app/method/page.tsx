@@ -9,6 +9,11 @@ const SOURCES = [
   { name: "BetterBench", by: "Reuel et al., NeurIPS 2024", href: "https://arxiv.org/abs/2411.12990" },
   { name: "Measuring What Matters", by: "Bean et al., 2025", href: "https://arxiv.org/abs/2511.04703" },
   { name: "Benchmark data", by: "Epoch AI, CC BY 4.0", href: "https://epoch.ai/benchmarks" },
+  { name: "A Rosetta Stone for AI Benchmarks", by: "Ho et al., 2025 (difficulty scale used for Headroom)", href: "https://arxiv.org/abs/2512.00193" },
+  { name: "Signal and Noise", by: "Heineman et al., 2025 (Reliable)", href: "https://arxiv.org/abs/2508.13144" },
+  { name: "With Little Power Comes Great Responsibility", by: "Card et al., 2020 (Reliable)", href: "https://arxiv.org/abs/2010.06595" },
+  { name: "Pervasive Label Errors in Test Sets", by: "Northcutt et al., 2021 (Tasks)", href: "https://arxiv.org/abs/2103.14749" },
+  { name: "Lessons from the Trenches on Reproducible Evaluation", by: "Biderman et al., 2024 (Reproducible)", href: "https://arxiv.org/abs/2405.14782" },
 ];
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
@@ -25,31 +30,53 @@ const DATA_DETAIL: Record<string, React.ReactNode> = {
   discriminative_power: (
     <>
       <p>
-        These scores come from public model results collected by Epoch AI, not from a checklist. Headroom is the
-        average of up to three parts, each out of 100.
+        From public model results collected by Epoch AI, not a checklist. We use the method Epoch uses for its own
+        difficulty estimates.
       </p>
       <ol className="list-decimal space-y-3 pl-5">
         <li>
-          <span className="font-medium text-fg">Room left.</span> How far the best model is from the highest score
-          possible, measured from where random guessing lands. On a four-option quiz with guessing at 25 and a ceiling
-          of 97, a best score of 90 leaves 7 of 72 points, so this part is 10. The ceiling is Epoch AI&apos;s estimate
-          and sits below 100 when some answer keys are wrong.
+          <span className="font-medium text-fg">Put models and the benchmark on one scale.</span> Every model gets an
+          overall-strength number from its results on other benchmarks. Each benchmark gets a difficulty on that same
+          scale and a steepness: how quickly scores climb from near zero to near the top as models get stronger.
         </li>
         <li>
-          <span className="font-medium text-fg">Separation.</span> Among the ten best models, the share of
-          neighboring pairs whose scores differ by more than their margins of error. If the top models are within noise
-          of each other, the benchmark can&apos;t rank them. Skipped when margins of error aren&apos;t published.
+          <span className="font-medium text-fg">Room left.</span> We take the strength of today&apos;s five strongest
+          models and read off what they would score on this benchmark, even if nobody has run them on it yet. Room
+          left is the share of the possible range above that point, measured from where random guessing lands.
         </li>
         <li>
-          <span className="font-medium text-fg">Time left.</span> How soon the best score will reach the ceiling at the
-          current pace. We take the best score reached at each point over the last 18 months, fit a straight line
-          through it, and see when that line crosses the ceiling. Two years or more scores 100, one year scores 50, and
-          a benchmark already at the ceiling scores 0. For example, if the best score climbed from 60 to 78 over the
-          last 18 months, it is rising about one point a month; with a ceiling of 90 it gets there in about 12 months,
-          so this part is 50.
+          <span className="font-medium text-fg">Time left.</span> We measure how fast the strongest model&apos;s
+          strength has grown over the past 18 months, and project when the frontier will reach 90% of the range on this
+          benchmark. Two years or more scores 100, one year scores 50, and already there scores 0. Scores bend near the
+          top, so this is more accurate than drawing a straight line through raw scores.
         </li>
       </ol>
-      <p>A benchmark needs published results for at least ten models before Headroom is calculated.</p>
+      <p>
+        Headroom is the average of room left and time left. Example: on Terminal-Bench 2.0 the best recorded score is
+        85, but the newest models haven&apos;t been run on it. Their strength puts them at about 96, so little room is
+        left.
+      </p>
+    </>
+  ),
+  reliability: (
+    <>
+      <p>From public model results that include an error bar for each score.</p>
+      <ol className="list-decimal space-y-3 pl-5">
+        <li>
+          <span className="font-medium text-fg">Signal to noise.</span> How spread out recent models&apos; scores are,
+          divided by the typical error bar. If models sit closer together than their error bars, the benchmark
+          can&apos;t say which is better. A ratio of 20 or more scores 100; a ratio of 1 scores 0.
+        </li>
+        <li>
+          <span className="font-medium text-fg">Enough questions.</span> The smallest difference the benchmark can
+          reliably detect between two models, compared with how much each new record has improved on the last one.
+        </li>
+        <li>
+          <span className="font-medium text-fg">Stable ranking.</span> We simulate rerunning the benchmark many
+          times with each score moved by its error bar, and check how much of the top-ten ordering survives.
+        </li>
+      </ol>
+      <p>Reliable is the average of these. Benchmarks without published error bars are left unmeasured.</p>
     </>
   ),
   novelty: (
@@ -94,8 +121,8 @@ export default function MethodPage() {
       <section className="pb-8 pt-10 sm:pt-14">
         <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">Method</h1>
         <p className="mt-4 max-w-xl text-[16px] text-fg-2">
-          Each benchmark is scored on an eight-part rubric, each part out of 100. Six parts come from reading its paper and
-          code against a checklist. Two come from public model results.
+          Each benchmark is scored on a nine-part rubric, each part out of 100. Six parts come from reading its paper and
+          code against a checklist. Three come from public model results.
         </p>
       </section>
 
@@ -139,7 +166,7 @@ export default function MethodPage() {
 
       <Block title="Rating">
         <p>
-          The Rating is the average of the eight rubric scores, with Reproducible and Leak-proof at half weight. If Grading or
+          The Rating is the average of the nine rubric scores, with Reproducible and Leak-proof at half weight. If Grading or
           Tasks is below 80, the Rating is scaled down by up to half, so a benchmark that gives credit for wrong answers
           can&apos;t rank well.
         </p>
@@ -154,6 +181,13 @@ export default function MethodPage() {
           Claude reads each benchmark&apos;s code and paper and marks every checklist item pass, fail, unclear or not
           applicable. Each pass or fail cites a file and lines, a paper section or a web page, and every cited line is
           checked to exist. Benchmarks are rechecked when their code changes.
+        </p>
+      </Block>
+
+      <Block title="Name">
+        <p>
+          Not to be confused with BenchBench by Perlitz et al. (2024, arXiv 2407.13696), an IBM tool that checks
+          whether benchmarks agree with each other. Bench-Bench rates the quality of each benchmark.
         </p>
       </Block>
 

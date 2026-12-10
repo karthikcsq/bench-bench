@@ -249,3 +249,189 @@ def novelty(
         "skipped_later": skipped_later,
         "n_models": len(tvals),
     }
+
+
+# ---------------------------------------------------------------- shared: fit on the strength scale
+
+
+def _strength_fit(data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float):
+    """Place the benchmark on the overall-strength scale, the way Epoch AI's Capabilities Index
+    does: logit(share of the usable range) = mu + slope * strength. Returns the fit, the strength
+    of every model, and the per-model points used. None when too few models overlap."""
+    theta = _fit_general_factor(data.matrix, exclude=target_name)
+    if not theta:
+        return None
+    span = ceil - rb
+    pts = [(s, theta[s.model]) for s in target if s.model in theta]
+    if len(pts) < MIN_MODELS or span <= 0:
+        return None
+    t = np.array([th for _, th in pts])
+    y = _logit(np.array([(s.value - rb) / span for s, _ in pts]))
+    if np.std(t) == 0:
+        return None
+    slope, mu = np.polyfit(t, y, 1)
+    return {"mu": float(mu), "slope": float(slope), "theta": theta, "pts": pts, "y": y, "t": t}
+
+
+def _frontier_strength(theta: dict[str, float], dates: dict, today: date) -> tuple[float, float | None]:
+    """Strength of today's frontier (median of the five strongest models) and how fast the
+    frontier has moved per month over the past 18 months."""
+    top = sorted(theta.values(), reverse=True)[:5]
+    C = float(np.median(top))
+    dated = sorted((dates[m], th) for m, th in theta.items() if dates.get(m))
+    if not dated:
+        return C, None
+    pts, best = [], -1e9
+    for d, th in dated:
+        best = max(best, th)
+        if d >= today - timedelta(days=548):
+            pts.append(((d - dated[0][0]).days / 30.44, best))
+    if len(pts) < 3 or np.ptp([p[0] for p in pts]) == 0:
+        return C, None
+    g = float(np.polyfit([p[0] for p in pts], [p[1] for p in pts], 1)[0])
+    return C, (g if g > 1e-4 else None)
+
+
+# ---------------------------------------------------------------- headroom on the difficulty curve
+
+
+def headroom_curve(
+    data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float, today: date | None = None
+) -> dict | None:
+    """Where today's frontier sits on this benchmark's difficulty curve, and how long until it
+    reaches 90% of the usable range at the frontier's recent pace.
+
+    room = 1 - expected share of the range for a frontier model
+    runway = min(1, months to 90% / 24)
+    score = mean(room, runway)
+    """
+    today = today or date.today()
+    fit = _strength_fit(data, target_name, target, rb, ceil)
+    if fit is None or fit["slope"] <= 0.05:
+        return None
+    C, g = _frontier_strength(fit["theta"], data.model_dates, today)
+    sig = lambda x: 1 / (1 + math.exp(-x))  # noqa: E731
+    expected = sig(fit["mu"] + fit["slope"] * C)
+    room = 1 - expected
+    theta_sat = (math.log(9) - fit["mu"]) / fit["slope"]  # where the curve reaches 90%
+    months = max(0.0, (theta_sat - C) / g) if g else None
+    parts = [room] + ([min(1.0, months / 24)] if months is not None else [])
+    return {
+        "score": float(np.mean(parts)),
+        "method": "curve",
+        "expected_frontier": expected,
+        "room": room,
+        "months_to_90": months,
+        "difficulty": -fit["mu"] / fit["slope"],
+        "slope": fit["slope"],
+        "best": max(s.value for s in target),
+        "ceiling": ceil,
+        "random_baseline": rb,
+        "n_models": len(fit["pts"]),
+    }
+
+
+# ---------------------------------------------------------------- reliability
+
+
+def reliability(target: list[Score], today: date | None = None, sims: int = 1000, seed: int = 0) -> dict | None:
+    """Can the benchmark's numbers rank today's models? Needs per-model standard errors.
+
+    snr: spread of recent models' scores over their median standard error; 20 or more is full marks.
+    power: median gap between successive frontier records over the minimum detectable difference.
+    rank_stability: mean Kendall tau between two simulated reruns of the top ten models.
+    """
+    today = today or date.today()
+    with_se = [s for s in target if s.stderr is not None and s.stderr > 0]
+    if len(with_se) < 5:
+        return None
+    recent = [s for s in with_se if s.release and s.release >= today - timedelta(days=365)]
+    if len(recent) < 5:
+        recent = sorted(with_se, key=lambda s: s.release or date.min)[-10:]
+    se_med = float(np.median([s.stderr for s in recent]))
+    signal = float(np.std([s.value for s in recent]))
+    snr = signal / se_med if se_med else None
+    snr_score = None if snr is None else float(np.clip(math.log10(max(snr, 1e-9)) / math.log10(20), 0, 1))
+
+    mdd = 2.80 * math.sqrt(2) * se_med
+    gaps, best = [], None
+    for s in sorted((x for x in target if x.release), key=lambda x: x.release):
+        if best is not None and s.value > best and s.release >= today - timedelta(days=548):
+            gaps.append(s.value - best)
+        best = s.value if best is None else max(best, s.value)
+    frontier_gap = float(np.median(gaps)) if len(gaps) >= 2 else None
+    power = None if frontier_gap is None or mdd == 0 else float(min(1.0, frontier_gap / mdd))
+
+    top = sorted(with_se, key=lambda s: -s.value)[:10]
+    tau = None
+    if len(top) >= 4:
+        rng = np.random.default_rng(seed)
+        v = np.array([s.value for s in top])
+        se = np.array([s.stderr for s in top])
+        taus = []
+        for _ in range(sims):
+            a = v + rng.normal(0, se)
+            b = v + rng.normal(0, se)
+            taus.append(_kendall(a, b))
+        tau = float(np.mean(taus))
+
+    parts = [p for p in (snr_score, power, None if tau is None else max(0.0, tau)) if p is not None]
+    if not parts:
+        return None
+    return {
+        "score": float(np.mean(parts)),
+        "snr": snr,
+        "snr_score": snr_score,
+        "mdd": mdd,
+        "frontier_gap": frontier_gap,
+        "power": power,
+        "rank_stability": tau,
+        "n_models": len(with_se),
+    }
+
+
+def _kendall(a: np.ndarray, b: np.ndarray) -> float:
+    n = len(a)
+    s = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            s += np.sign(a[i] - a[j]) * np.sign(b[i] - b[j])
+    return float(s / (n * (n - 1) / 2))
+
+
+# ---------------------------------------------------------------- contamination signal
+
+
+def release_drift(
+    data: EpochData, target_name: str, target: list[Score], released: date | None, rb: float, ceil: float,
+    lag_days: int = 182, min_side: int = 10,
+) -> dict | None:
+    """Do models released well after the benchmark score above what their overall strength
+    predicts? A positive gap (in logit units) suggests leakage into training data or training
+    aimed at the benchmark. Genuine progress on a skill other benchmarks miss looks the same,
+    so this is a signal, scored gently: score = 1 - min(1, max(0, gap)).
+    """
+    if released is None:
+        return None
+    fit = _strength_fit(data, target_name, target, rb, ceil)
+    if fit is None:
+        return None
+    resid = fit["y"] - (fit["mu"] + fit["slope"] * fit["t"])
+    cutoff = released + timedelta(days=lag_days)
+    after, before = [], []
+    for (s, _), r in zip(fit["pts"], resid):
+        d = s.release or data.model_dates.get(s.model)
+        if d is None:
+            continue
+        (after if d > cutoff else before if d <= released else []).append(float(r))
+    if len(after) < min_side or len(before) < min_side:
+        return None
+    gap = float(np.mean(after) - np.mean(before))
+    se = math.sqrt(np.var(after, ddof=1) / len(after) + np.var(before, ddof=1) / len(before))
+    return {
+        "score": 1.0 - min(1.0, max(0.0, gap)),
+        "gap": gap,
+        "gap_se": se,
+        "n_after": len(after),
+        "n_before": len(before),
+    }

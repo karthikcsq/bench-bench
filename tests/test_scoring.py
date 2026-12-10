@@ -1,6 +1,9 @@
 from benchbench.models import AuditResult, BenchmarkCard, ItemResult, ProbeOutcome, ProbeReport, Status
 from benchbench.rubric import applicable_items, checklist
+from benchbench.rubric import AXES
 from benchbench.scoring import build_scorecard
+
+TOTAL_W = sum(v["weight"] for v in AXES.values())
 
 CARD = BenchmarkCard(slug="x", name="X", kind="agentic", eval_methods=["substring"])
 
@@ -23,7 +26,9 @@ def test_no_data_gives_null_composite():
 
 
 def test_all_pass_scores_one():
-    sc = build_scorecard(CARD, audit=_audit(Status.PASS), discrimination={"score": 1.0}, novelty={"score": 1.0})
+    sc = build_scorecard(
+        CARD, audit=_audit(Status.PASS), discrimination={"score": 1.0}, novelty={"score": 1.0}, reliability={"score": 1.0}
+    )
     assert sc.composite == 1.0 and sc.coverage == 1.0
 
 
@@ -34,7 +39,9 @@ def test_measured_exploit_caps_composite():
     ov = sc.axis("outcome_validity")
     assert ov.verifiability == "mixed" and abs(ov.score - 0.62) < 1e-9
     assert sc.gate == ov.score
-    mean = (0.62 + 6.0) / 7  # weights: outcome 1, task 1, construct 1, reporting .5, disc 1, nov 1, use 1, contam .5
+    # every axis scores 1 except outcome validity at 0.62 (reliability has no data and is left out)
+    w = TOTAL_W - AXES["reliability"]["weight"]
+    mean = (w - 0.38) / w
     assert abs(sc.composite - mean * (0.5 + 0.5 * 0.62 / 0.8)) < 1e-9
 
 
@@ -50,7 +57,7 @@ def test_broken_grader_halves_at_most():
     from benchbench.models import AxisScore
     axes = [AxisScore(axis=a.axis, score=(0.0 if a.axis == "outcome_validity" else 1.0), verifiability="audited") for a in sc.axes]
     out = composite(axes)
-    assert abs(out["composite"] - (7 - 1) / 7 * 0.5) < 1e-9
+    assert abs(out["composite"] - (TOTAL_W - 1) / TOTAL_W * 0.5) < 1e-9
 
 
 def test_missing_axes_are_imputed_from_cohort():

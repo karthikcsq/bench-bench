@@ -20,7 +20,11 @@ export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
   },
   discriminative_power: {
     what: "Is there room left above today's best models?",
-    how: "We compare the best published score with the highest score possible, and check how fast that gap is closing.",
+    how: "We place the benchmark on the same strength scale as the models and project where today's frontier lands on it, and how soon it reaches the top.",
+  },
+  reliability: {
+    what: "Are its scores precise enough to rank today's models?",
+    how: "We compare how far apart recent models score with how uncertain each score is, and check whether the ranking holds up if the benchmark were rerun.",
   },
   novelty: {
     what: "Does it tell you something earlier benchmarks don't?",
@@ -32,7 +36,7 @@ export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
   },
   contamination: {
     what: "Will its answers stay out of training data?",
-    how: "We look for a private test set, refreshed questions and contamination checks. Counts half.",
+    how: "We look for a private test set, refreshed questions and contamination checks, and test whether models released later score higher than their strength predicts. Counts half.",
   },
 };
 
@@ -81,8 +85,19 @@ export function explainAxis(b: Benchmark, key: string): string {
   }
   if (key === "discriminative_power") {
     if (a.score === null) return "Not enough public model scores yet.";
-    if ((d.headroom ?? 0) < 0.05) return `Top models are already at the ceiling.`;
+    if (d.method === "curve") {
+      const exp = Math.round((d.expected_frontier ?? 0) * 100);
+      if ((d.months_to_90 ?? 1) <= 0.5) return `Today's best models would score about ${exp}% of the possible range, so little room is left.`;
+      return `Today's best models would score about ${exp}% of the possible range, reaching 90% in about ${Math.round(d.months_to_90)} months at the current pace.`;
+    }
     return `Best model: ${Math.round((d.best ?? 0) * 100)}, out of ${Math.round((d.ceiling ?? 1) * 100)} possible.`;
+  }
+  if (key === "reliability") {
+    if (a.score === null) return "Needs published error bars for each model's score, which this benchmark doesn't have.";
+    const parts = [];
+    if (typeof d.snr === "number") parts.push(`Recent models are spread ${d.snr.toFixed(1)}× wider than their error bars.`);
+    if (typeof d.rank_stability === "number") parts.push(`A rerun would keep ${Math.round(d.rank_stability * 100)}% of the top-ten ordering.`);
+    return parts.join(" ");
   }
   const passN = d.pass ?? 0;
   const decided = passN + (d.fail ?? 0);
