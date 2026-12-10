@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Bench-Bench",
-  description: "How much you can trust each AI benchmark.",
+  description: "Quality ratings for AI benchmarks.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -15,26 +15,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="font-sans text-[15px] leading-relaxed">
-        <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-line bg-white/80 backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
-            <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-              <span className="inline-block h-3 w-3 rounded-[3px] bg-accent" aria-hidden />
+            <Link href="/" className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
+              <span className="bar inline-block h-4 w-4 rounded-[4px]" aria-hidden />
               Bench-Bench
             </Link>
-            <nav className="flex items-center gap-5 text-[14px] text-muted">
-              {sample && <span className="text-warn">sample data</span>}
-              <Link href="/" className="hover:text-fg">
-                Leaderboard
+            <nav className="flex items-center gap-1 text-[14px]">
+              {sample && <span className="mr-3 font-mono text-[11px] text-warn">SAMPLE DATA</span>}
+              <Link href="/" className="rounded-md px-3 py-1.5 text-muted hover:bg-subtle hover:text-fg">
+                Ratings
               </Link>
-              <Link href="/method/" className="hover:text-fg">
+              <Link href="/method/" className="rounded-md px-3 py-1.5 text-muted hover:bg-subtle hover:text-fg">
                 Method
               </Link>
             </nav>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-5">{children}</main>
-        <footer className="mx-auto mt-24 max-w-6xl px-5 pb-10 text-[13px] text-faint">
-          Model scores from Epoch AI (CC BY 4.0).
+        <main>{children}</main>
+        <footer className="mt-24 border-t border-line">
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-[13px] text-faint">
+            <span>Bench-Bench</span>
+            <span>Model scores from Epoch AI, CC BY 4.0</span>
+          </div>
         </footer>
       </body>
     </html>

@@ -5,6 +5,8 @@ import { getBenchmark, loadLeaderboard } from "@/lib/data";
 import { evidenceHref } from "@/lib/format";
 import { axisOf, breakdown, explainAxis } from "@/lib/explain";
 import type { Benchmark, Finding } from "@/lib/types";
+import { band } from "@/lib/bands";
+import { PageHeader, SectionLabel } from "@/components/ui";
 
 export const dynamicParams = false;
 
@@ -40,8 +42,8 @@ function Evidence({ e, b }: { e: string; b: Benchmark }) {
 
 function Problem({ f, b, area }: { f: Finding; b: Benchmark; area: string }) {
   return (
-    <li className="grid gap-x-6 gap-y-1 px-5 py-4 sm:grid-cols-[7rem_1fr] sm:px-6">
-      <span className="text-[13px] text-muted">{area}</span>
+    <li className="grid gap-x-6 gap-y-1 border-l-2 border-l-weak/70 px-5 py-4 sm:grid-cols-[7rem_1fr] sm:px-6">
+      <span className="eyebrow pt-1 text-muted">{area}</span>
       <div>
         <p>{f.note || f.text}</p>
         {f.evidence.length > 0 && (
@@ -76,37 +78,48 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
     .sort((x, y) => (order.get(x.axis) ?? 9) - (order.get(y.axis) ?? 9));
   const label = (key: string) => data.axes.find((a) => a.key === key)?.label ?? key;
 
+  const bb = band(b.composite);
   return (
-    <div className="pt-10">
-      <Link href="/" className="text-[13px] text-muted hover:text-fg">
-        ← All benchmarks
-      </Link>
-
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <h1 className="text-[40px] font-semibold leading-tight tracking-tight sm:text-[48px]">{b.name}</h1>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-muted">
-            <span className="capitalize">{b.kind}</span>
-            <span>{b.access === "open" ? "Open data" : b.access === "partial" ? "Partly private" : "Closed"}</span>
-            {b.paper_url && (
-              <a href={b.paper_url} className="hover:text-fg">
-                Paper ↗
-              </a>
+    <>
+      <PageHeader
+        back={{ href: "/", label: "All ratings" }}
+        eyebrow={`${b.kind} benchmark · ${b.access === "open" ? "open data" : b.access === "partial" ? "partly private" : "closed"}`}
+        title={b.name}
+        right={
+          <div className="panel flex items-center gap-5 px-6 py-4">
+            <div>
+              <div className="eyebrow">Rating</div>
+              <div className="num mt-1 font-mono text-[44px] font-semibold leading-none tracking-tight">{n(b.composite)}</div>
+            </div>
+            {bb && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium`}
+                style={{ background: `color-mix(in oklab, var(--${bb}) 12%, white)`, color: `color-mix(in oklab, var(--${bb}) 85%, black)` }}
+              >
+                {bb === "strong" ? "Strong" : bb === "mixed" ? "Mixed" : "Weak"}
+              </span>
             )}
-            {b.repo_url && (
-              <a href={b.repo_url} className="hover:text-fg">
-                Code ↗
-              </a>
-            )}
-          </p>
-        </div>
-        <div className="text-right">
-          <div className="num text-[64px] font-semibold leading-none tracking-tight">{n(b.composite)}</div>
-          <div className="mt-1 text-[13px] text-muted">out of 100</div>
-        </div>
+          </div>
+        }
+      />
+      <div className="mx-auto max-w-6xl px-5 pt-10">
+      <div className="flex flex-wrap gap-2 text-[13px]">
+        {b.paper_url && (
+          <a href={b.paper_url} className="rounded-md border border-line bg-white px-3 py-1.5 text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:text-fg">
+            Paper ↗
+          </a>
+        )}
+        {b.repo_url && (
+          <a href={b.repo_url} className="rounded-md border border-line bg-white px-3 py-1.5 text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:text-fg">
+            Code ↗
+          </a>
+        )}
       </div>
 
-      <section className="mt-12 rounded-2xl border border-line bg-card px-5 py-2 sm:px-8">
+      <div className="mt-10">
+        <SectionLabel>By axis</SectionLabel>
+      </div>
+      <section className="panel px-5 py-1 sm:px-7">
         {data.axes.map((ax) => {
           const s = axisOf(b, ax.key)?.score ?? null;
           return (
@@ -118,25 +131,29 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                 {ax.label}
               </Link>
               <div>
-                <div className="h-2 rounded-full bg-subtle">
+                <div className="relative h-2 rounded-full bg-subtle">
+                  {[25, 50, 75].map((t) => (
+                    <span key={t} className="absolute -top-1 bottom-[-4px] w-px bg-line" style={{ left: `${t}%` }} />
+                  ))}
                   {s !== null && (
-                    <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(2, s * 100)}%` }} />
+                    <div
+                      className={`meter-${band(s)} relative h-full rounded-full`}
+                      style={{ width: `${Math.max(2, s * 100)}%` }}
+                    />
                   )}
                 </div>
                 <p className="mt-1.5 text-[13px] text-muted">{explainAxis(b, ax.key)}</p>
               </div>
-              <div className={`num text-[18px] font-semibold sm:text-right ${s === null ? "text-faint" : ""}`}>{n(s)}</div>
+              <div className={`num font-mono text-[18px] font-semibold sm:text-right ${s === null ? "text-faint" : ""}`}>{n(s)}</div>
             </div>
           );
         })}
       </section>
 
       {fails.length > 0 && (
-        <section className="mt-14">
-          <h2 className="text-[20px] font-semibold tracking-tight">
-            Problems found <span className="font-normal text-muted">{fails.length}</span>
-          </h2>
-          <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-card">
+        <section className="mt-12">
+          <SectionLabel>Problems found · {fails.length}</SectionLabel>
+          <ul className="panel divide-y divide-line overflow-hidden">
             {fails.slice(0, 5).map((f) => (
               <Problem key={f.id} f={f} b={b} area={label(f.axis)} />
             ))}
@@ -147,7 +164,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                 <span className="group-open:hidden">Show {fails.length - 5} more</span>
                 <span className="hidden group-open:inline">Show fewer</span>
               </summary>
-              <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-card">
+              <ul className="panel mt-3 divide-y divide-line overflow-hidden">
                 {fails.slice(5).map((f) => (
                   <Problem key={f.id} f={f} b={b} area={label(f.axis)} />
                 ))}
@@ -157,7 +174,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
         </section>
       )}
 
-      <details className="group mt-10 rounded-2xl border border-line bg-card">
+      <details className="panel group mt-10">
         <summary className="cursor-pointer list-none px-5 py-4 text-[14px] font-medium sm:px-8">
           Everything we checked <span className="text-muted">({b.findings.length})</span>
           <span className="float-right text-muted transition-transform group-open:rotate-90">›</span>
@@ -187,7 +204,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
         </div>
       </details>
 
-      <details className="group mt-3 rounded-2xl border border-line bg-card">
+      <details className="panel group mt-3">
         <summary className="cursor-pointer list-none px-5 py-4 text-[14px] font-medium sm:px-8">
           How the score adds up
           <span className="float-right text-muted transition-transform group-open:rotate-90">›</span>
@@ -228,6 +245,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
           )}
         </div>
       </details>
-    </div>
+      </div>
+    </>
   );
 }

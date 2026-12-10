@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { loadLeaderboard } from "@/lib/data";
 import { AXIS_DOCS } from "@/lib/explain";
+import { PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Method · Bench-Bench" };
 
@@ -12,7 +13,12 @@ const SOURCES = [
 ];
 
 function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-[20px] font-semibold tracking-tight">{children}</h2>;
+  return (
+    <h2 className="flex items-center gap-4 text-[20px] font-semibold tracking-tight">
+      {children}
+      <span className="h-px flex-1 bg-line" />
+    </h2>
+  );
 }
 
 export default function MethodPage() {
@@ -20,19 +26,24 @@ export default function MethodPage() {
   const checklist = data.checklist ?? [];
 
   return (
-    <article className="max-w-2xl pt-16 sm:pt-24">
-      <h1 className="text-[40px] font-semibold leading-tight tracking-tight sm:text-[48px]">How we score benchmarks</h1>
-      <p className="mt-5 text-[17px] text-muted">
+    <>
+    <PageHeader eyebrow="Method" title="How benchmarks are rated" />
+    <article className="mx-auto max-w-6xl px-5 pt-10">
+      <div className="max-w-2xl">
+      <p className="text-[17px] text-muted">
         Each benchmark gets eight scores out of 100. Six come from reading its paper and code against a checklist. Two
         come from public model results.
       </p>
 
-      <div className="mt-14 divide-y divide-line border-y border-line">
-        {data.axes.map((ax) => (
-          <section key={ax.key} id={ax.key} className="scroll-mt-20 py-6">
-            <h3 className="font-semibold">{ax.label}</h3>
-            <p className="mt-1">{AXIS_DOCS[ax.key]?.what}</p>
-            <p className="mt-1 text-[14px] text-muted">{AXIS_DOCS[ax.key]?.how}</p>
+      <div className="panel mt-10 divide-y divide-line overflow-hidden">
+        {data.axes.map((ax, i) => (
+          <section key={ax.key} id={ax.key} className="grid scroll-mt-20 gap-x-5 px-6 py-5 sm:grid-cols-[2.5rem_1fr]">
+            <span className="num pt-0.5 font-mono text-[12px] text-faint">{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h3 className="font-semibold">{ax.label}</h3>
+              <p className="mt-1">{AXIS_DOCS[ax.key]?.what}</p>
+              <p className="mt-1 text-[14px] text-muted">{AXIS_DOCS[ax.key]?.how}</p>
+            </div>
           </section>
         ))}
       </div>
@@ -67,7 +78,7 @@ export default function MethodPage() {
             .map((ax) => {
               const items = checklist.filter((i) => i.axis === ax.key);
               return (
-                <details key={ax.key} className="group rounded-xl border border-line bg-card">
+                <details key={ax.key} className="panel group">
                   <summary className="cursor-pointer list-none px-5 py-3 text-[14px] font-medium">
                     {ax.label} <span className="text-muted">({items.length})</span>
                     <span className="float-right text-muted transition-transform group-open:rotate-90">›</span>
@@ -108,6 +119,8 @@ export default function MethodPage() {
           ))}
         </ul>
       </section>
+      </div>
     </article>
+    </>
   );
 }
