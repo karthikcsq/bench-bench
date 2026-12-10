@@ -19,6 +19,9 @@ export type Bar = {
 export type Metric = { key: string; label: string; title: string; subtitle: string; bars: Bar[] };
 
 const H = 330;
+const MAX_SHOWN = 40; // widest window the slider and zoom allow, so bars never overflow the card
+const LABEL_H = 172; // fixed label area; long names are cut with an ellipsis
+const LABEL_CHARS = 26;
 const TICKS = [25, 50, 75, 100];
 
 export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Group[] }) {
@@ -31,12 +34,21 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [m.key, group],
   );
-  const missing = inGroup.length - ranked.length;
   const n = ranked.length;
 
   // Visible window of ranks [lo, hi], zero-based and inclusive. Defaults to the top 30.
   const [range, setRange] = useState<[number, number]>([0, Math.min(29, n - 1)]);
   useEffect(() => setRange([0, Math.min(29, n - 1)]), [m.key, group, n]);
+  // Clamp to the data and to the widest allowed window.
+  const set = (a: number, b: number, keep: "lo" | "hi" = "lo") => {
+    a = Math.max(0, Math.min(a, n - 1));
+    b = Math.max(a, Math.min(b, n - 1));
+    if (b - a + 1 > MAX_SHOWN) {
+      if (keep === "lo") b = a + MAX_SHOWN - 1;
+      else a = b - MAX_SHOWN + 1;
+    }
+    setRange([a, b]);
+  };
   const lo = Math.max(0, Math.min(range[0], n - 1));
   const hi = Math.max(lo, Math.min(range[1], n - 1));
   const shown = ranked.slice(lo, hi + 1);
@@ -90,29 +102,82 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
         </span>
       </div>
 
-      <Columns bars={shown} startRank={lo + 1} total={n} onZoom={(a, b) => setRange([a, b])} lo={lo} hi={hi} />
-      {n > 1 && <RangeSlider n={n} lo={lo} hi={hi} onChange={(a, b) => setRange([a, b])} />}
-      <p className="mt-2 text-[13px] text-muted">
-        Pinch, or hold Ctrl or ⌘ and scroll, to zoom around the cursor; swipe sideways to pan.
-        {missing > 0 &&
-          ` ${missing} more ${missing === 1 ? "benchmark has" : "benchmarks have"} no ${m.key === "composite" ? "Rating" : "score here"} yet.`}
-      </p>
+      <Columns bars={shown} total={n} onZoom={(a, b) => set(a, b)} lo={lo} hi={hi} />
+      {n > 1 && <RangeSlider n={n} lo={lo} hi={hi} onChange={set} />}
+
     </div>
   );
 }
 
-function RangeSlider({ n, lo, hi, onChange }: { n: number; lo: number; hi: number; onChange: (a: number, b: number) => void }) {
+function RangeSlider({
+  n,
+  lo,
+  hi,
+  onChange,
+}: {
+  n: number;
+  lo: number;
+  hi: number;
+  onChange: (a: number, b: number, keep?: "lo" | "hi") => void;
+}) {
   const pct = (i: number) => (n > 1 ? (i / (n - 1)) * 100 : 0);
+  const track = useRef<HTMLDivElement>(null);
+  const cur = useRef({ lo, hi, n, onChange });
+  cur.current = { lo, hi, n, onChange };
+
+  // Drag the filled middle to slide the whole window.
+  const startDrag = (e: React.PointerEvent) => {
+    const el = track.current;
+    if (!el) return;
+    e.preventDefault();
+    const x0 = e.clientX;
+    const { lo: lo0, hi: hi0 } = cur.current;
+    const per = el.getBoundingClientRect().width / Math.max(1, cur.current.n - 1);
+    const move = (ev: PointerEvent) => {
+      const { n, onChange } = cur.current;
+      const width = hi0 - lo0;
+      const d = Math.round((ev.clientX - x0) / per);
+      const a = Math.max(0, Math.min(n - 1 - width, lo0 + d));
+      onChange(a, a + width);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  // Horizontal scroll (trackpad swipe or Shift + wheel) over the slider pans the window.
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (Math.abs(dx) < 2) return;
+      e.preventDefault();
+      const { lo, hi, n, onChange } = cur.current;
+      const width = hi - lo;
+      const step = Math.sign(dx) * Math.max(1, Math.round((width + 1) / 15));
+      const a = Math.max(0, Math.min(n - 1 - width, lo + step));
+      if (a !== lo) onChange(a, a + width);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
   return (
     <div className="mt-5 flex items-center gap-4">
-      <span className="num shrink-0 text-[13px] text-fg-2">
+      <span className="num w-36 shrink-0 text-[13px] text-fg-2">
         Showing {lo + 1}–{hi + 1} of {n}
       </span>
-      <div className="dual-range relative h-6 flex-1">
+      <div ref={track} className="dual-range relative h-6 flex-1 touch-none">
         <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#e6e6ea] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]" />
         <div
-          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-fg"
-          style={{ left: `${pct(lo)}%`, width: `${pct(hi) - pct(lo)}%` }}
+          onPointerDown={startDrag}
+          title="Drag to move the window"
+          className="absolute top-1/2 z-[1] h-3 -translate-y-1/2 cursor-grab rounded-full bg-fg active:cursor-grabbing"
+          style={{ left: `${pct(lo)}%`, width: `${Math.max(pct(hi) - pct(lo), 1)}%` }}
         />
         <input
           type="range"
@@ -120,7 +185,7 @@ function RangeSlider({ n, lo, hi, onChange }: { n: number; lo: number; hi: numbe
           max={n - 1}
           value={lo}
           aria-label="First rank shown"
-          onChange={(e) => onChange(Math.min(Number(e.target.value), hi), hi)}
+          onChange={(e) => onChange(Math.min(Number(e.target.value), hi), hi, "hi")}
         />
         <input
           type="range"
@@ -128,7 +193,7 @@ function RangeSlider({ n, lo, hi, onChange }: { n: number; lo: number; hi: numbe
           max={n - 1}
           value={hi}
           aria-label="Last rank shown"
-          onChange={(e) => onChange(lo, Math.max(Number(e.target.value), lo))}
+          onChange={(e) => onChange(lo, Math.max(Number(e.target.value), lo), "lo")}
         />
       </div>
     </div>
@@ -137,14 +202,12 @@ function RangeSlider({ n, lo, hi, onChange }: { n: number; lo: number; hi: numbe
 
 function Columns({
   bars,
-  startRank,
   total,
   lo,
   hi,
   onZoom,
 }: {
   bars: Bar[];
-  startRank: number;
   total: number;
   lo: number;
   hi: number;
@@ -170,14 +233,15 @@ function Columns({
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const factor = Math.exp(e.deltaY * 0.01);
-        const next = Math.max(3, Math.min(total, Math.round(count * factor)));
+        const next = Math.max(3, Math.min(total, MAX_SHOWN, Math.round(count * factor)));
         if (next === count) return;
         const anchor = lo + f * count;
         const nlo = Math.max(0, Math.min(total - next, Math.round(anchor - f * next)));
         onZoom(nlo, nlo + next - 1);
-      } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+      } else if ((Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) || (e.shiftKey && Math.abs(e.deltaY) > 2)) {
         e.preventDefault();
-        const step = Math.sign(e.deltaX) * Math.max(1, Math.round(count / 15));
+        const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        const step = Math.sign(dx) * Math.max(1, Math.round(count / 15));
         const nlo = Math.max(0, Math.min(total - count, lo + step));
         if (nlo !== lo) onZoom(nlo, nlo + count - 1);
       }
@@ -186,12 +250,11 @@ function Columns({
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
-  // Label area tall enough for the longest rotated name, so nothing is clipped.
-  const longest = Math.max(8, ...sorted.map((b) => b.name.length));
-  const labelH = 44 + Math.ceil(longest * 6.6 * 0.72);
+  const short = (name: string) => (name.length > LABEL_CHARS ? name.slice(0, LABEL_CHARS - 1).trimEnd() + "…" : name);
+  const dense = sorted.length > 30;
 
   return (
-    <div ref={plot} className="mt-4 pl-20">
+    <div ref={plot} className="mt-4 overflow-hidden pl-28">
       <div className="relative">
         <div className="pointer-events-none absolute inset-x-0 top-8" style={{ height: H }}>
           {TICKS.map((t) => (
@@ -208,7 +271,7 @@ function Columns({
             const h = Math.max(4, y(v));
             const inside = h >= 34;
             return (
-              <div key={b.slug} className="relative flex h-full flex-1 flex-col items-center justify-end">
+              <div key={b.slug} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end">
                 <button
                   type="button"
                   onClick={() => router.push(`/b/${b.slug}/`)}
@@ -219,14 +282,20 @@ function Columns({
                   aria-label={`${b.name}: ${Math.round(v * 100)}`}
                   className="relative flex w-full max-w-[52px] flex-col items-center outline-none"
                 >
-                  {!inside && <span className="num mb-1 text-[13px] font-semibold text-fg">{Math.round(v * 100)}</span>}
+                  {!inside && (
+                    <span className={`num mb-1 font-semibold text-fg ${dense ? "text-[11px]" : "text-[13px]"}`}>{Math.round(v * 100)}</span>
+                  )}
                   <span
                     className={`bar-depth relative flex w-full justify-center rounded-t-[6px] transition-[transform,filter] duration-150 ${
                       b.private ? "checker" : ""
                     } ${active ? "-translate-y-0.5 brightness-110" : ""}`}
                     style={{ height: h, backgroundColor: groupColor(b.group) }}
                   >
-                    {inside && <span className="num mt-2.5 text-[14px] font-semibold text-white">{Math.round(v * 100)}</span>}
+                    {inside && (
+                      <span className={`num mt-2 font-semibold text-white ${dense ? "text-[11px]" : "text-[14px]"}`}>
+                        {Math.round(v * 100)}
+                      </span>
+                    )}
                   </span>
                   {active && (
                     <span
@@ -254,15 +323,16 @@ function Columns({
 
         <div className="ml-9 flex gap-[8px]">
           {sorted.map((b) => (
-            <div key={b.slug} className="relative flex flex-1 justify-center pt-2.5" style={{ height: labelH }}>
+            <div key={b.slug} className="relative flex min-w-0 flex-1 justify-center pt-2.5" style={{ height: LABEL_H }}>
               <CatIcon group={b.group} size={18} />
               <Link
                 href={`/b/${b.slug}/`}
+                title={b.name}
                 className={`absolute right-1/2 top-10 origin-top-right -rotate-45 whitespace-nowrap text-[13px] hover:text-fg ${
                   hover === b.slug ? "font-medium text-fg" : "text-fg-2"
                 }`}
               >
-                {b.name}
+                {short(b.name)}
               </Link>
             </div>
           ))}
