@@ -15,6 +15,7 @@ export type Bar = {
   categoryLabel?: string;
   private?: boolean;
   note?: string;
+  href?: string; // where clicking the bar goes; defaults to the benchmark page
 };
 export type Metric = { key: string; label: string; title: string; subtitle: string; bars: Bar[] };
 
@@ -24,7 +25,15 @@ const LABEL_H = 172; // fixed label area; long names are cut with an ellipsis
 const LABEL_CHARS = 26;
 const TICKS = [25, 50, 75, 100];
 
-export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Group[] }) {
+export function ChartCard({
+  metrics,
+  groups,
+  searchLabel = "Find a benchmark",
+}: {
+  metrics: Metric[];
+  groups: Group[];
+  searchLabel?: string;
+}) {
   const [key, setKey] = useState(metrics[0].key);
   const [group, setGroup] = useState<string | null>(null);
   const m = metrics.find((x) => x.key === key) ?? metrics[0];
@@ -89,6 +98,7 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
           selected={selected}
           onSelect={select}
           onClear={() => setSelected(null)}
+          placeholder={searchLabel}
         />
         <label className="relative">
           <span className="sr-only">Metric</span>
@@ -129,10 +139,12 @@ export function ChartCard({ metrics, groups }: { metrics: Metric[]; groups: Grou
             {g.label}
           </button>
         ))}
-        <span className="ml-2 inline-flex items-center gap-2 text-fg-2">
-          <span className="checker h-3 w-3 rounded-[3px] bg-[#9a9aa3]" />
-          Private test set
-        </span>
+        {m.bars.some((b) => b.private) && (
+          <span className="ml-2 inline-flex items-center gap-2 text-fg-2">
+            <span className="checker h-3 w-3 rounded-[3px] bg-[#9a9aa3]" />
+            Private test set
+          </span>
+        )}
       </div>
 
       {selectedMissing && (
@@ -152,11 +164,13 @@ function SearchBox({
   selected,
   onSelect,
   onClear,
+  placeholder = "Find a benchmark",
 }: {
   bars: Bar[];
   selected: string | null;
   onSelect: (slug: string) => void;
   onClear: () => void;
+  placeholder?: string;
 }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -242,8 +256,8 @@ function SearchBox({
                 input.current?.blur();
               }
             }}
-            placeholder="Find a benchmark"
-            aria-label="Find a benchmark"
+            placeholder={placeholder}
+            aria-label={placeholder}
             role="combobox"
             aria-expanded={open}
             className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-faint"
@@ -453,7 +467,7 @@ function Columns({
               <div key={b.slug} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end">
                 <button
                   type="button"
-                  onClick={() => router.push(`/b/${b.slug}/`)}
+                  onClick={() => router.push(b.href ?? `/b/${b.slug}/`)}
                   onMouseEnter={() => setHover(b.slug)}
                   onMouseLeave={() => setHover(null)}
                   onFocus={() => setHover(b.slug)}
@@ -512,7 +526,7 @@ function Columns({
             <div key={b.slug} className="relative flex min-w-0 flex-1 justify-center pt-2.5" style={{ height: LABEL_H }}>
               <CatIcon group={b.group} size={18} />
               <Link
-                href={`/b/${b.slug}/`}
+                href={b.href ?? `/b/${b.slug}/`}
                 title={b.name}
                 className={`absolute right-1/2 top-10 origin-top-right -rotate-45 whitespace-nowrap text-[13px] hover:text-fg ${
                   hover === b.slug || selected === b.slug ? "font-semibold text-fg" : selected ? "text-faint" : "text-fg-2"
