@@ -252,14 +252,50 @@ export default function MethodPage() {
             labels also weigh things the numbers can&apos;t see, such as private test sets or labs dropping a benchmark
             from their reports.
           </p>
-          <p>
-            Coverage is a score from 0 to 100 computed from the benchmarks on this list. It is the average of room left,
-            quality and depth. Room left is the highest Headroom among the area&apos;s benchmarks, so it is low when every
-            benchmark in the area is near its ceiling. Quality is the area&apos;s best Rating. Depth counts benchmarks
-            with Headroom of 20 or more, up to three: none scores 0, one scores 33, two score 67 and three or more score
-            100. A benchmark without a Headroom score counts as having no room left, and an area with no benchmarks on
-            the list scores 0.
+          <p>Coverage is a score from 0 to 100, computed from the benchmarks on this list:</p>
+          <p className="rounded-lg border border-line bg-page px-4 py-3 text-center font-mono text-[13px] text-fg">
+            Coverage = (room left + quality + depth) ÷ 3
           </p>
+          <table className="w-full text-left text-[14px]">
+            <thead>
+              <tr className="border-b border-line text-[12px] text-muted">
+                <th className="py-2 pr-4 font-medium">Part</th>
+                <th className="py-2 font-medium">Score</th>
+              </tr>
+            </thead>
+            <tbody className="align-top">
+              <tr className="border-b border-line">
+                <td className="whitespace-nowrap py-2.5 pr-4 text-fg">Room left</td>
+                <td className="py-2.5">
+                  The highest Headroom among the area&apos;s benchmarks. Low when every benchmark in the area is near its
+                  ceiling. A benchmark without a Headroom score counts as having no room left.
+                </td>
+              </tr>
+              <tr className="border-b border-line">
+                <td className="whitespace-nowrap py-2.5 pr-4 text-fg">Quality</td>
+                <td className="py-2.5">The area&apos;s best Rating.</td>
+              </tr>
+              <tr className="border-b border-line">
+                <td className="whitespace-nowrap py-2.5 pr-4 text-fg">Depth</td>
+                <td className="py-2.5">
+                  How many benchmarks have Headroom of 20 or more, up to three.
+                  <span className="mt-2 grid max-w-sm grid-cols-[auto_repeat(4,minmax(0,1fr))] overflow-hidden rounded-md border border-line text-center text-[12px]">
+                    <span className="bg-page py-1 pl-2.5 pr-3 text-left">
+                      <span className="block text-muted">Benchmarks</span>
+                      <span className="block font-medium text-fg">Depth</span>
+                    </span>
+                    {[["0", "0"], ["1", "33"], ["2", "67"], ["3+", "100"]].map(([n, v]) => (
+                      <span key={n} className="border-l border-line py-1">
+                        <span className="block text-muted">{n}</span>
+                        <span className="num block font-medium text-fg">{v}</span>
+                      </span>
+                    ))}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>An area with no benchmarks on the list scores 0.</p>
           <p>
             The chart can also show each area&apos;s Most headroom, which is room left on its own, its best Rating and
             the average Rating of its benchmarks. The table adds the number of benchmarks and their average Novelty. Each
