@@ -47,6 +47,27 @@ function Cite({ e, b }: { e: string; b: Benchmark }) {
   );
 }
 
+const METHOD_WORDS: Record<string, string> = {
+  agentic: "agentic benchmarks",
+  whole_string: "exact string matching",
+  substring: "substring matching",
+  multiple_choice: "multiple choice",
+  answer_match: "answer matching",
+  llm_judge: "an LLM judge",
+  unit_test: "unit tests",
+  fuzz: "fuzz testing",
+  e2e: "end-to-end tests",
+  state_match: "environment state checks",
+  quality_measure: "a quality metric",
+};
+
+function appliesTo(tags: string[]) {
+  const words = tags.map((t) => METHOD_WORDS[t] ?? t);
+  if (tags.includes("agentic") && tags.length === 1) return "Only for agentic benchmarks.";
+  const list = words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}` : words[0];
+  return `Only for benchmarks graded by ${list}.`;
+}
+
 const ORDER: Record<Finding["status"], number> = { fail: 0, unverifiable: 1, pass: 2, na: 3 };
 
 const STATUS: Record<Finding["status"], { word: string; cls: string }> = {
@@ -141,9 +162,14 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
         <div className="mt-4">
           {data.axes.map((ax) => {
             const s = axisOf(b, ax.key)?.score ?? null;
-            const items = b.findings
+            // Every checklist item for this axis: the ones audited for this benchmark, then the
+            // ones that only apply to other kinds of benchmark.
+            const audited = b.findings
               .filter((f) => f.axis === ax.key)
               .sort((x, y) => ORDER[x.status] - ORDER[y.status]);
+            const seen = new Set(audited.map((f) => f.id));
+            const skipped = (data.checklist ?? []).filter((i) => i.axis === ax.key && !seen.has(i.id));
+            const total = audited.length + skipped.length;
             return (
               <details key={ax.key} id={ax.key} className="group border-t border-line">
                 <summary className="grid cursor-pointer list-none items-start gap-x-6 gap-y-1 rounded-lg py-4 transition-colors hover:bg-[#fafafb] sm:grid-cols-[10rem_1fr_3rem_1rem]">
@@ -165,10 +191,15 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                   <span className="hidden pt-1 text-[14px] text-faint transition-transform group-open:rotate-90 sm:block">›</span>
                 </summary>
                 <div className="pb-5 sm:pl-[calc(10rem+1.5rem)]">
-                  {items.length ? (
+                  {total ? (
+                    <>
+                    <p className="mb-3 text-[13px] text-muted">
+                      All {total} checks for {ax.label.toLowerCase()}.
+                      {skipped.length > 0 && ` ${skipped.length} only apply to other kinds of benchmark.`}
+                    </p>
                     <ul className="space-y-3">
-                      {items.map((f) => (
-                        <li key={f.id} className="grid grid-cols-[4.5rem_1fr] gap-3 text-[14px]">
+                      {audited.map((f) => (
+                        <li key={f.id} className="grid grid-cols-[6.25rem_1fr] gap-3 text-[14px]">
                           <span className={`text-[13px] font-medium ${STATUS[f.status].cls}`}>{STATUS[f.status].word}</span>
                           <div>
                             <p className="text-fg">{f.text}</p>
@@ -183,7 +214,17 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                           </div>
                         </li>
                       ))}
+                      {skipped.map((i) => (
+                        <li key={i.id} className="grid grid-cols-[6.25rem_1fr] gap-3 text-[14px]">
+                          <span className="text-[13px] text-faint">Doesn&apos;t apply</span>
+                          <div>
+                            <p className="text-muted">{i.text}</p>
+                            <p className="mt-0.5 text-[13px] text-faint">{appliesTo(i.applies_to)}</p>
+                          </div>
+                        </li>
+                      ))}
                     </ul>
+                    </>
                   ) : (
                     <p className="text-[14px] text-muted">
                       Computed from public model scores, not a checklist.{" "}
