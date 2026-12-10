@@ -95,57 +95,59 @@ function Columns({ bars }: { bars: Bar[] }) {
             const h = b.value === null ? 0 : Math.max(4, y(b.value));
             const inside = h >= 34;
             return (
-              <button
-                key={b.slug}
-                type="button"
-                onClick={() => router.push(`/b/${b.slug}/`)}
-                onMouseEnter={() => setHover(b.slug)}
-                onMouseLeave={() => setHover(null)}
-                onFocus={() => setHover(b.slug)}
-                onBlur={() => setHover(null)}
-                aria-label={`${b.name}: ${b.value === null ? "not measured" : Math.round(b.value * 100)}`}
-                className="relative flex h-full flex-1 flex-col items-center justify-end outline-none"
-              >
-                {b.value === null ? (
-                  <span className="mb-2 text-[13px] text-faint">n/a</span>
-                ) : (
-                  <>
-                    {!inside && (
-                      <span className="num mb-1 text-[14px] font-semibold text-fg">{Math.round(b.value * 100)}</span>
-                    )}
-                    <span
-                      className={`bar-depth relative flex w-full max-w-[52px] justify-center rounded-t-[6px] transition-[transform,filter] duration-150 ${
-                        b.private ? "checker" : ""
-                      } ${active ? "-translate-y-0.5 brightness-110" : ""}`}
-                      style={{ height: h, backgroundColor: catColor(b.category) }}
-                    >
-                      {inside && (
-                        <span className="num mt-2.5 text-[15px] font-semibold text-white">{Math.round(b.value * 100)}</span>
+              // The column itself is not interactive; only the bar and its number are.
+              <div key={b.slug} className="relative flex h-full flex-1 flex-col items-center justify-end">
+                <button
+                  type="button"
+                  onClick={() => router.push(`/b/${b.slug}/`)}
+                  onMouseEnter={() => setHover(b.slug)}
+                  onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover(b.slug)}
+                  onBlur={() => setHover(null)}
+                  aria-label={`${b.name}: ${b.value === null ? "not measured" : Math.round(b.value * 100)}`}
+                  className="relative flex w-full max-w-[52px] flex-col items-center outline-none"
+                >
+                  {b.value === null ? (
+                    <span className="mb-2 text-[13px] text-faint">n/a</span>
+                  ) : (
+                    <>
+                      {!inside && (
+                        <span className="num mb-1 text-[14px] font-semibold text-fg">{Math.round(b.value * 100)}</span>
                       )}
-                    </span>
-                  </>
-                )}
-                {active && (
-                  <span
-                    className={`card pointer-events-none absolute top-4 z-20 w-64 px-4 py-3 text-left text-[13px] ${
-                      i >= sorted.length - 4 ? "right-[calc(50%+30px)]" : "left-[calc(50%+30px)]"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <CatIcon category={b.category} size={16} />
-                      <span className="font-medium text-fg">{b.name}</span>
-                      <span className="num ml-auto text-[15px] font-semibold text-fg">
-                        {b.value === null ? "–" : Math.round(b.value * 100)}
+                      <span
+                        className={`bar-depth relative flex w-full justify-center rounded-t-[6px] transition-[transform,filter] duration-150 ${
+                          b.private ? "checker" : ""
+                        } ${active ? "-translate-y-0.5 brightness-110" : ""}`}
+                        style={{ height: h, backgroundColor: catColor(b.category) }}
+                      >
+                        {inside && (
+                          <span className="num mt-2.5 text-[15px] font-semibold text-white">{Math.round(b.value * 100)}</span>
+                        )}
                       </span>
+                    </>
+                  )}
+                  {active && (
+                    <span
+                      className={`card pointer-events-none absolute top-0 z-20 w-64 px-4 py-3 text-left text-[13px] ${
+                        i >= sorted.length - 4 ? "right-[calc(100%+10px)]" : "left-[calc(100%+10px)]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <CatIcon category={b.category} size={16} />
+                        <span className="font-medium text-fg">{b.name}</span>
+                        <span className="num ml-auto text-[15px] font-semibold text-fg">
+                          {b.value === null ? "–" : Math.round(b.value * 100)}
+                        </span>
+                      </span>
+                      <span className="mt-1 block text-[12px] text-muted">
+                        {catLabel(b.category)}
+                        {b.private ? " · private test set" : ""}
+                      </span>
+                      {b.note && <span className="mt-2 block text-fg-2">{b.note}</span>}
                     </span>
-                    <span className="mt-1 block text-[12px] text-muted">
-                      {catLabel(b.category)}
-                      {b.private ? " · private test set" : ""}
-                    </span>
-                    {b.note && <span className="mt-2 block text-fg-2">{b.note}</span>}
-                  </span>
-                )}
-              </button>
+                  )}
+                </button>
+              </div>
             );
           })}
         </div>

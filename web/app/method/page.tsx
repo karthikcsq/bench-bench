@@ -20,6 +20,67 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
+/** How the two data-driven scores are calculated. Both need public results for at least ten models. */
+const DATA_DETAIL: Record<string, React.ReactNode> = {
+  discriminative_power: (
+    <>
+      <p>
+        These scores come from public model results collected by Epoch AI, not from a checklist. Headroom is the
+        average of up to three parts, each out of 100.
+      </p>
+      <ol className="list-decimal space-y-3 pl-5">
+        <li>
+          <span className="font-medium text-fg">Room left.</span> How far the best model is from the highest score
+          possible, measured from where random guessing lands. On a four-option quiz with guessing at 25 and a ceiling
+          of 97, a best score of 90 leaves 7 of 72 points, so this part is 10. The ceiling is Epoch AI&apos;s estimate
+          and sits below 100 when some answer keys are wrong.
+        </li>
+        <li>
+          <span className="font-medium text-fg">Separation.</span> Among the ten best models, the share of
+          neighboring pairs whose scores differ by more than their margins of error. If the top models are within noise
+          of each other, the benchmark can&apos;t rank them. Skipped when margins of error aren&apos;t published.
+        </li>
+        <li>
+          <span className="font-medium text-fg">Time left.</span> How soon the best score will reach the ceiling at the
+          current pace. We take the best score reached at each point over the last 18 months, fit a straight line
+          through it, and see when that line crosses the ceiling. Two years or more scores 100, one year scores 50, and
+          a benchmark already at the ceiling scores 0. For example, if the best score climbed from 60 to 78 over the
+          last 18 months, it is rising about one point a month; with a ceiling of 90 it gets there in about 12 months,
+          so this part is 50.
+        </li>
+      </ol>
+      <p>A benchmark needs published results for at least ten models before Headroom is calculated.</p>
+    </>
+  ),
+  novelty: (
+    <>
+      <p>These scores come from public model results collected by Epoch AI, not from a checklist.</p>
+      <ol className="list-decimal space-y-3 pl-5">
+        <li>
+          <span className="font-medium text-fg">Overall strength.</span> We give each model one number for how strong
+          it is in general, fitted from its results on every other benchmark. A model that does well on math tends to
+          do well on coding and science too, and this number captures that.
+        </li>
+        <li>
+          <span className="font-medium text-fg">How much that predicts.</span> We check how much of the variation in
+          this benchmark&apos;s results the overall-strength number already explains. If sorting models by overall
+          strength gets you 92% of the way to sorting them by this benchmark, it adds little.
+        </li>
+        <li>
+          <span className="font-medium text-fg">Closest benchmark.</span> We also find the single benchmark whose
+          results track this one most closely, among those with at least 20 models in common. We use a cautious
+          estimate of the match, so two benchmarks that share only a few models don&apos;t look like copies by chance.
+        </li>
+      </ol>
+      <p>
+        Novelty is 100 minus the larger of the two overlaps. GPQA Diamond&apos;s results are 92% explained by overall
+        strength, so its Novelty is 8. Most benchmarks land below 20, because a model&apos;s overall strength predicts
+        most of its scores.
+      </p>
+    </>
+  ),
+};
+
 export default function MethodPage() {
   const { data } = loadLeaderboard();
   const checklist = data.checklist ?? [];
@@ -63,7 +124,7 @@ export default function MethodPage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-[14px]">No checklist. This score is computed from public model results.</p>
+                    <div className="space-y-3 text-[14px]">{DATA_DETAIL[ax.key]}</div>
                   )}
                 </div>
               </details>
