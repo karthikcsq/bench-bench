@@ -77,6 +77,8 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
             {
                 "slug": card.slug,
                 "name": card.name,
+                "description": card.description,
+                "description_source": card.description_source,
                 "access": card.access,
                 "kind": card.kind,
                 "category": card.category,
@@ -109,6 +111,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
                     if probes
                     else None
                 ),
+                "data": _data_provenance(card, root),
                 "created_at": sc.created_at.isoformat(),
             }
         )
@@ -125,6 +128,25 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
             for k, v in AXES.items()
         ],
         "benchmarks": rows,
+    }
+
+
+def _data_provenance(card: BenchmarkCard, root: Path) -> dict:
+    """Where the score data behind the data-based rubric parts came from."""
+    from .collected import SCORES_DIR
+
+    mpath = root / card.slug / "metrics.json"
+    m = json.loads(mpath.read_text()) if mpath.exists() else {}
+    collected = (SCORES_DIR / f"{card.slug}.csv").exists()
+    sources = [x for x, on in (("Epoch AI", bool(card.epoch)), ("collected", collected)) if on]
+    return {
+        "sources": sources,
+        "n_scores": m.get("n_scores", 0),
+        "n_items": m.get("n_items"),
+        "methods": {
+            k: (m.get(src) or {}).get("method", "curve" if k == "headroom" else "data") if m.get(src) else None
+            for k, src in (("headroom", "discrimination"), ("reliable", "reliability"), ("novelty", "novelty"))
+        },
     }
 
 

@@ -41,6 +41,8 @@ class EpochSource(BaseModel):
 class BenchmarkCard(BaseModel):
     slug: str
     name: str
+    description: str = ""  # shown on the benchmark's page; quoted from the original source when possible
+    description_source: str = ""  # URL the description is quoted from, or "bench-bench" for our own wording
     paper_url: str | None = None
     repo_url: str | None = None
     kind: Literal["static", "agentic"] = "static"

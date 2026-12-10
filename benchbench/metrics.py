@@ -447,3 +447,65 @@ def release_drift(
         "n_after": len(after),
         "n_before": len(before),
     }
+
+
+# ---------------------------------------------------------------- fallbacks when data is thin
+
+
+def headroom_best_score(target: list[Score], rb: float, ceil: float) -> dict | None:
+    """With too few models to fit a curve: the room above the best reported score."""
+    if not target or ceil <= rb:
+        return None
+    best = max(s.value for s in target)
+    room = max(0.0, min(1.0, (ceil - best) / (ceil - rb)))
+    return {
+        "score": room,
+        "method": "best score",
+        "room": room,
+        "best": best,
+        "ceiling": ceil,
+        "random_baseline": rb,
+        "n_models": len(target),
+    }
+
+
+def reliability_from_items(n_items: int, best: float, reference_step: float) -> dict:
+    """With only a question count: compare the smallest difference the benchmark can detect
+    (at the level of its best score) with the typical gain from one frontier record to the
+    next, measured on benchmarks where we can see it."""
+    p = min(max(best, 0.05), 0.95)
+    se = math.sqrt(p * (1 - p) / n_items)
+    mdd = 2.80 * math.sqrt(2) * se
+    power = float(min(1.0, reference_step / mdd)) if mdd else None
+    return {
+        "score": power,
+        "method": "item count",
+        "mdd": mdd,
+        "reference_step": reference_step,
+        "n_items": n_items,
+        "stderr_source": "estimated from item count",
+    }
+
+
+def novelty_from_catalog(card, earlier: list) -> dict:
+    """With no overlapping score data: compare what the benchmark tests and how it is graded
+    with earlier benchmarks in the same area that still have room left.
+
+    similarity = share of grading methods in common (Jaccard), plus 0.25 if both are agentic
+    or both static, capped at 1. Novelty = 1 - 0.6 * max similarity, so a close sibling costs
+    at most 60 points and a different method in the same area costs much less."""
+    def sim(a, b):
+        ma, mb = set(a.eval_methods), set(b.eval_methods)
+        j = len(ma & mb) / len(ma | mb) if ma | mb else 0.0
+        return min(1.0, j + (0.25 if a.kind == b.kind else 0.0))
+
+    if not earlier:
+        return {"score": 1.0, "method": "catalog", "nearest": None, "compared": 0}
+    scored = sorted(((sim(card, e), e) for e in earlier), key=lambda x: -x[0])
+    top, e = scored[0]
+    return {
+        "score": float(1 - 0.6 * top),
+        "method": "catalog",
+        "nearest": {"name": e.name, "similarity": top},
+        "compared": len(earlier),
+    }

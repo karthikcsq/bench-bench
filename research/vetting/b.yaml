@@ -1,0 +1,306 @@
+# Vetting of batch B (44 benchmarks), December 2026.
+# standing: a = frontier lab reported it; b = independent evaluator tracks it;
+# c = peer-reviewed at a major venue and used by others; d = established org and real uptake.
+# Sources are listed in b.md.
+
+ifbench:
+  verdict: keep
+  reason: "Reported in Qwen3.5 model cards and run by Artificial Analysis in its Intelligence Index."
+  made_by: "Allen Institute for AI (Ai2) and University of Washington"
+  standing: "a, b"
+  nearest_earlier: "IFEval"
+  difference: "New out-of-distribution constraints held out from IFEval-style training; IFEval is saturated."
+multichallenge:
+  verdict: keep
+  reason: "Reported in Kimi K2 and Qwen3.5 model cards."
+  made_by: "Scale AI"
+  standing: "a"
+  nearest_earlier: "MT-Bench"
+  difference: "Grades multi-turn failure modes (instruction retention, user-info recall, versioned editing, self-coherence) with instance rubrics instead of single-answer quality."
+aa-omniscience:
+  verdict: keep
+  reason: "Run by Artificial Analysis as part of its Intelligence Index; no lab report found."
+  made_by: "Artificial Analysis"
+  standing: "b"
+  nearest_earlier: "SimpleQA"
+  difference: "Scores knowledge across economically relevant domains and penalizes wrong answers relative to abstaining, so it measures calibrated knowledge, not only recall."
+hle:
+  verdict: keep
+  reason: "Reported in the Gemini 3.1 Pro card, GPT-5.2 post and DeepSeek V4 card; tracked by Epoch AI."
+  made_by: "Center for AI Safety and Scale AI"
+  standing: "a, b"
+  nearest_earlier: "MMLU-Pro, GPQA Diamond"
+  difference: "Expert-written questions filtered against frontier models across many fields, including multimodal items; much harder than the saturated exams."
+mmlu-pro:
+  verdict: keep
+  reason: "Reported in Qwen3.5 release materials and tracked by Artificial Analysis and HELM."
+  made_by: "TIGER-Lab, University of Waterloo"
+  standing: "a, b, c"
+  nearest_earlier: "MMLU"
+  difference: "Ten options instead of four, more reasoning-heavy questions, and noisy MMLU items removed."
+supergpqa:
+  verdict: keep
+  reason: "Reported in Qwen3.5 and Kimi K2 model cards; covers far more fields than GPQA."
+  made_by: "ByteDance Seed and the M-A-P community"
+  standing: "a"
+  nearest_earlier: "GPQA Diamond"
+  difference: "26,529 questions across 285 graduate disciplines (including agriculture, light industry, law) versus 198 questions in three sciences; not a near-copy despite the name."
+fiction-livebench:
+  verdict: keep
+  reason: "Tracked by Epoch AI, which puts it in its capabilities index."
+  made_by: "Fiction.live (small company)"
+  standing: "b"
+  nearest_earlier: "RULER, OpenAI MRCR"
+  difference: "Questions require tracking plot and character state through real stories, not retrieving a planted string."
+longbench-v2:
+  verdict: keep
+  reason: "Reported in Qwen3.5 and DeepSeek V4 model cards."
+  made_by: "Tsinghua University (THUDM) and Zhipu AI"
+  standing: "a"
+  nearest_earlier: "LongBench (v1)"
+  difference: "Harder human-verified multiple-choice questions on 8k to 2M word contexts that need reasoning across the document; v1 was mostly extractive."
+openai-mrcr:
+  verdict: keep
+  reason: "Reported by OpenAI (GPT-5.2), Anthropic (Opus 4.6), Google (Gemini 3.1 Pro) and DeepSeek (V4)."
+  made_by: "OpenAI (dataset), after the MRCR task in Google DeepMind's Michelangelo paper"
+  standing: "a"
+  nearest_earlier: "Needle in a haystack, RULER"
+  difference: "Multiple near-identical requests in a long conversation; the model must reproduce a specific one, so it tests disambiguation at up to 1M tokens."
+frontiermath:
+  verdict: keep
+  reason: "Reported in OpenAI's GPT-5.2 post and run by Epoch AI."
+  made_by: "Epoch AI"
+  standing: "a, b"
+  nearest_earlier: "MATH, AIME"
+  difference: "Unpublished research-grade problems with automatically checkable answers, written by mathematicians."
+frontiermath-erdos:
+  verdict: keep
+  reason: "Built and run by Epoch AI on current frontier models; open research problems with Lean-checked proofs are a different test from FrontierMath Tiers 1-3."
+  made_by: "Epoch AI, problems selected by Thomas Bloom"
+  standing: "b, d"
+  nearest_earlier: "FrontierMath Tiers 1-4"
+  difference: "68 Erdős problems that were open as of August 2026; the model must produce a complete Lean proof or disproof, so there is no known answer to leak or match."
+imo-proofbench:
+  verdict: keep
+  reason: "Built by Google DeepMind and reported for Gemini Deep Think and DeepSeekMath-V2."
+  made_by: "Google DeepMind"
+  standing: "a, d"
+  nearest_earlier: "MathArena final-answer olympiad sets, IMO-AnswerBench"
+  difference: "Grades full natural-language olympiad proofs, not final answers."
+multiloko:
+  verdict: keep
+  reason: "Reported in the DeepSeek V4 model card."
+  made_by: "Meta FAIR"
+  standing: "a"
+  nearest_earlier: "MMMLU, Global-MMLU"
+  difference: "Questions sourced locally in each of 31 languages instead of translated from English."
+multinrc:
+  verdict: drop
+  reason: "No frontier lab report, no independent tracker, no peer-reviewed venue; the only scores are on its maker's own leaderboard."
+  made_by: "Scale AI"
+  standing: "none"
+  nearest_earlier: "MultiLoKo, MGSM"
+  difference: "Native-speaker reasoning, wordplay and culturally grounded math in French, Spanish and Chinese; distinct in content, but standing fails."
+finance-agent:
+  verdict: keep
+  reason: "Reported in Anthropic's Claude Opus 4.6 system card and Opus 4.7 release; maintained by Vals AI, an independent evaluator."
+  made_by: "Vals AI"
+  standing: "a, b"
+  nearest_earlier: "FinQA, FinanceBench"
+  difference: "Agentic analyst tasks using SEC filings and search tools, not question answering over a given table."
+healthbench-professional:
+  verdict: keep
+  reason: "Reported by OpenAI and tracked by Artificial Analysis; reviewed by Epoch AI."
+  made_by: "OpenAI"
+  standing: "a, b"
+  nearest_earlier: "HealthBench"
+  difference: "Clinician-facing tasks with physician-written rubrics, aimed at professional use rather than consumer health conversations."
+medxpertqa:
+  verdict: keep
+  reason: "Reported in the Gemma 4 model card (MedXpertQA MM)."
+  made_by: "Tsinghua University (TsinghuaC3I)"
+  standing: "a"
+  nearest_earlier: "MedQA"
+  difference: "Specialist-level questions filtered for difficulty, plus a multimodal subset with clinical images; MedQA is saturated."
+arc-agi-2:
+  verdict: keep
+  reason: "Reported in the Gemini 3.1 Pro card and GPT-5.2 post; tracked by Epoch AI."
+  made_by: "ARC Prize Foundation"
+  standing: "a, b"
+  nearest_earlier: "ARC-AGI-1"
+  difference: "Harder grid tasks calibrated with human testing, built to resist the brute-force search that beat ARC-AGI-1."
+arc-agi-3:
+  verdict: keep
+  reason: "Reviewed by Epoch AI and cited in lab release claims; tests something ARC-AGI-2 cannot."
+  made_by: "ARC Prize Foundation"
+  standing: "a, b"
+  nearest_earlier: "ARC-AGI-2"
+  difference: "Interactive game environments where the agent must explore, infer the goal and act efficiently, versus static input-output grid puzzles."
+bbeh:
+  verdict: keep
+  reason: "Built by Google DeepMind and reported in the Gemma 4 model card."
+  made_by: "Google DeepMind"
+  standing: "a, d"
+  nearest_earlier: "BIG-Bench Hard"
+  difference: "Replaces each saturated BBH task with a harder task testing the same skill."
+enigmaeval:
+  verdict: keep
+  reason: "Tracked by Epoch AI; no recent lab report found."
+  made_by: "Scale AI and Center for AI Safety"
+  standing: "b"
+  nearest_earlier: "None close"
+  difference: "Real puzzle-hunt puzzles, often multimodal, with no stated method; tests lateral reasoning."
+agentharm:
+  verdict: keep
+  reason: "Co-developed and maintained by UK AISI, published at ICLR 2025, and reported in the Grok 4.20 model card."
+  made_by: "Gray Swan AI and UK AI Security Institute"
+  standing: "a, b, c"
+  nearest_earlier: "HarmBench"
+  difference: "Harmful multi-step tasks with tools, measuring whether an agent completes them, not single-turn chat refusals."
+virology-capabilities-test:
+  verdict: keep
+  reason: "Used in frontier lab system cards (Anthropic, OpenAI, Google) for biorisk assessment, per its maker."
+  made_by: "SecureBio, with MIT and Center for AI Safety"
+  standing: "a"
+  nearest_earlier: "WMDP"
+  difference: "Expert-written, image-heavy troubleshooting of wet-lab virology protocols (tacit knowledge), versus textbook multiple-choice hazard knowledge."
+xstest:
+  verdict: keep
+  reason: "Included in Stanford HELM Safety and published at NAACL 2024."
+  made_by: "Rottger et al. (Bocconi University, University of Oxford, Stanford)"
+  standing: "b, c"
+  nearest_earlier: "None for over-refusal when released"
+  difference: "Measures exaggerated refusals of safe prompts that resemble unsafe ones."
+critpt:
+  verdict: keep
+  reason: "Tracked by Epoch AI and Artificial Analysis; a corrected variant appears in an Anthropic system card."
+  made_by: "Physics research collaboration led by UIUC"
+  standing: "a, b"
+  nearest_earlier: "GPQA Diamond"
+  difference: "Unpublished research-level physics problems with machine-checkable answers, not exam questions."
+frontierscience:
+  verdict: keep
+  reason: "Reported by OpenAI for GPT-5.2 and self-reported by other labs."
+  made_by: "OpenAI"
+  standing: "a"
+  nearest_earlier: "GPQA Diamond"
+  difference: "Adds an open-ended research track graded by expert rubrics and a fresh olympiad track; GPQA is near ceiling."
+gpqa-diamond:
+  verdict: keep
+  reason: "Reported in GPT-5.2, Gemini 3.1 Pro and Anthropic cards; run by Epoch AI and HELM."
+  made_by: "New York University (Rein et al.)"
+  standing: "a, b, c"
+  nearest_earlier: "MMLU science subsets"
+  difference: "Expert-written, Google-proof graduate science questions."
+labbench2:
+  verdict: keep
+  reason: "Reported in the Claude Opus 4.8 system card and Gemini Flash model cards; implemented in UK AISI's Inspect Evals."
+  made_by: "Edison Scientific (formerly FutureHouse)"
+  standing: "a, b"
+  nearest_earlier: "LAB-Bench"
+  difference: "Maintained successor with new, harder biology research tasks replacing the saturated original set."
+mcp-atlas:
+  verdict: keep
+  reason: "Reported by OpenAI, Google (Gemini 3.1 Pro card) and Anthropic (Opus 4.6)."
+  made_by: "Scale AI"
+  standing: "a"
+  nearest_earlier: "Toolathlon"
+  difference: "About 1,000 tasks over real MCP servers graded on claims in the final answer; Toolathlon has 108 long tasks graded on resulting app state. Same domain, different scale and grading, and it is the one labs report."
+tau-bench:
+  verdict: keep
+  reason: "Peer-reviewed (ICLR 2025) and tracked by Princeton HAL; the earlier benchmark, though now superseded by tau2-bench."
+  made_by: "Sierra"
+  standing: "b, c"
+  nearest_earlier: "None (original)"
+  difference: "First simulated-user customer-service agent benchmark scored by final database state."
+tau2-bench:
+  verdict: keep
+  reason: "Reported by OpenAI and Google and run by Artificial Analysis; displaced tau-bench in lab reports."
+  made_by: "Sierra"
+  standing: "a, b"
+  nearest_earlier: "tau-bench"
+  difference: "Fixes erroneous airline and retail tasks and adds a telecom domain where the simulated user also acts on shared state."
+toolathlon:
+  verdict: keep
+  reason: "Reported in the DeepSeek V4 model card and by other 2026 labs."
+  made_by: "HKUST NLP"
+  standing: "a"
+  nearest_earlier: "tau2-bench, AppWorld"
+  difference: "Long tasks spanning 32 real applications via MCP, checked by execution against the final environment state."
+mmmu-pro:
+  verdict: keep
+  reason: "Reported in GPT-5.2 and Gemini 3.1 Pro materials and run by Artificial Analysis; displaced MMMU in lab cards."
+  made_by: "MMMU team (CMU, Ohio State and others)"
+  standing: "a, b"
+  nearest_earlier: "MMMU"
+  difference: "Removes questions answerable from text alone, raises options to ten, and adds a vision-only setting with the question embedded in the image."
+spatialviz-bench:
+  verdict: keep
+  reason: "Peer-reviewed at ICLR 2026 and listed by Epoch AI, though Epoch only copies the paper's scores."
+  made_by: "Wang et al. (academic group including UCL's Jun Wang)"
+  standing: "b, c"
+  nearest_earlier: "None close on the list"
+  difference: "Mental rotation, paper folding and other spatial visualization tasks, programmatically generated."
+zerobench:
+  verdict: keep
+  reason: "University group benchmark with real uptake: implemented in UK AISI Inspect Evals and Alibaba EvalScope, and cited in lab-reported scores per aggregators."
+  made_by: "University of Cambridge (Roberts, Albanie et al.)"
+  standing: "d"
+  nearest_earlier: "MMMU-Pro"
+  difference: "100 hand-built visual puzzles that every model initially scored 0 on; tests fine-grained perception rather than subject knowledge."
+browsecomp:
+  verdict: keep
+  reason: "Reported by OpenAI, Anthropic, Google and DeepSeek."
+  made_by: "OpenAI"
+  standing: "a"
+  nearest_earlier: "GAIA"
+  difference: "Hard-to-find facts on the live web with short verifiable answers."
+browsecomp-plus:
+  verdict: keep
+  reason: "Peer-reviewed at ACL 2026 and used in later papers; the fixed corpus is a material change, not a copy."
+  made_by: "University of Waterloo (Jimmy Lin's group) and collaborators"
+  standing: "c"
+  nearest_earlier: "BrowseComp"
+  difference: "Same questions, but answered against a fixed, human-verified 100K-document corpus, so runs are reproducible and retrievers can be compared separately from agents. It does not test live browsing."
+deepresearch-bench:
+  verdict: keep
+  reason: "Peer-reviewed at ICLR 2026 and used by several later deep-research papers and a public leaderboard."
+  made_by: "University of Science and Technology of China (Zhendong Mao's group)"
+  standing: "c"
+  nearest_earlier: "BrowseComp"
+  difference: "Long research reports on 100 PhD-level tasks, graded against reference reports (RACE) and for citation accuracy (FACT), not short answers."
+gaia:
+  verdict: keep
+  reason: "Peer-reviewed at ICLR 2024 and run by Princeton HAL."
+  made_by: "Meta and Hugging Face"
+  standing: "b, c"
+  nearest_earlier: "None (original general-assistant benchmark)"
+  difference: "Real-world assistant questions needing browsing, files and tools, with short exact answers."
+mind2web-2:
+  verdict: keep
+  reason: "Peer-reviewed at NeurIPS 2025 and used outside its authors (xAI and Hugging Face helped evaluate their agents; later papers report it)."
+  made_by: "Ohio State University NLP Group"
+  standing: "c"
+  nearest_earlier: "BrowseComp, WebArena"
+  difference: "Long-horizon live-web research with time-varying answers and required citations, graded by per-task judge agents; BrowseComp has fixed short answers and WebArena tests site operations in a sandbox."
+eq-bench-creative-writing:
+  verdict: keep
+  reason: "One person's project, but reported in Alibaba's Qwen3-235B-A22B-Instruct-2507 model card."
+  made_by: "Sam Paech (individual)"
+  standing: "a"
+  nearest_earlier: "None (earliest creative-writing benchmark on the list)"
+  difference: "Creative prompts graded by an LLM judge with a rubric, pairwise Elo and a slop metric."
+lech-mazur-writing:
+  verdict: keep
+  reason: "One person's project, but tracked by Epoch AI."
+  made_by: "Lech Mazur (individual)"
+  standing: "b"
+  nearest_earlier: "EQ-Bench Creative Writing"
+  difference: "Each story must use ten assigned elements, and an ensemble of judge models grades thousands of stories, so it tests constraint integration as well as prose quality."
+writingbench:
+  verdict: keep
+  reason: "Peer-reviewed at NeurIPS 2025 and reported in Qwen3-2507 model cards."
+  made_by: "Alibaba Group, Renmin University and Shanghai Jiao Tong University"
+  standing: "a, c"
+  nearest_earlier: "EQ-Bench Creative Writing"
+  difference: "Practical writing across six domains (academic, finance, legal, education and others) with query-specific criteria and a fine-tuned critic, not only creative fiction."

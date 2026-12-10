@@ -1,0 +1,298 @@
+# Vetting of 42 benchmarks for standing and distinctness. Reviewer: sub-agent A, 2026-12-10.
+# standing letters: a = frontier lab reported it; b = independent evaluator tracks it;
+# c = peer-reviewed at a major venue and used by others; d = established org and real uptake.
+# "Epoch local" means the benchmark has a score file in data/epoch/raw (Epoch AI's published data).
+metr-time-horizons:
+  verdict: keep
+  reason: "Epoch AI tracks it and METR is itself a listed independent evaluator; no other benchmark measures the human task length a model can complete."
+  made_by: "METR"
+  standing: "b, d"
+  nearest_earlier: "HCAST and RE-Bench (METR task suites it is built on)"
+  difference: "Reports a trend metric (50% time horizon in human minutes) across many task suites instead of a pass rate."
+mle-bench:
+  verdict: keep
+  reason: "OpenAI built it and reports it in the GPT-5.2-Codex system card; first agentic benchmark on full Kaggle ML engineering."
+  made_by: "OpenAI"
+  standing: "a, d"
+  nearest_earlier: "none on list (MLAgentBench is smaller and older)"
+  difference: "75 real Kaggle competitions scored against human medal thresholds."
+posttrainbench:
+  verdict: keep
+  reason: "OpenAI reports it for GPT-5.6 and Epoch tracks it; it tests LLM post-training, which MLE-bench does not."
+  made_by: "AISA group (Tuebingen) with collaborators"
+  standing: "a, b"
+  nearest_earlier: "mle-bench"
+  difference: "Agent must post-train a base LLM on one GPU in 10 hours; MLE-bench covers classic Kaggle ML tasks."
+impossiblebench:
+  verdict: keep
+  reason: "ICLR 2026 paper, used in Meta's Muse Spark safety report and follow-up reward-hacking papers; the only test on the list that measures test-gaming directly."
+  made_by: "Ziqian Zhong, Aditi Raghunathan (CMU), Nicholas Carlini (Anthropic)"
+  standing: "a, c"
+  nearest_earlier: "livecodebench and swe-bench-verified (its task sources)"
+  difference: "Tests are altered to contradict the spec, so any pass is cheating; measures propensity, not capability."
+mask:
+  verdict: keep
+  reason: "xAI reports it in the Grok 4.20 model card and Anthropic cites it; it separates honesty from accuracy."
+  made_by: "Center for AI Safety and Scale AI"
+  standing: "a, d"
+  nearest_earlier: "TruthfulQA"
+  difference: "Elicits the model's belief first, then checks whether it contradicts that belief under pressure; TruthfulQA measures accuracy."
+shade-arena:
+  verdict: keep
+  reason: "Anthropic reports it in the Claude Opus 4.7 system card; tests covert sabotage against a monitor."
+  made_by: "Anthropic and collaborators"
+  standing: "a, d"
+  nearest_earlier: "none on list"
+  difference: "Agent pursues a hidden harmful side task while a monitor model watches transcripts."
+mmau-pro:
+  verdict: keep
+  reason: "AAAI 2026 paper used by later audio papers and leaderboards; the harder successor to the saturated MMAU and the only open audio benchmark on the list."
+  made_by: "University of Maryland GAMMA lab (Sonal Kumar, Sreyan Ghosh et al.) with Adobe"
+  standing: "c"
+  nearest_earlier: "MMAU (ICLR 2025, same group)"
+  difference: "Adds multi-audio, long-audio and open-ended items and expert-written QA; MMAU scores reached about 0.82 while MMAU-Pro tops out near 0.6 to 0.7."
+video-mme:
+  verdict: keep
+  reason: "Lab-reported (Gemini 3 Pro, Seed) and Epoch tracks about 50 models; the standard video understanding benchmark."
+  made_by: "USTC, XMU and other universities (MME team)"
+  standing: "a, b, c"
+  nearest_earlier: "MVBench, ActivityNet-QA"
+  difference: "Long videos up to an hour, with and without subtitles, manually annotated."
+video-mmmu:
+  verdict: keep
+  reason: "Moonshot reports it in the Kimi K2.5 technical report against GPT-5.2 and Gemini 3 Pro; tests learning from lecture videos, not general video QA."
+  made_by: "NTU S-Lab and LMMs-Lab"
+  standing: "a"
+  nearest_earlier: "video-mme"
+  difference: "Measures knowledge acquisition from expert lecture videos (perceive, comprehend, adapt), with a delta-knowledge metric."
+aider-polyglot:
+  verdict: keep
+  reason: "Single-project benchmark, but it passes via (a) Qwen3-Coder-Next report and (b) Epoch tracking; long-running multi-language editing number."
+  made_by: "Paul Gauthier / Aider project"
+  standing: "a, b"
+  nearest_earlier: "Aider's earlier Python-only Exercism benchmark; MultiPL-E"
+  difference: "225 hardest Exercism problems across six languages, graded on whole-file or diff edits applied by the tool."
+bird:
+  verdict: keep
+  reason: "NeurIPS 2023, the default text-to-SQL benchmark, and Google reports Bird-SQL for Gemini models."
+  made_by: "HKU and Alibaba DAMO"
+  standing: "a, c"
+  nearest_earlier: "Spider"
+  difference: "Large real databases with dirty values and an efficiency score; Spider uses small clean schemas."
+deepswe:
+  verdict: keep
+  reason: "Epoch tracks it and Artificial Analysis replaced SWE-bench Pro with it; tasks are newly written, so it is not a reshuffle of SWE-bench."
+  made_by: "Datacurve"
+  standing: "b"
+  nearest_earlier: "swe-bench-pro"
+  difference: "113 original long-horizon tasks in five languages written for the benchmark, not mined from public PRs, so less contamination; displaced SWE-bench Pro in Artificial Analysis's coding index."
+gso:
+  verdict: keep
+  reason: "Epoch tracks it; it grades repository-level performance optimization, which SWE-bench-style benchmarks do not."
+  made_by: "UC Berkeley (Manish Shetty et al.)"
+  standing: "b"
+  nearest_earlier: "kernelbench"
+  difference: "Speeding up real repositories against expert commits, measured by runtime; KernelBench is single GPU kernels."
+kernelbench:
+  verdict: keep
+  reason: "ICML 2025 paper from Stanford, used by METR in a 2025 study and by many follow-up papers."
+  made_by: "Stanford Scaling Intelligence Lab"
+  standing: "c, d"
+  nearest_earlier: "none on list"
+  difference: "Write CUDA kernels for 250 PyTorch workloads, scored on correctness and speedup (fast_p)."
+livecodebench:
+  verdict: keep
+  reason: "ICLR 2025, Artificial Analysis runs it and DeepSeek reports it; the common date-windowed coding number."
+  made_by: "UC Berkeley, MIT, Cornell"
+  standing: "a, b, c"
+  nearest_earlier: "HumanEval, APPS, CodeContests"
+  difference: "Continuously collects new contest problems and scores only those released after a model's cutoff."
+scicode:
+  verdict: keep
+  reason: "Google reports it in the Gemini 3.1 Pro model card, Epoch and Artificial Analysis track it."
+  made_by: "UIUC and collaborators (Minyang Tian et al.)"
+  standing: "a, b, c"
+  nearest_earlier: "none on list"
+  difference: "Research coding problems written by scientists, decomposed into subproblems with unit tests."
+swe-bench-pro:
+  verdict: keep
+  reason: "OpenAI reports it in place of SWE-bench Verified and Epoch reviews it; the maintained harder successor."
+  made_by: "Scale AI"
+  standing: "a, b"
+  nearest_earlier: "swe-bench-verified"
+  difference: "Longer multi-file tasks from copyleft and private commercial repos to resist contamination; Verified is saturated."
+swe-bench-verified:
+  verdict: keep
+  reason: "Anthropic reports it and Epoch tracks it; it displaced the original SWE-bench in every lab card."
+  made_by: "Princeton (SWE-bench) with OpenAI (Verified subset)"
+  standing: "a, b, c"
+  nearest_earlier: "SWE-bench (full)"
+  difference: "500 human-validated tasks with fixed underspecified or broken tests."
+swe-lancer:
+  verdict: keep
+  reason: "OpenAI reports it for GPT-5.3-Codex and UK AISI ships it in Inspect Evals."
+  made_by: "OpenAI"
+  standing: "a, b"
+  nearest_earlier: "swe-bench-verified"
+  difference: "Real paid Upwork tasks graded by end-to-end browser tests and dollar value, plus managerial proposal selection."
+terminal-bench:
+  verdict: keep
+  reason: "Anthropic reports it and Epoch and Artificial Analysis track it."
+  made_by: "Laude Institute and Stanford"
+  standing: "a, b"
+  nearest_earlier: "Terminal-Bench 1.0"
+  difference: "Hand-verified, harder terminal tasks; 2.0 fixed broken 1.0 tasks."
+osworld:
+  verdict: keep
+  reason: "NeurIPS 2024, reported in Anthropic system cards and tracked by Epoch."
+  made_by: "HKU XLang Lab"
+  standing: "a, b, c"
+  nearest_earlier: "none on list (MiniWoB is web-only)"
+  difference: "Real desktop OS tasks across apps with execution-based checks."
+osworld-2:
+  verdict: keep
+  reason: "Anthropic and OpenAI report it and Epoch tracks it; the maintained successor after OSWorld-Verified passed the human baseline."
+  made_by: "HKU XLang Lab"
+  standing: "a, b"
+  nearest_earlier: "osworld"
+  difference: "108 long workflows (median about 1.6 human hours) across apps and 31 self-hosted services, with weighted checkpoints."
+webarena:
+  verdict: keep
+  reason: "ICLR 2024 and the base of most later web-agent benchmarks; OpenAI reported it for Operator."
+  made_by: "Carnegie Mellon University"
+  standing: "a, c"
+  nearest_earlier: "Mind2Web, MiniWoB++"
+  difference: "Self-hosted functional websites with state-based checks instead of cached pages or toy UIs."
+cybersoceval:
+  verdict: drop
+  reason: "No lab report, no evaluator, no peer-reviewed venue and no outside use found; Meta and CrowdStrike authorship alone does not meet (d) without uptake."
+  made_by: "Meta and CrowdStrike"
+  standing: "none"
+  nearest_earlier: "CyberMetric, SecQA, CTIBench"
+  difference: "Malware-analysis and threat-intel MC questions; distinct enough, but standing fails."
+cybench:
+  verdict: keep
+  reason: "ICLR 2025, Anthropic reports it, US and UK AISI used it."
+  made_by: "Stanford"
+  standing: "a, b, c"
+  nearest_earlier: "InterCode-CTF, NYU CTF"
+  difference: "Professional-level CTF tasks with subtasks and first-solve times."
+exploitbench:
+  verdict: keep
+  reason: "Anthropic's Frontier Red Team reports it and Epoch tracks it; real V8 exploits, not CTFs."
+  made_by: "Generality Labs"
+  standing: "a, b"
+  nearest_earlier: "cybench"
+  difference: "41 recent real V8 bugs scored on a 16-step exploitation ladder, instead of CTF puzzles."
+artifactsbench:
+  verdict: keep
+  reason: "Built by Tencent Hunyuan and reported by MiniMax in the MiniMax-M2 release with the official harness; distinct from arenas because it is open and reproducible."
+  made_by: "Tencent Hunyuan"
+  standing: "a, d"
+  nearest_earlier: "webdev-arena"
+  difference: "Open task set rendered and screenshotted over time, graded by MLLM checklist; WebDev Arena uses private human votes."
+webdev-arena:
+  verdict: keep
+  reason: "LMArena runs it and Epoch tracks it; the main human-preference signal for web app generation."
+  made_by: "LMArena"
+  standing: "b"
+  nearest_earlier: "Chatbot Arena"
+  difference: "Pairwise votes on rendered web apps instead of chat answers."
+webgen-bench:
+  verdict: keep
+  reason: "NeurIPS 2025 (oral) and used by later web-generation papers; the only one here that tests whether generated sites work."
+  made_by: "CUHK MMLab"
+  standing: "c"
+  nearest_earlier: "artifactsbench, webdev-arena, Design2Code"
+  difference: "Full multi-file sites checked by a web-navigation agent running 647 functional test cases, not taste judgments."
+apex-agents:
+  verdict: keep
+  reason: "Google DeepMind reports it for Gemini 3.1 Pro and Epoch tracks it."
+  made_by: "Mercor"
+  standing: "a, b"
+  nearest_earlier: "gdpval"
+  difference: "Multi-app agentic environments in banking, consulting and law with expert rubrics; GDPval is mostly one-shot deliverables."
+gdpval:
+  verdict: keep
+  reason: "OpenAI and Anthropic report it; Epoch and Artificial Analysis track it."
+  made_by: "OpenAI"
+  standing: "a, b"
+  nearest_earlier: "none on list"
+  difference: "Deliverables from 44 occupations judged against expert work by blind graders."
+remote-labor-index:
+  verdict: keep
+  reason: "Epoch tracks it and it comes from CAIS and Scale; whole paid freelance projects judged by client acceptance."
+  made_by: "Center for AI Safety and Scale AI"
+  standing: "b, d"
+  nearest_earlier: "gdpval, swe-lancer"
+  difference: "Full multimedia freelance projects (video, 3D, design) scored on whether a client would accept them."
+the-agent-company:
+  verdict: keep
+  reason: "Epoch tracks it (13 models) and CMU built it; simulated company with coworkers is not covered elsewhere."
+  made_by: "Carnegie Mellon University"
+  standing: "b, d"
+  nearest_earlier: "webarena"
+  difference: "Multi-app company intranet with simulated colleagues and checkpoint grading."
+blueprint-bench-2:
+  verdict: keep
+  reason: "Epoch tracks it and Google reports it per Gemini model cards; spatial reasoning from photos is not tested elsewhere."
+  made_by: "Andon Labs"
+  standing: "a, b"
+  nearest_earlier: "Blueprint-Bench 1 (2025)"
+  difference: "Agent-only version over 50 apartments with persistent notes and a normalized graph score."
+furniture-assembly:
+  verdict: keep
+  reason: "Built and run by Epoch AI, a listed evaluator; physical-assembly checking from photos is new."
+  made_by: "Epoch AI"
+  standing: "b, d"
+  nearest_earlier: "none on list"
+  difference: "Find planted assembly errors in photos given a manual."
+facts-leaderboard:
+  verdict: keep
+  reason: "Google DeepMind reports it for Gemini 3 models; grounded and search factuality are not covered by short-answer QA."
+  made_by: "Google DeepMind and Kaggle"
+  standing: "a, d"
+  nearest_earlier: "FACTS Grounding v1, simpleqa-verified"
+  difference: "Suite adding search and multimodal factuality to grounding v2, with private splits."
+hallulens:
+  verdict: drop
+  reason: "ACL 2025 paper from Meta, but no lab report, evaluator, leaderboard or outside use was found, so it fails both (c) and (d)."
+  made_by: "Meta FAIR and HKUST"
+  standing: "none"
+  nearest_earlier: "simpleqa-verified, FACTS Grounding"
+  difference: "Separates intrinsic from extrinsic hallucination with regenerated test sets; distinct, but unused."
+simpleqa-verified:
+  verdict: keep
+  reason: "Epoch runs it and Google reported it; it fixes SimpleQA's noisy labels."
+  made_by: "Google DeepMind"
+  standing: "a, b"
+  nearest_earlier: "SimpleQA (OpenAI)"
+  difference: "1,000 re-verified prompts with deduplicated topics and corrected answers."
+forecastbench:
+  verdict: keep
+  reason: "ICLR 2025 and Epoch tracks it; the first live forecasting benchmark with human superforecaster baselines."
+  made_by: "Forecasting Research Institute"
+  standing: "b, c"
+  nearest_earlier: "Autocast"
+  difference: "Live questions resolved after the model answers, so no leakage."
+futurex:
+  verdict: keep
+  reason: "ICLR 2026 and ByteDance Seed with Stanford, Fudan and Princeton; its leaderboard covers GLM, DeepSeek, Kimi and Grok models. Borderline on distinctness from ForecastBench."
+  made_by: "ByteDance Seed with Fudan, Stanford, Princeton"
+  standing: "c, d"
+  nearest_earlier: "forecastbench"
+  difference: "Tests agents that research on the live web, with daily questions scraped from 128 sites; ForecastBench scores forecasts without tool use against superforecasters."
+balrog:
+  verdict: keep
+  reason: "ICLR 2025 and Epoch tracks it; a standard long-horizon game suite."
+  made_by: "UCL DARK lab and collaborators"
+  standing: "b, c"
+  nearest_earlier: "NetHack Learning Environment"
+  difference: "Six games from BabyAI to NetHack under one text and vision harness for LLM agents."
+spireclimb:
+  verdict: keep
+  reason: "Built and run by Epoch AI; long strategic deckbuilding at max difficulty through computer use."
+  made_by: "Epoch AI"
+  standing: "b, d"
+  nearest_earlier: "balrog"
+  difference: "Commercial game at max difficulty with human win-rate baselines, played through a computer-use harness."

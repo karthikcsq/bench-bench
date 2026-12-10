@@ -56,32 +56,80 @@ def cmd_data(args) -> int:
 
 
 def cmd_metrics(args) -> int:
+    from . import collected
+
     data = epoch.load()
-    for card in _cards(args.slugs):
-        if not card.epoch:
-            print(f"{card.slug}: no score source, skipped")
-            continue
-        scores = data.scores(card.epoch)
+    every = load_cards()
+    wanted = {c.slug for c in _cards(args.slugs)}
+    results: dict[str, dict] = {}
+    info: dict[str, dict] = {}
+
+    # Pass 1: everything that can be computed directly from score data.
+    for card in every:
+        meta = collected.load_meta(card.slug)
+        scores = data.scores(card.epoch) if card.epoch else []
+        have = {s.model for s in scores}
+        scores += [s for s in collected.load_scores(card.slug, data, meta) if s.model not in have]
         rb, ceil = _bounds(card, data)
-        target_name = card.epoch.benchmark or card.name
+        if card.random_baseline is None and meta.get("random_baseline") is not None:
+            rb = float(meta["random_baseline"])
+        if card.score_ceiling is None and meta.get("score_ceiling") is not None:
+            ceil = float(meta["score_ceiling"])
+        n_items = card.n_items or (int(meta["n_items"]) if str(meta.get("n_items", "")).isdigit() else None)
         released = _released(card, data)
-        out = {
-            "discrimination": metrics.headroom_curve(data, target_name, scores, rb, ceil)
-            or metrics.discriminative_power(scores, rb, ceil),
-            "reliability": metrics.reliability(scores, n_items=card.n_items),
-            "drift": metrics.release_drift(data, target_name, scores, released, rb, ceil),
-            "novelty": metrics.novelty(data, target_name, scores, _released(card, data)),
+        target_name = card.epoch.benchmark if card.epoch and card.epoch.benchmark else card.name
+        arena = str(meta.get("scale", "")).lower().startswith("elo")
+
+        if arena:
+            disc = collected.elo_separation(collected.raw_elos(card.slug))
+        else:
+            disc = (
+                metrics.headroom_curve(data, target_name, scores, rb, ceil)
+                or metrics.discriminative_power(scores, rb, ceil)
+                or metrics.headroom_best_score(scores, rb, ceil)
+            )
+        results[card.slug] = {
+            "discrimination": disc,
+            "reliability": metrics.reliability(scores, n_items=n_items),
+            "novelty": metrics.novelty(data, target_name, scores, released) if scores else None,
+            "drift": metrics.release_drift(data, target_name, scores, released, rb, ceil) if scores else None,
             "n_scores": len(scores),
+            "n_items": n_items,
         }
-        path = RESULTS_DIR / card.slug / "metrics.json"
+        info[card.slug] = {"card": card, "released": released, "best": max((s.value for s in scores), default=None)}
+
+    # Pass 2: fallbacks that lean on what pass 1 measured elsewhere.
+    steps = [r["reliability"]["frontier_gap"] for r in results.values() if r["reliability"] and r["reliability"].get("frontier_gap")]
+    reference_step = float(sorted(steps)[len(steps) // 2]) if steps else 0.02
+    room = {k: (r["discrimination"] or {}).get("score") for k, r in results.items()}
+    for slug, r in results.items():
+        card, released, best = info[slug]["card"], info[slug]["released"], info[slug]["best"]
+        if r["reliability"] is None and r["n_items"] and best is not None:
+            r["reliability"] = metrics.reliability_from_items(r["n_items"], best, reference_step)
+        if r["novelty"] is None:
+            earlier = [
+                info[k]["card"]
+                for k in results
+                if k != slug
+                and info[k]["card"].category == card.category
+                and (room.get(k) or 0) >= metrics.SATURATED_HEADROOM
+                and (released is None or (info[k]["released"] is not None and info[k]["released"] < released))
+            ]
+            r["novelty"] = metrics.novelty_from_catalog(card, earlier)
+
+    fmt = lambda x: f"{x['score']:.2f}" if x and x.get("score") is not None else "–"  # noqa: E731
+    for slug, r in results.items():
+        if slug not in wanted:
+            continue
+        path = RESULTS_DIR / slug / "metrics.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(out, indent=2, default=str) + "\n")
-        d, n = out["discrimination"], out["novelty"]
-        fmt = lambda x: f"{x['score']:.2f}" if x else "–"  # noqa: E731
+        path.write_text(json.dumps(r, indent=2, default=str) + "\n")
+        method = lambda x: f"({x.get('method')})" if x and x.get("method") not in (None, "curve") else ""  # noqa: E731
         print(
-            f"{card.slug:20} {len(scores):4} models  headroom={fmt(d)}  novelty={fmt(n)}"
-            f"  reliable={fmt(out['reliability'])}  drift={fmt(out['drift'])}"
+            f"{slug:24} {r['n_scores']:4} scores  headroom={fmt(r['discrimination'])}{method(r['discrimination'])}"
+            f"  novelty={fmt(r['novelty'])}{method(r['novelty'])}  reliable={fmt(r['reliability'])}{method(r['reliability'])}"
         )
+    print(f"reference frontier step for item-count reliability: {reference_step:.3f}")
     return 0
 
 
@@ -179,6 +227,38 @@ def cmd_validate_audit(args) -> int:
         print(p)
     print("OK" if not problems else f"{len(problems)} problem(s)")
     return 0 if not problems else 1
+
+
+def cmd_resolve_gaps(args) -> int:
+    """Find rubric parts where every audited item is unverifiable, and look again."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from .audit_cc import resolve_axis
+    from .models import Status
+    from .rubric import checklist
+
+    axis_of = {i.id: i.axis for i in checklist()}
+    jobs = []
+    for card in load_cards():
+        audit = store.load_audit(card.slug)
+        if not audit:
+            continue
+        by_axis: dict[str, list] = {}
+        for r in audit.items:
+            by_axis.setdefault(axis_of.get(r.id, "?"), []).append(r.status)
+        for axis, sts in by_axis.items():
+            if sts and not any(s in (Status.PASS, Status.FAIL) for s in sts):
+                jobs.append((card, axis))
+    print(f"{len(jobs)} gaps: " + ", ".join(f"{c.slug}/{a}" for c, a in jobs))
+    with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+        futs = {pool.submit(resolve_axis, c, a): (c.slug, a) for c, a in jobs}
+        for f in as_completed(futs):
+            try:
+                f.result()
+                print(f"{futs[f][0]}/{futs[f][1]}: done")
+            except Exception as e:
+                print(f"{futs[f][0]}/{futs[f][1]}: failed: {e}", file=sys.stderr)
+    return 0
 
 
 def cmd_probe(args) -> int:
@@ -334,6 +414,10 @@ def main(argv: list[str] | None = None) -> int:
         s = sub.add_parser(name)
         s.add_argument("slug")
         s.set_defaults(fn=fn)
+
+    s = sub.add_parser("resolve-gaps", help="re-examine rubric parts whose items are all unverifiable")
+    s.add_argument("--parallel", type=int, default=3)
+    s.set_defaults(fn=cmd_resolve_gaps)
 
     s = sub.add_parser("probe")
     s.add_argument("slug")
