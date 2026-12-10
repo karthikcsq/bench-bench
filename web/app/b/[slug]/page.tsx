@@ -20,6 +20,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: b ? `${b.name} · Bench-Bench` : "Bench-Bench" };
 }
 
+function sourceLabel(url: string) {
+  if (/arxiv\.org/.test(url)) return "the paper's abstract";
+  if (/github\.com/.test(url)) return "the official repository";
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "the original source";
+  }
+}
+
 const n = (x: number | null | undefined) => (x === null || x === undefined ? "–" : Math.round(x * 100));
 
 /** Short label for a citation: the file name and lines, a paper section, or a domain. */
@@ -137,6 +147,25 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                 </a>
               )}
             </div>
+            {b.description && (
+              <figure className="mt-5 max-w-2xl">
+                {b.description_source && b.description_source.startsWith("http") ? (
+                  <blockquote className="border-l-2 border-line-2 pl-4 text-[16px] leading-relaxed text-fg-2">
+                    &ldquo;{b.description}&rdquo;
+                  </blockquote>
+                ) : (
+                  <p className="text-[16px] leading-relaxed text-fg-2">{b.description}</p>
+                )}
+                {b.description_source && b.description_source.startsWith("http") && (
+                  <figcaption className="mt-2 pl-4 text-[12px] text-muted">
+                    From{" "}
+                    <a href={b.description_source} className="underline decoration-line-2 underline-offset-2 hover:text-fg">
+                      {sourceLabel(b.description_source)}
+                    </a>
+                  </figcaption>
+                )}
+              </figure>
+            )}
           </div>
           <div className="card flex items-center gap-6 px-6 py-4">
             <div>

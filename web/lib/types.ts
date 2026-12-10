@@ -40,6 +40,8 @@ export type Probe = {
 export type Benchmark = {
   slug: string;
   name: string;
+  description?: string;
+  description_source?: string;
   access: "open" | "partial" | "closed";
   kind: "static" | "agentic";
   category?: string;

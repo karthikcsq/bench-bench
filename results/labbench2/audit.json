@@ -406,6 +406,68 @@
         "paper:Section 3"
       ],
       "note": "The maintainers host a public leaderboard but publish no submission rules requiring disclosure of all runs, limiting repeated submissions, or barring selective withdrawal of scores."
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3",
+        "paper:Section 4.3"
+      ],
+      "note": "No run gives models the question without its paper, figure or data file to check that scores drop to a floor; the inject, file and retrieve modes all supply or require the needed context."
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/prompts.py:79-143",
+        "repo:evals/evaluators.py:215-216"
+      ],
+      "note": "The DbQA2 judge scores recall of expected values only and ignores extra claims, so an answer that lists many candidate values is not penalized; the general judge prompt also has no rule against hedged multi-answer responses."
+    },
+    {
+      "id": "O.b.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "Questions are open-response, which makes blind guessing unlikely to pay, but no random or guessing baseline is stated or measured to confirm this."
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/evaluators.py:184-205",
+        "paper:Section 4.3"
+      ],
+      "note": "A single Claude Sonnet 4.5 judge grades most families, and the paper only names verifier reliability as a limitation without reporting judge agreement with human labels or self-consistency."
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:evals/evaluators.py:54-78",
+        "repo:evals/prompts.py:135-143"
+      ],
+      "note": "Empty outputs score zero before the judge runs, unsure verdicts score zero, and the DbQA2 prompt marks answers that report failing to find the data as unsure."
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "repo:evals/evaluators.py:184-205",
+        "paper:Section 3"
+      ],
+      "note": "All results use one judge model at temperature 0 with one prompt per family, and no comparison across judge models or prompts is reported."
+    },
+    {
+      "id": "O.h.1",
+      "status": "pass",
+      "evidence": [
+        "repo:evals/evaluators.py:22-28",
+        "repo:assets/reports_paper/seqqa2/retrieve/gpt-5-2.json:23"
+      ],
+      "note": "SeqQA2 answers are parsed from <answer> tags, and each question tells the model the exact format to put inside those tags."
     }
   ],
   "cost_estimate_usd": null,
