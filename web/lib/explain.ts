@@ -4,7 +4,7 @@ import type { AxisScore, Benchmark, Leaderboard } from "./types";
 export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
   outcome_validity: {
     what: "When the grader says a task passed, was it actually solved?",
-    how: "We read the grading code and check for known holes: empty answers that pass, listing every option, agents editing tests.",
+    how: "We read the grading code and check that the scoring rule is stated, that empty or trivial answers fail, that grading errors were measured and that models can't game the grader.",
   },
   task_validity: {
     what: "Are the tasks correct, solvable and kept apart from the answers?",
@@ -32,7 +32,7 @@ export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
   },
   usefulness: {
     what: "Do labs and evaluators actually use it?",
-    how: "We look for it in recent model cards, independent trackers and real decisions.",
+    how: "We look for it in recent model cards and independent trackers, count models with public scores and citations, and check that it is still run and maintained.",
   },
   contamination: {
     what: "Will its answers stay out of training data?",
@@ -101,7 +101,7 @@ export function explainAxis(b: Benchmark, key: string): string {
     return parts.join(" ");
   }
   const passN = d.pass ?? 0;
-  const decided = passN + (d.fail ?? 0);
-  if (!decided) return "Couldn't be checked from public information.";
-  return `${passN} of ${decided} checks pass.`;
+  const counted = passN + (d.fail ?? 0) + (d.unverifiable ?? 0);
+  if (!counted) return "Couldn't be checked from public information.";
+  return `${passN} of ${counted} checks pass.`;
 }

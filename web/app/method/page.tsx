@@ -226,6 +226,22 @@ export default function MethodPage() {
         </div>
       </Block>
 
+      <Block title="How checks are scored">
+        <p>
+          A rubric part&apos;s score is the share of its checks that pass. A check earns credit only when public evidence
+          shows it passes: a file, a paper section or a web page. When nothing public settles it either way, it is
+          marked Not shown and counts the same as a fail, because a user of the benchmark can&apos;t rely on what
+          isn&apos;t shown. Checks that don&apos;t fit how a benchmark is built (test-case checks for a multiple-choice
+          quiz) are left out.
+        </p>
+        <p>
+          Every benchmark faces at least seven checks on each part read from its paper and code. Some checks depend on
+          how answers are graded, so a benchmark graded by unit tests and one graded by a model judge face partly
+          different lists. Before a check is marked Not shown, the auditor searches the code, the paper and the web a
+          second time.
+        </p>
+      </Block>
+
       <Block title="Rating">
         <p>
           The Rating is the average of the nine rubric scores, with Reproducible and Leak-proof at half weight. If Grading or
@@ -403,7 +419,7 @@ export default function MethodPage() {
 
       <Block title="Checking">
         <p>
-          Claude reads each benchmark&apos;s code and paper and marks every checklist item pass, fail, unclear or not
+          Claude reads each benchmark&apos;s code and paper and marks every checklist item pass, fail, not shown or not
           applicable. Each pass or fail cites a file and lines, a paper section or a web page, and every cited line is
           checked to exist. Benchmarks are rechecked when their code changes.
         </p>

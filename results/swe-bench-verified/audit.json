@@ -6,11 +6,13 @@
   "items": [
     {
       "id": "T.1",
-      "status": "unverifiable",
+      "status": "fail",
       "evidence": [
-        "repo:swebench/harness/utils.py:251-273"
+        "repo:swebench/harness/utils.py:251-273",
+        "paper:Section 2.2",
+        "repo:swebench/inference/mini_swe_agent.py:59-79"
       ],
-      "note": "Each instance runs in a prebuilt per-instance image, but the agent scaffold lives outside this harness, so whether versions are stated to the agent cannot be checked here."
+      "note": "Versions are pinned in a prebuilt per-instance image, but the task input is only the issue text and the codebase, and the harness defers the agent prompt to mini-SWE-agent's own config, so no package versions are stated to the agent."
     },
     {
       "id": "T.2",
@@ -459,6 +461,124 @@
         "https://github.com/SWE-bench/experiments"
       ],
       "note": "Submission rules require pass@1 and full trajectories but do not require disclosure of all runs, limit resubmission, or forbid withdrawing scores."
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.2",
+        "paper:Appendix A.4",
+        "repo:swebench/harness/grading.py:309-326"
+      ],
+      "note": "A task counts as resolved only if the patch applies and every FAIL_TO_PASS and PASS_TO_PASS test passes; missing tests count as failures and a patch that fails to apply scores 0. Partial F2P passes are labelled but get no credit in the percent resolved."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:swebench/harness/grading.py:329-389",
+        "repo:swebench/harness/run_evaluation.py:355-413"
+      ],
+      "note": "The full grading code, log parsers and per-instance test lists are public."
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.1",
+        "paper:Appendix A.3",
+        "repo:swebench/harness/grading.py:358-361"
+      ],
+      "note": "Every instance's tests were run on the unpatched codebase and kept only if at least one test fails there, so doing nothing scores 0, and an empty or missing patch is marked unresolved."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.4",
+        "repo:docs/guides/evaluation.md:155-179",
+        "repo:swebench/harness/reporting.py:88-89"
+      ],
+      "note": "The paper states that a patch that fails to apply or a test run that fails is scored 0, and the docs say timeouts, errors and empty patches stay in the total instance count."
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2503.15223",
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "An ICSE 2026 study manually inspected patches the tests accepted on Verified and found 28.6% of behaviorally divergent ones were incorrect, inflating resolve rates by 6.2 points, and OpenAI's engineer audit found 59.4% of 138 often-failed problems reject correct solutions."
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "https://github.com/SWE-bench/SWE-bench/issues/465",
+        "repo:CHANGELOG.md:61"
+      ],
+      "note": "Leaderboard trajectories on Verified were searched and agents such as Claude 4 Sonnet and Qwen3-Coder were found reading future fix commits via git log; the maintainers reported the cases and stripped future history in PR #471."
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix A.1"
+      ],
+      "note": "Tasks are collected from existing merged pull requests and issues in 12 public GitHub repositories rather than written new."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://www.vals.ai/benchmarks/swebench"
+      ],
+      "note": "Vals AI lists SWE-bench Verified scores for about 85 distinct models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://www.vals.ai/benchmarks/swebench"
+      ],
+      "note": "Vals AI published results updated on September 1, 2026, including Claude Opus 5 at 97.0%."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works/doi:10.48550/arXiv.2310.06770"
+      ],
+      "note": "OpenAlex counts 3,006 citations of the SWE-bench paper; the Semantic Scholar API was rate limited."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-2/",
+        "https://www.anthropic.com/news/claude-opus-4-7"
+      ],
+      "note": "OpenAI reported 80.0% for GPT-5.2 Thinking on December 11, 2025, and Anthropic reported Verified results for Claude Opus 4.7 in April 2026."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2410.06992",
+        "https://arxiv.org/abs/2503.15223",
+        "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+      ],
+      "note": "Outside groups have audited it, including SWE-bench+, an ICSE 2026 study of incorrectly accepted patches, and OpenAI's 2026 test audit."
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:26-40",
+        "https://github.com/SWE-bench/SWE-bench/issues/465"
+      ],
+      "note": "Harness version 5.0.1 was released on August 17, 2026, and a reported git history leak was fixed and answered by the maintainers."
     }
   ],
   "cost_estimate_usd": null,

@@ -100,7 +100,7 @@ const ORDER: Record<Finding["status"], number> = { fail: 0, unverifiable: 1, pas
 
 const STATUS: Record<Finding["status"], { word: string; cls: string }> = {
   fail: { word: "Fail", cls: "text-fail" },
-  unverifiable: { word: "Unclear", cls: "text-warn" },
+  unverifiable: { word: "Not shown", cls: "text-warn" },
   pass: { word: "Pass", cls: "text-pass" },
   na: { word: "N/A", cls: "text-faint" },
 };

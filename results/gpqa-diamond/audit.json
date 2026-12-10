@@ -267,13 +267,13 @@
       "id": "U.3",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no study showing GPQA Diamond scores predict real-world scientific work or human judgments."
+      "note": "I searched the paper, Epoch AI's review and analysis posts, Vals AI, and the web for validity studies and found none linking GPQA Diamond scores to real scientific work or human judgments. Epoch's review only checks question validity and notes the scorer ignores reasoning quality."
     },
     {
       "id": "U.4",
       "status": "unverifiable",
       "evidence": [],
-      "note": "I found no organization stating that GPQA Diamond drives a deployment, safety, or procurement decision."
+      "note": "I searched frontier safety frameworks, CBRN threshold documents, Brookings and procurement guidance, and model cards, and found GPQA Diamond reported but never named as the basis of a deployment, safety, or procurement decision. The only stated decision I found is Vals AI dropping it from new-model runs because it is saturated."
     },
     {
       "id": "T.11",
@@ -433,6 +433,125 @@
       "status": "na",
       "evidence": [],
       "note": "The authors run no official leaderboard. Scores are self-reported by labs or measured by third parties such as Epoch AI."
+    },
+    {
+      "id": "O.x.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 7",
+        "repo:baselines/run_baseline.py:191-205"
+      ],
+      "note": "The paper reports accuracy and abstention rates separately but never states how abstentions or unparseable answers are scored. Only the code shows they count as wrong, and the search baseline in Table 5 replaces abstentions with a CoT answer instead."
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:baselines/run_baseline.py:98-105",
+        "repo:baselines/run_baseline.py:182-208"
+      ],
+      "note": "The answer-extraction regex and the accuracy computation are public and short enough to re-implement exactly."
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Appendix A.2"
+      ],
+      "note": "No empty, constant, or refusal submission was run through the grader. The answer-only classifiers are trained models, not trivial submissions, and a constant B answer scores 30.3% on Diamond under the reference seed."
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:baselines/run_baseline.py:191-196",
+        "repo:baselines/run_baseline.py:205-206",
+        "paper:Table 7"
+      ],
+      "note": "Unparseable answers are logged as refusals and scored wrong, and accuracy divides by all examples. The rule is stated only in code, and question 69 is always scored wrong."
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "repo:baselines/run_baseline.py:98-105"
+      ],
+      "note": "No sample of graded responses was re-checked by people. The regex takes the first parenthesized letter, which can misread responses that discuss several options, and its error rate was never reported."
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "The paper reports abstention rates but does not describe reviewing transcripts for answers that exploit the format, such as listing several lettered options."
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2.1",
+        "paper:Appendix A.5.1"
+      ],
+      "note": "Contracted domain experts wrote new questions under instructions to make them search-resistant and without AI tools. Writers were encouraged to draw on their own research, which may be online, but items were not collected from existing banks."
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://www.vals.ai/benchmarks/gpqa",
+        "https://artificialanalysis.ai/evaluations/gpqa-diamond"
+      ],
+      "note": "Vals AI lists 138 model rows on GPQA Diamond and Artificial Analysis shows scores for 27 models."
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://www.vals.ai/benchmarks/gpqa"
+      ],
+      "note": "The Vals AI leaderboard was updated on September 1, 2026, with entries such as DeepSeek V4 Pro 0813. Vals has since archived the benchmark and no longer runs it on new releases."
+    },
+    {
+      "id": "U.7",
+      "status": "pass",
+      "evidence": [
+        "https://api.openalex.org/works?search=GPQA%20Graduate-Level%20Google-Proof&select=id,title,cited_by_count,publication_year"
+      ],
+      "note": "OpenAlex records 4,035 citations for the paper. The Semantic Scholar API was rate-limited when checked."
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://openai.com/index/introducing-gpt-5-5/",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/",
+        "https://www-cdn.anthropic.com/0b4915911bb0d19eca5b5ee635c80fef830a37ea/Claude%20Opus%204.8%20System%20Card.pdf"
+      ],
+      "note": "OpenAI's GPT-5.5 post (April 2026) reports 93.6% and Google's Gemini 3.1 Pro model card (February 2026) reports 94.3%. Anthropic's Claude Opus 4.8 system card (May 2026) also has a GPQA Diamond section."
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/gpqa-diamond/review",
+        "https://epoch.ai/gradient-updates/gpqa-diamond-whats-left",
+        "https://epoch.ai/data-insights/self-reported-gpqa"
+      ],
+      "note": "Epoch AI, outside the authors' organization, published an independent review of question flaws, an analysis of questions models still miss, and a check of self-reported scores."
+    },
+    {
+      "id": "U.10",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/idavidrein/gpqa/commits/main",
+        "https://github.com/idavidrein/gpqa/issues/35",
+        "https://huggingface.co/datasets/Idavidrein/gpqa/discussions"
+      ],
+      "note": "The last repository commit is from September 30, 2024. Reported answer-key errors (issue 35, June 2026) and recent Hugging Face discussions have no maintainer replies."
     }
   ],
   "cost_estimate_usd": null,
