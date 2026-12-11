@@ -7,7 +7,8 @@ Versions change when the checklist, scoring or audit process changes in a way th
 - Claim check: every pass in Grading, Tasks, Reproducible or Leak-proof that cites only documents was tested against the benchmark's code and data by a second session (Claude Sonnet). Of 813 such claims on 69 benchmarks, 155 could be tested: 145 were confirmed and now cite the code, 5 were contradicted and became fails, and 5 describe steps the code doesn't carry out and became not shown. 658 can't be tested from code and keep their pass. 291 more on benchmarks without a repository stay untested.
 - Results the paper reports (error bars, prompt comparisons, judge stability, run-to-run variance) are not counted as absent when the released code doesn't compute them. Two Leak-proof verdicts were reverted by hand for the same reason.
 - Audit sessions cannot fetch Bench-Bench's own repository (a hook blocks any web fetch or search naming it), and the self-audit copy has no git history, which held the earlier verdicts. The fifth self-audit found both leaks.
-- The checklist's own evaluation gains a sixth test: at least 80% of a check's tested passes must hold up in the code.
+- The checklist's own evaluation gains a sixth test: at least 80% of a check's tested passes must hold up in the code. Every check with at least 5 tested passes meets it; 94% of tested claims held up overall.
+- Sixth self-audit: Rating 55 (range 28 to 66), 28th of 90.
 
 ## 0.3.0 (2026-12-11)
 

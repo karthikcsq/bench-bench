@@ -66,7 +66,9 @@ def _claims() -> dict[str, list[str]]:
     """Claim-check verdicts per check, leaving out claims code and data cannot test."""
     out: dict[str, list[str]] = {}
     if CLAIMS.exists():
-        for r in json.loads(CLAIMS.read_text()).values():
+        for slug, r in json.loads(CLAIMS.read_text()).items():
+            if slug == "bench-bench":  # the self-audit is not part of the rated set
+                continue
             for v in r.get("results", {}).values():
                 if v["verdict"] != "outside":
                     out.setdefault(v["id"], []).append(v["verdict"])

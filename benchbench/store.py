@@ -161,7 +161,7 @@ def _claims_summary(root: Path) -> dict | None:
     p = root / "claims.json"
     if not p.exists():
         return None
-    d = json.loads(p.read_text())
+    d = {k: v for k, v in json.loads(p.read_text()).items() if k != "bench-bench"}  # the self-audit is not rated
     tally: dict[str, int] = {}
     for v in d.values():
         for r in v.get("results", {}).values():

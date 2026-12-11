@@ -609,25 +609,24 @@ export default function MethodPage() {
       </Block>
 
       {/* SELF-AUDIT START */}
-      {/* Numbers from results/bench-bench/ (self/bench-bench.yaml, second self-audit on the public repo, version 0.2.0). */}
+      {/* Numbers from results/bench-bench/ (self/bench-bench.yaml, sixth self-audit, version 0.4.0). */}
       <Block title="Self-audit">
         <p>
           Bench-Bench was audited with its own checklist, treating each rated benchmark as one item and the model
           auditor as the grader. The first self-audit, before the repository was public, passed 17 of 67 checks for a
-          Rating of 26. Each round of fixes was followed by a fresh audit. The fourth passed 37 of 65 for a Rating of 56
-          (range 30 to 64), which would place it 27th of 90. The median benchmark scores 45.
+          Rating of 26. Each round of fixes was followed by a fresh audit. The sixth passed 40 of 66 for a Rating of 55
+          (range 28 to 66), which would place it 28th of 90. The median benchmark scores 45.
         </p>
         <p>
-          The fixes: audits run in an isolated folder, a not-applicable verdict needs evidence, paper and web citations
-          are checked, a second session confirms a sample of passes against their sources, incomplete audits are
-          discarded, Ratings carry a range, repeated runs are measured, and the code and verdicts are public under MIT
-          and CC BY 4.0 licenses with a datasheet and changelog.
+          The fifth self-audit, run after the claim check was added, found two ways an auditor could still read
+          Bench-Bench&apos;s own verdicts: the self-audit copy kept its git history, and once the repository was public
+          any audit session could fetch it. Both are now closed, and the sixth audit confirmed it.
         </p>
         <p>
-          One shortcut check still fails. Most checks credit what a benchmark&apos;s own paper or documentation says it
-          did, so a benchmark could raise its Rating by describing practices it doesn&apos;t follow. The support check
-          confirms that a citation says what the verdict claims, not that the claim is true. Nobody reviews a sample of
-          verdicts by hand yet, and nobody outside the project uses it, so the Adoption checks fail.
+          One shortcut check still fails. Most passes rest on what a benchmark&apos;s own paper or documentation says.
+          The claim check tests those claims against the code where it can, but about four in five describe things code
+          can&apos;t show, such as how annotators were trained, and they keep their pass. Nobody reviews a sample of
+          verdicts by hand yet, and nobody outside the project uses Bench-Bench, so the Adoption checks fail.
         </p>
       </Block>
       {/* SELF-AUDIT END */}
