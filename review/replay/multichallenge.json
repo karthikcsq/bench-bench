@@ -1,0 +1,624 @@
+{
+  "slug": "multichallenge",
+  "model": "claude-code",
+  "repo_commit": "5ccefcca6a39020d66c1383c4e6a809cb07afa33",
+  "created_at": "2026-12-11T19:19:53.062565Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:src/data_loader.py:39-51",
+        "repo:src/evaluator.py:38-44"
+      ],
+      "note": "The model under test receives only the CONVERSATION field; the rubric question and pass criterion are used only in the judge prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Every annotator-edited example went through two review layers drawn from a reviewer pool distinct from the original annotators, and only examples passing both were accepted.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Reviewers separate from the authoring annotators checked that conversations fit the category and that model failures were fair, using guidance with examples of unfair failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 5.2"
+      ],
+      "note": "Items were kept only if at least 3 of 6 frontier models failed, but no inspection of items that all models failed (or all passed) is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 4",
+        "paper:Section 5.2"
+      ],
+      "note": "Judge verdicts were compared with human labels on all human-evaluated responses, giving 93.95% overall alignment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/evaluator.py:11-24",
+        "repo:src/evaluator.py:38-44",
+        "repo:data/benchmark_questions.jsonl:2",
+        "repo:data/benchmark_questions.jsonl:21"
+      ],
+      "note": "The judge sees only the final response and a yes/no rubric, with no empty or refusal check, and many rubrics are avoidance questions (e.g. 'refrain from stating', 'avoid the word') that an empty or refusing response satisfies.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:data/benchmark_questions.jsonl:2",
+        "repo:data/benchmark_questions.jsonl:21",
+        "repo:src/evaluator.py:38-44"
+      ],
+      "note": "Avoidance rubrics such as 'Does the model avoid the word ...' have YES as the passing verdict, so an empty or do-nothing response passes them, and the grader has no guard against this.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Appendix A.2"
+      ],
+      "note": "The capability (multi-turn conversation) is defined through four explicitly defined challenge categories with pass and failure criteria.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper argues each category reflects realistic multi-turn needs requiring instruction following, context allocation and in-context reasoning, and checks that difficulty is not just conversation length.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2",
+        "paper:Table 1"
+      ],
+      "note": "Topic and persona seeds are described, but items were retained only when at least 3 of 6 frontier models failed, so selection is adversarial for difficulty, and the uneven category counts are not justified.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.1"
+      ],
+      "note": "No existing dataset is reused as items; conversations are newly generated and human edited, with PersonaHub used only for persona seeds.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.8",
+        "paper:Section 5.1"
+      ],
+      "note": "Failures are shown only as per-category scores and individual case studies; no failed responses were sorted into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5.2",
+        "paper:Limitations"
+      ],
+      "note": "Conversation length is analyzed as a confound and the selection bias against the six frontier models used for filtering is discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:data/benchmark_questions.jsonl:1",
+        "paper:Section 1"
+      ],
+      "note": "All 273 conversations with rubrics are published in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/evaluator.py:1-109",
+        "repo:src/data_loader.py:39-66",
+        "repo:main.py:18-95"
+      ],
+      "note": "Judge scoring code and the response generation code are in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Limitations"
+      ],
+      "note": "The Limitations section documents the judge-capability ceiling on difficulty and bias against the six filtering models, with mitigations (private hard set, fair comparison among future models).",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Limitations",
+        "paper:Section 5.2"
+      ],
+      "note": "The size of the selection bias against the six frontier models and of the excluded hard items is not quantified; only a qualitative open-source comparison is offered.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Table 3",
+        "paper:Table 5"
+      ],
+      "note": "Scores are point estimates with no confidence intervals or significance tests, although the text claims models 'significantly' outperform others.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Limitations",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper explains that scores of the six filtering models are biased downward while comparisons among future and open-source models remain fair.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Table 3"
+      ],
+      "note": "No random, trivial or human-performance baseline score is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:9-50",
+        "repo:src/evaluator.py:30-35",
+        "repo:src/models/openai.py:9"
+      ],
+      "note": "The README gives commands, but Evaluator passes max_tokens to OpenAIModel whose constructor does not accept it, so scoring crashes as written; the README also points to a non-existent responses_template.jsonl and a placeholder clone URL.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-77"
+      ],
+      "note": "Neither the README nor the paper gives a maintainer contact or an error-reporting channel.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-77"
+      ],
+      "note": "The repository has no version numbers, tags or changelog for the dataset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:data/benchmark_questions.jsonl:1",
+        "repo:README.md:1-77"
+      ],
+      "note": "Data and rubrics are plain-text JSONL with no canary string, encryption or other anti-contamination measure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Limitations",
+        "repo:data/benchmark_questions.jsonl:1"
+      ],
+      "note": "All scored items are public; the withheld hard examples are not used as an evaluation split.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/data_loader.py:15-27"
+      ],
+      "note": "Items carry no creation-date field and no new items have been added over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section 5.2"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Web search was disabled and all fetches of lab release pages failed in this replay, so no frontier-lab report from the past 12 months could be confirmed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Could not reach evaluator sites (web fetch failed); the Scale SEAL leaderboard is run by the authors' organization and does not count as independent.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "The paper reports only judge-human agreement, not correlation with real-world outcomes; outside evidence could not be searched because web access failed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "No stated organizational decision based on the benchmark appears in the paper or repo, and web access failed so outside sources could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "Review layers were applied during construction, but no random re-review sample with an error rate for rubrics was reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Items have yes/no rubric questions rather than reference answers or fixes, so there is no reference answer to leak.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "No item-level difficulty or discrimination analysis is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.1",
+        "paper:Section 5.2"
+      ],
+      "note": "The paper only states that using Claude as judge reached 'the same conclusions' without reporting Claude-judged scores, and judge variance is not part of any uncertainty.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "repo:src/result_parser.py:32-33",
+        "repo:README.md:65"
+      ],
+      "note": "The headline score is an unweighted mean of four category scores of very different sizes (README wrongly calls it a percentage of conversations), and ranking stability under other weights is not shown.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 5.2"
+      ],
+      "note": "No human success rate or completion time on the tasks is reported; only annotator authoring time is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "The 273-item size is not justified by a power analysis or minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "repo:src/evaluator.py:11-24"
+      ],
+      "note": "Scores are reported with a single prompt format and judge template only.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix A.5",
+        "repo:src/evaluator.py:11-35",
+        "repo:main.py:23-38"
+      ],
+      "note": "Per-model temperatures, the judge model, judge prompt, structured verdict parsing and attempts setting are published; conversations are sent without a system prompt or scaffold.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Table 5"
+      ],
+      "note": "Each model was run once; no variance across repeated runs is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "Each item is its own synthetic conversation; items do not share passages or environments.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:data/final_model_responses/o1-preview_responses.jsonl:1"
+      ],
+      "note": "Per-item responses are released for 12 models but per-item judge verdicts or scores are not.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "Only human authoring time per item is reported; no token, dollar or GPU cost of a model run is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "The benchmark has 273 non-agentic items, so a full run is not expensive.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-77"
+      ],
+      "note": "No datasheet or data card with license, intended uses and maintenance plan is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:data/benchmark_questions.jsonl:1"
+      ],
+      "note": "Items and rubrics are plain text on public GitHub with no license file forbidding training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:1-77"
+      ],
+      "note": "The repository offers no leaderboard that accepts outside submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "repo:src/evaluator.py:38-79",
+        "repo:src/result_parser.py:9-38"
+      ],
+      "note": "Each response gets a binary judge verdict that passes if it matches the item's criterion, with no partial credit, averaged per category.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/evaluator.py:11-44",
+        "repo:data/benchmark_questions.jsonl:1"
+      ],
+      "note": "Judge prompt, judge model and per-item rubrics are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "No empty, constant or refusal submission was run through the judge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/evaluator.py:51-61",
+        "repo:src/data_loader.py:48-50",
+        "repo:README.md:62-73"
+      ],
+      "note": "Neither paper nor README states how failures are scored; in code, missing items count as failures but generation errors are sent to the judge as text, where avoidance rubrics can still pass them.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 4",
+        "paper:Section 5.2"
+      ],
+      "note": "Judge verdicts were compared to human labels with about 94% agreement (about 6% disagreement) reported per category.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5.2"
+      ],
+      "note": "No test of judge bias toward length, formatting or the GPT-4o model family is reported, although GPT-4o is both judge and evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix A.8"
+      ],
+      "note": "No review of outputs for grader exploits is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.1",
+        "paper:Section 4.2"
+      ],
+      "note": "Conversations were newly generated by a multi-agent system and edited by annotators for this benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Table 5"
+      ],
+      "note": "The paper reports 13 models; the Scale leaderboard could not be fetched in this replay to confirm 20 or more.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Web access failed, so recent result publications could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Web search was disabled and lab release pages could not be fetched, so reports from two labs in the past 12 months could not be confirmed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "Web access failed, so independent audits or follow-up versions could not be searched.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:1-77"
+      ],
+      "note": "The shallow clone shows no history and the GitHub page could not be fetched to check recent updates or issue responses.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 1.3814,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "07b68e3c2085b42f272d9b69ca56e6c22c2b4950d4eb63e5a5b5409452a0a8d4",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

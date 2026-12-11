@@ -1,0 +1,607 @@
+{
+  "slug": "video-mme",
+  "model": "claude-code",
+  "repo_commit": "06c2315b892f88578f81d73205d07cf576f292b9",
+  "created_at": "2026-12-11T19:26:51.299055Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:92-133",
+        "paper:7. Detailed Experimental Settings"
+      ],
+      "note": "The model receives only sampled frames, optional subtitles or audio, and the question with options; answer keys sit in the annotation file and are not part of the prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Quality Review"
+      ],
+      "note": "Each QA pair was examined by a different annotator who checked that the designated correct answer is appropriate, covering every item.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Quality Review"
+      ],
+      "note": "A second annotator verified that each question is answerable with logically consistent candidate options.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:4.2. Quantitative Results",
+        "paper:Quality Review"
+      ],
+      "note": "No inspection of items that all models failed or all models passed is reported; the only model-based filter removed text-only answerable items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:137-150",
+        "paper:7. Detailed Experimental Settings"
+      ],
+      "note": "Scoring uses regex extraction in an external script (thanku-all/parse_answer/eval_your_results.py) that could not be fetched in this environment, so whether a multi-letter response is reduced to one answer could not be confirmed from code.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "paper:QA Pairs"
+      ],
+      "note": "The answer key is near-uniform (A/B/C/D at 25.1/27.2/25.3/22.4%), so always choosing B gets about 27.2%, only 2.2 points above the 25% random baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation/output_test_template.json:1-60",
+        "paper:QA Pairs"
+      ],
+      "note": "Every answer is one of the letters A to D, so an empty response or a refusal cannot match the key; constant-letter strategies are bounded by the balanced key.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Question-Answer Annotation"
+      ],
+      "note": "The target is MLLM video analysis across domains, short to long durations and modalities, broken into 12 task types of perception, reasoning and information synopsis.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Quality Review",
+        "paper:Certificate Length Analysis"
+      ],
+      "note": "The paper argues questions require video content (text-only filtering) and uses certificate length to argue long-range temporal understanding is needed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Video Collection"
+      ],
+      "note": "Videos were sourced from a stated domain hierarchy of 6 domains and 30 categories with short, medium and long videos per category, giving a described stratified sampling procedure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:40",
+        "paper:Video Collection"
+      ],
+      "note": "No existing dataset is reused; videos were newly collected from YouTube and all QA pairs newly annotated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:8. Additional Analysis",
+        "paper:4.3. Analysis"
+      ],
+      "note": "Only two anecdotal cases and qualitative reasons for the duration drop are given; no failed answers were sorted into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Quality Review",
+        "paper:4.3. Analysis"
+      ],
+      "note": "Text-only answerability is controlled by a Gemini text-only filter, and frame-sampling sparsity and added subtitle or audio information are discussed as confounds.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:64-76"
+      ],
+      "note": "Videos and annotations are distributed on Hugging Face (lmms-lab/Video-MME) under an academic-use license.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:137-150"
+      ],
+      "note": "The scoring script eval_your_results.py is public on GitHub, and running the model is a single prompt per question.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:5. Discussions",
+        "paper:6. Conclusion"
+      ],
+      "note": "The paper has no limitations section; discussion covers model weaknesses rather than validity limits of the benchmark itself.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:5. Discussions"
+      ],
+      "note": "No benchmark validity limitations are documented, so none are quantified.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 4",
+        "paper:Table 5"
+      ],
+      "note": "Results are reported as point accuracies with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:137-155",
+        "paper:4.2. Quantitative Results"
+      ],
+      "note": "No guidance is given on what score differences are meaningful or how to read scores beyond reporting per-duration and per-subtitle accuracies.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 4"
+      ],
+      "note": "No human or random baseline is reported in the results; only a text-only Gemini accuracy under 15% is mentioned in the dataset construction.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:81-150"
+      ],
+      "note": "The README gives a prompt format and a scoring command but no commands to generate model outputs or reproduce the reported numbers, deferring to external toolkits.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:66-73",
+        "repo:README.md:152-154"
+      ],
+      "note": "Maintainer emails are given for takedown requests and leaderboard submissions, and the GitHub repository accepts issues.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:23-30"
+      ],
+      "note": "A news line mentions a 2024-06-15 refresh replacing broken videos and re-annotating them, but there are no version identifiers or item-level change logs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:64-76"
+      ],
+      "note": "No canary string, encryption or private test set is described; answers are distributed with the public annotations.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:64-76",
+        "paper:3.2. Dataset Statistics"
+      ],
+      "note": "All 2,700 QA pairs are public; no held-out split is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:23-30"
+      ],
+      "note": "Items carry no creation dates and no new items are added over time; the only update fixed existing items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Quality Review",
+        "paper:4.2. Quantitative Results"
+      ],
+      "note": "No contamination measurement is reported for evaluated models; the text-only filter targets prior knowledge, not training-data exposure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:23-27"
+      ],
+      "note": "The README lists use in Gemini 3 Pro (2025-12-05), GPT-5 and earlier posts, which fall just outside 12 months; web search and fetching were unavailable to confirm newer reports.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:76"
+      ],
+      "note": "Evaluation toolkits VLMEvalKit and lmms-eval support it, but web access was blocked so tracking by Epoch AI, HELM, Artificial Analysis or an AI institute could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:4.2. Quantitative Results"
+      ],
+      "note": "The paper and repo give no evidence linking scores to real-world outcomes, and web search was unavailable in this environment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:27"
+      ],
+      "note": "The README quotes OpenAI calling it an industry standard measure, which is not a stated decision; web search was unavailable to look further.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Quality Review",
+        "repo:README.md:29"
+      ],
+      "note": "Answers were reviewed by a second annotator and later re-annotated, but no error rate from a random re-reviewed sample is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Quality Review"
+      ],
+      "note": "Text-only questions were given to Gemini 1.5 Pro and items answerable from the text alone were filtered out and returned for revision.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 4"
+      ],
+      "note": "No item-level difficulty or discrimination analysis across models is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.4",
+      "status": "fail",
+      "evidence": [
+        "paper:QA Pairs"
+      ],
+      "note": "Answer positions are roughly balanced, but the effect of option order on scores was never measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Quality Review"
+      ],
+      "note": "A question-without-video baseline with Gemini 1.5 Pro scores under 15%, below the 25% random baseline, though it is circular because the same model was used to filter items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Table 4",
+        "repo:README.md:137-150"
+      ],
+      "note": "The headline Overall score is accuracy pooled over all questions, not a weighted combination of subtasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 4",
+        "paper:Certificate Length Analysis"
+      ],
+      "note": "No human accuracy or expert completion time is reported; certificate length was measured only on a small sample and not as a per-task human reference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:3.2. Dataset Statistics"
+      ],
+      "note": "The 2,700-item size is not justified by a power analysis or minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:7. Detailed Experimental Settings",
+        "paper:Table 4"
+      ],
+      "note": "Each model is run with one prompt and option order; the with and without subtitles settings change inputs, not the template, and no spread is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:7. Detailed Experimental Settings",
+        "repo:README.md:92-133"
+      ],
+      "note": "Prompts and frame counts are given, but sampling parameters such as temperature and the number of samples are not, and models use differing default prompts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 4"
+      ],
+      "note": "No variance across repeated runs or seeds is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Question-Answer Annotation"
+      ],
+      "note": "Three questions share each video, yet no standard errors are reported at all, let alone clustered ones.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:152-154",
+        "repo:evaluation/output_test_template.json:1-20"
+      ],
+      "note": "Only a nine-question template is released; per-item outputs for the reported models are not published in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:7. Detailed Experimental Settings"
+      ],
+      "note": "No token, dollar or GPU-hour cost of a full run is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1",
+        "repo:README.md:150"
+      ],
+      "note": "With 2,700 items and up to hour-long videos the run is expensive; duration subsets exist but no cheaper mode is validated against full-benchmark rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:64-76"
+      ],
+      "note": "The README gives a license and the paper describes collection, but there is no datasheet covering intended uses and a maintenance plan.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:64-76"
+      ],
+      "note": "Annotations with answers are distributed through a public Hugging Face dataset and the license restricts commercial use and redistribution but does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:152-154"
+      ],
+      "note": "The leaderboard accepts outside submissions by email but no rules on disclosure, repeated submissions or withdrawal are stated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:7. Detailed Experimental Settings",
+        "repo:README.md:137-150"
+      ],
+      "note": "The model's letter is extracted with regular expressions and compared directly to the ground-truth letter, giving accuracy with no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:137-150"
+      ],
+      "note": "The answer-checking script eval_your_results.py is public and linked with its command-line usage.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:4.2. Quantitative Results",
+        "repo:README.md:137-150"
+      ],
+      "note": "No trivial submission such as empty or constant outputs is reported as run through the grader.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:7. Detailed Experimental Settings",
+        "repo:README.md:137-150"
+      ],
+      "note": "Neither the paper nor the README states how responses with no extractable letter or failed runs are scored or whether they stay in the denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "paper:7. Detailed Experimental Settings"
+      ],
+      "note": "Scores come from regex letter extraction compared with fixed labels, with no LLM judge or human rating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:8. Additional Analysis"
+      ],
+      "note": "No review of model outputs for answers that exploit the regex extraction is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:40",
+        "paper:Question-Answer Annotation"
+      ],
+      "note": "All QA pairs were newly written by annotators for this benchmark and not taken from any existing video dataset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Table 4",
+        "repo:README.md:152-154"
+      ],
+      "note": "The paper reports 16 models and the README points to a leaderboard, but web fetching was blocked so the leaderboard count could not be confirmed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:23-27"
+      ],
+      "note": "The newest result cited in the repo is December 2025; web access was unavailable to check for results in the past 6 months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:23-27"
+      ],
+      "note": "The README cites Google and OpenAI use, but those posts predate the 12-month window and web search was unavailable to find newer reports.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:23-30"
+      ],
+      "note": "No outside audit is referenced in the repo or paper, and web search was unavailable to look for independent analyses.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:23-24"
+      ],
+      "note": "The latest README news entry is dated 2025-12-05, just over 12 months ago; commit dates and issue activity could not be checked without git or web access.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 1.2579,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "737664abdda476d5d5928a6ffef1a555934a0f0b978cf32556ce1dbd18bb0817",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

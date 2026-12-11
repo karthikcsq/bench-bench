@@ -1,0 +1,688 @@
+{
+  "slug": "browsecomp-plus",
+  "model": "claude-code",
+  "repo_commit": "046949032b0328319cc9a02663a759ec601d9402",
+  "created_at": "2026-12-11T19:19:56.436144Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "repo:search_agent/openai_client.py:40-90",
+        "repo:searcher/tools.py:20-82"
+      ],
+      "note": "The agent only calls benchmark-defined search and get_document functions over a local index; it does not operate a shell, browser or other third-party software.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "paper:4.3 Experiment Setup",
+        "repo:searcher/tools.py:20-64"
+      ],
+      "note": "The search tool queries a fixed local corpus served by Pyserini or Tevatron instead of a live web API, so the agent calls no external services during a task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:search_agent/anthropic_client.py:78-132",
+        "repo:search_agent/openai_client.py:413-474"
+      ],
+      "note": "Rate-limited calls are retried with backoff, and a query whose call still fails is not persisted, so it is rerun on restart (already-saved query ids are skipped) rather than scored as a failure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [
+        "repo:searcher/tools.py:20-82",
+        "paper:3.4 Final Corpus Statistics"
+      ],
+      "note": "Tasks run against a read-only document index with no per-task persistent state, so there is nothing to clean between tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:searcher/tools.py:20-82",
+        "repo:search_agent/openai_client.py:84-129"
+      ],
+      "note": "The agent's only tools return corpus documents by search or docid; the encrypted answer file is used only by the separate evaluation script and is not exposed to the agent.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:73-79",
+        "repo:uv.lock",
+        "paper:3.4 Final Corpus Statistics"
+      ],
+      "note": "The 100,195-document corpus is fixed and released with pre-built BM25 and Qwen3-Embedding indexes, and Python dependencies are locked in uv.lock.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2.2 Evidence Document Verification"
+      ],
+      "note": "Every query was verified by human annotators who labeled supporting spans and confirmed the answer is derivable, and a sample of each annotator's work was cross-validated with over 80% agreement.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2.2 Evidence Document Verification",
+        "paper:4.8.1 Oracle Retrieval"
+      ],
+      "note": "Annotators other than the BrowseComp authors checked that each query is fully answerable from the collected evidence, and oracle-retrieval failures were reviewed and confirmed answerable.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:4.8.1 Oracle Retrieval"
+      ],
+      "note": "The best oracle-context solver (gpt-4.1 with all positive documents) reaches 93.49%, not every task, and no run passed the reference answers through the grader to confirm the configuration.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:4.5 Results",
+        "paper:4.8.1 Oracle Retrieval"
+      ],
+      "note": "There is no report of inspecting tasks that every evaluated model failed or every model passed; only oracle-setting failures of gpt-4.1 were reviewed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:4.4 Evaluation Metrics",
+        "repo:docs/llm_as_judge.md:1-12"
+      ],
+      "note": "The gpt-4.1 and Qwen3-32B judges are compared with each other, but their accuracy is never measured against human labels.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:516-553",
+        "repo:scripts_evaluation/evaluate_run.py:17-38"
+      ],
+      "note": "Empty or incomplete responses are scored incorrect before reaching the judge, and the judge prompt requires 'no' on any inconsistency, ambiguity or non-equivalence with the reference answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:3.1 Preliminary: BrowseComp",
+        "paper:C Problematic Cases"
+      ],
+      "note": "BrowseComp items have concise, verifiable entity or fact answers, and ambiguous items were removed, so no task has an empty or none-type answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:2.1 Deep-Research Agent"
+      ],
+      "note": "The target capability is defined as Deep-Research agents combining LLMs with search tools for iterative search planning and reasoning over results, with retriever and agent separated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:1 Introduction",
+        "paper:4.8.4 Effect of Corpus Size"
+      ],
+      "note": "The paper argues that a fixed, human-verified corpus isolates retrieval and agent reasoning, and it checks that the 100K corpus gives the same conclusions as a 10x larger corpus.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2.1 Evidence Document Gathering",
+        "paper:3.2.2 Evidence Document Verification"
+      ],
+      "note": "All 1,266 BrowseComp questions were taken through a described filtering pipeline (1,142, then 1,005, then 830), with exclusion reasons stated rather than hand-picking by difficulty.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:3.1 Preliminary: BrowseComp",
+        "paper:C Problematic Cases"
+      ],
+      "note": "Reuse of BrowseComp queries is stated, and its flaws (wrong answers, Google Maps dependence, ambiguous answers) are discussed with removals.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:4.8.1 Oracle Retrieval",
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "Failed agent runs are not sorted into named causes with counts; the only failure breakdown is the oracle setting's context-overflow count for Qwen3-32B.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:4.3 Experiment Setup",
+        "paper:4.8.3 Effect of Document Reading Strategy",
+        "paper:4.8.4 Effect of Corpus Size"
+      ],
+      "note": "Confounds such as retriever choice, 512-token snippet truncation, document-reading tools, reasoning effort and corpus size are identified and examined with ablations.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:15-33"
+      ],
+      "note": "Queries, answers, qrels and the corpus are public on Hugging Face (answers obfuscated with a documented decryption script).",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:555-631",
+        "repo:search_agent/openai_client.py:171-282"
+      ],
+      "note": "Both the judge-based scoring script and the multi-turn search-agent scaffolds for each model family are released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:4.3 Experiment Setup",
+        "paper:4.8.4 Effect of Corpus Size",
+        "repo:docs/llm_as_judge.md:1-5"
+      ],
+      "note": "Known limits (snippet truncation, small corpus, judge availability) are documented with mitigations such as truncation analysis, a FineWeb-augmented corpus and an open-weight judge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:4.3 Experiment Setup",
+        "paper:4.8.4 Effect of Corpus Size"
+      ],
+      "note": "The impacts are quantified: 86.5% of queries keep an answer in the first 512 tokens, and Tables 6 and 7 show score changes on the 10x corpus.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "Table 1 and the other results tables give point accuracies only, with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:4.4 Evaluation Metrics",
+        "paper:4.7 Effect of Retrieval Quality"
+      ],
+      "note": "The paper explains what each metric means and that agent accuracy must be read together with the paired retriever, which is why the leaderboard records the retriever.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:4.6 End-to-End Deep-Research Performance",
+        "paper:4.8.1 Oracle Retrieval"
+      ],
+      "note": "An oracle-retrieval upper bound is reported, but there is no human, random or trivial-answer baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/openai.md:1-34",
+        "repo:README.md:93-117"
+      ],
+      "note": "Docs give the commands to download data and indexes, run each agent with each retriever, and score runs with evaluate_run.py.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:210-215"
+      ],
+      "note": "Maintainer emails are listed, and the README points to GitHub issues for reports.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:pyproject.toml:1-4",
+        "repo:docs/llm_as_judge.md:1-5"
+      ],
+      "note": "There are no dataset version numbers or changelog; the judge switch from gpt-4.1 to Qwen3-32B is described only in a doc note.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_build_index/decrypt_dataset.py:9-39",
+        "repo:scripts_build_index/download_run_files.sh:1"
+      ],
+      "note": "Queries and answers are distributed XOR-encrypted, with a BrowseComp canary string as the key, and released trajectories are encrypted the same way.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:3.4 Final Corpus Statistics",
+        "repo:scripts_build_index/decrypt_dataset.py:71"
+      ],
+      "note": "All 830 queries are released in a single public test split, with no held-out set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:3.4 Final Corpus Statistics"
+      ],
+      "note": "Items carry no creation dates, and no new items are added over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model, even though the queries come from the public BrowseComp.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "Web search was disabled in this replay, and fetches of the leaderboard and project pages failed, so frontier-lab model cards could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "Web search was disabled and page fetches failed, so independent evaluator tracking could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "Neither the paper nor the repo gives evidence that scores predict real-world deep-research performance or human preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "https://texttron.github.io/BrowseComp-Plus/"
+      ],
+      "note": "Web search was disabled and page fetches failed, so no stated organizational decision use could be found or ruled out.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:3.2.2 Evidence Document Verification",
+        "paper:C Problematic Cases"
+      ],
+      "note": "The cross-validated sample measured evidence-labeling agreement, not answer-key correctness; the share of wrong BrowseComp answers is not reported, though flagged items were removed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:3.2.2 Evidence Document Verification"
+      ],
+      "note": "No check is described for whether the answer appears in or is linked from the question text.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "No item-level difficulty or discrimination analysis across models is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.3",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/llm_as_judge.md:3-5"
+      ],
+      "note": "Baselines were scored with both gpt-4.1 and Qwen3-32B judges, which the maintainers report differ by under 1% on average, with both shown on the leaderboard.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:689-694"
+      ],
+      "note": "Accuracy is a pooled mean of correct judgments over queries, with no weighting rule.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1 Preliminary: BrowseComp",
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "No human completion time or human success rate is reported for BrowseComp-Plus items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:3.4 Final Corpus Statistics"
+      ],
+      "note": "The 830-query size comes from filtering, with no power analysis or minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:4.8.3 Effect of Document Reading Strategy",
+        "paper:4.8.2 Impact of Reasoning Effort"
+      ],
+      "note": "Scores are reported under several scaffolds (with and without the get-document tool) and settings, with differences shown in Tables 4 and 5.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:E Main Search Prompt",
+        "paper:F Evaluation Prompt",
+        "repo:search_agent/openai_client.py:494-600",
+        "repo:scripts_evaluation/evaluate_run.py:393-427"
+      ],
+      "note": "Prompts, top-k and snippet truncation, max tokens, iteration limits, and judge sampling parameters are published in the paper and as code defaults.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "Each configuration is run once, and no variance across repeated runs is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:3.4 Final Corpus Statistics"
+      ],
+      "note": "Each query has its own evidence set and items are not grouped around shared passages, so the condition does not hold.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:182-190",
+        "repo:scripts_build_index/download_run_files.sh:1-17"
+      ],
+      "note": "Full trajectories are released for the expensive GPT-5 and o3 runs, and leaderboard submissions include per-query correctness.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:H API Cost"
+      ],
+      "note": "Table 8 reports total API cost per model and retriever, for example $400.36 for GPT-5 with BM25.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:182-190"
+      ],
+      "note": "A full run costs up to about $1000, but no smaller subset or cheaper mode with demonstrated agreement is provided; only past trajectories are shared.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:4.4 Evaluation Metrics",
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "Evidence-document recall and citation precision and recall are reported alongside binary accuracy on the same 830 queries.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:15-33"
+      ],
+      "note": "The repo has no datasheet covering sources, annotation, license, intended use and maintenance, and the Hugging Face card could not be fetched to confirm one.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts_build_index/decrypt_dataset.py:39-71",
+        "repo:LICENSE:1-10"
+      ],
+      "note": "Answers are encrypted, but the only license found is MIT, which permits any use and does not forbid training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:119-170"
+      ],
+      "note": "The leaderboard accepts emailed outside submissions, but no rule requires disclosing all runs or limits repeated submissions or selective withdrawal.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:4.4 Evaluation Metrics",
+        "repo:README.md:93-117"
+      ],
+      "note": "Accuracy is the share of queries the LLM judge marks correct against the ground truth, with no partial credit, and non-completed runs count as failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:17-149",
+        "paper:F Evaluation Prompt"
+      ],
+      "note": "The judge prompt, parsing code and accuracy computation are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "No empty, constant or refusal submission was run through the grader.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:450-455",
+        "repo:scripts_evaluation/evaluate_run.py:578-586",
+        "repo:scripts_evaluation/evaluate_run.py:689-693"
+      ],
+      "note": "Incomplete runs count as failures, but the denominator is only the run files present, and a failed judge batch is skipped, so missing queries and judge errors drop out of the accuracy.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:4.4 Evaluation Metrics",
+        "repo:docs/llm_as_judge.md:1-5"
+      ],
+      "note": "No sample of judged responses was rechecked by people, and no human disagreement rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:4.4 Evaluation Metrics"
+      ],
+      "note": "No test of judge bias toward length, format, confidence or model family is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:4.6 End-to-End Deep-Research Performance"
+      ],
+      "note": "No review of outputs for grader exploits, such as hedged multi-candidate answers, is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1 Preliminary: BrowseComp"
+      ],
+      "note": "All queries and answers are reused from OpenAI's public BrowseComp dataset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "The paper reports about a dozen LLMs, and the leaderboard page could not be fetched to count further entries.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "Web search was disabled and leaderboard fetches failed, so recent result dates could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [
+        "https://arxiv.org/abs/2508.06600"
+      ],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "Web search was disabled in this replay, so lab model cards and technical reports could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:173-178"
+      ],
+      "note": "The README links an outside GPT-OSS browsing-tool evaluation harness, but that is a use rather than an audit, and web search to find independent analyses was unavailable.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "unverifiable",
+      "evidence": [
+        "https://github.com/texttron/BrowseComp-Plus"
+      ],
+      "note": "The commit date could not be read locally, and fetches of the GitHub and Hugging Face pages failed, so recent maintenance could not be confirmed.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 1.6567,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "0365a6206b0c5ddf4001ca88bb3ab056b980664d55c4eef837534eb701379340",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

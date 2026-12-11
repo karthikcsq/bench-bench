@@ -221,6 +221,10 @@ def checklist_text(card: BenchmarkCard) -> str:
     return "\n".join(f"- {i.id} [{i.axis}]: {i.text}" for i in applicable_items(card))
 
 
+# Where Bench-Bench publishes verdicts. Blocked from every API-path web search.
+API_BLOCKED_DOMAINS = ["github.com/karthikcsq", "raw.githubusercontent.com/karthikcsq"]
+
+
 def run_audit(
     card: BenchmarkCard,
     client: anthropic.Anthropic | None = None,
@@ -261,7 +265,13 @@ def run_audit(
     results: dict[str, ItemResult] = {}
     tools: list = build_tools(RepoTools(repo_path), card, results)
     if web_search:
-        tools.append({"type": "web_search_20260209", "name": "web_search", "max_uses": 8})
+        # The API's web search takes no hook, so the answer key is kept out by domain: Bench-Bench's repository
+        # always, and all of GitHub when Bench-Bench audits itself, as the headless fetch guard does.
+        from .fetch_guard import SELF_BLOCKED_DOMAINS
+
+        self_audit = card.slug == "bench-bench" or (repo_path is not None and (repo_path / "benchbench" / "checklist.yaml").exists())
+        blocked = SELF_BLOCKED_DOMAINS if self_audit else API_BLOCKED_DOMAINS
+        tools.append({"type": "web_search_20260209", "name": "web_search", "max_uses": 8, "blocked_domains": blocked})
 
     content: list[dict] = []
     if paper_pdf:

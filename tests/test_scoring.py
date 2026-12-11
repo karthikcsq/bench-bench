@@ -172,3 +172,13 @@ def test_every_repo_copy_redacts_the_self_audit():
         text = f.read_text()
         if '"cp", "-al"' in text:
             assert "redact_self" in text, f.name
+
+
+def test_failed_reaudit_overrides_stored_audit(tmp_path, monkeypatch):
+    from benchbench import store
+
+    monkeypatch.setattr(store, "RESULTS_DIR", tmp_path)
+    store.record_attempt("x", ok=False, error="rate limit exceeded")
+    assert store.load_attempt("x")["cause"] == "infra"
+    store.record_attempt("x", ok=False, error="audit.json failed validation: T.1 cites a missing file")
+    assert store.load_attempt("x")["cause"] == "auditor"

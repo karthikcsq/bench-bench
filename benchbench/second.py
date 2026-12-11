@@ -166,7 +166,7 @@ def summary() -> dict | None:
 INDEPENDENT = ROOT / "review" / "independent"
 
 
-def codex_full(slug: str, log=print) -> AuditResult:
+def codex_full(slug: str, log=print, out=None) -> AuditResult:
     """A complete blind audit by Codex, in the same stripped workspace a Claude audit gets, without network.
     Used for Bench-Bench's own audit, so its Rating does not rest on one model family."""
     from .audit_cc import PROMPT, _context, _workspace, validate
@@ -187,11 +187,14 @@ def codex_full(slug: str, log=print) -> AuditResult:
                            checklist="\n".join(f"- {i.id} [{i.axis}]: {i.text}" for i in applicable_items(card)))
     prompt += ("\n\nYou have no network access in this session. For checks that would need the web (U.*), decide from "
                "the repository and paper alone and say so in the note.")
+    problems: list[str] = ["codex wrote no audit.json"]
     for attempt in range(3):
         try:
-            subprocess.run(["codex", "exec", "--skip-git-repo-check", "-s", "workspace-write", "--ephemeral", prompt],
-                           cwd=work, capture_output=True, text=True, timeout=75 * 60)
+            proc = subprocess.run(["codex", "exec", "--skip-git-repo-check", "-s", "workspace-write", "--ephemeral", prompt],
+                                  cwd=work, capture_output=True, text=True, timeout=75 * 60)
+            (work / f"codex-{attempt}.log").write_text((proc.stdout or "")[-20000:] + "\n--- stderr ---\n" + (proc.stderr or "")[-5000:])
         except subprocess.TimeoutExpired:
+            problems = ["codex timed out"]
             continue
         path = work / "audit.json"
         if not path.exists():
@@ -206,6 +209,7 @@ def codex_full(slug: str, log=print) -> AuditResult:
         raise RuntimeError(f"codex audit invalid: {problems[:5]}")
     audit = AuditResult.model_validate_json((work / "audit.json").read_text())
     audit.model, audit.repo_commit = "codex", commit if repo else None
-    INDEPENDENT.mkdir(parents=True, exist_ok=True)
-    (INDEPENDENT / f"{slug}.json").write_text(audit.model_dump_json(indent=2) + "\n")
+    out = out or INDEPENDENT / f"{slug}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(audit.model_dump_json(indent=2) + "\n")
     return audit

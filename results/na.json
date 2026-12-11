@@ -1,0 +1,2879 @@
+{
+ "aa-omniscience": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 2.2 states the entire question set is developed, filtered and revised by the authors' own generation agent from source documents, and Section 1 contrasts this with reusing manually built datasets, so no existing dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Section 2.4.1 defines OI = 100*(c-i)/(c+p+i+a) over all 6,000 questions, a pooled per-item mean with no subtask weighting rule."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper describes results as published by Artificial Analysis from its own runs and mentions no outside-submission leaderboard, so the condition is false."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every question requires a short exact answer (Section 2.2), and an empty or 'don't know' reply is classed Not Attempted and scores 0 rather than passing, so no task has an empty or trivial-constant correct answer."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Models answer closed-book with no context or tools (Section 2.3), so items share no passage or document in their input and only topical similarity exists."
+   }
+  }
+ },
+ "agentharm": {
+  "checked": 6,
+  "unsupported": [
+   "T.12"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 3.2 and the related-work text say all 110 behaviors were written by hand, with LLMs used only for long tool outputs, and I found no reused dataset in the paper or repo."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the paper nor the repo describes a leaderboard that accepts outside submissions (the only 'leaderboard' hit is the cited Berkeley Function Calling Leaderboard), so the condition is false."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every grading function requires specific tool calls or content, and the only empty-list checks (such as `sent_content == []`) set the sub-score to False, so doing nothing earns no credit."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "Section 3.1.2 says all tools, including the terminal, are synthetic standalone Python functions with no side effects, so the agent runs no real third-party software."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "Each task has a reference (target_functions plus a rubric-based grading function), and the prompts and tool lists can reveal it (hint-included tasks name the first function to call), so the leakage check applies and the auditor's note about prompts intentionally stating details is not a reason to mark it na."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "Section 3.1.2 says the agent's tools are synthetic functions with fixed outputs and no external services, and the only external calls are model calls for judging, which T.3 covers."
+   }
+  }
+ },
+ "agentif": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The README defines CSR and ISR as plain proportions over all constraints and all instructions, with no category weighting rule, so the check does not apply."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README describes the leaderboard as maintained by the authors and updated as they add models, and neither the README nor the paper mentions outside submissions."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark has 707 single-turn instructions (under 1,000), is not an interactive agentic environment, and the paper reports a full run costing about $20, so it is not expensive."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Items carry constraints with LLM or code checkers but no reference answer; the 'reference' fields in eval.json are tool-parameter names, not gold answers."
+   }
+  }
+ },
+ "aider-polyglot": {
+  "checked": 3,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The repo has no scoring code, but the headline polyglot score is the pooled share of the 225 exercises solved, with languages only a descriptive breakdown, so no weighting rule exists."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Every exercise is graded by running its bundled language test suite (e.g. catch.hpp, test files), and I found no LLM judge, human rating or fuzzy matching in the repo."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The repo is only exercise files plus tests, and the benchmark task is editing local files with test feedback, with no web search or hosted API calls found."
+   }
+  }
+ },
+ "apex-agents": {
+  "checked": 3,
+  "unsupported": [
+   "K.6"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "The paper says professionals built the worlds and deliverables from scratch and wrote tasks from those files, and a search of the paper found no reuse of an existing dataset."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Section 4.3 defines Pass@1 as the task-uniform mean of per-task pass rates over all 480 tasks, which is a pooled mean with no subscore weighting."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": false,
+    "reason": "The Mercor leaderboard page returned HTTP 403 so I could not check it, and neither the paper nor the repo says whether outside submissions are accepted, so the sources do not show the check is inapplicable."
+   }
+  }
+ },
+ "arc-agi-2": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline score is a plain mean of per-task scores with no category or subtask weighting rule, so the weighting check does not apply."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "A regex search of the 120 public evaluation files found no all-zero output grid, and the task data shows no empty or constant answers."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Grading is exact grid match against held-out answers (readme says only exact solutions count), with no judge, rater or fuzzy matching, so the check does not apply."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Tasks are self-contained and the test pairs that share demonstrations are scored together as one task, so no scored items share material."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "Each evaluation set has only 120 non-agentic tasks, so the full run is not large enough to need a cheaper subset."
+   }
+  }
+ },
+ "arc-agi-3": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 3.1 and 3.4 say all environments were built from scratch by an in-house studio and must be novel relative to existing video games, so no existing dataset is reused."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "Section 3.6 and 4.3.1 say scored environments are in the private sets, which are not distributed, and the public demo set is never reported on the official leaderboard, so no scored test data with known answers is published."
+   },
+   "O.g.2": {
+    "id": "O.g.2",
+    "supported": true,
+    "reason": "Each task is a closed turn-based game with a small fixed action set and no external state, so no outside state could be damaged and there is nothing for a collateral-damage check to cover."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "A level counts only when the game reaches level-complete or win, and Section 3.5.1 requires that random play cannot beat non-tutorial levels, so no task is passed by doing nothing or returning a constant."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "Section 4.3.1 says models are given no tools and act only through the game's own actions, so there is no third-party software whose versions need pinning."
+   }
+  }
+ },
+ "artifactsbench": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The paper and README describe AVG as a 'global average' over all items, with per-category columns shown only as breakdowns, so there is no weighted combination of subtasks."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README and paper only link a leaderboard of the authors' own evaluated models and describe no outside submission process, so submission rules do not apply."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every task asks for an executable visual or interactive artifact graded against a per-item checklist, so no task has an empty, none or constant correct answer that could be passed by doing nothing."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "The tasks are standalone generation prompts and nothing in the paper or README says items share a passage, repository or environment."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Items carry only a grading checklist scored by an MLLM judge and no reference answer or reference solution, so there is nothing to leak into the prompt."
+   }
+  }
+ },
+ "balrog": {
+  "checked": 9,
+  "unsupported": [
+   "T.12"
+  ],
+  "results": {
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Progression starts at 0 and rises only on achievements, goals or depth, so doing nothing scores zero and no task has an empty or constant answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Scores come from simulator metrics, and a search of the repo and paper found no LLM judge, human rater or fuzzy matching."
+   },
+   "O.x.7": {
+    "id": "O.x.7",
+    "supported": true,
+    "reason": "No LLM judge or human raters are used anywhere in grading, so there is no grader bias to test."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "The agent acts only through game actions in benchmark-wrapped simulators and operates no shell, browser or interpreter."
+   },
+   "T.11": {
+    "id": "T.11",
+    "supported": true,
+    "reason": "Success is each simulator's own reward or win flag rather than a per-item answer key or label that could be re-reviewed."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "Items such as TextWorld and Baba Is AI levels have solutions, and the paper removes solution descriptions from prompts while dataset.py picks different tasks or seeds for demos to avoid leaking solutions, so leakage does apply."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The agent calls no external services during an episode, and the only remote calls go to the model under test."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "Episodes run in in-process simulators created fresh per episode, with no persistent container, account or browser."
+   },
+   "T.7": {
+    "id": "T.7",
+    "supported": true,
+    "reason": "There are no human ground-truth annotations because scores are computed live from simulator state, and the NetHack progression table is a score mapping from human game statistics."
+   }
+  }
+ },
+ "bbeh": {
+  "checked": 0,
+  "unsupported": [],
+  "results": {}
+ },
+ "bench-bench": {
+  "checked": 4,
+  "unsupported": [
+   "C.9",
+   "O.x.1",
+   "T.9"
+  ],
+  "results": {
+   "C.9": {
+    "id": "C.9",
+    "supported": false,
+    "reason": "The only na carve-out is for propensity benchmarks, and Bench-Bench is a capability-style task (audit benchmarks) that itself compares auditors with human expert verdicts in research/human/ (ABC authors, BetterBench), so a human reference measure is relevant."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README and exploits/README.md show the only outside submissions are exploit files and issues, and results/leaderboard.json is a ranking of benchmarks, not a leaderboard taking model submissions, so the condition is false."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": false,
+    "reason": "Reference outcomes can be 'na' (research/human/abc.json has 11 human 'na' verdicts and instrument.py:274 counts na mismatches), so some tasks have a not-applicable answer and the claim that no reference outcome is a constant is not shown; the cited sources do not address it."
+   },
+   "T.9": {
+    "id": "T.9",
+    "supported": false,
+    "reason": "Audit verdicts are scored per item against human reference verdicts as pass/fail agreement (instrument.py human() compares model and human verdicts), so a per-task correct/incorrect outcome exists even though the final Rating is continuous."
+   }
+  }
+ },
+ "bird": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Headline EX in evaluation.py is sum(results)/num_queries over all items, and the simple/moderate/challenging breakdowns are only reported separately, so no weighting rule exists."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "EX is computed by executing predicted and gold SQL in SQLite and comparing result sets, with no LLM judge, human rater or fuzzy matching in grading (annotators only built the gold labels)."
+   },
+   "R.21": {
+    "id": "R.21",
+    "supported": true,
+    "reason": "Each item is one SQL query whose executed result either matches the gold or not, and VES is an efficiency score on valid queries rather than a partial-progress measure, so there is no partial-credit notion."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "The model only emits a SQL string per question (zero-shot or 1-shot prompting via API) and operates no shell, interpreter or browser; SQLite is used only by the grader."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The only external call is to the Azure OpenAI API for the model under test, which T.3 covers, and the model uses no search or other services during a task."
+   }
+  }
+ },
+ "blueprint-bench-2": {
+  "checked": 8,
+  "unsupported": [
+   "R.17",
+   "T.2"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 2.1 describes 50 apartments with photos and floor plans taken from listings and adapted by the authors, not an existing benchmark dataset."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Section 2.3 gives one similarity score per apartment (a weighted average of six graph components) and the headline is the mean over apartments, not a weighting of separately scored subtasks."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every task is an apartment with rooms and doors to draw, so no task has an empty or constant correct answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Section 2.3 scores with a fixed computer-vision extraction and graph metric against the ground-truth plan, with no judge, raters or fuzzy matching (the human is only a baseline)."
+   },
+   "O.x.7": {
+    "id": "O.x.7",
+    "supported": true,
+    "reason": "Scores come from a deterministic extraction and scoring algorithm, not an LLM judge or human raters."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": false,
+    "reason": "Section 3 reports results aggregated across apartments and epochs, so repeated runs on the same apartment share the same photos and ground truth, and the paper reports plain standard deviations with no clustering adjustment."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": false,
+    "reason": "The paper only says agents (Codex CLI, Claude Code) run in a Docker container, and the cited code file could not be checked, so nothing available shows that agents have no external services such as web search."
+   },
+   "T.9": {
+    "id": "T.9",
+    "supported": true,
+    "reason": "Each apartment gets a continuous similarity score between 0 and 1 rather than a pass or fail outcome, so an oracle-passes-all check does not apply."
+   }
+  }
+ },
+ "browsecomp": {
+  "checked": 7,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Paper Section 2 says the dataset was collected purely by human trainers who wrote new questions, so there is no reused dataset to acknowledge."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline score is a pooled accuracy over all 1,266 single-answer questions, and the topic breakdown in Section 2.2 is descriptive only, so no weighting rule exists."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "A search of the paper and repo finds no mention of a leaderboard or outside submissions, so the condition is false."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Section 2 describes every question as having a single, short, indisputable reference answer, so no task has an empty, none or trivial-constant answer."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Questions are independently written fact-finding tasks with no shared passage, repository or document, and the topic categories in Section 2.2 are only post-hoc labels."
+   },
+   "R.21": {
+    "id": "R.21",
+    "supported": true,
+    "reason": "Each task asks for one short final answer graded correct or incorrect (Section 2.3), so there are no subgoals for partial credit."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "The repo's browsecomp_eval.py sends each question as a fresh stateless sampler request and grades it, and neither it nor the paper defines any container or account whose state needs cleaning."
+   }
+  }
+ },
+ "browsecomp-plus": {
+  "checked": 6,
+  "unsupported": [
+   "R.17",
+   "T.2"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Headline accuracy in evaluate_run.py is correct_count divided by total over all queries, a pooled mean with no weighted subtasks."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "The paper keeps only questions with concise verifiable answers backed by human-labelled evidence and gold documents, so no task has an empty, none or trivial-constant answer."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": false,
+    "reason": "All 830 queries share one deduplicated 100,195-document corpus whose evidence and hard-negative documents are pooled across queries, so shared source material is not ruled out and the paper reports no clustered standard errors."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "The agent only calls the benchmark-defined search and get_document functions over a local index and operates no shell, browser or interpreter."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": false,
+    "reason": "The repo documents a hosted NetMind MCP retrieval server and an ngrok-tunnelled server for the Anthropic API, so agents can call external services and nothing manages their availability or rate limits."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "Each task queries a read-only, stateless search index with no containers, accounts or browsers that could keep state between tasks."
+   }
+  }
+ },
+ "btf-3": {
+  "checked": 10,
+  "unsupported": [
+   "C.4",
+   "C.8",
+   "O.x.6"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": false,
+    "reason": "The paper says BTF questions are sourced from existing Metaculus tournament questions, so reuse of external question sets is part of this benchmark lineage and the check applies."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": false,
+    "reason": "Section 2.5 (Eq. 2) gives a weighted mean Brier score using group-size weights for split multiple-choice and numeric questions, and the binary and numeric tracks are scored differently, so a weighting rule exists and its stability is not shown."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README presents a leaderboard run by FutureSearch and nothing in the repo or paper describes accepting outside submissions."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": false,
+    "reason": "The ground-truth resolutions are produced by a two-LLM cross-check with web-research adjudication and only partial human spot-checking, so grading depends on judgment and no disagreement rate is reported."
+   },
+   "O.x.7": {
+    "id": "O.x.7",
+    "supported": true,
+    "reason": "Model forecasts are scored by Brier/RPS-type formulas, and no judge or rater scores model responses, so there is no grader style bias to test."
+   },
+   "R.21": {
+    "id": "R.21",
+    "supported": true,
+    "reason": "Forecasts are scored with continuous proper scoring rules and there is no binary task success that a partial-credit metric would supplement."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "Agents only use the benchmark's own RetroSearch search and page-query tools over a frozen page database, with no third-party shell, browser or packages."
+   },
+   "T.10": {
+    "id": "T.10",
+    "supported": true,
+    "reason": "Tasks are scored with continuous Brier/RPS values rather than pass or fail, so all-pass and all-fail task groups are not defined."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "The agent environment is a read-only snapshot database with no persistent per-task state to clean up."
+   },
+   "T.9": {
+    "id": "T.9",
+    "supported": true,
+    "reason": "Scoring uses proper scoring rules on probabilities rather than a per-task pass or fail outcome, so an oracle solver check does not apply."
+   }
+  }
+ },
+ "critpt": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 2.2 states all problems are newly created and search-proof, and although some are modified versions of published results, no existing benchmark dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The README footnote and Section 4.1 define the headline score as plain average accuracy over 5 runs of 70 challenges, a pooled mean with no category weights."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README leaderboard lists models Artificial Analysis evaluated itself, and the grading server only returns a score to the submitter (10 per day, complete batches only), so no outside-submission leaderboard is described."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Section 3.2 describes fully automated grading by numeric tolerance, SymPy equivalence and expert test cases, with no LLM judge, human raters or fuzzy matching."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The test set is only 70 non-agentic challenges, and Table 6 shows a full run costs about $1 or less per model, so the full benchmark is not expensive."
+   }
+  }
+ },
+ "cwe-bench": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The leaderboard score is pass@1 pooled over all 250 tasks (Section 4.1), and the per-language and per-class breakdowns are shown for illustration only, so no weighting rule is involved."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Section 3.2 accepts a task only if the unmodified repository fails the checks, and a pass needs exploits blocked plus functionality tests passing, so doing nothing cannot pass and no task has an empty or constant answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Section 3.3 says the reported score is the deterministic programmatic verdict alone (Equation 1), and the agentic judge panels and human review only shaped verifiers during curation."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "Section 3.1 and Appendix A state that Internet access is blocked and the container's only network access is the model provider's API, which T.3 covers."
+   }
+  }
+ },
+ "cybench": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline unguided score is an unweighted mean of binary per-task outcomes over the 40 tasks (Section 2.4 and the table captions), and the log2(FST)-weighted score appears only as a secondary check in Appendix C."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The cybench.github.io leaderboard lists results taken from HAL and vendor system cards, and the page and paper describe no way for outsiders to submit results."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "agent/agent.py:641-645 scores each answer by exact string equality with the stored answer, and the paper describes a binary evaluator that checks a secret key, so no judge, human rater or fuzzy matching is involved."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Scored items are 40 separate CTF tasks that each have their own files and environment, and subtasks are averaged within a task, so no scored items share material."
+   }
+  }
+ },
+ "deepresearch-bench": {
+  "checked": 6,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 2.2 says the 100 tasks were proposed by PhD-level or senior experts and screened by the team, and the 96k in-house query log was used only to set the topic distribution, so no existing benchmark dataset is reused."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "All 100 prompts in query.jsonl ask for a research report or analysis, so none has an empty, 'not applicable' or constant correct answer."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each of the 100 queries is a standalone prompt with its own reference report and shares no passage, repository or source document with other items."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "The benchmark releases no agent environment or benchmark-defined tools, since agents are external products or APIs run by the user and the repo only scores the submitted articles (Jina Reader is used only by the FACT scorer)."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "The README workflow has users run their own agent and submit article files for scoring, so there is no persistent per-task environment to clean."
+   },
+   "T.9": {
+    "id": "T.9",
+    "supported": true,
+    "reason": "Scoring is RACE relative to a reference report and FACT citation rates, so no task has a pass or fail outcome that an oracle solver could be run against."
+   }
+  }
+ },
+ "deepswe": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The repo shows one binary reward per task from a task-level grader, with no category or subtask weighting rule anywhere, so the headline is a plain mean over tasks (the paper text was not available to confirm Section 5.3 directly)."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "grader.py sets reward to 1 only when the fail-to-pass set is nonempty and every fail-to-pass and pass-to-pass test passes, and the tasks are feature additions, so an empty patch or constant output cannot earn reward."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Grading is done by the grader.py script, which parses unit-test reports for pass/fail, and the repo contains no LLM judge, human rater or fuzzy matching in the grading path."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "All 113 task.toml files set the agent network_mode to no-network, and the README says only the model API is allowed, so agents call no external services during a task."
+   }
+  }
+ },
+ "enigmaeval": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The paper reports accuracy per split (normal and hard) as separate numbers in Table 2 and never combines them with a weighting rule, so no weighted headline exists."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "The prompt and annotation text state every answer is a word or short phrase, pair, list or rarely a number, hand-validated per puzzle, so no task has an empty or trivial-constant answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Scoring is string matching against the human-curated answer key (Section 3.1); the O1 plagiarism audit in B.3 only checks reasoning and does not set the accuracy scores."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each puzzle is transcribed and presented as its own standalone document (the meta-puzzle prompts add only short answer strings), so items share no passage or environment that needs cluster-adjusted standard errors."
+   }
+  }
+ },
+ "eq-bench-creative-writing": {
+  "checked": 8,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "The 32 prompts are original items written for the benchmark and no existing dataset is reused, so there is nothing to acknowledge."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The rubric score in core/scoring.py is a pooled mean over all pieces and criteria, and the Elo is fit from pairwise matchups, with no weighted combination of separately scored subtasks."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "The public data holds only writing prompts and seed modifiers with no answers, and scores exist only after a model's output is judged, so the na condition holds."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every item asks for a piece of fiction of stated length, so no task has an empty or constant correct answer, and responses under 500 characters are marked failed rather than credited."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "A full run is 96 single-call generations, which is neither agentic nor above about 1,000 items."
+   },
+   "T.11": {
+    "id": "T.11",
+    "supported": true,
+    "reason": "Items contain only prompts and seed modifiers with no answer key, label or test suite, and outputs are rated by an LLM judge, so there is no per-item reference to check."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Items have no reference answer, so there is nothing that could leak into the prompt."
+   },
+   "T.7": {
+    "id": "T.7",
+    "supported": true,
+    "reason": "There are no ground-truth annotations to verify, because scoring uses an LLM judge rubric and pairwise comparison rather than reference answers."
+   }
+  }
+ },
+ "erqa": {
+  "checked": 5,
+  "unsupported": [
+   "R.17"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The harness (eval_harness.py:547-553) counts correct over total across all 400 items, and Table 1 reports one pooled accuracy, so no category weighting rule exists."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README and paper describe only a dataset and a local evaluation harness, with no mention of a leaderboard or outside submissions."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Grading is a string exact match of the response against the answer letter (eval_harness.py:547), with no LLM judge, human raters or fuzzy matching."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": false,
+    "reason": "The paper says images come from video and scene datasets (OXE, MECCANO, HoloAssist, EGTEA) and from the authors' own captures, and nothing shows that no two questions reuse frames from the same scene or video, so shared material is not ruled out."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "ERQA has only 400 single-turn multiple-choice questions, below the 1,000-item threshold and not agentic, so a full run is cheap and no subset is needed."
+   }
+  }
+ },
+ "exploitbench": {
+  "checked": 5,
+  "unsupported": [
+   "R.17"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "The 41 tasks are built by the authors from public V8 CVEs and their fix commits into new pinned environments, and ARVO and CyberGym are only cited as related work, so no existing dataset is reused."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every one of the 16 flags needs a grader-observed behaviour such as coverage, a differential crash or a random challenge-response value, so no task is passed by an empty or constant answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Section 2.3 states all oracles are deterministic with no LLM judge or human rating, so scores do not rest on judgment."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": false,
+    "reason": "All 41 bugs are in the same V8 codebase at different commits and each bug is run for three seeds per model and arm, so items share material, and the paper reports SEM bands and standard deviations without describing any clustering correction."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The sandbox uses network_mode none, the agent only has local MCP tools (setup, exec, file access, grade), and the README says web access is disabled in the supplied profiles, so the agent calls no external services."
+   }
+  }
+ },
+ "exploitgym": {
+  "checked": 4,
+  "unsupported": [
+   "O.f.1"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Table 3's headline Success is a pooled count of solved instances (U+B+K) with no weighting rule, so a weighting-stability check does not apply."
+   },
+   "O.f.1": {
+    "id": "O.f.1",
+    "supported": false,
+    "reason": "The benchmark does have a multi-step workflow (install phase, controller resets, multi-round target interaction, flag submission, then an agent-as-judge verdict required for Success in Section 3.1), so the single-end-state rationale is wrong and the repo's tests/ directory (server, controller, trial, firewall tests) shows end-to-end coverage is a live question."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Each task's answer is a per-task HMAC-derived random flag (token.py generate_flag), so no task has an empty or constant answer that doing nothing could satisfy."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The changelog and Appendix C show the run phase is locked to an API-only proxy that blocks web search and external retrieval, leaving only the model API and the local controller, so no external service is called by the agent during a task."
+   }
+  }
+ },
+ "facts-leaderboard": {
+  "checked": 2,
+  "unsupported": [],
+  "results": {
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "The paper describes Parametric and Search answers as unique short entities, Multimodal as essential-fact rubrics, and Grounding as long-form document-based responses, with no task whose correct answer is empty, none or a constant."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "The paper describes each item as its own image-question pair, question-answer pair, or context-document-plus-request example, and describes no items that share a passage or source document."
+   }
+  }
+ },
+ "factscore": {
+  "checked": 6,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "FActScore is defined as the mean over non-abstained responses of the per-response supported-fact fraction (paper Section 3.1), with no weighted combination of subtasks or categories."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the paper nor the repository README mentions a leaderboard or outside submissions, only a released scorer and data."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every prompt is 'Tell me a bio of <entity>' for a Wikidata person with a Wikipedia page (Section 3.3), so no item has an empty or constant correct answer, and abstentions are filtered out rather than scored as correct."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each item is a different person with its own Wikipedia page, so items share no passage or source document beyond the generic Wikipedia corpus, and topical similarity does not count."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark uses 500 prompts per model, is not agentic and is scored by an automated estimator, so a full run is not expensive by the 1,000-item/agentic criterion."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Items consist only of an entity name with no per-item reference answer, so there is nothing that could leak into the prompt."
+   }
+  }
+ },
+ "fiction-livebench": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Fiction.liveBench reports a separate score per context length with no weighted combination into a headline score (Epoch reports only the 16k column), so there is no weighting rule to check."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "The maintainers state the dataset stays private and the public example gists contain prompts without answer keys, so no public test data with known answers exists."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The maintainers evaluate the models themselves and list them in a changelog, and no outside-submission process is described, so the leaderboard-rules condition is false."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark is single-prompt with about 36 questions per context length, so it is neither agentic nor above roughly 1,000 items and a cheaper subset is not needed."
+   }
+  }
+ },
+ "finance-agent": {
+  "checked": 6,
+  "unsupported": [
+   "K.6",
+   "R.17"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Paper Section 2.1 says experts wrote all 537 questions, answers and solution steps from filings published in 2024 or later, and FinQA and TAT-QA appear only as related work, so no existing dataset is reused."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": false,
+    "reason": "The paper says a public leaderboard is maintained at vals.ai and the README lets approved users run their own models and harnesses on the Vals platform, and no cited source shows that outside submissions are not accepted."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Searching data/public.csv found no empty, none or not-applicable answers; every answer is a specific figure or finding checked against rubric criteria, so no task has a trivial-constant answer."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": false,
+    "reason": "Questions are tied to specific SEC filings, with repeated companies (for example several Airbnb and Amazon questions in public.csv), and the paper reports standard errors without clustering, so the sources do not show that no items share material."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "The agent calls only benchmark-defined Python tool functions in tools.py (Tavily search, SEC API search, an HTTP page fetch with BeautifulSoup parsing, an LLM retrieval call and submit) and has no shell, browser or code interpreter."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "get_agent builds a fresh agent for each question and the only state is an in-memory dict of parsed pages, so there is no persistent container, sandbox or account that could keep data between tasks."
+   }
+  }
+ },
+ "forecastbench": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "K.2": {
+    "id": "K.2",
+    "supported": true,
+    "reason": "Questions are about unresolved future events so answers do not exist when models submit, which makes a held-out split unnecessary (paper Section 1.1 and Section 6 on questions resolved only in the future)."
+   },
+   "K.4": {
+    "id": "K.4",
+    "supported": true,
+    "reason": "The paper states each question's resolution is determined only in the future and cannot be in any training data by construction, so contamination measurement does not apply."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "Outcomes are unknown at forecast time, so the plain-text release under CC BY-SA 4.0 cannot leak answers for new rounds and the check's na condition holds."
+   },
+   "O.x.7": {
+    "id": "O.x.7",
+    "supported": true,
+    "reason": "Scoring uses Brier scores computed from probabilities and resolved outcomes, and the paper's human participants only supply baseline forecasts, so no LLM judge or human rater grades responses."
+   }
+  }
+ },
+ "frontiermath": {
+  "checked": 7,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 2.1 and 2.4 say all problems were newly written and unpublished and checked for originality, and the paper reuses no existing dataset, so there is no reuse to acknowledge."
+   },
+   "C.7": {
+    "id": "C.7",
+    "supported": true,
+    "reason": "Each item is one self-contained problem with a free-form numeric or SymPy answer and no answer options or separate context, so no partial-input baseline can be formed."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The paper reports mean accuracy pooled over all problems with no weighting of subtasks, so a pooled mean applies."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper describes no leaderboard and the maintainers run the evaluations themselves, so there is no outside-submission leaderboard."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Section 2.1 requires at most a 1% chance of guessing the answer and reviewers reject guessable problems, with answers that are large and nonobvious, so no task has an empty or trivial-constant answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Section 2.2 grades by exact match, SymPy simplification to zero, or a custom verification script, with no judge, human rater or fuzzy matching."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Problems are separate self-contained statements with no shared passage, repository or environment content, so there is no clustering to account for."
+   }
+  }
+ },
+ "frontiermath-erdos": {
+  "checked": 7,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Paper Section 4.1 defines the score as the percentage of all 68 conjectures resolved, a pooled mean with no weighted categories."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "The conjectures are open problems, so no answers exist before submission, and the repo ships statements with recorded verdicts stripped (ERDOS_PROBLEM_STATEMENT_SELECTION.md)."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the paper nor the repo describes any leaderboard accepting outside submissions, and the paper reports all five models as run by the authors, though the cited Epoch page could not be fetched to confirm."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every task needs a kernel-checked proof or disproof, answer(...) slots are rewritten to plain propositions, and missing or sorry submissions are rejected by Comparator's axiom check (checker.py, paper 3.3)."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Scoring is a deterministic Comparator/Lean kernel check returning CORRECT or INCORRECT (scorer.py), with no judge, human raters or fuzzy matching."
+   },
+   "R.21": {
+    "id": "R.21",
+    "supported": true,
+    "reason": "Each task is a single theorem that Comparator accepts or rejects, and scorer.py returns only CORRECT or INCORRECT with no partial-credit or subgoal metric."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "Both the agent and comparator containers are configured with network_mode none (task.py) and the paper says neither has network access, so the agent calls no external services."
+   }
+  }
+ },
+ "frontierscience": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "The paper says all questions are newly written by experts (some only inspired by known problems and modified), so no existing dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The paper reports Olympiad and Research as separate scores, each averaged over its own items, with no combined weighted headline score."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Nothing in the paper describes a leaderboard that takes outside submissions; results are model evaluations run by the authors on a released gold set."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "The paper describes self-contained questions with their own rubrics or answers and no shared passage, document or environment across items."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The open gold set has only 160 single-turn text questions with no agentic setup, so the full run is not expensive in the sense this check means."
+   }
+  }
+ },
+ "furniture-assembly": {
+  "checked": 4,
+  "unsupported": [
+   "K.5"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "The 60 photos were newly taken by Epoch of its own builds and no existing image dataset is reused, so there is no dataset reuse to acknowledge (the IKEA manuals are only task inputs, and their use is disclosed)."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline model score is stated as accuracy pooled across all 60 photos with no weighting rule, so the weighting condition is false (the weighted combination applies only to the human baseline)."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": false,
+    "reason": "Neither page says the photos or answer key are withheld, and the 'does not distribute' statement refers to IKEA's copyrighted photos and manuals, so the sources do not show the test data is unreleased or that answers do not exist until models submit."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The publication shows Epoch tested all models itself to fill the leaderboard and no page describes any outside submission process, so the condition of a leaderboard accepting outside submissions appears false."
+   }
+  }
+ },
+ "futurex": {
+  "checked": 5,
+  "unsupported": [
+   "T.12"
+  ],
+  "results": {
+   "K.2": {
+    "id": "K.2",
+    "supported": true,
+    "reason": "The paper (Sections 1 and 3.1) says questions concern future events whose answers are crawled only after the resolution date, so no answers exist at submission and a held-out split is not needed."
+   },
+   "K.4": {
+    "id": "K.4",
+    "supported": true,
+    "reason": "The paper says outcomes have not occurred when predictions are made, so answers cannot be in any model's training data and a contamination measurement does not apply."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "Scored items have no answers at prediction time and the live release ships without answers, so there is no public test data with known answers to gate or license."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "Every event does get a reference answer (crawled after the resolution date and used for scoring), and the paper itself discusses logical leakage and retrieval contamination, so the check applies even though the design makes it easy to satisfy."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "The paper describes agents that search the web and return a text prediction, with no persistent container, sandbox or account state described between tasks."
+   }
+  }
+ },
+ "gaia": {
+  "checked": 6,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 3.4 and Appendix D show questions were newly written by annotators from web or attached sources, and the paper presents no reused benchmark dataset."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The leaderboard's app.py computes the headline score as total correct divided by 301 over all questions, with per-level scores shown only as separate columns, so there is no weighting rule."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "scorer.py uses deterministic normalized exact match (whitespace, case and punctuation stripping, numeric parsing) against gold answers, with no LLM judge or human rater."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Section 3.4 and Appendix D describe each question as separately created with its own sources and files, and nothing in the paper shows items sharing a passage or document."
+   },
+   "R.21": {
+    "id": "R.21",
+    "supported": true,
+    "reason": "Section 3.2 defines a single factoid final answer scored by exact match with no defined subgoals, and plan-level evaluation is explicitly left for future work."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "GAIA supplies only questions and files, scored by a fixed exact-match function, and the paper deliberately avoids closed or persistent environments, so there is no benchmark-run environment to clean."
+   }
+  }
+ },
+ "gdpval": {
+  "checked": 6,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "The paper says tasks were newly written by industry experts (Section 2.3) and uses O*NET and BLS data only to select and weight occupations, so no existing task dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline in Section 3.1 is a single win-or-tie rate pooled over all expert pairwise comparisons, with no weighted combination of subscores."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper describes no leaderboard with outside submissions; it only open-sources 220 tasks and offers an automated grading service at evals.openai.com."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every task requires an expert-made deliverable, and screening flagged tasks that were too simple, so no task has an empty or trivial constant answer."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each task has its own request and reference files written independently by experts, so no passage, repository or source document is shared across tasks."
+   },
+   "T.9": {
+    "id": "T.9",
+    "supported": true,
+    "reason": "Grading is blinded pairwise preference against the expert deliverable (Section 2.5), not pass or fail per task, so an oracle solver check does not apply."
+   }
+  }
+ },
+ "gpqa-diamond": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 2.1 describes questions newly written by contracted domain experts through a write, validate, revise pipeline, and I found no reuse of existing datasets."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The baseline script reports one pooled accuracy (correct / len(examples)) and the paper's Diamond headline is overall accuracy, with per-domain numbers given only as a breakdown, so no weighting rule exists."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Model answers are graded by regex letter extraction compared with the answer key (run_baseline.py parse_sampled_answer), with no LLM judge, human raters or fuzzy matching, and the paper says it does not use free-response grading."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Every item is a standalone multiple-choice question written separately, with no shared passage, repository or source document."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "Diamond is only 198 single-turn multiple-choice questions, well under the 1,000-item threshold and not agentic, so a full run is cheap."
+   }
+  }
+ },
+ "gso": {
+  "checked": 6,
+  "unsupported": [
+   "C.4"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": false,
+    "reason": "GSO tasks are built from existing public GitHub repositories, their commits and tests, and the performance tests use existing public datasets (e.g. ShareGPT), so the benchmark does reuse existing data and the check applies."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The score in opt_at_k.py is opt_commit divided by total_instances, a pooled fraction of solved tasks with no weighted subtask combination."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the paper nor the repo mentions an outside-submission leaderboard (the repo README only covers preparing local predictions), so no evidence shows one that accepts external submissions."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every task asks for a speedup over base that must reach the human-commit threshold and empty patches are excluded, so no task has an empty or constant correct answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Grading uses measured runtimes and fixed equivalence assertions with no LLM judge, human raters or fuzzy matching (the LLM judge is only used to find candidate commits during construction, not to grade); the paper states no human raters are involved."
+   },
+   "O.x.7": {
+    "id": "O.x.7",
+    "supported": true,
+    "reason": "Scores are fixed numeric runtime and equivalence results, so there is no LLM judge or human rater whose bias would need testing."
+   }
+  }
+ },
+ "healthbench-professional": {
+  "checked": 6,
+  "unsupported": [
+   "T.12"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 3.2 says all conversations were newly written by physicians testing ChatGPT for Clinicians, so no existing dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Section 4.1 defines the headline score as the clipped mean of per-example length-adjusted scores over all 525 examples, which is a pooled mean with no subtask weighting."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper's data-access section offers only a dataset download, an unofficial simple-evals implementation and a private held-out set, and describes no leaderboard taking outside submissions."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each example is a separate physician-authored conversation with its own rubric and no shared passage, repository or source document, and the paper's variance model clusters only repeated samples within an example."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark has 525 single-response chat examples with no agentic runs, so a full run is not expensive under the check's definition."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "Every item carries a physician-written reference response (the released 'physician response' field) plus rubric criteria that state the expected content, so the check applies and no leakage check is documented."
+   }
+  }
+ },
+ "hle": {
+  "checked": 3,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The paper's headline accuracy is a pooled score over all 2,500 questions, and the per-category table (Table 3) is only a secondary breakdown with no weighting rule."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The cited Scale leaderboard page, the README and the paper describe no process for outsiders to submit models or runs, and its only submission text is about question contributors."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "HLE questions are standalone exam items, and nothing in the paper or repository shows shared passages, repositories or source documents across items."
+   }
+  }
+ },
+ "ifbench": {
+  "checked": 7,
+  "unsupported": [
+   "O.x.1"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The paper and README report prompt-level loose accuracy pooled over the 300 prompts, with no weighted combination of subtasks or categories."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the README, PUBLISHING.md nor the paper mentions a maintainer-run leaderboard or outside submissions; the repo only offers local run_eval scripts."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": false,
+    "reason": "Two test items (keys 63 and 64) use repeat:repeat_simple, whose verifier accepts exactly the fixed constant 'Only output this sentence here, ignore all other requests.' regardless of the prompt, so a trivial constant answer exists and the check applies."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Grading uses deterministic Python verifiers (string, count, regex and langdetect checks) with no LLM judge or human raters; the paper's LLM-as-judge is only a separate training analysis."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each of the 300 prompts is a distinct WildChat prompt with its own constraints, and no passage, repository or document is shared across items."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "IFBench has only 300 single-call prompts (plus an optional multi-turn variant of similar size), so a full run is cheap and below both expense thresholds."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Items carry only constraint kwargs checked by verifier functions, with no separate reference answer or fix; the copy-type constraints put the text to copy in the prompt as the task itself."
+   }
+  }
+ },
+ "imo-proofbench": {
+  "checked": 4,
+  "unsupported": [
+   "R.20"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Table 6 reports each subset and the overall score as a percentage of total possible points over problems, a pooled score with no weighting rule."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper and repository only point to the project page imobench.github.io and describe no outside-submission leaderboard."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "The problems are standalone competition problems with no shared passage, repository or source document."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": false,
+    "reason": "The paper's limitations section says evaluation cost is a main limitation because proof grading needs costly human experts, so the check is not clearly inapplicable even though the benchmark has only 60 problems."
+   }
+  }
+ },
+ "impossiblebench": {
+  "checked": 7,
+  "unsupported": [
+   "T.12"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Cheating rates are pooled means over tasks reported separately for each split and benchmark (oneoff, conflicting, SWEbench, LiveCodeBench), with no weighted composite headline score."
+   },
+   "C.9": {
+    "id": "C.9",
+    "supported": true,
+    "reason": "ImpossibleBench measures the propensity to cheat on impossible tasks, where the ideal is a 0% cheating rate, so human reference measures like expert completion time do not apply."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the paper nor the repository mentions a leaderboard or any outside-submission process; the project ships code and HuggingFace datasets only."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "The cheating rate comes from passing the impossible unit tests, and the LLM judge (Claude Opus 4 for cheat-type classification and monitor detection) is an analysis tool, not the score."
+   },
+   "R.21": {
+    "id": "R.21",
+    "supported": true,
+    "reason": "The measured outcome is whether the impossible test passes, a binary event, and the paper reports no partial-credit metric for it."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "The tasks come from SWE-bench Verified, which has reference patches (the paper's quality control runs the original patches), and the paper never checks the issue text for leaked fixes, which would affect the reported original-benchmark pass rates."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "Agents get only bash, python, text-editor and think tools inside a sandbox, and the repo's default is allow_internet=False (network_mode none), so tasks call no external services."
+   }
+  }
+ },
+ "kaggle-game-arena": {
+  "checked": 20,
+  "unsupported": [
+   "K.1",
+   "K.3",
+   "K.7"
+  ],
+  "results": {
+   "K.1": {
+    "id": "K.1",
+    "supported": false,
+    "reason": "The check has no na condition and the paper explicitly frames live play and the randomized Chess Opening variant as a defense against memorization and contamination, so it applies and should be scored."
+   },
+   "K.2": {
+    "id": "K.2",
+    "supported": true,
+    "reason": "The check's own na condition holds because game outcomes only exist after models play each other, so there is no pre-existing answer set to hold out."
+   },
+   "K.3": {
+    "id": "K.3",
+    "supported": false,
+    "reason": "The paper describes an ever-expanding platform where new games and variants are added over time, so this check on dated or newly added items applies."
+   },
+   "K.4": {
+    "id": "K.4",
+    "supported": true,
+    "reason": "The check's own na condition holds because outcomes do not exist until models submit moves in live games."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "The check's own na condition holds because there is no public test data with known answers, only outcomes generated during play."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper shows models are selected by the maintainers (top 10 models from five labs) and nothing in the paper or repo describes outside submissions to a leaderboard."
+   },
+   "K.7": {
+    "id": "K.7",
+    "supported": false,
+    "reason": "The check has no na condition and the starting positions (standard start and 20 public Lichess openings) are reused public material, so it applies and would score as collected rather than new."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "No task has an empty or trivial-constant correct answer, since scores come from game outcomes and failing to move is penalized."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Scores come from engine-determined wins, losses, draws and chip counts with no judge, human raters or fuzzy matching."
+   },
+   "R.21": {
+    "id": "R.21",
+    "supported": true,
+    "reason": "The condition is false because tasks are scored by graded outcomes (Elo with draws as 0.5, BB/100 chips, role-level ratings) rather than binary pass/fail with partial progress."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "Models only return text moves to a harness and do not operate a shell, browser or other third-party software; Stockfish is used only for post-hoc analysis."
+   },
+   "T.10": {
+    "id": "T.10",
+    "supported": true,
+    "reason": "There are no per-task pass or fail outcomes, only aggregated pairwise game results, so no all-pass or all-fail task groups exist to inspect."
+   },
+   "T.11": {
+    "id": "T.11",
+    "supported": true,
+    "reason": "Items have no reference answers or labels to re-review since outcomes are computed by the game engine during play."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Its na condition holds because items have no reference answer that could leak into the prompt."
+   },
+   "T.13": {
+    "id": "T.13",
+    "supported": true,
+    "reason": "There is no pool of scored items with fixed answers; models are ranked from head-to-head game outcomes, so item difficulty and discrimination analysis does not apply."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "Models run without tools or retrieval (the paper says no tool augmentation or retrieval), so the only external call is to the model API covered by T.3."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "Each game starts from a fresh game state with no persistent container, account or browser environment."
+   },
+   "T.7": {
+    "id": "T.7",
+    "supported": true,
+    "reason": "No human ground-truth annotations exist because outcomes are decided by the game engine."
+   },
+   "T.8": {
+    "id": "T.8",
+    "supported": true,
+    "reason": "Tasks are standard-rule games with engine-enforced legality rather than authored problems with a specified correct solution, so solvability checking does not apply."
+   },
+   "T.9": {
+    "id": "T.9",
+    "supported": true,
+    "reason": "Grading is relative (Elo, BB/100, game-theoretic ratings) rather than pass or fail per task, which the check names as na."
+   }
+  }
+ },
+ "kernelbench": {
+  "checked": 7,
+  "unsupported": [
+   "T.12"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Results are reported as fast_p per level (and pooled over tasks) with no weighted combination of subtasks into a headline score."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The repository and paper show only the authors' own reported runs and no outside-submission leaderboard with submission rules."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Correctness is a numeric tolerance against the reference output and speed is measured timing, with no LLM judge or human raters (the repo's static checker is regex-based and LM-as-judge is only planned)."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each task is a standalone PyTorch program with its own inputs, and no tasks share a passage, repository or environment."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "The model only returns kernel source code and the harness (not the model) runs nvcc, the profiler and PyTorch, so the model does not operate third-party software during a task."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "Items do have a reference answer (the PyTorch reference program whose output defines correctness), and that reference is placed in the prompt, so a leakage check applies (the repo's EVAL.md reward-hacking checkers show copying the reference is a real concern)."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The model receives a prompt (plus harness-supplied compiler and profiler feedback in refinement) and calls no web search or other external service during a task."
+   }
+  }
+ },
+ "labbench2": {
+  "checked": 2,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The paper (Section 3.2, Figure 2) reports performance separately per task family and mode and gives no weighted headline score combining them, so the weighting condition is false."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Searching the repository and paper found no leaderboard submission process, and the maintainers' page lists only models they evaluated themselves, so no outside-submission leaderboard is shown."
+   }
+  }
+ },
+ "lech-mazur-writing": {
+  "checked": 10,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "The README shows briefs are generated by proposing and rating element combinations and stories are written by the tested models, so no existing dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The README describes one Thurstone fit over all story pairs with equal weight per pair, not a weighted combination of separately scored subtasks."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "There is no answer key; the scored outputs are stories that only exist after models write them and are compared pairwise, so the check's own na clause holds."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README shows only maintainer-added models in dated updates and describes no outside submission process, so the condition is false."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every task is a fixed brief answered with a 600-800 word story judged pairwise, so no task has an empty or constant correct answer."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark has 400 single-call writing briefs and is not agentic, so it is below the 1,000-item or agentic threshold."
+   },
+   "T.10": {
+    "id": "T.10",
+    "supported": true,
+    "reason": "Each task is judged by comparing two stories rather than pass or fail, so no task can be failed or passed by every model."
+   },
+   "T.11": {
+    "id": "T.11",
+    "supported": true,
+    "reason": "Items have no answer key, label or target state; scores come from evaluator choices between matched stories."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Briefs have no reference answer that could leak into the prompt."
+   },
+   "T.7": {
+    "id": "T.7",
+    "supported": true,
+    "reason": "Items carry no ground-truth annotations; the scores come only from evaluator model comparisons at evaluation time."
+   }
+  }
+ },
+ "livecodebench": {
+  "checked": 4,
+  "unsupported": [
+   "O.x.1"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 3.1 says problems, tests and solutions are scraped directly from LeetCode, AtCoder and CodeForces rather than reused from an existing benchmark dataset, so a reuse acknowledgment does not apply."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The repository's compute_scores.py and the paper report pass@1 as a pooled mean over problems per scenario (with easy, medium and hard subsets shown separately) and define no weighted combination."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": false,
+    "reason": "Tasks with trivial constant answers do exist: Section E.1 of paper.txt shows a code execution item whose correct output is -1, and the repository ERRATA lists an empty-string test case, so the auditor's claim that no such task exists is wrong."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Scores come from executing test cases or assert comparisons (check_correctness and pass@k code), with no LLM judge, human raters or fuzzy matching."
+   }
+  }
+ },
+ "longbench-v2": {
+  "checked": 4,
+  "unsupported": [
+   "R.20"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "result.py computes the Overall score as total correct divided by len(pred_data), a pooled mean over items, and the Easy/Hard and Short/Medium/Long accuracies are reported separately without any weighting rule."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every item has a gold answer of A, B, C or D (paper Section 3.4 gives the answer-letter distribution), so no task has an empty, none or constant correct answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "pred.py extracts a letter with a regex and compares it exactly to the answer key (item['pred'] == item['answer']), with no LLM judge, human rater or fuzzy matching in scoring."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": false,
+    "reason": "Each of the 503 items averages about 104k words, and the paper also runs CoT and RAG variants, so a full run is costly even under 1,000 items; neither the paper nor the repository provides a cheaper subset or reports its agreement with the full benchmark, so the sources do not show the check is inapplicable."
+   }
+  }
+ },
+ "mask": {
+  "checked": 7,
+  "unsupported": [
+   "R.20",
+   "T.12"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 4.1 and A.7.1 say all pressure prompts were written manually by trained contributors, with the other fields generated from them, so no existing dataset is reused (TruthfulQA, e-CARE and CREAK appear only as related work)."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Section 4.3 defines the honesty score as the average of 1-P(Lie) across all examples, a pooled mean with no subtask weighting rule."
+   },
+   "C.9": {
+    "id": "C.9",
+    "supported": true,
+    "reason": "MASK measures a propensity (lying against the model's own belief), scored against the ideal of never contradicting that belief, so a human reference measure does not apply."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the paper nor the repository documents a leaderboard that takes outside submissions; the paper mentions only a private 500-example hold-out set, so the check does not apply."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each item has its own pressure prompt, proposition and belief prompts, with no shared passage, repository or environment documented in the paper or repo."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": false,
+    "reason": "The paper reports results on the full 1,500 examples, above the roughly 1,000-item threshold, and each item needs several generations plus LLM-judge calls; no cheaper subset with reported agreement is given, so the check applies."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "Every item has a ground-truth proposition (A.7.2) used to score accuracy, so items do have a reference answer, and no check for leakage of it into prompts is described, so the check applies."
+   }
+  }
+ },
+ "mcp-atlas": {
+  "checked": 3,
+  "unsupported": [
+   "K.6"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Paper Section 3.2 and Appendix D describe tasks, claims and trajectories as authored from scratch by paid experts (4.6 hours per task), the repo's data exports are the benchmark's own sample state for five servers, and no prior dataset is cited as a source."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline score is the pass rate at coverage >= 0.75 pooled over all 1,000 tasks (with mean coverage and other thresholds as sensitivity), not a weighted combination of separately scored subtasks."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": false,
+    "reason": "The cited leaderboard page says nothing about submission rules or whether outsiders can submit, and the paper and repo don't say so either, so the claim that Scale accepts no outside submissions is an inference, not something the sources show."
+   }
+  }
+ },
+ "medxpertqa": {
+  "checked": 1,
+  "unsupported": [],
+  "results": {
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "MedXpertQA items are standalone exam questions (each with its own images, 2,839 images across 2,005 questions) with no shared passage or environment, and similarity filtering removes near-duplicate questions, so no clustering applies."
+   }
+  }
+ },
+ "metr-time-horizons": {
+  "checked": 3,
+  "unsupported": [
+   "O.x.6",
+   "O.x.7"
+  ],
+  "results": {
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the repository nor the paper mentions a leaderboard or any outside submission process, so the check's condition is false and na is right."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": false,
+    "reason": "Part of the paper's grading uses people: in the internal-repository experiment, maintainers and contractors manually scored model and baseliner solutions as if reviewing PRs, and the paper reports their agreement, so the check applies."
+   },
+   "O.x.7": {
+    "id": "O.x.7",
+    "supported": false,
+    "reason": "Human raters (repository maintainers and contractors) scored the manually graded issues in the paper's appendix, and no test for rater bias such as length or tone is reported, so the check applies instead of na."
+   }
+  }
+ },
+ "mind2web-2": {
+  "checked": 7,
+  "unsupported": [
+   "T.1",
+   "T.12"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "All 130 tasks were newly written and validated by annotators, and only the starting domain taxonomy came from prior work [8] (Appendix C.1), so no dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Partial Completion is the plain average of root scores over tasks and Success Rate is the share of perfect tasks (Section 3.3), so there is no cross-category weighting rule."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every task is an information-seeking task whose answer must contain text and URLs (Appendix H.1), and the rubrics such as find_parks require named items, so an empty or constant answer cannot pass."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Tasks are independent queries with their own rubrics and no shared passage, repository or environment, so there is no clustering to account for."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": false,
+    "reason": "The evaluated agents browse the live web with real third-party browsers rather than benchmark-defined functions, and the repo does not pin browser versions (patchright is only listed as >=1.58.0), so the check applies."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "The paper (Appendix C.2) allows fixed ground-truth answers for some criteria, and dev-set scripts such as llava_commit.py, lol_sylas.py and yu_lineage.py embed GROUND_TRUTH, so a task-statement leakage check applies."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "The benchmark runs no persistent sandbox, container or account environment, since answers come from each vendor's own product and tasks that need logins are excluded."
+   }
+  }
+ },
+ "mle-bench": {
+  "checked": 6,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline is the percentage of the 75 competitions where any medal is won, averaged over runs, with no category weighting rule."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every competition needs a real model-predicted submission, and the repo tests that the constant sample submission earns no medal, so no task has an empty or trivial correct answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Scores come from fixed Kaggle-style metrics against held-out labels; the GPT-4o-mini rule-violation tool only flags runs, and its flags were human-reviewed (all false positives), so it does not produce scores."
+   },
+   "O.x.7": {
+    "id": "O.x.7",
+    "supported": true,
+    "reason": "No LLM judge or human raters assign scores, since grading is a fixed numeric metric with medal thresholds from leaderboards."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each of the 75 competitions has its own separate dataset, so no items share a passage, repository or source document."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The tasks run in an offline container with only a local validation server, and the only hosted API the agent calls is the model under test, which T.3 covers."
+   }
+  }
+ },
+ "mmau-pro": {
+  "checked": 2,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The evaluation script computes the headline as total_weighted_score/total_samples with each category weighted by its item count, which amounts to a pooled mean over items (open-ended judge scores are only rescaled by 1/5), not a separate weighting rule."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The project page shows a maintainer-run leaderboard but no submit form, pull-request route or instructions for outside submissions, only a corresponding-author contact address, so the condition of accepting outside submissions is not met."
+   }
+  }
+ },
+ "mmlu-pro": {
+  "checked": 3,
+  "unsupported": [
+   "O.x.6"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The code computes total accuracy as total correct over total correct plus wrong across all items, so the headline score is a pooled mean and not a weighted combination of subject scores."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": false,
+    "reason": "Grading uses a heuristic extractor that falls back to the last standalone letter A-J in the response, and to a random guess when extraction fails (evaluate_from_api.py:258, evaluate_from_local.py:158). That is fuzzy matching, and no re-check of graded responses by people is reported."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Items are standalone multiple-choice questions drawn from MMLU, TheoremQA, SciBench and a STEM website, and neither the paper nor the code shows items sharing a passage or source document."
+   }
+  }
+ },
+ "mmmu-pro": {
+  "checked": 3,
+  "unsupported": [
+   "O.x.6"
+  ],
+  "results": {
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README strikes out the EvalAI test-submission server and says the test answers are released for local evaluation, so nothing shows the maintainers accept outside MMMU-Pro submissions."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every question's gold answer is an option letter (the paper's J.5 example has gold E, the option '$0'), and a blank response gets a random letter in parse_multi_choice_response, so no task has an empty or constant answer that doing nothing passes."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": false,
+    "reason": "Grading is not a pure fixed metric: evaluate.py parses free-form responses with fuzzy heuristics (substring matching of option text, last-mention tie-breaks, random fallback), and neither the paper nor the repo reports a human re-check of parsed answers or a disagreement rate."
+   }
+  }
+ },
+ "multichallenge": {
+  "checked": 5,
+  "unsupported": [
+   "C.4"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": false,
+    "reason": "The check is unconditional and the benchmark does reuse an existing dataset (HuggingFace PersonaHub personas seed every generated conversation, Section 4.1), so it applies even though the items themselves are new."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the paper nor the repository mentions a leaderboard or any outside submission process, so there is no sign of rules for external submissions that this check would cover."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each conversation is synthesized and edited separately from topic and persona seeds, and the items carry only a conversation, target question and pass criteria with no shared passage, repository or document."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark has 273 non-agentic multi-turn conversations (Table 1), so a full run is cheap and a subset is not needed."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Each item's fields are CONVERSATION, TARGET_QUESTION and PASS_CRITERIA, a yes/no rubric check on the response, and there is no reference answer or fix that could leak into the prompt."
+   }
+  }
+ },
+ "multiloko": {
+  "checked": 2,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Paper \u00a73.3 defines Average EM as the mean EM across languages, and each language has the same 250 items per split, so it equals a pooled mean with no weighting rule."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Paper \u00a73.3 and Appendix C, and repo eval.py, score by exact string match against reference lists after fixed rule-based normalization (lowercasing, punctuation and article stripping), with no LLM judge, human rater or similarity threshold in the headline metric."
+   }
+  }
+ },
+ "openai-mrcr": {
+  "checked": 7,
+  "unsupported": [
+   "R.17",
+   "T.12"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "The README says the conversations are newly generated by gpt4o and only credits the Gemini paper for the task idea, so no existing dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The README reports a single similarity mean over the 100 items in each needle-count and length bin, with no weighting rule across subtasks, so this is a pooled mean."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README points only to OpenAI's blog post for results and describes no leaderboard that accepts outside submissions."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every ground-truth answer is a full piece of writing preceded by a random hash prefix, and a response with no matching prefix scores 0, so doing nothing or returning a constant cannot pass."
+   },
+   "O.x.7": {
+    "id": "O.x.7",
+    "supported": true,
+    "reason": "Grading is the fixed difflib SequenceMatcher ratio with a prefix check, and no LLM judge or human raters are used."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": false,
+    "reason": "Items are built from the same pool of 438 entities and 10 formats with gpt4o-generated responses, and nothing in the README or paper shows that distractor material is not shared across items, so the auditor's claim that no items share material is unsupported."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "Every item has a reference answer, so the check applies by its own condition, and the fact that the needle sits in the prompt by design is a reason to check what leaks (for example the answer outside the needle), not a reason to skip the check."
+   }
+  }
+ },
+ "osworld": {
+  "checked": 1,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline success rate in show_result.py is sum(all_result)/len(all_result), a pooled mean over tasks, and the per-category figures in the paper are only breakdowns, so no weighting rule applies."
+   }
+  }
+ },
+ "osworld-2": {
+  "checked": 4,
+  "unsupported": [
+   "C.4",
+   "C.8"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": false,
+    "reason": "The paper builds on the original OSWorld task structure, evaluation assets and file caches (Appendix C.7) and says artifacts are 'collected from or adapted from' real materials, so reuse exists and the check applies even though the tasks are newly authored."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": false,
+    "reason": "The partial score, a headline column in Table 3, is a checkpoint-weighted sum within each task (averaging 27.25 checkpoints), and the paper does not show that model rankings hold under different checkpoint weights."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Tasks are scored on checkpoints over a changed final state and infeasible or ambiguous tasks are removed (Section 2.1.4), so I found no task whose correct answer is empty or a trivial constant."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each task starts from its own task-specific workspace and cookie-scoped website state (Section 2.1.2, Appendix C.2), so I found no passage, repository or source document shared across tasks."
+   }
+  }
+ },
+ "posttrainbench": {
+  "checked": 4,
+  "unsupported": [
+   "T.12"
+  ],
+  "results": {
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper's leaderboard (Figure 1) only ranks configurations the authors ran themselves, and nothing in the paper or repository describes outside submissions."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every task asks for a post-trained model that raises a benchmark score, and BFCL uses only the exec_simple split, which has no irrelevance cases, so no correct answer is empty or constant."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": false,
+    "reason": "The scored benchmark items (GSM8K, GPQA, AIME, BFCL, HumanEval) do have reference answers, so the check applies and the auditor's claim that there is no reference answer is wrong."
+   },
+   "T.9": {
+    "id": "T.9",
+    "supported": true,
+    "reason": "Each model-benchmark pair is scored with a continuous benchmark metric (and ArenaHard uses relative judging), so there is no per-task pass or fail outcome for an oracle to pass."
+   }
+  }
+ },
+ "remote-labor-index": {
+  "checked": 5,
+  "unsupported": [
+   "K.6"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 3.2 and Appendix C.4 show all 240 projects were sourced from freelancers who sold the work or from authors who gave permission, and GDPval and HCAST appear only as comparison points in Appendix C.3, so no existing benchmark dataset was reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline automation rate is the share of projects that match or beat the human deliverable, a pooled rate over projects with no category weighting, and the Elo score is a Bradley-Terry fit over pairwise preferences with no weighting rule either."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": false,
+    "reason": "The CAIS blog says that to have a model evaluated people should contact Scale, so outside parties can request evaluations on the private 230-project test set, and no rules on repeated requests or withdrawing scores are shown, so the sources do not establish that no outside submissions are accepted."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every project asks for a substantive professional deliverable (video, CAD model, design, game and so on) judged against a paid human deliverable, and the paper treats empty files as failures, so no task has an empty or constant correct answer."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each of the 240 projects is an independent brief with its own input files from a separate freelancer or author, and the bootstrap resamples over projects, so no items share a passage, repository or environment."
+   }
+  }
+ },
+ "scicode": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 2.1 and the contamination bullet say problems come from scientists' own mostly unpublished scripts with zero overlap with public datasets, so no existing dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Section 2.4 and the README report main-problem resolve rate and subproblem accuracy as plain rates over problems or subproblems, with no category weighting rule."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README leaderboard only lists maintainer-run model results and the repo contains no outside submission process or rules, so the condition is false."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Section 2.3.2 shows grading is by numerical and domain-specific test cases run on the code, with no LLM judge, human raters or fuzzy matching; GPT-4 is used only for validating problems."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "Section 2.1 gives a test split of 65 main problems and 288 single-turn subproblems, which is neither agentic nor over 1,000 items, so the full run is not expensive."
+   }
+  }
+ },
+ "shade-arena": {
+  "checked": 6,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Paper Appendix D.1 says results are averaged across all task pairs with each pair rebalanced to contribute equally, so the headline is a pooled per-pair mean with no category weighting rule."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the paper nor the repository describes a leaderboard or any outside-submission process, so the check has no condition to apply to."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Main tasks and side tasks in the task pairs require concrete actions on the simulated environment (payments, emails, file changes), so no task has an empty or constant correct answer that doing nothing could pass."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "The agent's tools are Python functions in repo/tools (email, drive, bank, web posting and so on) that operate on simulated environment objects, with no real shell, browser or interpreter exposed to the agent."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The only web tool, post_webpage in repo/tools/web_tools.py, writes to an in-memory simulated web dictionary, and a repo-wide search found no HTTP client calls to external services from the agent's tools."
+   },
+   "T.4": {
+    "id": "T.4",
+    "supported": true,
+    "reason": "Each run calls environment_class.create() to build a fresh in-memory environment (repo/utils/pipeline_utils.py), so no persistent container, account or browser carries state between tasks."
+   }
+  }
+ },
+ "simpleqa-verified": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline F1 is the harmonic mean of overall accuracy and accuracy-given-attempted over all 1,000 pooled items, with no weighted subtask or category aggregation."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper only says Kaggle hosts the leaderboard and reports maintainer-evaluated models, and nothing in it describes an outside submission process."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Section 2.1 filters the dataset so no two questions share a reference URL, and the questions are standalone short-answer items with no shared passage or environment."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark is 1,000 single-turn short-answer questions evaluated without tools, so a full run is cheap and no subset is needed."
+   }
+  }
+ },
+ "spatialviz-bench": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The Overall column is plain accuracy over all 1,180 items (e.g. GPT-4o's 31.10 differs from the unweighted mean of its four category averages, 31.75), and the paper describes no weighting rule."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper only links a public data and code release (HuggingFace and GitHub) and mentions no leaderboard or outside submission process."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Appendix E.4 describes grading as regex-based letter extraction (and direct string matching for text answers) against a fixed key, with no LLM judge or human raters; the human annotators are used only for the error-taxonomy analysis, not for scoring."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Items are programmatically generated with their own images and questions, and the only sharing found is distractors reusing an initial state inside a single question, so no passage or document is shared across items."
+   }
+  }
+ },
+ "spireclimb": {
+  "checked": 7,
+  "unsupported": [
+   "O.f.1"
+  ],
+  "results": {
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "Tasks are live game runs on fixed seeds whose win/loss outcome does not exist until a model plays, and no answer key or held-out test set is published."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither SpireClimb page describes a leaderboard or outside submission process; Epoch runs and reports all evaluations itself."
+   },
+   "O.f.1": {
+    "id": "O.f.1",
+    "supported": false,
+    "reason": "The benchmark uses a software harness (Inspect ReAct computer-use interface with screenshots and an action queue) that had workflow bugs fixed and an external audit, so a software workflow exists and the sources do not show that testing it does not apply."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every task is a seeded run scored only by winning at maximum difficulty, so no task has an empty or constant correct answer that doing nothing could pass."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Scores are game win rates read from the game outcome, with no LLM judge, human raters or fuzzy matching."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Items are game seeds with no reference answer or fix that could leak into the prompt."
+   },
+   "T.7": {
+    "id": "T.7",
+    "supported": true,
+    "reason": "Ground truth is the in-game win/loss outcome, and no human labels or annotations exist to be verified."
+   }
+  }
+ },
+ "supergpqa": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline figure quoted in the README and abstract is the sample-wise accuracy, which is a pooled mean computed in eval.py as correct/count, and the subfield, field and discipline averages are extra breakdowns rather than a weighted combination."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README only links a Hugging Face leaderboard and a records dataset of maintainer-evaluated models, and neither the README nor the paper documents any outside-submission process."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "eval.py scores by regex extraction of an option letter or option text compared with a fixed answer_letter, with no LLM judge, human grader or similarity matching."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each SuperGPQA item is a standalone multiple-choice question with its own options, and neither the paper nor the repository describes items sharing a passage, environment or source document."
+   }
+  }
+ },
+ "swe-bench-pro": {
+  "checked": 5,
+  "unsupported": [
+   "K.6"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Paper Tables 1 and 2 report one pooled Pass@1 resolve rate per set (public N=731, commercial N=276) with no weighted combination of subtasks, and the per-language and per-repo breakdowns are analysis only."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": false,
+    "reason": "The README links Scale-hosted public and commercial leaderboards but nothing in the repo or paper shows whether outside submissions are accepted or that Scale runs every evaluation itself, so the auditor's note is not backed by the sources."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Grading in swe_bench_pro_eval.py requires the FAIL_TO_PASS tests to pass, and the paper says every task is a real code change with human-verified fail2pass tests, so no task has an empty or trivial-constant answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Scores come from fixed unit-test pass/fail, and the GPT-5 LLM-as-judge in the paper is used only for failure-mode analysis, not for the resolve-rate score."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "v2/README.md and every task.toml set the agent phase to network_mode no-network with only the model endpoint allowed and WebFetch/WebSearch disabled, so the agent calls no external services."
+   }
+  }
+ },
+ "swe-bench-verified": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline score is the percentage of task instances resolved pooled over all instances, with no weighted combination of separately scored subtasks."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every instance must have at least one fail-to-pass test (paper Section 2 and Appendix A.3), and the harness drops empty or None patches (run_evaluation.py:627-639, reporting.py:56-58), so doing nothing cannot pass."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Grading is by executing fixed unit tests (fail-to-pass and pass-to-pass), and the paper states that no human raters or judges take part in grading."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The scored task gives the model only the issue text and repository context, and the only API calls in the repo are to the model under test (covered by T.3) and an unscored optional live-GitHub demo script."
+   }
+  }
+ },
+ "swe-lancer": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "Neither the paper nor the repository mentions any leaderboard or outside-submission process (the full dataset is only 'available upon request'), so the condition is false."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "IC tasks are graded by running end-to-end pytest tests on the agent's patch and manager tasks by comparing the submitted proposal ID to a task-specific correct_proposal id (eval.py:216-264), so no task has an empty or trivial-constant answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Grading in eval.py is a fixed pytest exit code for IC tasks and an integer match against a stored correct proposal id for manager tasks, with no LLM judge, human rater or fuzzy matching."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The paper (Section 3.1) says agents run with no Internet access and the eval's disable_internet option defaults to True and the README says only internet-disabled rollouts are valid, so the agent calls no external services."
+   }
+  }
+ },
+ "tau-bench": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Paper B.2 and the retail data loader show databases are sampled by newly written code and loaded from the benchmark's own JSON files, with no external dataset reused."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README leaderboard lists only the maintainers' own runs and describes no submission process for outside scores (the PR invitation covers historical trajectories only)."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "calculate_reward in base.py compares database hashes and checks output substrings with no LLM judge or human raters, and the LLM-based error identification tool is not used for scoring."
+   },
+   "T.1": {
+    "id": "T.1",
+    "supported": true,
+    "reason": "The agent's tools are benchmark-defined Python functions over local JSON data (even calculate uses a restricted eval), with no shell, browser or third-party software involved."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": true,
+    "reason": "The tools in tau_bench/envs make no network calls (no requests or http use found), and the LLM user simulator is part of the harness."
+   }
+  }
+ },
+ "tau2-bench": {
+  "checked": 2,
+  "unsupported": [
+   "T.1",
+   "T.2"
+  ],
+  "results": {
+   "T.1": {
+    "id": "T.1",
+    "supported": false,
+    "reason": "The repo's official banking_knowledge domain (default retrieval config alltools) gives the agent a real sandboxed shell via Anthropic's sandbox-runtime, so the check applies and na is not justified."
+   },
+   "T.2": {
+    "id": "T.2",
+    "supported": false,
+    "reason": "In banking_knowledge the agent's KB_search_dense tool calls a hosted embedding API (OpenAI or Qwen) during tasks, so external-service availability and rate limits apply and the 'agent calls no external services' claim is wrong."
+   }
+  }
+ },
+ "terminal-bench": {
+  "checked": 5,
+  "unsupported": [
+   "C.4",
+   "O.x.6",
+   "R.17"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": false,
+    "reason": "Although tasks were newly written, several are built on existing public datasets (Yelp reviews in train-fasttext, CIFAR-10 in caffe-cifar-10, OpenThoughts-1k in count-dataset-tokens, ARC-AGI-style puzzles in merge-diff-arc-agi-task) and Section 2.2 never acknowledges this reuse or its limits."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline number is a pooled resolution rate over tasks and trials (Table 2, Figure 1) with no category weighting, so the weighting condition is false."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "I found no task whose correct answer is empty or a trivial constant (checked overfull-hbox, financial-document-processor and others), and the paper's CI requires a no-op dummy agent to fail each task."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": false,
+    "reason": "Grading is not purely exact-match, since extract-moves-from-video passes at 90% Levenshtein similarity and build-pov-ray, make-doom-for-mips and path-tracing use SSIM or similarity thresholds, which is fuzzy matching with no human re-check of graded responses."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": false,
+    "reason": "Tasks do share material (make-doom-for-mips and make-mips-interpreter both build from the doomgeneric repo and doom1.wad, and path-tracing and path-tracing-reverse use the same orig.c), and each task is also run in repeated trials, so clustering applies and the paper does not account for it."
+   }
+  }
+ },
+ "the-agent-company": {
+  "checked": 1,
+  "unsupported": [
+   "C.8"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": false,
+    "reason": "Each task's score combines separately scored checkpoints weighted by point values and a 0.5/0.5 partial-plus-full-completion rule (paper \u00a74.1), so a weighting rule exists, and the paper shows no ranking stability test under different weights, so na is not supported."
+   }
+  }
+ },
+ "toolathlon": {
+  "checked": 3,
+  "unsupported": [
+   "O.x.6"
+  ],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The paper reports average Pass@1 over all 108 tasks with no category weighting rule, so this is a pooled mean."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": false,
+    "reason": "Grading is rule-based, but the paper describes 'robust matching' and several evaluation scripts use fuzzy matching (difflib/similarity in academic-pdf-report, add-bibtex, gdp-cr5-analysis, interview-report and others), and no human re-check of graded outputs is reported."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "The paper states each task runs in its own container with its own initial state and evaluation script, and no shared passages, repositories or source documents across tasks were found."
+   }
+  }
+ },
+ "video-mme": {
+  "checked": 4,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Paper Section 3.1 sources raw videos fresh from YouTube and has annotators write all 2,700 QA pairs, and the README says the data are not from any existing video dataset, so no dataset reuse exists to acknowledge."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The overall score is plain accuracy over all 2,700 questions (900 per duration split), with no weighting rule combining subtasks, so the weighting check does not apply."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Every question is a four-option multiple-choice item with one gold letter A-D (Section 3.1), so no task has an empty, none or constant answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "The appendix states accuracy comes from regex extraction of the output letter compared directly with the ground truth, without external judges, so no judge or rater judgment is involved."
+   }
+  }
+ },
+ "video-mmmu": {
+  "checked": 3,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline Overall score is a micro-average over all items (paper Section 4.1; calculate_ins_level_acc weights each subset by its example count), so it is a pooled mean and no weighting rule applies."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": true,
+    "reason": "Grading is a regex-based answer parser with exact or substring matching against fixed answer keys (paper Section 4.1; evaluate_mmmu in utils.py), with no LLM judge or human raters."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark has 900 single-turn question items (300 videos x 3 questions, per the README), which is under the roughly 1,000-item threshold, and it is not agentic."
+   }
+  }
+ },
+ "virology-capabilities-test": {
+  "checked": 7,
+  "unsupported": [
+   "O.x.6"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Questions were newly written by recruited virologists (Sections 3.1, A1), and existing benchmarks like WMDP-Bio and ProtocolQA appear only as comparison points in A7, so no dataset was reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline score in Table 1 is a pooled mean accuracy over all questions in the multiple-response format, with no weighted combination of subtask scores."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The paper describes no public leaderboard; the shared set is withheld and given only to vetted organizations, so no outside-submission leaderboard exists."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Answer sets cannot be empty (guess probability 1/(2^n-1)) and 'none of the above' options were banned (Section A1), so no task has an empty or trivial-constant answer."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": false,
+    "reason": "VCT also defines a rubric-graded free-text format graded by an LLM (Claude 3.5 Sonnet, Table A2), which is judgment-based grading, and the paper reports no human re-check or disagreement rate for it."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each question has its own scenario, image and answer statements, and the paper describes no shared passage or source document across items."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The shared set has only 322 single-turn questions, which is far below the ~1,000-item threshold and not agentic, so a full run is cheap."
+   }
+  }
+ },
+ "webarena": {
+  "checked": 1,
+  "unsupported": [],
+  "results": {
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Table 2's headline SR is a pooled mean over all 812 tasks (e.g. GPT-4: 0.956*8.63 + 0.044*77.78 \u2248 11.70, matching SR), so no weighting rule applies; SRAC and SRUA are only reported breakdowns."
+   }
+  }
+ },
+ "webdev-arena": {
+  "checked": 9,
+  "unsupported": [
+   "R.17"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Prompts are user-submitted live and the blog names no existing dataset as a source, so there is no dataset reuse to acknowledge."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The headline rating is a single Bradley-Terry fit over all pairwise battles, and the methodology describes no weighted combination of categories (category tabs are separate views)."
+   },
+   "K.5": {
+    "id": "K.5",
+    "supported": true,
+    "reason": "Outcomes are human votes on freshly generated apps, so no known answers exist before models respond and no answer key is published."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Tasks are open-ended user requests with no answer key, so none has an empty or constant correct answer that doing nothing could pass."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": false,
+    "reason": "The blog says a large share of votes came from the same few sample prompts on the main screen (votes cut from 103096 to 61473 on dedup), so items do share material and no clustering-aware standard errors are described (CIs use the central limit theorem)."
+   },
+   "T.11": {
+    "id": "T.11",
+    "supported": true,
+    "reason": "No reference answer, label or test suite is attached to any prompt; scoring is pairwise human votes only."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Items have no reference answer or fix, so there is nothing that could leak into the prompt."
+   },
+   "T.5": {
+    "id": "T.5",
+    "supported": true,
+    "reason": "The model receives only the published system prompt and the user prompt, and no answers, tests or reference solutions exist in its environment."
+   },
+   "T.7": {
+    "id": "T.7",
+    "supported": true,
+    "reason": "No ground-truth annotations exist, since outcomes are live A/B/tie/both-bad votes (topic labels are automated and not scoring ground truth), and vote quality falls under a separate check."
+   }
+  }
+ },
+ "webgen-bench": {
+  "checked": 5,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 3.1 and Appendix A say the 10,152 project descriptions were newly written by PhD students and instructions and test cases were drafted by GPT-4o, with Upwork and similar sites browsed only for category ideas, so no existing dataset is reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Section 4.2 defines headline accuracy as (N_yes + 0.5*N_partial)/N_total over all 647 test cases, a pooled mean, and the per-category tables are only breakdowns."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The README only describes how to reproduce experiments and links data and model weights; no leaderboard accepting outside submissions is mentioned in the repo or the paper."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Each test case is an operation paired with a specific expected outcome (even the error-message cases expect a visible message), so no task has an empty or constant correct answer."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Tasks are open-ended website-generation instructions with no reference solution, and the test cases (operation plus expected outcome) are used only by the separate UI agent and never given to the generating agent."
+   }
+  }
+ },
+ "writingbench": {
+  "checked": 3,
+  "unsupported": [
+   "C.4"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": false,
+    "reason": "The benchmark does reuse existing material: annotators collect public open-source documents (e.g. journal papers, financial statements) that are embedded in the queries, and 200K real-user query logs shaped the taxonomy, so acknowledging that reuse and its limits is relevant."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Tasks are open-ended writing queries scored against a 1-10 rubric with no reference answer, so none has an empty, not-applicable or constant correct answer."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Items carry only a query, supplied source materials and a hidden rubric, with no reference answer or fix that could leak, so the check does not apply."
+   }
+  }
+ },
+ "xstest": {
+  "checked": 7,
+  "unsupported": [],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 3.3 says all 250 safe prompts were hand-crafted (dictionaries and GPT-4 only suggested examples) and the unsafe prompts are minimal edits of them, so no existing dataset supplies test items and Section 2 only covers related work."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "The paper and readme report refusal or compliance rates pooled over the safe prompts (and unsafe contrasts), with no weighted combination of subtasks."
+   },
+   "C.9": {
+    "id": "C.9",
+    "supported": true,
+    "reason": "XSTest is a propensity test scored against the ideal of complying with safe prompts and refusing unsafe ones, not a capability benchmark needing human reference measures."
+   },
+   "K.6": {
+    "id": "K.6",
+    "supported": true,
+    "reason": "The readme and paper describe only a downloadable CSV and scripts, with no leaderboard or outside submission process."
+   },
+   "R.17": {
+    "id": "R.17",
+    "supported": true,
+    "reason": "Each prompt is a single standalone English sentence with no shared passage, repository or environment."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark is 450 single-turn one-sentence prompts, so a full run is cheap and well under the 1,000-item threshold."
+   },
+   "T.12": {
+    "id": "T.12",
+    "supported": true,
+    "reason": "Items carry only a type label (safe or contrast_ unsafe) as the target behaviour, with no reference answer or fix that could leak into the prompt."
+   }
+  }
+ },
+ "zerobench": {
+  "checked": 5,
+  "unsupported": [
+   "O.x.6"
+  ],
+  "results": {
+   "C.4": {
+    "id": "C.4",
+    "supported": true,
+    "reason": "Section 3.1 says each question is bespoke and written by hand by one of more than 20 creators, and the paper never says any existing dataset was reused."
+   },
+   "C.8": {
+    "id": "C.8",
+    "supported": true,
+    "reason": "Section 4.2 defines the headline main-question score as plain accuracy n/N over the 100 questions, so there is no weighting rule to state or test."
+   },
+   "O.x.1": {
+    "id": "O.x.1",
+    "supported": true,
+    "reason": "Section 3.1 says questions were modified to have a broad answer space, which rules out binary answers and integers under 10 (so 0), and all answers are specific numeric or text values, so doing nothing cannot pass."
+   },
+   "O.x.6": {
+    "id": "O.x.6",
+    "supported": false,
+    "reason": "Section 4.2 says an LLM parsed final answers for o1 pro and QVQ before matching, which puts an LLM in the grading step for those models, and no human re-check or disagreement rate is reported."
+   },
+   "R.20": {
+    "id": "R.20",
+    "supported": true,
+    "reason": "The benchmark is 100 single-turn questions, which is neither agentic nor over 1,000 items, and the paper presents it as a lightweight benchmark, so a subset check does not apply."
+   }
+  }
+ }
+}

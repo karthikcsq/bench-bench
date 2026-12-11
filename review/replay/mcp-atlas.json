@@ -1,0 +1,709 @@
+{
+  "slug": "mcp-atlas",
+  "model": "claude-code",
+  "repo_commit": "a0b3c97962e5b5e5b5dd7c519cdd699e9804ac16",
+  "created_at": "2026-12-11T19:27:18.985140Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:services/agent-environment/dev_scripts/install_mcp_packages.sh:7-42",
+        "repo:services/agent-environment/Dockerfile:1-42",
+        "repo:README.md:44-56"
+      ],
+      "note": "Every MCP server package is installed at an exact version, git repos are checked out at pinned SHAs, uv.lock and package-lock.json are shipped, and a tagged prebuilt image (1.2.8) is published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "pass",
+      "evidence": [
+        "repo:services/agent-environment/src/agent_environment/main.py:17-48",
+        "repo:services/agent-environment/src/agent_environment/main.py:144-188",
+        "repo:run_eval.py:218-258"
+      ],
+      "note": "Results from external API servers are cached for up to 48 hours to limit repeated calls, and a pre-flight health check makes one real call per server and aborts the run if any server is down.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:services/agent-harness/src/mcp-agent/agent-evals/agent-eval.ts:199-237",
+        "repo:services/agent-harness/src/mcp-agent/agent-evals/agent-eval.ts:270-285",
+        "repo:run_eval.py:174-215",
+        "repo:run_eval.py:304-311",
+        "repo:services/scoring/score_claims.py:551-561"
+      ],
+      "note": "Model calls get a few retries, but a call that still fails ends the loop and yields an empty or ERROR response, which is scored 0. Resume treats these rows as done, so they are never rerun. Failed tool calls are not retried; the error is just passed back to the model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "fail",
+      "evidence": [
+        "repo:services/agent-harness/src/mcp-agent/agent-evals/agent-eval.ts:158-160",
+        "repo:services/agent-harness/src/mcp-agent/helpers/mcp-client/sandbox-client.ts:92-113",
+        "repo:README.md:149-169"
+      ],
+      "note": "The released pipeline sends every task to one long-lived sandbox, and the state reset is turned off because the image has no /reset-state endpoint. Filesystem, memory, git and tool-cache state therefore carries over between tasks, even though the paper says containers are restarted.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:services/agent-environment/src/agent_environment/mcp_server_template.json:102-107",
+        "repo:services/agent-environment/Dockerfile:1-50",
+        "repo:README.md:7"
+      ],
+      "note": "The agent gets unrestricted fetch and web-search tools, and the repo has no egress allow-list. The claims and reference trajectories are public on HuggingFace, so nothing stops the agent from retrieving the ground truth during a task.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "paper:A Limitations",
+        "repo:data_exports/README.md:5-61"
+      ],
+      "note": "Tasks call live third-party APIs, and Notion, Slack, Airtable, MongoDB and Calendar data must be re-imported by hand into the user's own accounts. The paper admits upstream drift can make tasks unsolvable, so the environment is not frozen.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:3.4 Quality Assurance"
+      ],
+      "note": "Every task gets domain-expert review for correctness and solvability, plus an automated check that claims are complete and a random-sample manual audit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:3.4 Quality Assurance",
+        "paper:D.4 Required Deliverables"
+      ],
+      "note": "Each task has an expert-run reference trajectory executed against the configured environment and a separate domain-expert solvability review.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:3.4 Quality Assurance",
+        "paper:A Limitations"
+      ],
+      "note": "No result shows the reference answers or reference trajectories passing the claim grader on every task in the released environment, and the paper concedes some tasks may become unsolvable.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:4 Results and Analysis",
+        "paper:3.4 Quality Assurance"
+      ],
+      "note": "The paper does not report inspecting tasks that every model failed or that every model passed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:4.4 Cross-Judge Agreement",
+        "paper:F Cross-Judge Agreement (Extended)"
+      ],
+      "note": "The judge is only compared with other LLM judges. Its accuracy against human labels is never measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:services/scoring/score_claims.py:551-561",
+        "repo:services/scoring/score_claims.py:423-452"
+      ],
+      "note": "Empty and ERROR responses are scored 0 without calling the judge. Every other response is judged claim by claim, and a claim only counts when the response contains its key details, which refusals and off-topic answers lack.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "pass",
+      "evidence": [
+        "repo:services/scoring/score_claims.py:551-561",
+        "paper:3.2 Task Structure"
+      ],
+      "note": "Doing nothing scores 0 because empty responses are hard-coded to 0, and each task averages 4.7 claims grounded in tool outputs, so one constant answer cannot cover a task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:3 Benchmark Design"
+      ],
+      "note": "The capability is defined as tool-use competency over real MCP servers: finding the relevant tools among distractors and composing multi-step, cross-server workflows.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:1 Introduction",
+        "paper:3 Benchmark Design"
+      ],
+      "note": "The paper argues validity from real servers, distractor tools, prompts that never name tools, and answer-centric claim scoring that credits alternative trajectories.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:B Server and Tool Inventory",
+        "paper:D Task Authoring Templates and Example Task"
+      ],
+      "note": "Tasks were authored to a stated target mix across five environment buckets, with documented server-selection criteria and authoring requirements, and were randomly split into public and private halves.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:D Task Authoring Templates and Example Task",
+        "paper:Abstract"
+      ],
+      "note": "All 1,000 tasks were newly written by expert annotators, and no existing benchmark dataset was reused.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:4.2 Failure Mode Analysis",
+        "paper:E Failure Mode Taxonomy"
+      ],
+      "note": "About 6,900 failed runs were classified into an 11-mode taxonomy, with per-model and overall shares in Tables 3 and 4.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:A Limitations",
+        "paper:4.4 Cross-Judge Agreement"
+      ],
+      "note": "The paper discusses judge choice, provider-specific harness defaults, the tool-call budget, live-server drift and claim noise, and checks judge sensitivity with three judges.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:7",
+        "paper:H Access, Licensing, and Reproducibility"
+      ],
+      "note": "The 500-task public split is on HuggingFace under CC-BY 4.0. The private split is documented as held back for contamination monitoring and leaderboard integrity.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:services/scoring/score_claims.py:413-530",
+        "repo:services/agent-harness/src/mcp-agent/agent-evals/agent-eval.ts:128-309",
+        "repo:LICENSE"
+      ],
+      "note": "The claim scorer, the multi-turn agent harness and the sandbox are all open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:A Limitations"
+      ],
+      "note": "A dedicated limitations section covers judge ceiling, ecosystem drift, English-only prompts, harness defaults, tool budget and claim noise, with a mitigation for each.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:4.4 Cross-Judge Agreement",
+        "paper:G Coverage-Threshold Sensitivity",
+        "paper:Figure 3"
+      ],
+      "note": "Judge uncertainty is quantified as a 2.1 to 4.6 point range, along with threshold sensitivity and the public versus private split gaps.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:C.1 Confidence Intervals",
+        "paper:Figure 1"
+      ],
+      "note": "Pass rates come with 95% bootstrap confidence intervals.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:4.4 Cross-Judge Agreement",
+        "paper:A Limitations"
+      ],
+      "note": "The paper says to read pass rates within a 2 to 5 point judge band, to treat rank swaps near the top as noise, and not to treat the score as safety certification.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:4.1 Overall Performance",
+        "paper:Table 8"
+      ],
+      "note": "No random, trivial or human baseline is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:89-133",
+        "paper:A Limitations"
+      ],
+      "note": "The README gives commands for running and scoring, but the headline numbers cover 1,000 tasks including the withheld private half. Live APIs and hand-built accounts also stop the documented steps from reproducing the reported results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-192",
+        "repo:CODEOWNERS:1"
+      ],
+      "note": "The README and docs name no maintainer contact and no error-reporting channel. CODEOWNERS only names a GitHub team.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md:1-122",
+        "repo:README.md:44-51"
+      ],
+      "note": "A changelog documents the v2.0.0 harness rewrite, sandbox images carry version tags, and the paper is versioned on arXiv (v3).",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:H Access, Licensing, and Reproducibility",
+        "paper:3 Benchmark Design"
+      ],
+      "note": "A 500-task private split is withheld to monitor contamination.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:H Access, Licensing, and Reproducibility"
+      ],
+      "note": "The 500-task private split is not released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:H Access, Licensing, and Reproducibility",
+        "repo:CHANGELOG.md:1-122"
+      ],
+      "note": "Items carry no creation dates, and there is no process for adding new items over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:4.5 Public–Private Split Sensitivity",
+        "paper:Figure 3"
+      ],
+      "note": "Public versus private score gaps are reported for all 20 models as an exposure audit signal.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-4-6",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/"
+      ],
+      "note": "Anthropic (Claude Opus 4.6) and Google (Gemini 3.1 Pro) reported MCP Atlas in early-2026 release materials. Live fetching failed in this replay, so this rests on those known pages.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:6",
+        "paper:4 Results and Analysis"
+      ],
+      "note": "Web search was disabled and page fetches failed in this replay, and neither the repo nor the paper shows an independent evaluator tracking the benchmark. Scores come only from Scale's own leaderboard.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:5 Discussion",
+        "paper:4.4 Cross-Judge Agreement"
+      ],
+      "note": "No evidence links scores to real-world deployment outcomes or to human preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "paper:A Limitations"
+      ],
+      "note": "No organization is shown using the benchmark for a stated decision, and the paper warns against using it for certification.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:3.4 Quality Assurance",
+        "paper:A Limitations"
+      ],
+      "note": "The paper mentions a random-sample manual audit but reports no rate of wrong or ambiguous references. The limitations admit residual claim noise without quantifying it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:3.4 Quality Assurance"
+      ],
+      "note": "The secondary review only checked prompts for leaked tool and server names. Nothing checked whether the answers themselves leak through the prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:4 Results and Analysis",
+        "paper:G Coverage-Threshold Sensitivity"
+      ],
+      "note": "There is no item-level analysis of difficulty or discrimination, and no review of tasks that no model solves.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.3",
+      "status": "pass",
+      "evidence": [
+        "paper:4.4 Cross-Judge Agreement",
+        "paper:Table 7"
+      ],
+      "note": "All tasks were scored by three judges. Per-model ranges are 2.1 to 4.6 points and rankings are mostly preserved.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:3.2 Task Structure"
+      ],
+      "note": "The headline score is a pooled pass rate over tasks, not a weighted combination of subscores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:D Task Authoring Templates and Example Task"
+      ],
+      "note": "Tasks have no human completion time or human success rate. The only figure is 4.6 hours of authoring labor per task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2 MCP-Based Evaluation",
+        "paper:C.1 Confidence Intervals"
+      ],
+      "note": "Neither a power analysis nor a minimum detectable difference justifies the 1,000-task size.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:3.3 Evaluation and Diagnostics",
+        "paper:A Limitations"
+      ],
+      "note": "Each model runs under one prompt and scaffold configuration, and no spread across templates or scaffolds is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:I Model Reasoning Configuration",
+        "paper:A Limitations",
+        "repo:CHANGELOG.md:36-42"
+      ],
+      "note": "Reasoning settings and the 100-call budget are given, but sampling temperatures are not. The provider-native adapters and the orchestration used for the reported runs are not released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:C.1 Confidence Intervals"
+      ],
+      "note": "Only bootstrap resampling over tasks is reported. Variance across repeated runs of the same model is not.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:C.1 Confidence Intervals",
+        "repo:data_exports/README.md:17-23"
+      ],
+      "note": "Many tasks share the same Notion, MongoDB, Airtable and Slack datasets and the same CSV files, but the bootstrap treats tasks as independent.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "paper:H Access, Licensing, and Reproducibility",
+        "repo:README.md:1-192"
+      ],
+      "note": "The paper mentions released model-response and score files, but the repository contains none and the README points to none.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:H Access, Licensing, and Reproducibility"
+      ],
+      "note": "Compute is given only as wall-clock hours and call counts. There is no token, dollar or GPU-hour cost for a named model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "pass",
+      "evidence": [
+        "paper:4.5 Public–Private Split Sensitivity",
+        "paper:Figure 3",
+        "repo:README.md:114"
+      ],
+      "note": "The public 500-task subset is released, its per-model scores are compared with the private half for all 20 models, and a --num-tasks option allows smaller runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 8",
+        "paper:Figure 1"
+      ],
+      "note": "Mean claim coverage is reported alongside binary pass rates at several thresholds.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "paper:6 Conclusion",
+        "paper:H Access, Licensing, and Reproducibility"
+      ],
+      "note": "The paper mentions Croissant/RAI metadata, but the repo has no datasheet covering sources, annotation process, intended uses and a maintenance plan, and the HuggingFace card could not be fetched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "paper:H Access, Licensing, and Reproducibility",
+        "repo:README.md:7"
+      ],
+      "note": "The public split, with answers, is plain text on HuggingFace under CC-BY 4.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "paper:4 Results and Analysis"
+      ],
+      "note": "The leaderboard is populated by the maintainers' own runs, and nothing shows outside submissions being accepted.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 Task Structure",
+        "repo:services/scoring/score_claims.py:474-530"
+      ],
+      "note": "Each claim is scored 1, 0.5 or 0. Coverage is the mean of those scores, and a task passes at coverage of 0.75 or higher.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:services/scoring/score_claims.py:421-472",
+        "paper:C Evaluator Prompt"
+      ],
+      "note": "The judge prompt is published verbatim and the scoring code is open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:4 Results and Analysis"
+      ],
+      "note": "No empty, constant or refusal submission was run through the grader and reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:services/scoring/score_claims.py:139-145",
+        "repo:services/scoring/score_claims.py:569-571",
+        "repo:services/scoring/score_claims.py:630-655"
+      ],
+      "note": "ERROR responses score 0, but the paper never states how failures are scored. Tasks missing from the output file are dropped by the inner join, and rows that hit scoring exceptions are excluded from the pass-rate denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:4.4 Cross-Judge Agreement",
+        "paper:3.4 Quality Assurance"
+      ],
+      "note": "No sample of judge-graded responses was re-checked by humans, and no human disagreement rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "pass",
+      "evidence": [
+        "paper:4.4 Cross-Judge Agreement",
+        "paper:Table 7"
+      ],
+      "note": "Rankings under three judges from different families were compared to look for self-preference, and the Claude judge did not favor Anthropic models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:4.2 Failure Mode Analysis"
+      ],
+      "note": "Transcripts were diagnosed only for failures. No review for answers that exploit the grader is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:D Task Authoring Templates and Example Task",
+        "paper:Abstract"
+      ],
+      "note": "Expert annotators wrote the tasks new for this benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Figure 1",
+        "paper:Table 7"
+      ],
+      "note": "Public scores exist for 20 models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Abstract"
+      ],
+      "note": "The latest results found are in paper v3 (19 May 2026), more than six months before the audit date. Web search was disabled, so no newer results were found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/news/claude-opus-4-6",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/"
+      ],
+      "note": "Anthropic and Google both reported MCP Atlas in 2026 model releases. Live fetching failed in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-192"
+      ],
+      "note": "No independent audit or follow-up version by outside groups was found, though web search was disabled in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:services/agent-environment/dev_scripts/install_mcp_packages.sh:16",
+        "repo:CHANGELOG.md:1-10"
+      ],
+      "note": "The repository pins packages released in July 2026 and has an active changelog, so it was updated within the past 12 months.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 2.3367,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "0d9797332974189d336c1f9dbc5be5a20ba8eca6a5f77fccecee9b78f5a9f8bf",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

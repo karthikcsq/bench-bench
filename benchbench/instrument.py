@@ -54,6 +54,7 @@ def baselines(audits: dict, impute: dict) -> dict:
         "every check pass": lambda: Status.PASS,
         "every check fail": lambda: Status.FAIL,
         "every check not shown": lambda: Status.UNVERIFIABLE,
+        "every check not applicable": lambda: Status.NA,
         "coin flip": lambda: rng.choice([Status.PASS, Status.FAIL]),
     }
     out = {}
@@ -327,7 +328,8 @@ def trivial_validation(audits: dict) -> dict:
     from .audit_cc import validate
 
     out = {}
-    for name, status in (("every check pass, citing the README", Status.PASS), ("every check fail, citing the README", Status.FAIL)):
+    for name, status in (("every check pass, citing the README", Status.PASS), ("every check fail, citing the README", Status.FAIL),
+                         ("every check not applicable, citing the README", Status.NA)):
         accepted = 0
         for slug, (card, a) in audits.items():
             fake = AuditResult(slug=slug, model="trivial", items=[
@@ -391,18 +393,61 @@ def fail_check() -> dict | None:
     return {"benchmarks": len(d), "checked": n, "unsupported": bad, "rate": bad / n if n else None}
 
 
-def replay() -> dict | None:
-    """Published audits re-run on their stored commit with the web as archived on their date (review/replay/)."""
+def replay(impute: dict | None = None) -> dict | None:
+    """Published audits re-run on their stored commit with the web as archived on their date (review/replay/).
+    A replay repeats only the first audit, while the published verdicts also went through the second audit, support,
+    not-applicable and claim checks, so verdict agreement understates reproducibility; the Rating gap is reported too."""
     from .rubric import checklist as _cl
+    from .rubric import load_card
 
     scored = {i.id for i in _cl() if i.scored}
     rows = []
     for f in sorted((ROOT / "review" / "replay").glob("*.json")):
-        new = {r.id: r.status for r in AuditResult.model_validate_json(f.read_text()).items}
-        old = {r.id: r.status for r in store.load_audit(f.stem).items}
+        replayed = AuditResult.model_validate_json(f.read_text())
+        published = store.load_audit(f.stem)
+        new = {r.id: r.status for r in replayed.items}
+        old = {r.id: r.status for r in published.items}
         ids = [i for i in new if i in old and i in scored]
-        rows.append({"slug": f.stem, "same_status": sum(new[i] == old[i] for i in ids) / len(ids)})
-    return {"benchmarks": len(rows), "rows": rows} if rows else None
+        row = {"slug": f.stem, "same_status": sum(new[i] == old[i] for i in ids) / len(ids)}
+        if impute is not None:
+            card = load_card(f.stem)
+            a, b = _rating(card, published, impute), _rating(card, replayed, impute)
+            if a is not None and b is not None:
+                row["rating_gap"] = abs(a - b)
+        rows.append(row)
+    if not rows:
+        return None
+    gaps = [r["rating_gap"] for r in rows if "rating_gap" in r]
+    return {"benchmarks": len(rows), "same_status": sum(r["same_status"] for r in rows) / len(rows),
+            "mean_rating_gap": sum(gaps) / len(gaps) if gaps else None, "rows": rows}
+
+
+def na_check() -> dict | None:
+    """Every not-applicable verdict re-checked by a second session (results/na.json); unconfirmed ones were set to
+    not shown, since an N/A takes a check out of the score."""
+    p = RESULTS_DIR / "na.json"
+    if not p.exists():
+        return None
+    d = {k: v for k, v in json.loads(p.read_text()).items() if k != "bench-bench"}
+    n = sum(v["checked"] for v in d.values())
+    bad = sum(len(v["unsupported"]) for v in d.values())
+    return {"benchmarks": len(d), "checked": n, "unsupported": bad, "rate": bad / n if n else None}
+
+
+def completion(audits) -> dict:
+    """Completion of audit tasks. Full completion: sessions that ended without error (research/runs.jsonl) and
+    benchmarks whose latest audit attempt succeeded. Partial completion: the share of applicable checks given a
+    decided verdict (pass, fail or not applicable) rather than left not shown."""
+    from .audit_cc import RUN_LOG
+
+    runs = [json.loads(x) for x in RUN_LOG.read_text().splitlines() if x.strip()] if RUN_LOG.exists() else []
+    audit_runs = [r for r in runs if r.get("task") == "audit.json" and r.get("slug") != "bench-bench"]
+    attempts = [a for a in (store.load_attempt(s) for s in audits) if a]
+    decided = [sum(r.status.value != "unverifiable" for r in a.items) / len(a.items) for s, (_, a) in audits.items() if a.items and s != "bench-bench"]
+    return {"audit_sessions": len(audit_runs), "sessions_ok": sum(r["ok"] for r in audit_runs),
+            "attempts_recorded": len(attempts), "attempts_ok": sum(a["ok"] for a in attempts),
+            "partial_mean_decided": sum(decided) / len(decided) if decided else None,
+            "partial_min_decided": min(decided) if decided else None}
 
 
 def run() -> dict:
@@ -423,12 +468,16 @@ def run() -> dict:
         "people": __import__("benchbench.people", fromlist=["agreement"]).agreement(),
         "exploits": exploits(audits),
         "fail_check": fail_check(),
-        "replay": replay(),
+        "replay": replay(impute),
         "cost": cost(audits),
         "cohorts": cohorts(audits, impute),
         "sample_size": sample_size(audits, impute),
         "trivial_validation": trivial_validation(audits),
         "heldout": __import__("benchbench.heldout", fromlist=["score"]).score(),
+        "heldout_keys": __import__("benchbench.heldout", fromlist=["key_summary"]).key_summary(),
+        "heldout_items": __import__("benchbench.heldout", fromlist=["item_analysis"]).item_analysis(),
+        "na_check": na_check(),
+        "completion": completion(audits),
     }
     cont = ROOT / "review" / "contamination.json"
     if cont.exists():

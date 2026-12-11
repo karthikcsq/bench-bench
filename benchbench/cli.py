@@ -152,6 +152,18 @@ def cmd_metrics(args) -> int:
 
 def _audit_one(slug: str, via: str = "claude-code", model: str | None = None, budget: float | None = None,
                effort: str = "high", no_web: bool = False, missing: bool = False, recheck: bool = False, log=print):
+    """Run one audit and record the attempt's outcome in results/<slug>/attempt.json, so scoring can tell a failed
+    audit (scored as a failure) from an infrastructure failure (rerun before anything is published)."""
+    try:
+        result = _audit_one_inner(slug, via, model, budget, effort, no_web, missing, recheck, log)
+    except Exception as e:
+        store.record_attempt(slug, ok=False, error=str(e))
+        raise
+    store.record_attempt(slug, ok=True)
+    return result
+
+
+def _audit_one_inner(slug, via, model, budget, effort, no_web, missing, recheck, log):
     card = load_card(slug)
     if via == "api":
         from .audit import run_audit
@@ -188,18 +200,42 @@ def _audit_one(slug: str, via: str = "claude-code", model: str | None = None, bu
 def cmd_audit(args) -> int:
     if args.replay:
         # Reproduce a published audit's inputs: stored commit, archived web, no search. Written beside the original.
-        import os
-
-        from .audit_cc import run_audit_cc
-
-        os.environ["BENCHBENCH_REPLAY"] = "1"
-        result, _ = run_audit_cc(load_card(args.slug), model=args.model, tag="replay")
-        out = ROOT / "review" / "replay" / f"{args.slug}.json"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(result.model_dump_json(indent=2) + "\n")
-        print(f"wrote {out.relative_to(ROOT)}")
+        print(f"wrote {_replay_one(args.slug, args.model).relative_to(ROOT)}")
         return 0
     _audit_one(args.slug, via=args.via, model=args.model, budget=args.budget, effort=args.effort, no_web=args.no_web)
+    return 0
+
+
+def _replay_one(slug: str, model: str | None = None) -> Path:
+    import os
+
+    from .audit_cc import run_audit_cc
+
+    os.environ["BENCHBENCH_REPLAY"] = "1"
+    result, _ = run_audit_cc(load_card(slug), model=model, tag="replay", log=lambda *_: None)
+    out = ROOT / "review" / "replay" / f"{slug}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=2) + "\n")
+    return out
+
+
+def cmd_replay_all(args) -> int:
+    """Replay published audits (stored commit, archived web, no search) and compare them with the published verdicts.
+    With no slugs, a seeded random sample of --n benchmarks."""
+    import random
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    done = {f.stem for f in (ROOT / "review" / "replay").glob("*.json")}
+    pool_slugs = [c.slug for c in load_cards() if store.load_audit(c.slug) and c.slug != "bench-bench"]
+    slugs = args.slugs or random.Random(2027).sample(sorted(pool_slugs), args.n)
+    slugs = [s for s in slugs if s not in done]
+    with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+        futs = {pool.submit(_replay_one, s): s for s in slugs}
+        for f in as_completed(futs):
+            try:
+                print(f"{futs[f]}: wrote {f.result().relative_to(ROOT)}", flush=True)
+            except Exception as e:
+                print(f"{futs[f]}: replay failed: {e}", file=sys.stderr, flush=True)
     return 0
 
 
@@ -482,6 +518,28 @@ def cmd_verify_fails(args) -> int:
     return 0
 
 
+def cmd_verify_na(args) -> int:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from .audit_cc import verify_na
+
+    path = RESULTS_DIR / "na.json"
+    done = json.loads(path.read_text()) if path.exists() else {}
+    cards = [c for c in _cards(args.slugs) if store.load_audit(c.slug) and c.slug not in done]
+    with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+        futs = {pool.submit(verify_na, c, "sonnet", lambda *_: None): c.slug for c in cards}
+        for f in as_completed(futs):
+            try:
+                done[futs[f]] = f.result()
+                path.write_text(json.dumps(dict(sorted(done.items())), indent=1) + "\n")
+                print(f"{futs[f]}: {done[futs[f]]['checked']} na checked, wrong {done[futs[f]]['unsupported']}", flush=True)
+            except Exception as e:
+                print(f"{futs[f]}: failed: {e}", file=sys.stderr, flush=True)
+    n = sum(v["checked"] for v in done.values())
+    print(f"{n} na checked, {sum(len(v['unsupported']) for v in done.values())} not supported")
+    return 0
+
+
 def cmd_repeat(args) -> int:
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -591,6 +649,10 @@ def cmd_score(args) -> int:
     from .scoring import rescore_with_cohort
 
     every = load_cards()
+    pending = [c.slug for c in every if (a := store.load_attempt(c.slug)) and not a["ok"] and a["cause"] == "infra"]
+    if pending and not args.allow_pending:
+        print(f"infrastructure failures must be rerun before scoring: {pending}", file=sys.stderr)
+        return 1
     wanted = {c.slug for c in _cards(args.slugs)}
     cards = []
     for card in every:
@@ -748,6 +810,16 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--k", type=int, default=3)
     s.add_argument("--parallel", type=int, default=8)
     s.set_defaults(fn=cmd_verify_fails)
+    s = sub.add_parser("replay-all", help="replay published audits on their stored commit and archived web")
+    s.add_argument("slugs", nargs="*")
+    s.add_argument("--n", type=int, default=10)
+    s.add_argument("--parallel", type=int, default=4)
+    s.set_defaults(fn=cmd_replay_all)
+
+    s = sub.add_parser("verify-na", help="check every not-applicable verdict; unconfirmed ones become not shown")
+    s.add_argument("slugs", nargs="*")
+    s.add_argument("--parallel", type=int, default=6)
+    s.set_defaults(fn=cmd_verify_na)
 
     s = sub.add_parser("repeat", help="audit a fixed random sample twice and measure run-to-run agreement")
     s.add_argument("--parallel", type=int, default=4)
@@ -790,6 +862,7 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("score")
     s.add_argument("slugs", nargs="*")
+    s.add_argument("--allow-pending", action="store_true", help="score although some audits hit infrastructure failures")
     s.set_defaults(fn=cmd_score)
 
     s = sub.add_parser("watch")

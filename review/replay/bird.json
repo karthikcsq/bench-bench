@@ -1,0 +1,663 @@
+{
+  "slug": "bird",
+  "model": "claude-code",
+  "repo_commit": "faf754671f5b850e1b4d1ff870db37a6a2480df6",
+  "created_at": "2026-12-11T19:20:28.415860Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/README.md:77-94",
+        "repo:bird/finetuning/finetuning.yaml:95"
+      ],
+      "note": "Predicted SQL is executed by SQLite through Python, but the ICL evaluation path only says pip install openai and pins no SQLite, Python or package versions. Only the fine-tuning conda env pins sqlite 3.33.0, and openai is unpinned even there.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "repo:bird/llm/src/gpt_request.py:138-147"
+      ],
+      "note": "The model gets a single prompt with schema, question and evidence and calls no tools or external services; only the model API is called, which falls under T.3.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/llm/src/gpt_request.py:149-165",
+        "repo:bird/llm/src/gpt_request.py:189-196"
+      ],
+      "note": "connect_gpt catches every exception inside the backoff-decorated function, so retries never fire and the error string is written out as the predicted SQL. Failed calls are then scored as wrong answers instead of being rerun or excluded.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:17-28",
+        "repo:bird/llm/src/evaluation_ves.py:26-52"
+      ],
+      "note": "All questions for a database share one SQLite file opened read-write, and predicted SQL runs on it unchecked. DDL such as DROP TABLE would persist and corrupt later tasks, and nothing restores the databases between tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:bird/llm/src/gpt_request.py:138-147",
+        "repo:bird/llm/src/gpt_request.py:215-225"
+      ],
+      "note": "The prompt holds only the CREATE TABLE schema, the question and the evidence sentence; gold SQL lives in a separate dev_gold.sql read only by the evaluator. The model has no tool access to reach it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "paper:A.6 Distribution",
+        "repo:bird/llm/data/README.md:1"
+      ],
+      "note": "The environment is a fixed set of SQLite database files released as downloads alongside the questions, so the data the SQL runs against is frozen per release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:3.4 SQL Annotation"
+      ],
+      "note": "Every SQL was written independently by two annotators in a double-blind setup, with mismatches resolved by experts, and experts then examined each text-to-SQL pair.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:3.4 SQL Annotation"
+      ],
+      "note": "Experts checked each pair for SQL validity and text-knowledge-SQL alignment, making sure each SQL can be produced from the given question and evidence and fixing evidence that was insufficient.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:3.4 SQL Annotation",
+        "repo:bird/llm/src/evaluation.py:32-48"
+      ],
+      "note": "Gold SQLs were executed during annotation, but no run of the gold SQL through the actual scoring pipeline, with its 30 s timeout and parallel execution, is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:6.6 More Analysis"
+      ],
+      "note": "The error analysis samples ChatGPT failures, but nothing says that tasks every model failed or every model passed were inspected for errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.d.1",
+      "status": "fail",
+      "evidence": [
+        "paper:B.7 Evaluation Details",
+        "repo:bird/llm/src/evaluation.py:26"
+      ],
+      "note": "Gold SQLs were verified, but the set-based result comparison was not checked for rejecting wrong queries. The paper concedes that it ignores row order and duplicates and accepts some wrong orderings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "paper:5 Evaluation Metrics"
+      ],
+      "note": "Test quality is not measured: each item is checked on one database instance, with no test-suite or distinguishing-database analysis of how many wrong queries pass.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:17-28",
+        "paper:3.4 SQL Annotation"
+      ],
+      "note": "The grader passes any prediction whose result set equals the gold set and has no guard for empty or constant answers. The paper only enforces non-NULL gold results and never tested whether constant outputs such as 0 can pass.",
+      "flaw_shown": false
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:2 Task Formulation & Annotations",
+        "paper:Abstract"
+      ],
+      "note": "The capability is defined as converting questions into SQL over large, noisy real databases, which requires understanding database values and grounding external knowledge, formalized as Y = f(Q, D, K).",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:1 Introduction"
+      ],
+      "note": "The introduction argues that large, dirty values, knowledge grounding and efficiency are what real database interfaces need, and that the benchmark's tasks capture these.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:A.3 Collection Process",
+        "paper:B.2 Annotation Entrance"
+      ],
+      "note": "Annotators wrote free-form questions, and the datasheet answers No to the sampling-strategy question. No procedure shows that items were sampled to cover the defined sub-capabilities.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 Database Source",
+        "paper:A.2 Composition"
+      ],
+      "note": "The paper states that databases come from Kaggle and the CTU relational repository and acknowledges the pre-training exposure risk, which it addresses with newly curated test databases.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:6.6 More Analysis",
+        "paper:B.6 Error Analysis Details"
+      ],
+      "note": "500 randomly sampled ChatGPT errors were sorted into named causes with shares: wrong schema linking 41.6%, misunderstood database content 40.8%, misunderstood evidence 17.6%.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:B.7 Evaluation Details",
+        "paper:6.5 Knowledge Evidence Analysis"
+      ],
+      "note": "The paper discusses ambiguity around DISTINCT and ORDER BY in output format and controls for it with set comparison, and it separates knowledge grounding from parsing with and without evidence. It also notes dialect errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:A.2 Composition",
+        "repo:bird/README.md:119-121"
+      ],
+      "note": "The train and dev sets are public, and the hidden test set's access route (contacting the maintainers by email for test evaluation) is documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:1-153",
+        "repo:bird/llm/src/gpt_request.py:1-273"
+      ],
+      "note": "The EX and VES scoring code and the prompting code for OpenAI models are in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:8 Limitation and Future work",
+        "paper:B.7 Evaluation Details"
+      ],
+      "note": "Limitations are documented with mitigations: SQLite only, with planned PostgreSQL and MySQL versions, and annotation ambiguity mitigated by set-based comparison.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:B.7 Evaluation Details"
+      ],
+      "note": "The impact of the order-insensitive comparison is quantified: questions needing a specific order are said to be under 1% of BIRD.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:B.8 VES Details"
+      ],
+      "note": "The EX tables give point estimates only. The one variability number is the STD of VES timing across 10 evaluation trials, not a confidence interval for model results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:6.6 More Analysis",
+        "paper:B.1 Text-to-SQL Difficulty"
+      ],
+      "note": "Scores are framed against human performance (92.96% EX) and broken down by human-rated difficulty levels, which tells readers how to read the numbers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:B.9 Human Performance Collection"
+      ],
+      "note": "A human baseline is reported on the test set with and without knowledge, along with fine-tuned T5 baselines.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/README.md:87-117",
+        "repo:bird/llm/src/gpt_request.py:99-111"
+      ],
+      "note": "run_gpt.sh and run_evaluation.sh cover only OpenAI dev runs and the README says parameters and paths may need adjusting. The code's prompt (always adding a knowledge line, no few-shot) differs from the paper's, so the reported results are not shown to reproduce.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:bird/README.md:127-131",
+        "paper:A.7 Maintenance"
+      ],
+      "note": "The README and datasheet give bird.bench23@gmail.com and a GitHub issue for reporting errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "paper:A.7 Maintenance",
+        "repo:bird/README.md:20"
+      ],
+      "note": "The datasheet says there is no erratum and older versions will not be kept. The repository has no changelog apart from a license-change note.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:A.2 Composition"
+      ],
+      "note": "The test set of 1,789 items is kept hidden, on 15 newly curated databases, to prevent pre-training exposure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:A.2 Composition",
+        "repo:bird/README.md:119-121"
+      ],
+      "note": "The test split is concealed and evaluated only by the maintainers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:A.3 Collection Process"
+      ],
+      "note": "Items were all collected between Sep 2022 and Mar 2023, carry no per-item creation dates, and no new items are added over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:6 Experiments"
+      ],
+      "note": "No contamination measurement for any evaluated model is reported; the hidden test set is the only measure.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "fail",
+      "evidence": [
+        "https://bird-bench.github.io/"
+      ],
+      "note": "No frontier-lab model card or release post from the past 12 months reporting BIRD was found; web search and page fetches were blocked in this run, and the repo and paper hold no such evidence.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "fail",
+      "evidence": [
+        "https://bird-bench.github.io/"
+      ],
+      "note": "No evidence was found that Epoch AI, HELM, Artificial Analysis or a government AI institute tracks BIRD; tracking appears limited to the maintainers' own leaderboard.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:6 Experiments"
+      ],
+      "note": "No evidence was found linking BIRD scores to deployment outcomes or human preference rankings outside the benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://bird-bench.github.io/"
+      ],
+      "note": "No organization was found stating that BIRD informed a deployment, safety or procurement decision.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:A.2 Composition",
+        "https://arxiv.org/abs/2402.12243"
+      ],
+      "note": "No random re-review sample or reference error rate is reported. An outside study of the financial-domain dev questions found a large share of noisy questions and incorrect gold SQL.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:B.6 Error Analysis Details",
+        "paper:3.3 Question Annotation"
+      ],
+      "note": "The evidence sentences shown to models often contain SQL fragments and column-value mappings from the gold query, for example DIVIDE(SUM(spent), COUNT(spent)) where category = 'Food'. No leakage check is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:B.1 Text-to-SQL Difficulty"
+      ],
+      "note": "Difficulty comes from annotator ratings, not item response analysis across models. No discrimination analysis or review of unsolved items is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:87-108"
+      ],
+      "note": "The headline EX is a pooled mean over all items, with difficulty breakdowns reported separately.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:B.9 Human Performance Collection",
+        "paper:Table 2"
+      ],
+      "note": "Trained SQL annotators' first-attempt success rate on the test batches is reported (92.96% EX with knowledge), giving a human reference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:A.2 Composition"
+      ],
+      "note": "Split sizes are given without any power analysis or minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:6.5 Knowledge Evidence Analysis"
+      ],
+      "note": "ChatGPT is reported with a plain and a chain-of-thought prompt, and GPT-4 with and without the DIN-SQL scaffold, so the spread across templates can be read from Table 2.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:B.4 Experiment Details",
+        "repo:bird/llm/src/gpt_request.py:138-197",
+        "repo:bird/llm/src/post_process_cot.py:5-22"
+      ],
+      "note": "Prompts, the 1-shot CoT example, temperature 0, zero-shot setup, max tokens, stop sequences and SQL extraction are given in the paper and code.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:B.8 VES Details",
+        "paper:B.4 Experiment Details"
+      ],
+      "note": "Models were run once at temperature 0, and fine-tuning used a single seed. The only repeated-trial figure is VES timing noise, not run-to-run model variance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:3.2 Database Source",
+        "paper:Table 2"
+      ],
+      "note": "About 1,500 dev questions share 11 databases, yet no standard errors are reported, let alone errors clustered by database.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/llm/exp_result/turbo_output/predict_dev.json:1-8",
+        "repo:bird/llm/exp_result/turbo_output_kg/predict_dev.json:1"
+      ],
+      "note": "Per-item predictions are released only for ChatGPT on dev. None are released for GPT-4, Claude-2, PaLM-2, Codex, T5 or any test-set results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:A.1 Motivation"
+      ],
+      "note": "Only the cost of building the dataset (97,654 USD) is given. No token, dollar or GPU-hour cost of an evaluation run is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/README.md:96-121"
+      ],
+      "note": "Dev (1,534) and test (1,789) both exceed 1,000 items, and running VES needs 100 executions per query. Neither the repo nor the paper offers a cheaper subset with agreement reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "na",
+      "evidence": [
+        "paper:5 Evaluation Metrics"
+      ],
+      "note": "Each item is one SQL query judged by whether its full result set matches, so there are no subgoals or partial progress.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "pass",
+      "evidence": [
+        "paper:A Datasheet for Datasets",
+        "paper:A.7 Maintenance"
+      ],
+      "note": "Appendix A is a datasheet covering sources, collection and annotation, license, uses, distribution and maintenance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/README.md:13-20",
+        "paper:A.6 Distribution"
+      ],
+      "note": "The dev questions and gold SQL are open plaintext downloads under CC BY-SA 4.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/README.md:119-121"
+      ],
+      "note": "The maintainers run a leaderboard for outside test submissions sent by email. No rules on disclosing all runs, limiting repeat submissions or banning selective withdrawal are documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:5 Evaluation Metrics",
+        "paper:B.8 VES Details"
+      ],
+      "note": "EX is defined as an indicator of result-set equality averaged over items, and VES weights each correct item by a square-root time ratio, with no other partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:17-108",
+        "repo:bird/llm/src/evaluation_ves.py:16-143"
+      ],
+      "note": "The EX and VES grading scripts are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:6 Experiments"
+      ],
+      "note": "No empty, constant or no-op submission was run through the grader or reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:32-48",
+        "repo:bird/README.md:96-117"
+      ],
+      "note": "The code scores timeouts and execution errors as 0, but the paper and README never say how crashes or unparseable outputs are scored. Predictions are zipped against the gold list, so missing outputs are not counted cleanly.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:26"
+      ],
+      "note": "Grading compares execution results exactly against gold result sets, so no judge or human rater is involved.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "repo:bird/llm/src/evaluation.py:17-28"
+      ],
+      "note": "No review for grader exploits is reported. The predicted SQL runs before the gold SQL on the same uncommitted connection, so a DELETE on the queried table can make both results empty and earn credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:3.3 Question Annotation",
+        "paper:3.4 SQL Annotation"
+      ],
+      "note": "Questions, evidence and SQL were newly written by crowd annotators for BIRD, although the underlying databases come from public sources.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://bird-bench.github.io/"
+      ],
+      "note": "The official leaderboard lists well over 20 distinct models and systems with EX scores on the hidden test set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "unverifiable",
+      "evidence": [
+        "https://bird-bench.github.io/"
+      ],
+      "note": "Page fetches and web search failed in this run, so whether any new results appeared in the past 6 months could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://bird-bench.github.io/"
+      ],
+      "note": "No evidence was found of two frontier labs reporting BIRD in model cards or technical reports from the past 12 months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/abs/2402.12243"
+      ],
+      "note": "Outside researchers audited BIRD's items in a study of noise in its questions and gold SQL.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:bird/README.md:127-131"
+      ],
+      "note": "The repo invites error reports, but page fetches failed, so recent updates or responses within the past 12 months could not be confirmed.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 1.7148,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "974051f6ea346e9b7c427a12e6f5e89d0e673f41cac93a3a76218139fcd8c4d2",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

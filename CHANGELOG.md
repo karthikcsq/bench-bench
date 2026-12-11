@@ -2,6 +2,17 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.6.0 (2026-12-11)
+
+- Every not-applicable verdict is re-checked by a second session, since an N/A takes a check out of the score. 57 of 443 could not be confirmed and now count as not shown. Ratings fell 0.2 points on average and at most 2.9.
+- The API audit path's web search blocks Bench-Bench's repository for every audit and all of GitHub for the self-audit, matching the headless path.
+- Each audit attempt's outcome is recorded in `results/<slug>/attempt.json`. A failed re-audit no longer hides behind an older stored audit: an attempt the auditor fails is scored with no check shown, and an infrastructure failure must be rerun before `score` publishes.
+- `benchbench replay-all` replays a seeded random sample of published audits on frozen inputs. Ten replays plus XSTest kept 78% of verdicts and moved Ratings by 6 points on average. `REPRODUCE.md` now leads with checking a published Rating this way.
+- The held-out planted-flaw sets are committed by SHA-256 in `research/heldout-commitment.json`. Codex reviewed their answer key (19 of 21 entries correct, one ambiguous, one wrong), and the sets were also audited by Sonnet and Codex: 20 of 21 key entries were answered correctly by all three auditors.
+- An auditor that marks every check not applicable earns no Rating and is rejected by the validator; this baseline is now reported with the others.
+- Audits record their sampling settings; Claude Code exposes no temperature, so sessions use the model's defaults.
+- `results/instrument.json` reports completion: sessions that finished, and the share of checks given a decided verdict within each audit.
+
 ## 0.5.0 (2026-12-11)
 
 - Half credit for passes that rest only on the benchmark's own description of how its grader, tasks or data work. A pass backed by code or data, or one met by what the paper itself reports (error bars, baselines), keeps full credit. Ratings fell 2.8 points on average from this alone.

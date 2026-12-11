@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -277,9 +278,32 @@ def audit_or_failed(card: BenchmarkCard) -> AuditResult:
     from .rubric import applicable_items
 
     a = load_audit(card.slug)
-    if a is not None:
+    last = load_attempt(card.slug)
+    # A stored audit counts only if the latest attempt did not fail on the auditor's side. An infrastructure failure
+    # (rate limit, network, timeout) keeps the stored audit, and `score` refuses to publish until it is rerun.
+    failed = last is not None and not last["ok"] and last["cause"] == "auditor"
+    if a is not None and not failed:
         return a
     return AuditResult(slug=card.slug, model="none", items=[
         ItemResult(id=i.id, status=Status.UNVERIFIABLE, note="The audit failed or was rejected, so no check is shown.")
         for i in applicable_items(card)])
+
+
+INFRA = re.compile(r"rate.?limit|overloaded|\b(429|500|502|503|529)\b|timed? ?out|timeout|ECONNRESET|socket|network|"
+                   r"could not be fetched|clone|login|auth", re.I)
+
+
+def record_attempt(slug: str, ok: bool, error: str | None = None) -> None:
+    from datetime import datetime, timezone
+
+    cause = None if ok else ("infra" if INFRA.search(error or "") else "auditor")
+    p = RESULTS_DIR / slug / "attempt.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "ok": ok,
+                             "cause": cause, "error": (error or "")[:500] or None}, indent=1) + "\n")
+
+
+def load_attempt(slug: str) -> dict | None:
+    p = RESULTS_DIR / slug / "attempt.json"
+    return json.loads(p.read_text()) if p.exists() else None
 

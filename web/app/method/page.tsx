@@ -635,13 +635,46 @@ export default function MethodPage() {
               and were re-examined.
             </p>
           )}
+          {data.instrument.na_check && (
+            <p>
+              A check marked not applicable leaves the score, so a wrong one inflates it. A second session re-checked
+              all {data.instrument.na_check.checked} such verdicts on {data.instrument.na_check.benchmarks} benchmarks;{" "}
+              {data.instrument.na_check.unsupported} ({pct(data.instrument.na_check.rate ?? 0)}) could not be confirmed
+              and now count as not shown.
+            </p>
+          )}
           {data.instrument.heldout && (
             <p>
               A private set of {data.instrument.heldout.benchmarks} small benchmarks, written for this test and never
               published, has known flaws planted in it, plus a clean control. The auditor caught{" "}
               {data.instrument.heldout.caught} of {data.instrument.heldout.planted} planted flaws and raised{" "}
               {data.instrument.heldout.control_false_alarms} false alarms on {data.instrument.heldout.control_checks}{" "}
-              checks of the control.
+              checks of the control. A hash of each set is published in research/heldout-commitment.json so it can be
+              revealed and checked later.
+              {data.instrument.heldout_keys && (
+                <>
+                  {" "}
+                  Codex reviewed the {data.instrument.heldout_keys.entries} answer-key entries against the sets and judged{" "}
+                  {data.instrument.heldout_keys.correct} correct, {data.instrument.heldout_keys.ambiguous} ambiguous and{" "}
+                  {data.instrument.heldout_keys.wrong} wrong.
+                </>
+              )}
+              {data.instrument.heldout_items && (
+                <>
+                  {" "}
+                  Audited by {data.instrument.heldout_items.models.length} auditor models, {data.instrument.heldout_items.all_right}{" "}
+                  of the {data.instrument.heldout_items.tasks} key entries were answered correctly by all of them and{" "}
+                  {data.instrument.heldout_items.all_wrong.length} by none, so the set is too easy to tell auditors apart.
+                </>
+              )}
+            </p>
+          )}
+          {data.instrument.completion && (
+            <p>
+              {data.instrument.completion.sessions_ok} of {data.instrument.completion.audit_sessions} logged audit sessions
+              finished without error. Within finished audits, {pct(data.instrument.completion.partial_mean_decided ?? 0)} of
+              checks got a decided verdict on average (lowest {pct(data.instrument.completion.partial_min_decided ?? 0)});
+              the rest are not shown and earn no credit.
             </p>
           )}
           {data.instrument.baselines && (
@@ -769,11 +802,14 @@ export default function MethodPage() {
             {data.instrument.replay && data.instrument.replay.rows.length > 0 && (
               <>
                 {" "}
-                A replay of{" "}
-                {data.instrument.replay.rows.map((r) => data.benchmarks.find((b) => b.slug === r.slug)?.name ?? r.slug).join(", ")}{" "}
-                matched the published verdicts on{" "}
+                Replays of {data.instrument.replay.benchmarks} audits, {data.instrument.replay.benchmarks - 1} of them a
+                seeded random sample, matched the published verdicts on{" "}
                 {pct(data.instrument.replay.rows.reduce((a, r) => a + r.same_status, 0) / data.instrument.replay.rows.length)}{" "}
-                of checks.
+                of checks
+                {data.instrument.replay.mean_rating_gap != null &&
+                  ` and moved Ratings by ${Math.round(data.instrument.replay.mean_rating_gap * 100)} points on average`}
+                . A replay repeats only the first audit; the published verdicts also went through the second audit and
+                the support, not-applicable and claim checks, which accounts for part of the difference.
               </>
             )}
           </p>
@@ -810,7 +846,7 @@ export default function MethodPage() {
       </Block>
 
       {/* SELF-AUDIT START */}
-      {/* Numbers from results/bench-bench/ (Claude) and review/independent/bench-bench.json (Codex), version 0.5.0. */}
+      {/* Numbers from results/bench-bench/ (Claude) and review/independent/bench-bench.json (Codex), version 0.5.0; fresh audits of 0.6.0 pending. */}
       <Block title="Self-audit">
         <p>
           Bench-Bench is audited with its own checklist, treating each rated benchmark as one item and the model auditor
@@ -819,8 +855,10 @@ export default function MethodPage() {
           audit found what was still wrong, and that was fixed in turn.
         </p>
         <p>
-          The latest Claude audit passed 52 of 68 decided checks for a Rating of 61 (range 31 to 75), which would place
-          it first of 90; the median benchmark scores 38. CODEX_SENTENCE
+          The latest Claude audit passed 55 of 66 decided checks for a Rating of 67 (range 35 to 80), which would place
+          it first of 90; the median benchmark scores 38. Codex, auditing blind without network access, gave 43 (rank 36):
+          it failed two shortcut checks, which halved the Rating. Both were fixed in 0.6.0, an API-path web search that
+          could reach the published verdicts and not-applicable verdicts that nothing re-checked.
         </p>
         <p>
           Both auditors fail one shortcut check, the same one. A pass that rests only on a benchmark&apos;s own

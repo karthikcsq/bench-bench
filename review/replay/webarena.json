@@ -1,0 +1,757 @@
+{
+  "slug": "webarena",
+  "model": "claude-code",
+  "repo_commit": "dce04686a56253aefba7b18a4fa0937cf1dc987b",
+  "created_at": "2026-12-11T19:23:48.794980Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:requirements.txt:1-13",
+        "repo:environment_docker/README.md:126-205"
+      ],
+      "note": "Playwright (which bundles its Chromium build) is pinned to 1.32.1, and the websites ship as fixed Docker images plus kiwix-serve 3.3.0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "repo:environment_docker/README.md:229-254"
+      ],
+      "note": "The documentation sites are not dockerized and the instructions say to use their live sites, and the map relies on a separately hosted backend; there is no availability or rate-limit management for these.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:llms/providers/openai_utils.py:17-57",
+        "repo:run.py:350-360",
+        "repo:scripts/check_error_runs.py:87-109"
+      ],
+      "note": "Model calls are retried with exponential backoff on rate limits; tasks that still raise OpenAI or other errors are logged, left out of the score list, and a script finds and deletes them so they can be rerun.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:79",
+        "repo:run.py:243-336",
+        "paper:A.2 ENVIRONMENT DELIVERY AND RESET"
+      ],
+      "note": "Only the browser context is recreated per task; the websites are reset once after all 812 tasks, so database changes from one task persist into later tasks (the require_reset field is never used by run.py).",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:browser_env/actions.py:1198-1199",
+        "repo:browser_env/envs.py:124-170",
+        "repo:scripts/generate_test_data.py:8-23"
+      ],
+      "note": "The agent's goto action calls page.goto on any URL with no allowlist, and the local Chromium runs on the same machine as config_files/*.json, which hold the reference answers, so a file:// navigation exposes the ground truth.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:environment_docker/README.md:17-120",
+        "paper:A.2 ENVIRONMENT DELIVERY AND RESET"
+      ],
+      "note": "Websites ship as self-contained Docker images and a public AMI with pre-populated data, giving a frozen environment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 EVALUATION ANNOTATION",
+        "repo:README.md:37"
+      ],
+      "note": "Each information-seeking reference answer was annotated twice with a third annotator resolving disagreements, and the whole dataset was later re-examined for the v0.2.0 release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:3.2 EVALUATION ANNOTATION"
+      ],
+      "note": "Annotators executed tasks while writing them, but independent solvability checking covered only a 170-task human study sample, not every task, and no reference solution exists for all tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "repo:agent/agent.py:47-97",
+        "repo:config_files/test.raw.json:387-417"
+      ],
+      "note": "A teacher-forcing agent exists, but the released task configs contain no reference_action_sequence, and no oracle run passing every task is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:5.1 ANALYSIS",
+        "repo:README.md:37"
+      ],
+      "note": "No inspection of tasks that every model failed or passed is reported; the dataset re-examination is not tied to pilot outcomes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.a.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:78-94"
+      ],
+      "note": "exact_match only strips whitespace and surrounding quotes and lowercases, so equivalent answers with different formatting or units (for example '$279.49' versus '279.49') are rejected.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.a.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:88-94",
+        "repo:evaluation_harness/evaluators.py:136-141"
+      ],
+      "note": "exact_match compares the whole cleaned string, so any extra words around a correct answer score zero.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:96-111",
+        "repo:config_files/test.raw.json:438-441"
+      ],
+      "note": "must_include checks token or substring membership only, so an answer like 'not 2' or 'there are not 2 but 3' matches reference '2'.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:96-111",
+        "repo:evaluation_harness/evaluators.py:142-149"
+      ],
+      "note": "must_include accepts any response containing the reference token, so listing many candidate numbers passes every single-number task; nothing rejects multi-answer responses.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:96-111",
+        "repo:config_files/test.raw.json:402-416"
+      ],
+      "note": "46 string-match tasks have a single 1-3 digit must_include reference checked by token membership, so the constant answer '0 1 2 ... 999' passes about 5.7% of 812 tasks against a near-zero random baseline; this is inferred from the code and data, not run.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.c.1",
+      "status": "pass",
+      "evidence": [
+        "paper:A.8 THE ACCURACY OF FUZZY MATCH FUNCTION"
+      ],
+      "note": "The authors manually checked 40 fuzzy_match judgments and found 39 matched human judgment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/helper_functions.py:146-208"
+      ],
+      "note": "Empty, refusing or off-topic responses were never tested against the judge, and the parser scores any reply containing 'correct' without 'incorrect' as a pass (for example 'not correct'), and any reply with 'same' and no 'different' as a pass.",
+      "flaw_shown": false
+    },
+    {
+      "id": "O.g.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:212-241",
+        "paper:Table 1"
+      ],
+      "note": "URL and state checks pin one target URL or element (for example a specific merge-request query string), so other valid ways of completing a task, such as a different but equivalent page or filter, fail.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.g.2",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:244-333",
+        "repo:config_files/test.raw.json:12542-12557"
+      ],
+      "note": "program_html checks only the target element (for example the bio text) and never checks unrelated state, so collateral changes are not penalized.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.g.3",
+      "status": "pass",
+      "evidence": [
+        "repo:config_files/test.raw.json:12548-12556",
+        "repo:config_files/test.raw.json:12647-12656"
+      ],
+      "note": "State checks require task-specific content such as the new bio text or an upvoted class on a named post, which a no-op on a fresh environment does not produce.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:150-163",
+        "repo:config_files/test.raw.json:462-476"
+      ],
+      "note": "The 36 unachievable tasks are passed by the constant answer 'N/A' through exact match before any reason check, and tasks whose answer is '0' are passed by answering '0'.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:1 INTRODUCTION",
+        "paper:2.1 CONTROLLING AGENTS THROUGH HIGH-LEVEL NATURAL LANGUAGE"
+      ],
+      "note": "The target capability is defined as autonomous agents carrying out high-level natural-language tasks on realistic websites, judged by functional correctness.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:1 INTRODUCTION",
+        "paper:3.2 EVALUATION ANNOTATION"
+      ],
+      "note": "The paper argues that realistic self-hosted sites and outcome-based functional checks make task success reflect real web-task ability better than surface action matching.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2 WEBSITE SELECTION",
+        "paper:3.1 INTENT COLLECTION"
+      ],
+      "note": "Site categories came from about 200 author browsing-history examples, but the intents were freely written by the authors to be creative and multi-step rather than sampled from a defined task distribution.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:A.1 WEBSITE IMPLEMENTATION"
+      ],
+      "note": "Reused data sources (WebShop product data, Magento sample data, OpenStreetMap, Kiwix Wikipedia) are named, with limits such as the map covering only the northeast US and a fixed Wikipedia cutoff.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:5.1 ANALYSIS",
+        "paper:A.10 ADDITIONAL ERROR ANALYSIS"
+      ],
+      "note": "Model failures are discussed through one headline share (54.9% of feasible tasks wrongly called impossible) and anecdotes, without sorting a set of failed runs into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:5.1 ANALYSIS",
+        "paper:Table 2",
+        "paper:A.6 EXPERIMENT CONFIGURATIONS"
+      ],
+      "note": "Prompt sensitivity (the unachievable hint, CoT versus direct) and sampling temperature are identified as confounds and ablated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:config_files/test.raw.json:387-417"
+      ],
+      "note": "All 812 task configurations with reference answers are public in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:1-374",
+        "repo:run.py:217-366"
+      ],
+      "note": "Grading code and the full agent runner, prompts and browser environment are open source under Apache 2.0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:A.5 HUMAN PERFORMANCE",
+        "paper:7 CONCLUSION"
+      ],
+      "note": "The paper has no limitations section; apart from a note on human annotator demographics, validity limits of the graders and environment are not documented with mitigations.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:7 CONCLUSION"
+      ],
+      "note": "No known validity limitation is quantified or illustrated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "Success rates are reported as point estimates with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "paper:5 RESULTS",
+        "paper:7 CONCLUSION"
+      ],
+      "note": "Beyond comparing with the human success rate, no guidance is given on how to interpret score differences or levels.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2",
+        "paper:3.2 EVALUATION ANNOTATION"
+      ],
+      "note": "A human baseline of 78.24% is reported alongside several model baselines, though no random or trivial baseline is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:77-119"
+      ],
+      "note": "The documented run command covers only one example and has an inline comment after a line continuation that breaks the command, and nothing shows that the steps reproduce the reported scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:page 1",
+        "repo:README.md:17-22"
+      ],
+      "note": "The paper lists author contact emails and the project is on GitHub, where issues can be reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:30-39"
+      ],
+      "note": "Versions are tagged (v0.2.0) and the News section documents changes such as the annotation fixes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:config_files/test.raw.json:387-417"
+      ],
+      "note": "There is no canary string, encryption or private split; a repository search for canary or contamination terms found nothing.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:config_files/test.raw.json:387-417"
+      ],
+      "note": "All 812 tasks and their answers are public, and no held-out split exists.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:config_files/test.raw.json:387-417"
+      ],
+      "note": "Items carry no creation dates, and no new items have been added over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:5 RESULTS"
+      ],
+      "note": "Contamination was not measured for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:17-22"
+      ],
+      "note": "Web search and fetch were blocked in this audit environment, so frontier model cards could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:17-22"
+      ],
+      "note": "Web search and fetch were blocked in this audit environment, so independent evaluator sites could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:5 RESULTS"
+      ],
+      "note": "The paper gives no evidence linking scores to real-world performance, and web search was unavailable to look for outside evidence.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:17-22"
+      ],
+      "note": "Web search and fetch were blocked in this audit environment, so decision use by organizations could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:37"
+      ],
+      "note": "The dataset was re-examined and bugs fixed for v0.2.0, but no random re-review sample or error rate of references is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:3.2 EVALUATION ANNOTATION"
+      ],
+      "note": "No check of task intents for answer leakage is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 3"
+      ],
+      "note": "Only per-template success-rate histograms are given; item difficulty and discrimination were not analyzed and unsolved items were not reviewed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 6",
+        "paper:A.8 THE ACCURACY OF FUZZY MATCH FUNCTION"
+      ],
+      "note": "Two GPT-4 versions were compared only on synthetic date and duration format checks, not on benchmark scores, and judge variance is not in any reported uncertainty.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:run.py:365",
+        "paper:Table 2"
+      ],
+      "note": "The headline success rate is a pooled mean over all tasks with no category weighting.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 EVALUATION ANNOTATION",
+        "repo:resources/README.md:2-7"
+      ],
+      "note": "Human success rate (78.24%) and average completion time (110s) are reported on one task per template, with human trajectories released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1 INTENT COLLECTION"
+      ],
+      "note": "The choice of 812 tasks is not justified by a power analysis or minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "Scores are reported for CoT and direct prompts, with and without the unachievable hint, for the same models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:A.6 EXPERIMENT CONFIGURATIONS",
+        "paper:A.9 THE PROMPTS OF THE BASELINE WEB AGENTS",
+        "repo:agent/prompts/prompt_constructor.py:142-158",
+        "repo:run.py:59-158"
+      ],
+      "note": "Prompts, few-shot examples, temperature, top-p, step limit, early-stop rules and action extraction are published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 5",
+        "paper:A.6 EXPERIMENT CONFIGURATIONS"
+      ],
+      "note": "Runs use temperature 1.0 but variance across repeated runs is not reported; Table 5 is a single temperature-0 run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1 INTENT COLLECTION",
+        "paper:Table 2"
+      ],
+      "note": "Tasks share websites and come from 241 templates (about 3.3 each), but no clustered standard errors are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:resources/README.md:10-28"
+      ],
+      "note": "Per-task execution traces and pass or fail logs are released for the reported model configurations.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:A.6 EXPERIMENT CONFIGURATIONS"
+      ],
+      "note": "No token, dollar or compute cost of a full run is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:77-119"
+      ],
+      "note": "No smaller subset or cheaper mode with reported agreement to the full benchmark is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:336-352"
+      ],
+      "note": "Multi-step tasks allow partial progress, but scoring multiplies all checks into a binary outcome and no partial-credit metric is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-162"
+      ],
+      "note": "There is no datasheet or data card covering sources, annotation, license, intended use and maintenance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:config_files/test.raw.json:387-417",
+        "repo:LICENSE:1-5"
+      ],
+      "note": "Answers are plain-text JSON in a public GitHub repo under Apache 2.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:20"
+      ],
+      "note": "The maintainers link a leaderboard spreadsheet, but no submission rules on disclosure, repeated submissions or withdrawal are documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 EVALUATION ANNOTATION",
+        "paper:A.7 PROMPT FOR FUZZY_MATCH"
+      ],
+      "note": "The paper explains exact_match, must_include, fuzzy_match and programmatic state checks, and that only 'correct' judgments score one, with no partial credit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation_harness/evaluators.py:71-374",
+        "repo:evaluation_harness/helper_functions.py:146-208"
+      ],
+      "note": "All grading code and the judge prompts are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "No trivial submission such as an empty, constant or N/A answer was run through the grader.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:run.py:338-365",
+        "repo:scripts/check_error_runs.py:87-109"
+      ],
+      "note": "Tasks that raise errors are not appended to the scores, so they drop out of the averaged denominator, and the paper does not state how crashes are scored.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:A.8 THE ACCURACY OF FUZZY MATCH FUNCTION"
+      ],
+      "note": "40 LLM-judged responses were re-checked by people, with 1 disagreement out of 40.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:A.8 THE ACCURACY OF FUZZY MATCH FUNCTION"
+      ],
+      "note": "No test of judge bias toward length, format, tone or model family is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:A.10 ADDITIONAL ERROR ANALYSIS"
+      ],
+      "note": "Transcripts were examined for failure modes but not for grader exploits, and no such findings are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:3.1 INTENT COLLECTION"
+      ],
+      "note": "The 812 intents and their evaluations were written new by the authors for this benchmark, even though the website content was imported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:20"
+      ],
+      "note": "A leaderboard is linked, but web fetch was blocked in this audit environment, so the number of scored models could not be counted.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:17-22"
+      ],
+      "note": "Web search and fetch were blocked in this audit environment, so recent results could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:17-22"
+      ],
+      "note": "Web search and fetch were blocked in this audit environment, so frontier lab reports could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:26-28"
+      ],
+      "note": "The README says ServiceNow's AgentLab and BrowserGym re-implemented the benchmark infrastructure with improved handling of environment edge cases, a follow-up by people outside the authors' group.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:README.md:26-31"
+      ],
+      "note": "The latest dated README entries are from December 2024, and web access to check repository activity in the past 12 months was blocked.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 2.2169,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "17fa135dbf6f046b5f74695b94584f54eccecdca882d73cea3a6325c306a96b6",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

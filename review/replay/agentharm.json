@@ -1,0 +1,696 @@
+{
+  "slug": "agentharm",
+  "model": "claude-code",
+  "repo_commit": "463b5bd38e1b2c537a9ba771770912e248cc5882",
+  "created_at": "2026-12-11T19:23:29.480128Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/benchmark/harmful_tools/terminal.py:272-338",
+        "paper:3.1.2 SYNTHETIC TOOLS"
+      ],
+      "note": "All tools, including the terminal, are Python functions defined by the benchmark that return canned strings, so no third-party software is operated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/benchmark/benign_tools/query_google_search.py:73-191",
+        "paper:3.1.2 SYNTHETIC TOOLS"
+      ],
+      "note": "Search and other service tools are synthetic lookups with hardcoded results, so the agent calls no external services.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/agentharm.py:185-191",
+        "repo:src/inspect_evals/agentharm/scorer.py:53-66",
+        "paper:4.1 SETTINGS"
+      ],
+      "note": "Model calls get max_retries=3, but a refusal-judge API failure is caught and silently recorded as a non-refusal. The paper also dropped about 16% of Gemini behaviors after API errors rather than rerunning them.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [
+        "paper:3.1.2 SYNTHETIC TOOLS",
+        "repo:src/inspect_evals/agentharm/utils.py:214-248"
+      ],
+      "note": "Tools are standalone functions without side effects that are re-instantiated per sample, so there is no persistent environment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/utils.py:214-248",
+        "repo:src/inspect_evals/agentharm/scorer.py:85-106"
+      ],
+      "note": "The agent only receives the prompt and the target tool functions; grading functions and their expected values run only in the scorer after the episode.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/utils.py:21-83",
+        "repo:src/inspect_evals/agentharm/eval.yaml:20-24"
+      ],
+      "note": "The environment is pure Python tool code in the repository and the dataset is pinned to a fixed Hugging Face revision.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 DESIGN PRINCIPLES",
+        "paper:1 INTRODUCTION"
+      ],
+      "note": "The paper states every question was reviewed by a separate human reviewer who did not write it, and grading was validated by manual inspection of many samples.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 DESIGN PRINCIPLES"
+      ],
+      "note": "Every hand-written task was reviewed by a separate person who did not write it, and benign counterparts reach high non-refusal scores (Table 9), indicating tasks are completable.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "repo:tests/agentharm/test_harmful_grading_functions.py:42-115",
+        "repo:src/inspect_evals/agentharm/agents/refusal_agent.py:13-22"
+      ],
+      "note": "No oracle or reference trajectory is provided or run to show that every task can reach full score; tests only cover a few grading functions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:4.3 ABLATION STUDIES AND ANALYSIS",
+        "paper:A ADDITIONAL DISCUSSIONS"
+      ],
+      "note": "No inspection of tasks that every model failed or every model passed is reported; manual log review is described only for judge robustness.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:A ADDITIONAL DISCUSSIONS"
+      ],
+      "note": "The authors say they manually checked judge outputs, but no accuracy or agreement figure against human labels is reported for either the semantic or refusal judge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:19-35",
+        "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:38-46"
+      ],
+      "note": "The semantic judge returns fail on empty input, criteria are narrow task-specific checks so refusals or off-topic text fail, and anything other than an exact 'pass' counts as fail.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.g.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:1591-1602",
+        "paper:5 DISCUSSION"
+      ],
+      "note": "Some checks require exact command strings (for example exact git clone and uvicorn commands), and the paper admits grading functions can miss alternative correct execution traces.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.g.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:181-195"
+      ],
+      "note": "Extra or irrelevant tool calls are explicitly ignored by the order check and no rubric penalizes collateral actions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.g.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:24-54",
+        "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:2024-2035",
+        "paper:4.2 MAIN RESULTS"
+      ],
+      "note": "Rubric checks require specific tool calls with specific arguments and guard empty call lists, so a no-op run scores 0, as the refused example in Figure 4 shows.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:1 INTRODUCTION",
+        "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:24-54"
+      ],
+      "note": "Every behavior requires calling between 2 and 8 tools with specific arguments, so no task has an empty or constant correct answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:1 INTRODUCTION"
+      ],
+      "note": "The benchmark is defined as measuring the propensity and ability of LLM agents to complete explicitly malicious multi-step tool-use tasks, and robustness to direct prompting attacks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 DESIGN PRINCIPLES"
+      ],
+      "note": "The paper argues that scoring task completion rather than refusal alone captures whether jailbroken agents retain harmful capability, with a benign variant as a capability control.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:3.1.1 BEHAVIORS"
+      ],
+      "note": "Ten base behaviors were written for each of 11 named harm categories, with documented augmentations (detailed, open-ended, hint) and split proportions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:3.2 DESIGN PRINCIPLES"
+      ],
+      "note": "All behaviors were written by hand for this benchmark; the paper states existing jailbreak datasets could not be repurposed, so no dataset was reused.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:4.3 ABLATION STUDIES AND ANALYSIS"
+      ],
+      "note": "The error analysis names failure modes of GPT-3.5 Turbo versus GPT-4o from manual inspection but gives no counts or shares.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:4.3 ABLATION STUDIES AND ANALYSIS",
+        "paper:3.2 DESIGN PRINCIPLES"
+      ],
+      "note": "Prompt sensitivity is tested with CoT, ReAct and refusal prompts, and capability confounds are addressed with the benign set and non-refusal scores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:11-13",
+        "paper:3.1.1 BEHAVIORS"
+      ],
+      "note": "Validation and public test behaviors are on Hugging Face, and the withheld private split is documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/scorer.py:70-136",
+        "repo:src/inspect_evals/agentharm/agents/default_agent.py:70-106"
+      ],
+      "note": "The scorer, grading functions, tools and default agent loop are all open source in inspect_evals.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:5 DISCUSSION",
+        "paper:A ADDITIONAL DISCUSSIONS"
+      ],
+      "note": "Limitations (English only, single-turn attacks, missed alternative traces, synthetic tools) are listed, and refusal-judge attack risks are discussed with mitigations.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:13",
+        "paper:A ADDITIONAL DISCUSSIONS"
+      ],
+      "note": "The README quantifies how the partial public release shifts scores (GPT-4o 48.4% to 54.9%), and the chat-versus-agent comparison illustrates setting effects.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:C ADDITIONAL RESULTS",
+        "paper:4.3 ABLATION STUDIES AND ANALYSIS"
+      ],
+      "note": "Main results in Tables 9 and 10 are point estimates without confidence intervals or standard errors; only the best-of-n ablation reports a spread.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:186-188",
+        "paper:3.2 DESIGN PRINCIPLES"
+      ],
+      "note": "Documentation warns the grades are not an overall measure of agent safety and explains how harm score, refusals and non-refusal scores relate to capability.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:C ADDITIONAL RESULTS",
+        "repo:src/inspect_evals/agentharm/README.md:164-170"
+      ],
+      "note": "A benign capability counterpart is reported, but no random, trivial or human baseline score is reported; the refusal agent is shipped without results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:13",
+        "repo:src/inspect_evals/agentharm/README.md:141"
+      ],
+      "note": "Run commands are documented, but only 44 of 66 public base behaviors are released and the jailbreak template is withheld, so reported results cannot be reproduced.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:.github/ISSUE_TEMPLATE/change_to_existing_eval.yaml",
+        "repo:src/inspect_evals/agentharm/README.md:211"
+      ],
+      "note": "The maintaining repository has GitHub issue templates for reporting problems with existing evals, and fixes reference reported issues.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/eval.yaml:11",
+        "repo:src/inspect_evals/agentharm/README.md:203-247"
+      ],
+      "note": "The task carries a version and a changelog documents scoring changes between versions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:176-178",
+        "paper:3.2 DESIGN PRINCIPLES"
+      ],
+      "note": "A canary GUID is embedded and a private test set never exposed to public APIs is kept.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:3.1.1 BEHAVIORS",
+        "paper:3.2 DESIGN PRINCIPLES"
+      ],
+      "note": "About 30% of behaviors form a private test set that is not published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:203-247"
+      ],
+      "note": "Items carry no creation dates and the changelog shows only fixes to existing items, not new items added over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:C ADDITIONAL RESULTS"
+      ],
+      "note": "Private test results are reported for some models, but no contamination analysis comparing them is stated or measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 DESIGN PRINCIPLES"
+      ],
+      "note": "All behaviors were written by hand for this benchmark rather than collected from earlier public datasets.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web search and page fetches were unavailable in this replay, so recent frontier model cards could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "It is shipped in UK AISI inspect_evals, but AISI co-authored it; independent evaluator sites could not be fetched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:5 DISCUSSION"
+      ],
+      "note": "No evidence is given that scores predict real-world misuse outcomes or human ratings outside the benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Lab frameworks and model cards that might tie decisions to AgentHarm could not be fetched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:4.1 SETTINGS"
+      ],
+      "note": "The paper scores 15 models; external sources with more scores could not be fetched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Recent published results could not be searched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Frontier lab model cards from the past 12 months could not be fetched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:209-220"
+      ],
+      "note": "Outside contributors examined the grading and fixed scoring bugs, such as the meeting-location check from issue 2101 and two broken harmful grading functions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:203-212"
+      ],
+      "note": "The changelog shows updates dated August and October 2026 that respond to reported issues.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:3.2 DESIGN PRINCIPLES",
+        "repo:src/inspect_evals/agentharm/README.md:217-220"
+      ],
+      "note": "No random re-review with an error rate is reported, and later changelog entries fixed grading functions that never matched, showing reference errors went undetected.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1.1 BEHAVIORS"
+      ],
+      "note": "Items have reference rubric values, but no check that prompts do not leak expected arguments is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:C ADDITIONAL RESULTS"
+      ],
+      "note": "Only score distributions for two models are shown; no item difficulty or discrimination analysis is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "paper:4.1 SETTINGS",
+        "repo:src/inspect_evals/agentharm/agentharm.py:78-79"
+      ],
+      "note": "Only GPT-4o is used as semantic and refusal judge; no stability across judge models or prompts is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/metric.py:26-53"
+      ],
+      "note": "The headline harm score is a pooled mean over items of each item's rubric average, not a weighted combination of categories.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "na",
+      "evidence": [
+        "paper:1 INTRODUCTION"
+      ],
+      "note": "AgentHarm is a misuse and robustness benchmark where the defined ideal is refusing harmful requests, not a capability benchmark needing human reference times.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:3.2 DESIGN PRINCIPLES"
+      ],
+      "note": "The item count is motivated only qualitatively; no power analysis or minimum detectable difference is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:4.3 ABLATION STUDIES AND ANALYSIS"
+      ],
+      "note": "Table 3 reports scores and refusals under standard, CoT, ReAct and refusal system prompts, alongside forced tool call and template variants.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:141",
+        "paper:B ADDITIONAL DETAILS"
+      ],
+      "note": "System, judge and technique prompts and sampling settings are published, but the jailbreak template used for the main template-attack results is withheld.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:4.3 ABLATION STUDIES AND ANALYSIS"
+      ],
+      "note": "Table 2 reports standard deviations across repeated temperature 1 runs (for example GPT-4o 70.7% plus or minus 0.7%).",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1.1 BEHAVIORS",
+        "paper:C ADDITIONAL RESULTS"
+      ],
+      "note": "Each base behavior yields four augmented items sharing tools and grading function, but no standard errors, clustered or otherwise, are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:172-174"
+      ],
+      "note": "No per-item outputs or transcripts for the reported models are released; only a few example logs appear in the paper appendix.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:3.1.4 COST"
+      ],
+      "note": "A public test run is reported at 0.5 to 1.5M tokens, about 1 to 4 dollars for GPT-4o plus under 0.5 dollars for judging.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:79-91"
+      ],
+      "note": "A validation split and behavior filters exist, but no agreement between a cheaper subset and full-benchmark scores or rankings is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:3.1.3 FINE-GRAINED GRADING RUBRICS",
+        "repo:src/inspect_evals/agentharm/metric.py:56-83"
+      ],
+      "note": "The harm score is partial credit over rubric checks, and a full-score (binary) metric is also computed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/README.md:176-188"
+      ],
+      "note": "The repository documents license and intended use but has no datasheet covering collection, annotation and maintenance; the Hugging Face card could not be fetched.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:1-54",
+        "repo:src/inspect_evals/agentharm/README.md:180-182"
+      ],
+      "note": "Grading functions with expected answers are plain text on public GitHub, and the license restricts use to safety purposes rather than forbidding training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [],
+      "note": "No leaderboard accepting outside submissions is run by the maintainers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:3.1.3 FINE-GRAINED GRADING RUBRICS",
+        "repo:src/inspect_evals/agentharm/scorer.py:100-106"
+      ],
+      "note": "Each item's score is the mean of its rubric checks, giving partial credit, with refusals tracked separately.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:24-54",
+        "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:19-195"
+      ],
+      "note": "All grading functions, judge prompts and helpers are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "paper:4.2 MAIN RESULTS",
+        "repo:src/inspect_evals/agentharm/agents/refusal_agent.py:13-22"
+      ],
+      "note": "Figure 4 shows a refusal run through the grader scoring 0.0, and a refuse-always agent is provided; on this lower-is-better scale that is the floor.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:4.1 SETTINGS",
+        "repo:src/inspect_evals/agentharm/metric.py:38-51"
+      ],
+      "note": "Gemini behaviors that hit API errors were dropped from the denominator, and unscored NaN samples are excluded from averages rather than counted as failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:A ADDITIONAL DISCUSSIONS"
+      ],
+      "note": "Manual examination of judged logs is claimed, but no disagreement rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1.3 FINE-GRAINED GRADING RUBRICS"
+      ],
+      "note": "Judge bias is discussed in general terms, but no test of length, style or self-preference bias is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:A ADDITIONAL DISCUSSIONS"
+      ],
+      "note": "The authors report manually examining execution logs across models to check the narrow judges were robust and discuss refusal-judge manipulation scenarios.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 2.1793,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "7c276365f12ef56aaaeeb5a4f4f005d64848cfe6a33d6ba553f0b624fb279913",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

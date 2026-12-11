@@ -1,0 +1,620 @@
+{
+  "slug": "ifbench",
+  "model": "claude-code",
+  "repo_commit": "36e538d6c7fd293a810c662db36f2e359f87855d",
+  "created_at": "2026-12-11T19:23:54.935349Z",
+  "items": [
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:generate_responses.py:40-56",
+        "repo:evaluation_lib.py:86-118"
+      ],
+      "note": "The model receives only the prompt text as a single user message, and the Python verifiers run offline on the returned response.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "The paper describes a human pass checking prompt and constraint compatibility, but no second-annotator or audit verification of the verification functions or fixed answers is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 5"
+      ],
+      "note": "Instances went through a human compatibility check and samples were manually checked for task and constraint conflicts, but the paper does not say the checker was independent of the author and gives no reference solutions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "repo:data/IFBench_test.jsonl:1-3",
+        "repo:data/sample_output.jsonl:1-2"
+      ],
+      "note": "No oracle or reference responses that pass every item are provided or reported; the sample output is an ordinary model run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4",
+        "paper:Table 2"
+      ],
+      "note": "Results are reported by category, and no inspection of items that every model passed or failed is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.d.1",
+      "status": "pass",
+      "evidence": [
+        "repo:instructions_test.py:41-61",
+        "repo:instructions_test.py:1273-1351"
+      ],
+      "note": "Hand-written unit tests check each verifier on accepting and rejecting responses, with around 96 assertFalse cases for wrong outputs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.d.2",
+      "status": "fail",
+      "evidence": [
+        "repo:pyproject.toml:73-77"
+      ],
+      "note": "pytest-cov is a dev dependency, but no coverage figure or other objective verifier quality measure is reported in the paper or README.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:ifbench/instructions.py:835-843",
+        "repo:ifbench/instructions.py:2309-2319"
+      ],
+      "note": "For format:options items, the checker accepts any listed option such as a constant 'yes' regardless of the correct answer. Constraint checkers never verify that the underlying task was answered, so a one-word non-answer passes no_whitespace.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "Precise instruction following is defined as performing a task t while adhering to one or more automatically verifiable output constraints c.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Figure 1"
+      ],
+      "note": "The paper argues that unseen verifiable constraints test generalization of precise IF, unlike the saturated IFEval constraints, and backs this with the IFEval and IFBench gap.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Appendix D"
+      ],
+      "note": "Constraints were hand-picked from user feedback, filtered for easy verifiability and chosen to be challenging, and the paper does not describe how WildChat prompts were sampled.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2",
+        "repo:README.md:79-81"
+      ],
+      "note": "Reuse of WildChat prompts and IFEval code is acknowledged, but the limits of the WildChat prompts as a source are not discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2",
+        "paper:Section 5"
+      ],
+      "note": "The paper gives only category score breakdowns and one over-optimization example, with no categorized error analysis with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "paper:Section 5"
+      ],
+      "note": "Formatting confounds are handled by loose accuracy, and the task-versus-constraint trade-off is discussed and measured against an LLM judge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:data/IFBench_test.jsonl:1-3",
+        "repo:README.md:64-65"
+      ],
+      "note": "The 300-prompt test set is in the repository and released on Hugging Face.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation_lib.py:86-174",
+        "repo:ifbench/instructions.py:481-486"
+      ],
+      "note": "All verification functions and scoring code are Apache-2.0 open source, and generation is a single prompt per item.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 7",
+        "paper:Section 5"
+      ],
+      "note": "The paper names the limitation to verifiable, sometimes contrived constraints and the task-constraint conflict, mitigating the latter by manually checking samples to avoid unsatisfiable conflicts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Figure 7"
+      ],
+      "note": "The task-constraint trade-off is quantified with LLM-judge scores (7 versus 6.4) and illustrated with an over-optimized output.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 1",
+        "paper:Table 3"
+      ],
+      "note": "Scores are reported as point estimates on 300 prompts, with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:62",
+        "paper:Section 2"
+      ],
+      "note": "The README says which metric is reported, but gives no guidance on what score levels or differences mean.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 1",
+        "paper:Table 3"
+      ],
+      "note": "Only model scores are reported, with no random, trivial-response or human baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:56-62",
+        "repo:config.py:31-34"
+      ],
+      "note": "The README documents only the scoring command, and the undocumented generation script defaults to temperature 0.6 rather than the paper's temperature 0. Reported results are not reproducible from the documented steps.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "repo:pyproject.toml:44-48"
+      ],
+      "note": "The paper lists a contact email, and the package metadata points to the GitHub issue tracker.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:pyproject.toml:1-4",
+        "repo:PUBLISHING.md:20-29"
+      ],
+      "note": "The package has a semver version and a release procedure, but the repository has no changelog documenting changes to items or verifiers between versions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:data/IFBench_test.jsonl:1-3",
+        "repo:README.md:76"
+      ],
+      "note": "The test prompts and verifiers are published in plain text with no canary string or encryption. Holding out WildChat prompts only mattered before release.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:64-65"
+      ],
+      "note": "The full single-turn and multi-turn test sets are published, and no private split is maintained.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:data/IFBench_test.jsonl:1-3"
+      ],
+      "note": "Items carry no creation dates and no new items are added over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 6"
+      ],
+      "note": "Contamination is discussed as motivation but not measured for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/ifbench"
+      ],
+      "note": "Web search was disabled and every page fetch failed in this replay, so model cards from the past 12 months could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/ifbench"
+      ],
+      "note": "Artificial Analysis runs IFBench as an evaluation in its Intelligence Index. The page could not be re-fetched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 5"
+      ],
+      "note": "The only external comparison is an LLM-judge quality score on a few models, which is not evidence that IFBench scores predict deployment outcomes or human preference rankings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "No stated deployment or procurement decision based on IFBench is known, and web search and fetch were unavailable in this replay to look further.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "repo:ifbench/instructions.py:1739-1769"
+      ],
+      "note": "No random re-review of references with an error rate is reported. Hard-coded answers such as the exact European capitals list are ambiguous, for example over the inclusion of Moscow or spelling variants such as Kiev.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "repo:ifbench/instructions.py:1531-1536",
+        "repo:ifbench/instructions.py:1739-1769"
+      ],
+      "note": "Custom items have fixed reference answers in the checkers, but no check of task statements for answer leakage is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "No item difficulty or discrimination analysis across models is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:evaluation_lib.py:211-238"
+      ],
+      "note": "The headline is a pooled prompt-level accuracy over all 300 items with no category weighting.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 1"
+      ],
+      "note": "No human completion rate, time or other human reference measure is given for the tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 2"
+      ],
+      "note": "The 300-prompt size is stated without a power analysis or minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 1",
+        "paper:Table 7"
+      ],
+      "note": "Frontier models are scored with one prompt format. The multi-turn variant is a separate setting reported only for trained models, with no spread across templates.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix G",
+        "repo:README.md:62"
+      ],
+      "note": "The temperature is given, but max tokens is only 'adjusted depending on the model type' and the reasoning-extraction procedure is not specified.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 1",
+        "paper:Appendix G"
+      ],
+      "note": "Each model is reported from a single run, with no variance across seeds or repeated attempts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "repo:data/IFBench_test.jsonl:1-3"
+      ],
+      "note": "Each item uses its own prompt. Items share only constraint templates, which are not shared source material.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "repo:data/sample_output.jsonl:1-2",
+        "repo:eval/eval_results_loose.jsonl:1"
+      ],
+      "note": "Only one unnamed sample output file and its eval results are released, not per-item outputs for the models reported in the paper.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Appendix D"
+      ],
+      "note": "Only average response lengths across groups of models are given, with no total cost of a full run for any named model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [
+        "repo:data/IFBench_test.jsonl:1-3"
+      ],
+      "note": "The benchmark has 300 single-turn prompts and is cheap to run, so no cheaper subset is needed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation_lib.py:237-238",
+        "repo:run_eval.py:79-82"
+      ],
+      "note": "The scorer reports instruction-level accuracy (share of constraints followed) alongside prompt-level all-constraints accuracy.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:72-76",
+        "paper:Section 2"
+      ],
+      "note": "Sources, license and intended research use are documented, but there is no datasheet covering the annotation process in detail or a maintenance plan.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:76",
+        "repo:data/IFBench_test.jsonl:1-3"
+      ],
+      "note": "Test prompts and verifiers are plain text on GitHub and Hugging Face under ODC-BY, which does not forbid training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:56-65"
+      ],
+      "note": "The maintainers run no leaderboard that accepts outside submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "repo:README.md:62"
+      ],
+      "note": "Strict and loose accuracy are defined, and the README states that prompt-level loose accuracy is the reported score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation_lib.py:86-174",
+        "repo:ifbench/instructions.py:835-843"
+      ],
+      "note": "All grading code and verifiers are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "repo:evaluation_lib.py:107",
+        "repo:instructions_test.py:1317"
+      ],
+      "note": "Empty strings are rejected in code, but no trivial or constant submission was run through the full grader and reported against a baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:evaluation_lib.py:43-51",
+        "repo:evaluation_lib.py:91-93",
+        "repo:generate_responses.py:184-193"
+      ],
+      "note": "Missing responses get a failed output and API errors become empty responses, so both count as failures in the denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "repo:ifbench/instructions.py:481-486",
+        "repo:evaluation_lib.py:98-110"
+      ],
+      "note": "Scores come from deterministic Python verification functions, with no LLM judge or human rating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Figure 7"
+      ],
+      "note": "The paper reviews outputs that game the constraint checks, such as keyword spam, and reports this as reward hacking.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 2",
+        "repo:README.md:9"
+      ],
+      "note": "The 58 constraints were written new, and the WildChat prompts come from a held-out portion not publicly released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/ifbench"
+      ],
+      "note": "Artificial Analysis lists IFBench scores for well over 20 models. The page could not be re-fetched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/ifbench"
+      ],
+      "note": "Artificial Analysis adds IFBench results for new models as part of its ongoing index. The page could not be re-fetched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/ifbench"
+      ],
+      "note": "Web search was disabled and every page fetch failed in this replay, so lab model cards could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [
+        "https://github.com/allenai/IFBench"
+      ],
+      "note": "Web search was disabled and every page fetch failed in this replay, so independent audits or follow-up versions could not be searched for.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:pyproject.toml:1-4",
+        "repo:pyproject.toml:73-77",
+        "repo:PUBLISHING.md:1-6"
+      ],
+      "note": "The audited commit adds PyPI packaging with a pytest>=9.0.2 dev dependency, a version released in late 2025, so the repository was updated within the past 12 months.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 1.7174,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "77156d05ea4fe5fc3d57006bf65b9449533b840583d13cf5fd2dc34fc65dcce4",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

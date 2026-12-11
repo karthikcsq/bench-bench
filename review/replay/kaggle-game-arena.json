@@ -1,0 +1,652 @@
+{
+  "slug": "kaggle-game-arena",
+  "model": "claude-code",
+  "repo_commit": "6ddcc7dac06321472f2f22fabdeceab97eebeb73",
+  "created_at": "2026-12-11T19:29:59.459113Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "paper:2 Methods",
+        "paper:2.5 Model selection"
+      ],
+      "note": "Models only return a text action to a benchmark-defined game harness and are run without tool augmentation, so they operate no third-party software.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "paper:2.5 Model selection"
+      ],
+      "note": "Models are run without tool augmentation or retrieval, so no external services are called besides the model under test.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:game_arena/harness/model_generation.py:134-140",
+        "repo:game_arena/harness/base_agents.py:294-303",
+        "repo:game_arena/harness/games/chess/chess_agents.py:163-171"
+      ],
+      "note": "Model calls are retried with exponential backoff for up to 60 minutes, but a call that still fails is turned into an error or invalid action submitted to the game, and no exclusion or rerun policy is documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [
+        "paper:A.1 System Architecture and Visualization Framework",
+        "repo:game_arena/harness/games/chess/chess_agents.py:127"
+      ],
+      "note": "Each game is a fresh OpenSpiel game state passed in by observation; there is no persistent container, sandbox or account between games.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:game_arena/harness/games/poker/poker_agents.py:88-91",
+        "paper:2.3 Werewolf"
+      ],
+      "note": "There is no answer key; hidden information is filtered per player (the current poker hand is rendered for the acting player only, and Werewolf uses a visibility-filtered event bus).",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:pyproject.toml:18-32",
+        "repo:README.md:65-76"
+      ],
+      "note": "Dependencies including open_spiel and the model SDKs are unpinned, no container is provided, and the Kaggle environment and Werewolf environment that produced the results are not in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "na",
+      "evidence": [
+        "paper:2 Methods"
+      ],
+      "note": "There are no annotated labels; outcomes are wins, losses, draws or chip counts determined by game rules.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "na",
+      "evidence": [
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "Tasks are head-to-head games under standard rules rather than authored problems with an intended solution.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "na",
+      "evidence": [
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "Scoring is relative (Bradley-Terry Elo, BB/100 against opponents, game-theoretic ratings), so there is no per-task pass or fail outcome.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "na",
+      "evidence": [
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "There is no fixed item set that every model passes or fails; each game instance arises from play between specific models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.f.1",
+      "status": "fail",
+      "evidence": [
+        "repo:game_arena/harness/harness_demo.py:74-133",
+        "repo:README.md:39-59"
+      ],
+      "note": "The repository has unit tests for parsers and agents and a three-move demo, but no end-to-end tests of the tournament and scoring workflow, and no Werewolf code at all.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.f.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:135-139",
+        "paper:2.5 Model selection"
+      ],
+      "note": "Models run with provider default sampling and ambiguous moves are soft-matched at random, so runs do not repeat; variance is handled only by playing many games.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:2.4 Evaluation Framework",
+        "repo:game_arena/harness/games/poker/rethink.py:170-184"
+      ],
+      "note": "No task has an empty or constant correct answer; scores come from game outcomes against opponents, and invalid output defaults to a losing or conservative action.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:Table 1: Comparison of Game Arena environments along key evaluation dimensions."
+      ],
+      "note": "The target is defined as strategic planning, adaptation and robustness under uncertainty, with a primary cognitive demand named for each game.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:1 Introduction"
+      ],
+      "note": "The introduction argues that perfect-information games test planning and search while imperfect-information games test probabilistic reasoning and opponent modeling, and that outcomes are objective.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:2 Methods",
+        "paper:4 Conclusions and Limitations"
+      ],
+      "note": "Three games were chosen by design to span information structures, with no described sampling procedure, and the paper itself calls this an initial pilot of three games.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "fail",
+      "evidence": [
+        "paper:A.1 System Architecture and Visualization Framework",
+        "paper:2.1 Chess"
+      ],
+      "note": "Environments are adapted from OpenSpiel and similar frameworks and Chess Opening uses Lichess openings, but the limits of this reuse are not discussed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:A.2.2 Chess: Rethinking Analysis"
+      ],
+      "note": "Rethink counts per model are reported and one failure mode is described anecdotally, but failures are not sorted into named causes with counts or shares.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:B.1 Chess",
+        "paper:B.2 Poker",
+        "paper:A.2.1 Chess Opening vs. Chess Text",
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "Format confounds (FEN plus PGN, PokerStars format), objective ambiguity, opening memorization (Chess Opening variant) and Werewolf role luck (GTE) are identified and addressed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:A.1 System Architecture and Visualization Framework"
+      ],
+      "note": "The paper states the complete dataset of gameplay trajectories is publicly released and hosted on Kaggle.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:3-6",
+        "repo:pyproject.toml:18-32"
+      ],
+      "note": "The repository contains only the chess and poker model harness; Werewolf code, the Kaggle environment runner and the Elo and BB/100 scoring scripts are absent despite the paper saying evaluation scripts are open-sourced.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:4 Conclusions and Limitations",
+        "paper:A.5 Werewolf: Game-Balance Analysis"
+      ],
+      "note": "Limitations such as fixed game allocation, model churn and lack of a cross-game rating are documented with planned mitigations, and rule imbalance in Werewolf was mitigated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:A.5 Werewolf: Game-Balance Analysis",
+        "paper:A.6 Werewolf: Alternative Ranking & Transitivity Analysis"
+      ],
+      "note": "The impact of rule imbalance is quantified via villager win rates per configuration, and the effect of sample size is illustrated by tournament-graph cycle counts at 1000 games.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix Table 1: Leaderboard metrics with confidence intervals shown as endpoints (lower, up-",
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "Bootstrapped 95% confidence intervals are reported for every model in every game.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:2.4 Evaluation Framework",
+        "paper:4 Conclusions and Limitations"
+      ],
+      "note": "The paper explains the Elo anchor at zero, the approximate Stockfish calibration and its range limits, the BB/100 break-even point, and that metrics are game-specific.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:2.4 Evaluation Framework",
+        "paper:3.1 Chess"
+      ],
+      "note": "No random, trivial or human baseline results are reported; a Stockfish calibration is mentioned but its numbers are not given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:39-59",
+        "repo:game_arena/harness/harness_demo.py:32-36"
+      ],
+      "note": "The only documented command runs a three-move chess demo; no commands run tournaments or compute the reported ratings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:pyproject.toml:9",
+        "repo:CONTRIBUTING.md:19-24"
+      ],
+      "note": "A maintainer email (game_arena@google.com) is listed and the project accepts contributions via GitHub.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:CHANGELOG.md:24-31"
+      ],
+      "note": "The changelog has only a placeholder 0.1.0 entry dated 2022-01-01 and documents no changes between versions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:1 Introduction",
+        "paper:A.2.1 Chess Opening vs. Chess Text"
+      ],
+      "note": "Game instances are generated dynamically by head-to-head play, and the Chess Opening variant counters memorized openings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "na",
+      "evidence": [
+        "paper:2 Methods"
+      ],
+      "note": "Game outcomes do not exist until models play, so there is no answer set to hold out.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:A.1 System Architecture and Visualization Framework"
+      ],
+      "note": "Every game instance is created at evaluation time and the platform adds new games and variants over time.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "na",
+      "evidence": [
+        "paper:2 Methods"
+      ],
+      "note": "Outcomes are produced only when models play, so there are no pre-existing answers to be contaminated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web search and page fetches were unavailable in this replay, so model cards and release posts could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web search and page fetches were unavailable, so evaluator sites such as Epoch AI and Artificial Analysis could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:4 Conclusions and Limitations"
+      ],
+      "note": "The paper presents no evidence linking scores to real-world outcomes and outside sources could not be searched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web search was unavailable, so no stated decision by an organization could be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "na",
+      "evidence": [
+        "paper:2 Methods"
+      ],
+      "note": "Items have no reference answers; outcomes are decided by game rules.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "na",
+      "evidence": [],
+      "note": "Items have no reference answer or fix that could leak into the prompt.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:A.7 Game-Theoretic Evaluation (GTE) for Werewolf",
+        "paper:A.8 Werewolf Heuristic Metrics"
+      ],
+      "note": "GTE weights discriminative Werewolf roles and heuristic metrics are compared, but no per-item difficulty or discrimination analysis of games or openings is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "pass",
+      "evidence": [
+        "paper:A.7 Game-Theoretic Evaluation (GTE) for Werewolf",
+        "paper:A.6 Werewolf: Alternative Ranking & Transitivity Analysis"
+      ],
+      "note": "The Werewolf rating combines roles with a stated equilibrium weighting, and the ranking is shown identical under Elo, Copeland and Ranked Pairs; no cross-game composite is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "No human reference measure is reported; the only external anchor is an approximate Stockfish engine calibration for chess.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:2.5 Model selection",
+        "paper:4 Conclusions and Limitations"
+      ],
+      "note": "Game counts per pair are fixed (40 chess games, 20,000 poker hands) without a power analysis or stated minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:B Prompt Templates and Design Rationale"
+      ],
+      "note": "Each game uses a single prompt template and harness; Chess Opening varies starting positions, not the prompt or scaffold.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:B.3 Werewolf",
+        "paper:2.5 Model selection",
+        "repo:game_arena/harness/prompt_templates.py:17-26"
+      ],
+      "note": "Chess and poker prompts and retry budgets are published, but the Werewolf prompts are only described and per-model reasoning or token settings are given only as provider defaults.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "Uncertainty comes from bootstrapping games within a single run; variance across repeated full runs is not reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "pass",
+      "evidence": [
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "Poker hands share episode history, and confidence intervals use a block bootstrap over episodes to account for within-episode correlation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "paper:A.1 System Architecture and Visualization Framework"
+      ],
+      "note": "Full gameplay trajectories with per-action logs, model outputs and reasoning traces are stated to be released on Kaggle.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:2.5 Model selection",
+        "paper:Figure 4: Cost–performance trade-offs across four Game Arena environments. Each panel dis-"
+      ],
+      "note": "Only per-turn or per-game inference cost is plotted; the total cost of a full run is not reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:4 Conclusions and Limitations"
+      ],
+      "note": "The full run is very large (900,000 poker hands, about 31,500 Werewolf games) and no cheaper subset with reported agreement is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 Poker",
+        "paper:Table 2: Aggregate poker statistics for all models, sorted by win rate (BB/100). VPIP = voluntarily"
+      ],
+      "note": "Poker reports continuous BB/100 alongside pairwise match win rates, and chess scores draws as half points.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-151"
+      ],
+      "note": "No datasheet or data card documents sources, collection process, license, intended uses and maintenance for the released trajectories.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "na",
+      "evidence": [
+        "paper:2 Methods"
+      ],
+      "note": "Answers do not exist until models play, so there is no public answer key to protect.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "paper:2.5 Model selection"
+      ],
+      "note": "Models on the leaderboard are selected and run by the maintainers rather than submitted by outside parties.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:2.1 Chess",
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "The paper states that wins, losses and draws (0.5) feed a Bradley-Terry Elo, poker uses BB/100, and Werewolf uses a game-theoretic rating.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:A.7 Game-Theoretic Evaluation (GTE) for Werewolf",
+        "paper:2.4 Evaluation Framework"
+      ],
+      "note": "The rating procedures are described in enough detail to re-implement, and the GTE code is linked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1 Chess",
+        "paper:3.2 Poker"
+      ],
+      "note": "No random or constant-action agent was evaluated to show it scores at or below a baseline.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:2.1 Chess",
+        "paper:2.2 Poker",
+        "paper:Table 2: Aggregate poker statistics for all models, sorted by win rate (BB/100). VPIP = voluntarily"
+      ],
+      "note": "Illegal moves are scored as losses or default actions, but API failures are not addressed and two models show 179,936 rather than 180,000 poker hands with no explanation of the dropped hands.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "paper:2 Methods"
+      ],
+      "note": "Scores come from rule-determined game outcomes with no judge or rater.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:A.5 Werewolf: Game-Balance Analysis"
+      ],
+      "note": "A degenerate Seer-Doctor strategy in the rules was found and patched, but no review of transcripts for exploits of the harness or parser is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:2 Methods",
+        "paper:2.1 Chess"
+      ],
+      "note": "Game instances are produced fresh during play; only the 20 Chess Opening start positions come from Lichess.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:2.5 Model selection"
+      ],
+      "note": "The paper reports 11 models and the live leaderboard could not be fetched in this replay.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "paper:3 Results"
+      ],
+      "note": "The maintainers' technical report, dated September 2026, publishes new results for models from early 2026.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web search and page fetches were unavailable, so lab model cards could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Web search was unavailable, so independent analyses of the benchmark could not be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "paper:A.6 Werewolf: Alternative Ranking & Transitivity Analysis",
+        "paper:2.5 Model selection"
+      ],
+      "note": "The paper refers to the live Kaggle Game Arena leaderboard containing models current as of February 2026, so it was updated within the past 12 months.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 1.8829,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "55124b93b933f58323a59a08570ee5433bab3c958afb9cc93d5b23475f4ea352",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

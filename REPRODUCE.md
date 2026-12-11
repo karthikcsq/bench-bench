@@ -1,17 +1,36 @@
 # Reproducing the Ratings
 
-The published Ratings come from this sequence, run in order. Each step writes files under `results/` or `review/`, so a step can be rerun on its own. Use the pinned environment in `Dockerfile.audit` (Claude Code 2.1.332, Codex 0.174.0, Python 3.13.18) and a Claude login; Codex steps need a Codex login.
+Use the pinned environment in `Dockerfile.audit` (Claude Code 2.1.332, Codex 0.174.0, Python 3.13.18, git and CA certificates from a dated Debian snapshot) with a Claude login; Codex steps need a Codex login. Sessions sample at the model's defaults because Claude Code exposes no temperature setting; effort is pinned to high and recorded in each audit's `auditor_settings`.
+
+## Checking a published Rating
+
+Every published audit records the repository commit it read (`repo_commit`), a hash of the paper text it read (`paper_sha256`) and every web page its session fetched (`research/citations/fetched/`), with Wayback Machine copies listed in `research/citations/archive.json`. A replay freezes all three:
 
 ```bash
 uv sync --frozen
+uv run benchbench audit SLUG --replay      # stored commit, web as archived on the audit date, web search off
+uv run benchbench replay-all --n 10        # a seeded random sample of 10 benchmarks
+uv run benchbench instrument               # compares each replay with the published verdicts (results/instrument.json, "replay")
+uv run benchbench score                    # recomputes every Rating from the stored audits
+```
+
+`score` is deterministic given the stored audits, so it reproduces the published Ratings exactly. A replayed audit reruns the model on the same frozen inputs, so it differs from the published one only by run-to-run variation, which `review/repeat/` measures and the Rating range includes.
+
+## Refreshing every Rating
+
+This is the sequence that produced the published data. It reads each benchmark's repository at its current commit and the live web, so it measures the benchmarks as they are now; where a benchmark has changed, its verdicts change with it.
+
+```bash
 uv run benchbench data                         # Epoch AI scores
 uv run benchbench metrics                      # Headroom, Reliable, Novelty from public scores
-uv run benchbench audit-all --parallel 4       # first audit of every benchmark (Claude Opus, pinned commit)
+uv run benchbench audit-all --parallel 4       # first audit of every benchmark (Claude Opus)
 uv run benchbench citations                    # U.7 from OpenAlex
 uv run benchbench fix-invalid --parallel 4     # re-examine verdicts that break the evidence rules
 uv run benchbench second-audit --parallel 4    # Codex audits every shortcut check blind; disagreements settled
 uv run benchbench verify-support --k 999 --parallel 5   # a second session checks every pass against its sources
+uv run benchbench verify-na --parallel 6       # a second session checks every not-applicable verdict
 uv run benchbench claim-check --parallel 6     # documented-only passes tested against code and data
+uv run benchbench verify-fails --parallel 8    # a sample of fails re-checked
 uv run benchbench human-review                 # disagreements with published human reviews, settled by Codex
 uv run benchbench human-review --fix           # auditor errors found there are re-examined
 uv run benchbench probe SLUG                   # probes, for benchmarks with an adapter
@@ -22,6 +41,8 @@ uv run benchbench instrument                   # baselines, precision, human agr
 uv run benchbench score                        # again, so the leaderboard carries the instrument results
 ```
 
-A fresh run reads the benchmarks' repositories at their current commits and the live web, so verdicts can differ from the published ones where a benchmark changed. To check a published verdict instead, read the repository at the commit in `results/<slug>/audit.json` (`repo_commit`) and the archived pages in `research/citations/archive.json`. Model verdicts also vary between runs: two runs of the same audit agree on about 93% of checks (`review/repeat/`), and the Rating range on each benchmark page includes that variation.
+Each audit attempt's outcome is written to `results/<slug>/attempt.json`. An attempt the auditor fails (invalid or refused output) is scored with every check not shown. An infrastructure failure (rate limit, network, timeout) is rerun: `score` refuses to publish while one is outstanding.
 
-The held-out planted-flaw benchmarks (`benchbench/heldout.py`) are private by design and are not part of a reproduction.
+## Held-out benchmarks
+
+The planted-flaw benchmarks that test the auditor (`benchbench/heldout.py`) are private so no auditor can train on or search for them. `research/heldout-commitment.json` publishes a SHA-256 of each one, keys included, so they can be revealed later and checked against what was used. Their answer keys were reviewed by Codex; the results are in `results/instrument.json` (`heldout_keys`).
