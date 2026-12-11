@@ -184,8 +184,11 @@ def codex_full(slug: str, log=print) -> AuditResult:
     prompt += ("\n\nYou have no network access in this session. For checks that would need the web (U.*), decide from "
                "the repository and paper alone and say so in the note.")
     for attempt in range(3):
-        subprocess.run(["codex", "exec", "--skip-git-repo-check", "-s", "workspace-write", "--ephemeral", prompt],
-                       cwd=work, capture_output=True, text=True, timeout=3 * 3600)
+        try:
+            subprocess.run(["codex", "exec", "--skip-git-repo-check", "-s", "workspace-write", "--ephemeral", prompt],
+                           cwd=work, capture_output=True, text=True, timeout=75 * 60)
+        except subprocess.TimeoutExpired:
+            continue
         path = work / "audit.json"
         if not path.exists():
             continue
