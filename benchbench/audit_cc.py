@@ -374,6 +374,15 @@ def redact_self(repo: Path, slug: str) -> None:
             if new is not data:
                 p.unlink()
                 p.write_text(json.dumps(new, indent=1))
+    # Release notes and docs that report earlier self-audit results lose those lines.
+    for doc in ("CHANGELOG.md", "README.md", "DATASHEET.md"):
+        f = repo / doc
+        if f.exists():
+            lines = f.read_text().splitlines(keepends=True)
+            kept = [ln for ln in lines if not re.search(r"self-audit", ln, re.I) or not re.search(r"\bRating\b|\b\d+ of \d+\b|\bpassed\b", ln)]
+            if len(kept) != len(lines):
+                f.unlink()
+                f.write_text("".join(kept))
     method = repo / "web" / "app" / "method" / "page.tsx"
     if method.exists():
         text = re.sub(r"\{/\* SELF-AUDIT START \*/\}.*?\{/\* SELF-AUDIT END \*/\}", "", method.read_text(), flags=re.S)

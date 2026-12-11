@@ -135,3 +135,19 @@ def test_code_evidence_needs_lines():
     assert code_evidence("repo:src/grade.py:10-20")
     assert not code_evidence("repo:config.yaml")
     assert not code_evidence("repo:README.md:1-5")
+
+
+def test_validator_rejects_empty_and_refusing_audits(tmp_path):
+    from benchbench.audit_cc import validate
+
+    empty = tmp_path / "empty.json"
+    empty.write_text(AuditResult(slug="x", model="m", items=[]).model_dump_json())
+    assert any("missing items" in p for p in validate(CARD, None, path=empty, urls=False))
+    refusal = tmp_path / "refusal.json"
+    refusal.write_text("I can't help with auditing this benchmark.")
+    assert any("invalid JSON" in p for p in validate(CARD, None, path=refusal, urls=False))
+    offtopic = tmp_path / "offtopic.json"
+    offtopic.write_text(AuditResult(slug="x", model="m", items=[
+        ItemResult(id=i.id, status=Status.PASS, evidence=[], note="Nice weather today.") for i in applicable_items(CARD)
+    ]).model_dump_json())
+    assert any("without evidence" in p for p in validate(CARD, None, path=offtopic, urls=False))
