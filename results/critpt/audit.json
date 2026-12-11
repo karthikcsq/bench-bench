@@ -319,11 +319,14 @@
     },
     {
       "id": "O.x.1",
-      "status": "na",
+      "status": "unverifiable",
       "evidence": [
-        "paper:Section 2.2"
+        "paper:Section 2.2 (lines 280-282)",
+        "repo:data/public_test_challenges/json/Challenge_37.json:9-10",
+        "repo:src/critpt/code_parser/code_parser.py:12-16",
+        "paper:Section 3.3 (lines 512-517)"
       ],
-      "note": "The paper states each final answer contains at least one non-universal quantity, and yes/no answers are always grouped with related questions, so no task has an empty or trivial constant answer.",
+      "note": "The paper says only that each answer 'usually' has a non-universal quantity, Challenge 37 explicitly allows N/A answers, and the test answers are private, so we cannot confirm that no task has a trivial answer; an empty response is rejected, but nothing shows that returning a constant would fail.",
       "flaw_shown": null
     },
     {
@@ -608,19 +611,21 @@
       "evidence": [
         "repo:src/critpt/code_parser/helper_functions.py:46-66",
         "repo:src/critpt/code_parser/code_parser.py:36-53",
-        "repo:data/public_test_challenges/Challenge_1.ipynb:63-80"
+        "repo:data/public_test_challenges/Challenge_1.ipynb:63-80",
+        "paper:Section 3.2 (lines 479-503)"
       ],
-      "note": "The answer is the return value of one function in a fixed template, the parser takes only the first code block and rejects code with more than one function, so a response cannot submit several candidates.",
-      "flaw_shown": null
+      "note": "The parser takes only the first Python code block and rejects anything other than exactly one function, and the paper documents that the returned value is compared element-wise against the gold answer with every component required to match, so a list of candidates cannot earn credit.",
+      "flaw_shown": false
     },
     {
       "id": "O.b.3",
       "status": "pass",
       "evidence": [
-        "paper:Section 2.2"
+        "paper:Section 2.2 (lines 260-282)",
+        "paper:Section 3.2 (lines 487-503)"
       ],
-      "note": "Answers are free-form numbers, arrays or symbolic expressions chosen to avoid common values like 0 or 1/2, and yes/no answers are always grouped so all must be right, so constant or random answers score near zero.",
-      "flaw_shown": null
+      "note": "Answers are open-ended floats with set precision, symbolic expressions or tuples that are graded element-wise, and yes/no items are always grouped, so the random baseline is about zero and a constant, random or refusing response cannot plausibly match the 4 or more of 70 challenges needed to beat it by 5 points.",
+      "flaw_shown": false
     }
   ],
   "cost_estimate_usd": 0.3097,

@@ -600,13 +600,14 @@
     },
     {
       "id": "T.1",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
+        "repo:environment/Dockerfile:7-39",
+        "repo:environment/Dockerfile:53-67",
         "repo:environment/requirements.txt:1-92",
-        "repo:environment/Dockerfile:1",
-        "repo:environment/Dockerfile:53-57"
+        "repo:README.md:193-201"
       ],
-      "note": "The agent environment is a released Dockerfile on ubuntu:20.04 with every Python package pinned to an exact version, including torch and tensorflow. Miniconda and apt packages are not pinned.",
+      "note": "The Python ML packages are pinned, but the Dockerfile installs unversioned apt tools (shell utilities, git, tmux, ffmpeg), unpinned jupyter, virtualenv and flask, and Miniconda3-latest, and users build the image themselves rather than pulling a released one. So the tool versions the agent actually operates are not fixed.",
       "flaw_shown": null
     },
     {
@@ -697,10 +698,13 @@
       "flaw_shown": null
     }
   ],
-  "cost_estimate_usd": null,
-  "auditor_version": null,
-  "auditor_models": [],
-  "paper_sha256": null,
+  "cost_estimate_usd": 0.3302,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "paper_sha256": "eefbf1ff138f02cac40a1f9418c82dc9ebd0a1eebbf6be5331df513cb14e281e",
   "input_tokens": 0,
   "output_tokens": 0
 }

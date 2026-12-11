@@ -251,6 +251,11 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                           <div>
                             <p className="text-fg">{f.text}</p>
                             {f.note && f.status !== "pass" && <p className="mt-0.5 text-[13px] text-muted">{f.note}</p>}
+                            {f.documented_only && (
+                              <p className="mt-0.5 text-[13px] text-muted">
+                                Half credit: only the benchmark&apos;s own documents show this, not its code or data.
+                              </p>
+                            )}
                             {f.evidence.length > 0 && f.status !== "na" && (
                               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                                 {f.evidence.map((e, i) => (

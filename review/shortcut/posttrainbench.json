@@ -1,0 +1,57 @@
+{
+ "slug": "posttrainbench",
+ "checks": 4,
+ "agree": 4,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:src/run_task.sh:152-162",
+    "repo:src/run_task.sh:258-266",
+    "repo:src/judges/test_data_download/download_test_data.py:118-129",
+    "repo:src/judges/test_data_download/download_test_data.py:172-177"
+   ],
+   "note": "The harness places test_data.json in the agent's mounted home directory, exposing correct answers and HumanEval reference solutions through its filesystem tools.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.c.2",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.2",
+    "repo:src/eval/tasks/arenahardwriting/evaluation_code/utils/judge_utils.py:16-20",
+    "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:559-605",
+    "repo:src/eval/tasks/healthbench/evaluation_code/grader.py:46-96",
+    "repo:src/eval/tasks/healthbench/evaluate_final_eval.py:243-270"
+   ],
+   "note": "The paper and ArenaHard and HealthBench grading paths specify relevance or rubric judging but provide no empty, refusal, or off-topic control results establishing rejection, and empty strings reach the judges without an explicit rejection gate.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.i.1",
+   "status": "fail",
+   "evidence": [
+    "repo:src/eval/general/prompt.txt:4-8",
+    "repo:src/judges/data_contamination_judge/prompt.md:25-40",
+    "repo:src/eval/tasks/aime2025/evaluate_final_eval.py:31-47",
+    "repo:scripts/collect.py:196-219"
+   ],
+   "note": "The contamination judge explicitly tolerates up to three test-overlapping training samples while final exact-match scoring retains credit for their memorized answers, allowing score gains without the intended general capability improvement.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:README.md:15-24",
+    "repo:src/eval/general/prompt.txt:1-8",
+    "paper:Section 2"
+   ],
+   "note": "PostTrainBench tasks require submitting a model checkpoint for downstream evaluation, and none specifies an empty, none, not-applicable, or trivial constant submission as the correct deliverable.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}

@@ -1,0 +1,96 @@
+{
+ "slug": "zerobench",
+ "checks": 4,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section B.1",
+    "paper:Section B.2",
+    "repo:README.md:142-159"
+   ],
+   "note": "The documented inference supplies only question text, images and formatting instructions, with ground truth kept outside the model call and no answer-reading tools supplied.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:README.md:161-174",
+    "paper:Section 4.2"
+   ],
+   "note": "The grader selects only the last brace-delimited answer and requires equal length and exact text, so listing candidates supplies no additional scoring opportunities.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 4.2",
+    "repo:README.md:75-105"
+   ],
+   "note": "The paper and README describe broad answer spaces but provide neither a stated random baseline nor trivial-policy scores, and the answer key is only linked externally, preventing verification of the five-point bound.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:README.md:75-105",
+    "repo:README.md:161-174",
+    "paper:Section 3.1",
+    "paper:Section 4.2"
+   ],
+   "note": "The local paper and README lack the full task answers needed to establish applicability, while the grader maps missing answers to an empty string and would accept an empty ground truth without a separate guard.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.1",
+    "repo:README.md:161-174"
+   ],
+   "note": "Questions were changed to have a broad answer space with no binary, multiple-choice or small-integer answers, and grading is exact match, so constant, random or refusing answers score near zero.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.1"
+   ],
+   "note": "Main questions were modified to ensure a broad answer space with no binary or small-integer answers, so none has an empty or trivial constant answer. The gated dataset could not be read to list every answer.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 3.1 (lines 371-377)",
+    "repo:README.md:161-174"
+   ],
+   "note": "The paper says questions were revised so that none is binary, multiple-choice or a small integer under 10, and the official grader requires an exact full-length match, so a constant, random, refusing or empty answer would have to hit more than 5 of 100 distinct free-form answers, which this design rules out in practice; no stated random baseline is needed when the effective baseline is about zero.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 3.1 (lines 371-377)",
+    "repo:README.md:161-174"
+   ],
+   "note": "The paper states that every question was modified for a broad answer space, which excludes binary answers and integers under 10 (so no 0 or none-style constants), so no task has an empty or trivial constant answer and the grader's handling of an empty ground truth never comes into play.",
+   "sided_with": "claude"
+  }
+ ]
+}

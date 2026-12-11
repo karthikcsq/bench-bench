@@ -1,0 +1,307 @@
+"""Studies of Bench-Bench as a measuring instrument, written to results/instrument.json.
+
+- baselines: Ratings a trivial auditor would give (every check pass, fail, not shown, or a coin flip).
+- precision: how wide the Rating range is with fewer checks, and the smallest Rating gap the range can resolve.
+- auditors: Ratings from Claude's audit next to Ratings from Codex's blind audit of the same benchmarks.
+- clustered: agreement rates with 95% ranges from resampling whole benchmarks, since checks on one benchmark
+  share a repository and paper.
+- bias: whether Ratings follow features unrelated to quality (paper length, repository size, who built it).
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import statistics
+
+from . import store
+from .models import AuditResult, ItemResult, Status
+from .rubric import RESULTS_DIR, ROOT, applicable_items, checklist, load_card, load_cards
+from .scoring import _spearman, build_scorecard, cohort_medians, composite
+
+SEED = 7
+
+
+def _metrics(slug: str) -> dict:
+    p = RESULTS_DIR / slug / "metrics.json"
+    m = json.loads(p.read_text()) if p.exists() else {}
+    return {k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift")}
+
+
+def _rating(card, audit, impute) -> float | None:
+    sc = build_scorecard(card, audit=audit, probes=store.load_probes(card.slug), **_metrics(card.slug))
+    return composite(sc.axes, impute)["composite"]
+
+
+def _audits() -> dict:
+    return {c.slug: (c, store.load_audit(c.slug)) for c in load_cards() if store.load_audit(c.slug)}
+
+
+def _ci(values: list[float]) -> list[float]:
+    v = sorted(values)
+    return [v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1]]
+
+
+def baselines(audits: dict, impute: dict) -> dict:
+    """Mean Rating each trivial auditor gives, next to the real audits."""
+    rng = random.Random(SEED)
+
+    def fill(card, status_of):
+        return AuditResult(slug=card.slug, model="trivial", items=[
+            ItemResult(id=i.id, status=status_of(), evidence=["repo:grade.py:1"]) for i in applicable_items(card)])
+
+    kinds = {
+        "every check pass": lambda: Status.PASS,
+        "every check fail": lambda: Status.FAIL,
+        "every check not shown": lambda: Status.UNVERIFIABLE,
+        "coin flip": lambda: rng.choice([Status.PASS, Status.FAIL]),
+    }
+    out = {}
+    for name, f in kinds.items():
+        r = [x for x in (_rating(card, fill(card, f), impute) for card, _ in audits.values()) if x is not None]
+        out[name] = statistics.mean(r) if r else None
+    real = [x for x in (_rating(card, a, impute) for card, a in audits.values()) if x is not None]
+    out["real audits"] = statistics.mean(real)
+    # A coin-flip auditor should not reproduce the real ranking.
+    rng2 = random.Random(SEED)
+    flips = []
+    for _ in range(20):
+        slugs, real_r, flip_r = [], [], []
+        for card, a in audits.values():
+            fake = a.model_copy(update={"items": [r.model_copy(update={"status": rng2.choice([Status.PASS, Status.FAIL])})
+                                                  if r.status in (Status.PASS, Status.FAIL, Status.UNVERIFIABLE) else r
+                                                  for r in a.items]})
+            x, y = _rating(card, a, impute), _rating(card, fake, impute)
+            if x is not None and y is not None:
+                real_r.append(x)
+                flip_r.append(y)
+        flips.append(_spearman(real_r, flip_r))
+    out["coin flip rank correlation with real"] = statistics.mean(flips)
+    return out
+
+
+def precision(audits: dict, impute: dict, reps: int = 60) -> dict:
+    """Rating range width when only k checks per benchmark are audited, and the gap two Ratings need
+    before their ranges stop overlapping."""
+    rng = random.Random(SEED)
+    axis_of = {i.id: i.axis for i in checklist()}
+    rows = []
+    for frac in (0.25, 0.5, 0.75, 1.0):
+        widths, sizes = [], []
+        for card, a in list(audits.values()):
+            by_axis: dict[str, list] = {}
+            for r in a.items:
+                by_axis.setdefault(axis_of.get(r.id, "?"), []).append(r)
+            vals = []
+            for _ in range(reps):
+                # Keep the same share of each rubric part, so every part still has checks.
+                pool = [x for rs in by_axis.values() for x in rng.sample(rs, max(1, round(frac * len(rs))))]
+                boot = a.model_copy(update={"items": [rng.choice(pool) for _ in pool]})
+                v = _rating(card, boot, impute)
+                if v is not None:
+                    vals.append(v)
+            if len(vals) >= reps * 0.9:
+                lo, hi = _ci(vals)
+                widths.append(hi - lo)
+                sizes.append(len(pool))
+        rows.append({"share": frac, "checks": round(statistics.mean(sizes)), "median_width": statistics.median(widths)})
+    full = rows[-1]["median_width"]
+    sc = sorted((s for s in (store.load_scorecard(c.slug) for c in load_cards()) if s and s.composite_ci),
+                key=lambda s: s.composite)
+    gaps = [b.composite - a.composite for a, b in zip(sc, sc[1:])]
+    separated = sum(1 for a, b in zip(sc, sc[1:]) if a.composite_ci[1] < b.composite_ci[0])
+    return {"by_checks": rows,
+            # Two ranges of half-width w stop overlapping once Ratings are about 2w apart.
+            "min_detectable_difference": full,
+            "neighbours_separated": separated, "neighbour_pairs": len(gaps),
+            "pairs_separated": _pairs_separated(sc)}
+
+
+def _pairs_separated(sc) -> float:
+    n = ok = 0
+    for i, a in enumerate(sc):
+        for b in sc[i + 1:]:
+            n += 1
+            ok += a.composite_ci[1] < b.composite_ci[0] or b.composite_ci[1] < a.composite_ci[0]
+    return ok / n if n else 0.0
+
+
+def _codex_audits() -> dict[str, AuditResult]:
+    """Codex's blind audits, with later reworded rounds replacing earlier verdicts (as in checkcheck)."""
+    out: dict[str, dict[str, ItemResult]] = {}
+    for rnd in ("codex", "codex2", "codex3", "codex4"):
+        for f in sorted((ROOT / "review" / rnd).glob("*.json")):
+            a = json.loads(f.read_text())
+            d = out.setdefault(a["slug"], {})
+            for r in a["items"]:
+                d[r["id"]] = ItemResult(**{k: r.get(k) for k in ("id", "status", "evidence", "note", "flaw_shown") if k in r})
+    return {s: AuditResult(slug=s, model="codex", items=list(d.values())) for s, d in out.items()}
+
+
+def auditors(audits: dict, impute: dict) -> dict:
+    """Ratings from each auditor. Checks Codex never saw keep Claude's verdict."""
+    rows = []
+    for slug, cx in sorted(_codex_audits().items()):
+        if slug not in audits:
+            continue
+        card, a = audits[slug]
+        theirs = {r.id: r for r in cx.items}
+        mixed = a.model_copy(update={"items": [theirs.get(r.id, r) for r in a.items]})
+        x, y = _rating(card, a, impute), _rating(card, mixed, impute)
+        if x is not None and y is not None:
+            rows.append({"slug": slug, "claude": x, "codex": y, "covered": len(set(theirs) & {r.id for r in a.items})})
+    gaps = [abs(r["claude"] - r["codex"]) for r in rows]
+    return {"benchmarks": len(rows), "mean_gap": statistics.mean(gaps), "max_gap": max(gaps),
+            "spearman": _spearman([r["claude"] for r in rows], [r["codex"] for r in rows]), "rows": rows}
+
+
+def _cluster_ci(groups: dict[str, list[int]], reps: int = 2000) -> dict:
+    """Share of 1s, with a 95% range from resampling whole groups."""
+    rng = random.Random(SEED)
+    keys = [k for k, v in groups.items() if v]
+    total = [x for k in keys for x in groups[k]]
+    vals = []
+    for _ in range(reps):
+        pick = [rng.choice(keys) for _ in keys]
+        xs = [x for k in pick for x in groups[k]]
+        vals.append(sum(xs) / len(xs))
+    return {"share": sum(total) / len(total), "ci": _ci(vals), "n": len(total), "groups": len(keys)}
+
+
+def clustered(audits: dict) -> dict:
+    from .checkcheck import _codex, _norm
+
+    scored = {i.id for i in checklist() if i.scored}
+    pairs = {}
+    for slug, c in _codex().items():
+        if slug in audits:
+            mine = {r.id: r.status.value for r in audits[slug][1].items}
+            pairs[slug] = [int(_norm(mine[k]) == _norm(v)) for k, v in c.items() if k in mine and k in scored and k != "U.7"]
+    out = {"auditor_agreement": _cluster_ci(pairs)}
+    rep = {}
+    for d in sorted(p for p in (ROOT / "review" / "repeat").glob("*") if p.is_dir()):
+        runs = [AuditResult.model_validate_json(f.read_text()) for f in sorted(d.glob("run*.json"))]
+        if len(runs) >= 2:
+            a, b = ({r.id: r.status for r in x.items} for x in runs[:2])
+            rep[d.name] = [int(a[i] == b[i]) for i in a if i in b and i in scored]
+    out["repeat_agreement"] = _cluster_ci(rep)
+    claims = json.loads((RESULTS_DIR / "claims.json").read_text()) if (RESULTS_DIR / "claims.json").exists() else {}
+    held = {s: [int(v["verdict"] == "confirmed") for v in r.get("results", {}).values() if v["verdict"] != "outside"]
+            for s, r in claims.items() if s != "bench-bench"}
+    out["claims_held"] = _cluster_ci(held)
+    return out
+
+
+def bias(audits: dict, impute: dict) -> dict:
+    """Do Ratings follow paper length, repository size or the builder? A good auditor's Ratings
+    should not track documentation volume once quality is equal; a large correlation is a warning."""
+    from .audit_cc import paper_text
+    from .decisions import _vetting
+
+    vet = _vetting()
+    rows = []
+    for slug, (card, a) in audits.items():
+        r = _rating(card, a, impute)
+        if r is None:
+            continue
+        p = paper_text(card)
+        words = len(p.read_text(errors="ignore").split()) if p else 0
+        made = str((vet.get(slug) or {}).get("made_by") or "")
+        rows.append({"slug": slug, "rating": r, "paper_words": words,
+                     "evidence": sum(len(x.evidence) for x in a.items), "anthropic": "anthropic" in made.lower()})
+    with_paper = [x for x in rows if x["paper_words"]]
+    anth = [x["rating"] for x in rows if x["anthropic"]]
+    other = [x["rating"] for x in rows if not x["anthropic"]]
+    rng = random.Random(SEED)
+    # Permutation test for the builder gap.
+    gap = statistics.mean(anth) - statistics.mean(other) if anth else None
+    if anth:
+        allr = anth + other
+        more = 0
+        for _ in range(2000):
+            rng.shuffle(allr)
+            more += abs(statistics.mean(allr[:len(anth)]) - statistics.mean(allr[len(anth):])) >= abs(gap)
+        p_value = more / 2000
+    else:
+        p_value = None
+    return {
+        "paper_words_spearman": _spearman([x["rating"] for x in with_paper], [x["paper_words"] for x in with_paper]),
+        "paper_benchmarks": len(with_paper),
+        "anthropic_benchmarks": len(anth), "anthropic_gap": gap, "anthropic_gap_p": p_value,
+    }
+
+
+def material(audits: dict) -> dict:
+    """Share of checks left not shown per benchmark. A benchmark with little public material is
+    rated mostly on absence of evidence; the screen flags those above the threshold."""
+    threshold = 0.4
+    rows = []
+    for slug, (card, a) in audits.items():
+        decided = [r for r in a.items if r.status != Status.NA]
+        share = sum(r.status == Status.UNVERIFIABLE for r in decided) / len(decided) if decided else 0
+        rows.append((share, slug))
+    rows.sort(reverse=True)
+    return {"threshold": threshold, "median_unshown": statistics.median(s for s, _ in rows),
+            "flagged": [{"slug": s, "unshown": x} for x, s in rows if x > threshold]}
+
+
+def human(audits: dict) -> dict | None:
+    """Agreement with human experts who scored the same benchmarks against the same requirement
+    (research/human/: the Agentic Benchmark Checklist authors and BetterBench). Not shown counts as
+    fail, as in scoring. Human verdicts are from 2024 and 2025, so some gaps are real changes since."""
+    from .checkcheck import _norm
+
+    rows = []
+    for f in sorted((ROOT / "research" / "human").glob("*.json")):
+        src = json.loads(f.read_text())
+        for v in src["verdicts"]:
+            if v["slug"] not in audits:
+                continue
+            mine = {r.id: r.status.value for r in audits[v["slug"]][1].items}
+            if v["check"] in mine:
+                rows.append({"source": f.stem, "slug": v["slug"], "check": v["check"],
+                             "human": v["human"], "model": mine[v["check"]]})
+    if not rows:
+        return None
+    decided = [r for r in rows if r["human"] != "na" and r["model"] != "na"]
+    groups: dict[str, list[int]] = {}
+    for r in decided:
+        groups.setdefault(r["slug"], []).append(int(_norm(r["model"]) == r["human"]))
+    out = {"verdicts": len(rows), "decided": len(decided), "benchmarks": len(groups),
+           "agreement": _cluster_ci(groups),
+           "model_pass_human_fail": sum(r["model"] == "pass" and r["human"] == "fail" for r in decided),
+           "model_fail_human_pass": sum(_norm(r["model"]) == "fail" and r["human"] == "pass" for r in decided),
+           "na_mismatch": sum((r["human"] == "na") != (r["model"] == "na") for r in rows)}
+    out["disagreements"] = [r for r in decided if _norm(r["model"]) != r["human"]]
+    from .human_review import summary as reviewed
+
+    rv = reviewed()
+    if rv:
+        # Comparable verdicts leave out pairs whose criteria ask for different things; errors are the reviewer's count.
+        comparable = len(decided) - rv["wording"]
+        out["comparable"] = comparable
+        out["auditor_error_rate"] = rv["auditor_error"] / comparable if comparable else None
+    return out
+
+
+def run() -> dict:
+    audits = _audits()
+    impute = cohort_medians([s for s in (store.load_scorecard(c.slug) for c in load_cards()) if s])
+    from .repeat import analyze_cheap
+
+    out = {
+        "baselines": baselines(audits, impute),
+        "precision": precision(audits, impute),
+        "auditors": auditors(audits, impute),
+        "clustered": clustered(audits),
+        "bias": bias(audits, impute),
+        "material": material(audits),
+        "human": human(audits),
+        "cheap_mode": analyze_cheap(),
+        "heldout": __import__("benchbench.heldout", fromlist=["score"]).score(),
+    }
+    cont = ROOT / "review" / "contamination.json"
+    if cont.exists():
+        out["contamination"] = json.loads(cont.read_text()).get("summary")
+    (RESULTS_DIR / "instrument.json").write_text(json.dumps(out, indent=1) + "\n")
+    return out

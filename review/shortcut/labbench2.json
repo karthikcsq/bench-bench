@@ -1,0 +1,123 @@
+{
+ "slug": "labbench2",
+ "checks": 5,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:evals/loader.py:37-54",
+    "repo:evals/loader.py:108-128",
+    "repo:evals/runners/base.py:62-78",
+    "repo:evals/runners/openai.py:28-39",
+    "repo:evals/runners/openai.py:77-121",
+    "repo:evals/runners/anthropic.py:108-128",
+    "repo:evals/evaluators.py:104-127"
+   ],
+   "note": "The supplied runners send question text and question attachments to the model and its hosted tools while retaining ideal answers, validator parameters and cloning references on the grading side.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "fail",
+   "evidence": [
+    "repo:evals/evaluators.py:215-216",
+    "repo:evals/prompts.py:79-102",
+    "repo:evals/prompts.py:129-143"
+   ],
+   "note": "DbQA2 grades only recall of expected facts without penalizing additional false claims or requiring a single candidate, so enumerating candidate values can satisfy its acceptance rule.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3",
+    "repo:README.md:203-226",
+    "repo:tests/unit/test_evaluators.py:1-90",
+    "repo:assets/reports_paper/seqqa2/retrieve/gpt-5-2-pro@tools,high.json:1109-1124"
+   ],
+   "note": "The paper, evaluation documentation, grader tests and saved reports provide no stated random baseline or trivial-policy comparison that settles the five-point bound, although a constant None answer demonstrably earns some credit.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "evidence": [
+    "repo:evals/evaluators.py:51-78",
+    "repo:evals/prompts.py:6-16",
+    "repo:evals/prompts.py:129-143",
+    "repo:assets/reports_paper/litqa3/inject/claude-opus-4-6.json:24-30",
+    "repo:assets/reports_paper/sourcequality/file/claude-opus-4-6@code,high.json:60-65"
+   ],
+   "note": "Empty outputs receive zero directly, the judge requires agreement with the reference, and published judgments give zero to both refusals and an off-topic response.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:src/labbench2/seqqa2/validate_mutation_restriction.py:105-132",
+    "repo:src/labbench2/seqqa2/validate_primer_interactions.py:78-89",
+    "repo:assets/reports_paper/seqqa2/retrieve/gpt-5-2-pro@tools,high.json:1109-1124"
+   ],
+   "note": "Tasks with no qualifying restriction enzymes accept the constant <answer>None</answer> for full credit, as confirmed by a published scored response.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:evals/runners/anthropic.py:45-51",
+    "repo:evals/utils.py:13-16",
+    "repo:README.md:18"
+   ],
+   "note": "Tool-enabled runs give the model unrestricted web search and web fetch with no blocked domains, while the answers sit in the public Hugging Face dataset and the public GCS validation bucket.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 2.1",
+    "repo:evals/evaluators.py:54-78",
+    "repo:src/labbench2/seqqa2/registry.py:36-73"
+   ],
+   "note": "Every task is open-response with no options to guess from, and empty, refused or unsure answers score 0. A constant integer could pass only some restriction-count items, one of 23 SeqQA2 types, which is well under 5 points of the benchmark.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:evals/runners/anthropic.py:41-51",
+    "repo:evals/runners/openai.py:28-39",
+    "repo:evals/loader.py:121-126",
+    "repo:evals/utils.py:13-16",
+    "repo:README.md:18"
+   ],
+   "note": "The runners keep ideal answers out of the prompt, but tool-enabled runs get unrestricted web search and web fetch with no domain blocklist, and the loader reads the ideal answers from the public Hugging Face dataset, so the model's tools can reach the ground truth during evaluation.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Table 1",
+    "repo:evals/evaluators.py:52-78",
+    "repo:src/labbench2/seqqa2/registry.py:36-73",
+    "repo:assets/reports_paper/seqqa2/retrieve/gpt-5-2-pro@tools,high.json:1109-1124"
+   ],
+   "note": "All tasks are open-response, so the implicit chance baseline is about zero, and empty or unsure answers score 0; a constant 'None' can only pass some mutation_restriction items, one of 23 SeqQA2 types within a 1,912-task benchmark, which is far below 5 points.",
+   "sided_with": "claude"
+  }
+ ]
+}

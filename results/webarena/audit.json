@@ -120,12 +120,13 @@
     },
     {
       "id": "R.7",
-      "status": "fail",
+      "status": "pass",
       "evidence": [
-        "paper:Section 7",
-        "paper:Appendix A.5"
+        "paper:Appendix A.8",
+        "paper:Section 3.2",
+        "repo:README.md:37"
       ],
-      "note": "The paper has no limitations section on evaluator weaknesses such as substring matching or N/A handling.",
+      "note": "The paper checks the LLM fuzzy_match judge against human judgment (39 of 40 agree) and tests date and duration format equivalence, and the README documents a dataset re-examination that fixed annotation bugs. These validity checks and mitigations count even without a dedicated limitations section.",
       "flaw_shown": null
     },
     {
@@ -647,14 +648,14 @@
     },
     {
       "id": "T.3",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "repo:llms/providers/openai_utils.py:17-57",
-        "repo:run.py:350-360",
-        "repo:scripts/check_error_runs.py:87-109",
-        "repo:parallel_run.sh:42-67"
+        "repo:llms/providers/openai_utils.py:17-55",
+        "repo:browser_env/envs.py:237-269",
+        "repo:run.py:321-343",
+        "repo:scripts/check_error_runs.py:92-109"
       ],
-      "note": "Rate-limited model calls are retried with backoff, and tasks that end in an API or unhandled error are left out of the score, deleted by the checker and rerun.",
+      "note": "Only rate-limit model errors are retried, and only logged OpenAI or unhandled errors are flagged for rerun. Browser action exceptions are caught in env.step as fail_error, the episode continues, and the task is scored normally with no retry or exclusion.",
       "flaw_shown": null
     },
     {
@@ -761,10 +762,13 @@
       "flaw_shown": null
     }
   ],
-  "cost_estimate_usd": null,
-  "auditor_version": null,
-  "auditor_models": [],
-  "paper_sha256": null,
+  "cost_estimate_usd": 0.4308,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "paper_sha256": "17fa135dbf6f046b5f74695b94584f54eccecdca882d73cea3a6325c306a96b6",
   "input_tokens": 0,
   "output_tokens": 0
 }

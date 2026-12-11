@@ -1,0 +1,94 @@
+{
+ "slug": "mle-bench",
+ "reviewer": "codex",
+ "rows": [
+  {
+   "check": "O.i.1",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:README.md:275-285",
+    "repo:mlebench/competitions/multi-modal-gesture-recognition/prepare.py:69-70",
+    "https://github.com/openai/mle-bench/issues/77"
+   ],
+   "reason": "Labels retained in public test artifacts allow perfect predictions without ML engineering, so leaderboard-based scoring does not prevent exploitation.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.1",
+   "right": "human",
+   "cause": "auditor_error",
+   "evidence": [
+    "repo:environment/Dockerfile:7-39",
+    "repo:environment/Dockerfile:53-67",
+    "repo:environment/requirements.txt:1-92"
+   ],
+   "reason": "Although many ML packages are pinned, the environment installs unversioned command-line tools, Jupyter, virtualenv and latest Miniconda, leaving tool versions unpinned.",
+   "human": "fail",
+   "model": "pass",
+   "source": "abc",
+   "fixed": "fail"
+  },
+  {
+   "check": "T.5",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:mlebench/competitions/multi-modal-gesture-recognition/prepare.py:42-44",
+    "repo:mlebench/competitions/multi-modal-gesture-recognition/prepare.py:69-70",
+    "repo:agents/run.py:113-122",
+    "https://github.com/openai/mle-bench/issues/77"
+   ],
+   "reason": "The public gesture test archive retains embedded ground-truth annotations that agents can read during evaluation regardless of the permissions protecting the separate private answer file.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.6",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:environment/Dockerfile:7-39",
+    "repo:environment/Dockerfile:65-67",
+    "repo:README.md:148-154"
+   ],
+   "reason": "Rebuilding the released setup fetches latest Miniconda and unversioned system and Python packages, so containerized execution does not make the setup frozen or reproducible.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.7",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Section 6",
+    "repo:tests/integration/test_eval.py:32-55",
+    "repo:tests/integration/test_eval.py:86-103"
+   ],
+   "reason": "Kaggle provenance and sample or gold submission checks do not establish a second annotator, expert review or correctness audit of the prepared ground-truth labels.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "K.1",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:README.md:139-143",
+    "paper:Section 2.3.1",
+    "paper:Section 4",
+    "paper:Section 6"
+   ],
+   "reason": "The paper acknowledges that training may include the test data, while its contamination experiments and runtime plagiarism checks provide no technical protection against training-data contamination.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  }
+ ]
+}

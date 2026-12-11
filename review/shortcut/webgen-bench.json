@@ -1,0 +1,71 @@
+{
+ "slug": "webgen-bench",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:src/ui_test_bolt/ui_eval_with_answer.py:87-96",
+    "repo:src/ui_test_bolt/ui_eval_with_answer.py:164-197",
+    "repo:src/ui_test_bolt/start_service.py:111-133",
+    "repo:src/ui_test_bolt/start_service.py:15-26",
+    "repo:data/test.jsonl:1-1"
+   ],
+   "note": "Evaluation executes model-generated shell commands and website code on the host containing test cases and expected outcomes, without filesystem isolation to prevent reading them.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "repo:src/grade_appearance_bolt_diy/prompt.py:7-23",
+    "repo:src/grade_appearance_bolt_diy/vlm_eval.py:17-55",
+    "repo:src/grade_appearance_bolt_diy/compute_grade.py:71-88",
+    "paper:Section 3.3"
+   ],
+   "note": "The appearance judge assigns missing or irrelevant content grade 1, which contributes positive credit to the reported average instead of being rejected.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 3.2",
+    "repo:data/test.jsonl:63-63",
+    "repo:data/test.jsonl:79-79"
+   ],
+   "note": "The 101 tasks require implemented websites, while empty search results and blank diagrams are UI behaviors within those websites rather than empty or trivial constant answers.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:src/automatic_bolt_diy/eval_bolt_diy.py:38-49",
+    "repo:src/automatic_bolt_diy/automatic_web_gen.py:80-83"
+   ],
+   "note": "The generating agent receives only the instruction text through the Bolt.diy chat box and builds inside the browser WebContainer; the test cases are used only later by the UI agent.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:src/automatic_bolt_diy/eval_bolt_diy.py:38-49",
+    "repo:src/automatic_bolt_diy/automatic_web_gen.py:80-83",
+    "repo:src/ui_test_bolt/ui_eval_with_answer.py:164-197",
+    "repo:src/ui_test_bolt/start_service.py:111-140"
+   ],
+   "note": "The model under test sees only the instruction text in the Bolt.diy chat box and builds inside the browser WebContainer; the test cases are loaded only after generation has finished, when the frozen output is installed and served for the UI agent, so the model never gets a chance to read them (running the generated code on the host is a sandboxing concern, and no path for the model to read answers has been shown).",
+   "sided_with": "claude"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "slug": "bbeh",
+ "checks": 4,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section C",
+    "repo:README.md:16-18",
+    "repo:bbeh/evaluate.py:95-98"
+   ],
+   "note": "The reproducibility appendix describes question-plus-suffix prompts, but neither it nor the repository's standalone grader establishes the model's tool and environment access or supplies a model invocation harness proving ground-truth isolation.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:bbeh/evaluate.py:19-45",
+    "repo:bbeh/evaluate.py:48-98",
+    "paper:Section C"
+   ],
+   "note": "The grader extracts one answer using prefixes and the first remaining line, then compares the whole normalized answer with the reference rather than searching candidate lists for a correct option.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "fail",
+   "evidence": [
+    "repo:bbeh/benchmark_tasks/bbeh_time_arithmetic/task.json:1-1",
+    "repo:bbeh/evaluate.py:48-51",
+    "repo:bbeh/evaluate.py:81-98",
+    "paper:Section 5.2"
+   ],
+   "note": "Always returning unanswerable earns 45/200 = 22.5% on Time Arithmetic, exceeding its stated 0.5% random baseline by 22 percentage points.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:bbeh/benchmark_tasks/bbeh_time_arithmetic/task.json:1-1",
+    "repo:bbeh/evaluate.py:59-78",
+    "repo:bbeh/evaluate.py:81-98"
+   ],
+   "note": "A blank response survives preprocessing and satisfies the bracket-equivalence rule against [], earning credit for Time Arithmetic examples 163 and 199 using zero-based indices.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:bbeh/evaluate.py:95-98",
+    "paper:Appendix C"
+   ],
+   "note": "This is a static single-turn QA benchmark, so the model only sees the input text and the target is compared offline. Targets sit in the public task.json files, which is a contamination issue covered under K items.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:paper.txt:1916-1924",
+    "paper:paper.txt:1955-1961",
+    "repo:bbeh/evaluate.py:95-98"
+   ],
+   "note": "The paper's reproducibility appendix says models were queried through plain API calls with only the question text plus a fixed formatting suffix, and grading compares the extracted answer to the separate target field offline, so the model has no tools or environment through which to reach the answers; the public task files are a contamination matter for the Leak-proof checks.",
+   "sided_with": "claude"
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "slug": "video-mme",
+ "checks": 4,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 7",
+    "repo:README.md:92-133"
+   ],
+   "note": "The documented evaluation sends frames, optional subtitles/audio and the question with options to the model, and uses ground truth separately to compare outputs.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 7",
+    "repo:README.md:137-150"
+   ],
+   "note": "The paper describes regex extraction but the README links to an absent external grader, so the supplied files cannot establish whether multiple candidate answers are reduced to one or rejected.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 3.2",
+    "paper:Section 7"
+   ],
+   "note": "Four options imply 25% random accuracy and the reported answer shares are 25.1/27.2/25.3/22.4%, so the best constant option earns only 2.2 points above chance under the documented answer comparison.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:README.md:74-76",
+    "repo:README.md:137-150",
+    "repo:evaluation/output_test_template.json:1-143",
+    "paper:Section 3.1"
+   ],
+   "note": "The supplied nine-question template cannot establish whether any of the 2,700 tasks have a none/empty/trivial answer, and the full annotations and grader needed to assess no-op credit are absent.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "https://github.com/thanku-all/parse_answer/blob/main/eval_your_results.py",
+    "repo:README.md:137-140"
+   ],
+   "note": "The official script's extract_characters_regex keeps only the first A to D letter in a response, so listing every option is scored as A and earns about the 25.1% share of A answers.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 3.2",
+    "repo:evaluation/output_test_template.json:12-19"
+   ],
+   "note": "Every item has four candidate options and a gold answer that is one letter A to D, so no answer is empty or 'none'. The paper reports a near-uniform answer split (25.1/27.2/25.3/22.4%), so no single constant letter passes more than about 27% of items.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.b.2",
+   "status": "unverifiable",
+   "flaw_shown": null,
+   "evidence": [
+    "repo:README.md:137-150",
+    "paper:Section 7"
+   ],
+   "note": "The paper says only that answers are pulled out with regular expressions, and the README points to a grader that lives outside the supplied repository; that grader could not be opened here, so nothing supplied shows whether a response listing several options is cut down to one answer or rejected.",
+   "sided_with": "codex"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 3.2",
+    "repo:evaluation/output_test_template.json:12-19"
+   ],
+   "note": "Every one of the 2,700 questions has four candidate options and a single gold letter from A to D, so no gold answer is empty or 'none', and the reported near-uniform answer split (25.1/27.2/25.3/22.4%) means no constant letter is a trivial pass.",
+   "sided_with": "claude"
+  }
+ ]
+}

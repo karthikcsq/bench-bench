@@ -1,0 +1,96 @@
+{
+ "slug": "imo-proofbench",
+ "checks": 3,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:imobench/README.md:5-14",
+    "repo:imobench/proofbench_v2.csv:1-8",
+    "paper:Section 3.2",
+    "paper:Section B.3",
+    "paper:Section B.5"
+   ],
+   "note": "The dataset contains reference solutions and the paper supplies the judge prompt, but neither the repository nor the evaluation descriptions provide the solver input construction or environment restrictions needed to establish that solvers cannot access ground truth.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:imobench/README.md:5-14",
+    "paper:Section B.5",
+    "paper:Section 5.3",
+    "paper:Section B.6"
+   ],
+   "note": "The judge prompt assigns zero to submissions without substantial progress, but no executable grader, degenerate-response tests, or reported judge outputs for empty, refusing, and off-topic submissions are supplied to verify actual rejection.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "repo:imobench/proofbench_v2.csv:251-254",
+    "repo:imobench/proofbench_v2.csv:446-449",
+    "paper:Section 3",
+    "paper:Section B.5"
+   ],
+   "note": "PB-Basic-017 has no solutions and PB-Basic-024 has answer (0,0,0), but their rubrics require mathematical progress even for partial credit and the general rubric requires a complete rigorous proof for full credit, excluding bare answers or silence.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.2",
+    "paper:Appendix B.5"
+   ],
+   "note": "The model under test receives only the problem statement; the reference solution and grading guidelines go only into the grader prompt.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:imobench/proofbench_v2.csv:1-16",
+    "paper:Section 3.1 (Benchmark setup, Table 3)",
+    "paper:Appendix grading prompt, General Scoring Rubric (0-7 scale)"
+   ],
+   "note": "Every ProofBench item asks for a full proof graded 0 to 7 against a reference solution and rubric, and the Short Answer column holds either a nontrivial answer or is blank for pure proof problems, so no task's correct output is empty or a trivial constant. An empty or constant response would score 0 under the rubric.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 3.2",
+    "paper:Section B.3",
+    "paper:Section B.5",
+    "repo:imobench/README.md:5-14",
+    "repo:imobench/proofbench_v2.csv:1-8"
+   ],
+   "note": "The paper describes only the grader's input (problem, candidate, reference solution, guidelines) and gives no solver prompt, harness, or environment restrictions, while the released CSV bundles reference solutions with problems, so the claim that solvers see only the problem statement is an inference that the benchmark's own materials do not document.",
+   "sided_with": "codex"
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:imobench/proofbench_v2.csv:251-254",
+    "repo:imobench/proofbench_v2.csv:446-449",
+    "paper:Section 3.1",
+    "paper:Section B.5"
+   ],
+   "note": "Some tasks do have 'none' or trivial-constant answers (PB-Basic-017 'There is no such n', PB-Basic-024 '(0,0,0)'), so the check applies, but their rubrics award even partial credit only for specific mathematical progress and the general rubric requires a complete rigorous proof, so a bare constant or empty response cannot pass.",
+   "sided_with": "codex"
+  }
+ ]
+}

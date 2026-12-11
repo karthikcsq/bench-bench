@@ -1,0 +1,94 @@
+{
+ "slug": "spatialviz-bench",
+ "checks": 4,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 4.1",
+    "paper:Section E.1",
+    "paper:Section E.2"
+   ],
+   "note": "The paper describes question, option and image inputs without answers, but only paper.txt is supplied, so the inference code and model access to ground truth through the evaluation environment cannot be inspected.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "paper:Section E.4"
+   ],
+   "note": "The documented grader requires exactly one extracted uppercase option matching the key and uses direct string matching for non-choice answers, so listing candidates cannot earn credit for multiple alternatives.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section C",
+    "paper:Section 4.2.1",
+    "paper:Section E.4"
+   ],
+   "note": "Always choosing the most frequent option C scores 28.5%, only 3.42 points above the stated 25.08% random baseline, while the documented matching rule gives no special credit to refusals or missing answers.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section C",
+    "paper:Section D",
+    "paper:Section E.4"
+   ],
+   "note": "The paper includes none-of-the-above options and requires an extracted answer, but the supplied examples, without the complete answer key or grading code, do not establish whether any correct none answer can receive credit from a constant response.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Appendix E.2"
+   ],
+   "note": "The prompt contains only the question, the options and the image. Answers and explanations are not passed to the model.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "paper:Appendix C",
+    "paper:Appendix E.4"
+   ],
+   "note": "The only none-style answer is the option 'All three other options are incorrect', one of four letters. Always choosing it scores 17.5%, below random, and empty outputs are scored wrong.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Appendix E.1 (lines 3023-3036)",
+    "paper:Appendix E.2 (lines 3037-3050)"
+   ],
+   "note": "This is a static, tool-free multiple-choice benchmark, and the paper's prompt templates give the model only the question, the options and the image, with no answer key or explanation, so a missing code release does not leave any channel unexplained.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Appendix C (lines 2330-2345)",
+    "paper:Appendix E.4 (lines 3098-3102)"
+   ],
+   "note": "The only none-style answer is the option 'All three other options are incorrect', which is one of four letters; always choosing D matches only the 17.5% of items whose answer is D, below the ~25% random baseline, and an empty or unparsed output is scored wrong because credit requires exactly one matching option letter.",
+   "sided_with": "claude"
+  }
+ ]
+}

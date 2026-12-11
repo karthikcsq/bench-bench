@@ -41,10 +41,11 @@
       "evidence": [
         "paper:Section 2.1.3",
         "paper:Section 2.1.4",
-        "paper:Section 4.1.1"
+        "paper:Section 4.1.1",
+        "paper:Section H.4.2"
       ],
-      "note": "Final states are scored on about 27 checkpoints that were audited against shallow intermediate states, and 19% to 45% of runs score zero.",
-      "flaw_shown": null
+      "note": "Tasks are scored on about 27 final-state checkpoints audited so partial credit reflects meaningful progress rather than shallow intermediate states, 19% to 45% of runs score zero, and the Task 052 case Codex cites is a process bypass that still reached the correct checkout state, not a trivial or no-op change passing.",
+      "flaw_shown": false
     },
     {
       "id": "C.1",
@@ -330,10 +331,13 @@
       "evidence": [
         "repo:README.md:243-249",
         "repo:README.md:271-282",
+        "repo:evaluation_examples/task_class/README.md:3-9",
+        "repo:desktop_env/desktop_env.py:455-463",
+        "repo:desktop_env/evaluators/getters/file.py:34-89",
         "paper:Section 2.1.4"
       ],
-      "note": "Task classes and ground-truth assets sit in gated Hugging Face datasets resolved on the host, not in the agent VM, and reward-hacking audits checked files, APIs and browser storage for loopholes.",
-      "flaw_shown": null
+      "note": "The agent observation contains only screenshot, accessibility tree, terminal and instruction, ground-truth files are fetched into the host-side cache by evaluator getters from gated assets, and the paper reports reward-hacking audits of files, APIs and browser storage; the reported hidden-state and hidden-API behaviours (Appendix E.2, H.4.2) involve application state, not answers, so no route to ground truth is shown.",
+      "flaw_shown": false
     },
     {
       "id": "T.7",
@@ -378,9 +382,10 @@
       "status": "na",
       "evidence": [
         "paper:Section 2.1",
-        "paper:Section 2.1.3"
+        "paper:Section 2.1.3",
+        "paper:Section 2.1.4"
       ],
-      "note": "Every task is a workflow whose target is a changed final state across about 27 checkpoints, so no task has an empty or constant correct answer.",
+      "note": "Every OSWorld 2.0 task is an end-to-end workflow scored on a changed final state across many checkpoints and infeasible tasks were removed (the repo's 'infeasible' examples are legacy OSWorld 1.0 files), so no task has an empty or constant correct answer.",
       "flaw_shown": null
     },
     {

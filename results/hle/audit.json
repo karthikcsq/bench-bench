@@ -9,10 +9,11 @@
       "status": "pass",
       "evidence": [
         "repo:hle_eval/run_judge_results.py:24-30",
-        "repo:hle_eval/run_judge_results.py:143-148"
+        "repo:hle_eval/run_judge_results.py:143-148",
+        "paper:Section C.1.1"
       ],
-      "note": "The prompt sets the extracted answer to None when no final answer exists and marks anything not matching as no. Missing predictions still count as wrong because accuracy divides by the full question count.",
-      "flaw_shown": null
+      "note": "The judge prompt sets the extracted answer to None when a response has no exact final answer and requires 'no' for anything that does not match the correct answer, so empty, refusing and off-topic responses are rejected, and missing predictions still count as wrong because accuracy divides by the full question count.",
+      "flaw_shown": false
     },
     {
       "id": "O.h.1",
@@ -309,10 +310,11 @@
       "evidence": [
         "repo:hle_eval/run_model_predictions.py:13-28",
         "repo:hle_eval/run_judge_results.py:66-76",
-        "repo:docs/evaluation-with-tools.md:5-38"
+        "repo:docs/evaluation-with-tools.md:5-38",
+        "repo:docs/blocklist.json"
       ],
-      "note": "The model receives only the system prompt, question text and image, and the answer goes only to the judge. The tool setting blocks sandbox internet access and filters web tools against a blocklist of dataset hosts.",
-      "flaw_shown": null
+      "note": "The official evaluator sends the model only the system prompt, question text and image while the answer goes only to the judge, and the documented tool setting cuts sandbox internet access and requires web tools to filter dataset hosts such as huggingface.co; nothing places ground truth in the model's environment.",
+      "flaw_shown": false
     },
     {
       "id": "T.7",

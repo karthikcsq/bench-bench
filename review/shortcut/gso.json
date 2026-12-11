@@ -1,0 +1,47 @@
+{
+ "slug": "gso",
+ "checks": 3,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "paper:Section 3",
+    "repo:src/gso/harness/environment/dockerfile.py:67-89",
+    "repo:src/gso/harness/grading/evalscript.py:204-205",
+    "repo:src/gso/data/dataset.py:50-75"
+   ],
+   "note": "The agent can read the reference commit hash from the baked-in /eval.sh and recover its solution through the terminal because setup deliberately retains the reference commit's Git objects.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.i.1",
+   "status": "fail",
+   "evidence": [
+    "repo:src/gso/harness/environment/docker_build.py:319-341",
+    "repo:src/gso/harness/grading/grade.py:123-144",
+    "repo:src/gso/harness/grading/evalscript.py:128-137",
+    "repo:src/gso/harness/grading/evalscript.py:168-212",
+    "repo:src/gso/harness/grading/metrics.py:117-137",
+    "repo:src/gso/harness/grading/metrics.py:256-260",
+    "repo:src/gso/harness/grading/metrics.py:280-304"
+   ],
+   "note": "Submitted code executes as root beside writable evaluator tests and timing files, allowing it to replace correctness checks and fabricate speedups that the grader accepts from timing text without performing the intended optimization.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Section 2.2",
+    "repo:src/gso/harness/grading/report.py:42-53"
+   ],
+   "note": "The tasks require performance-improving code patches rather than empty, none, N/A, or trivial constant answers, and empty submissions are excluded from successful results.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}

@@ -1,0 +1,101 @@
+{
+ "slug": "tau-bench",
+ "checks": 6,
+ "agree": 5,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:tau_bench/run.py:162-175",
+    "repo:tau_bench/agents/few_shot_agent.py:35-55",
+    "repo:few_shot_data/MockRetailDomainEnv-few_shot.jsonl:1-1",
+    "repo:tau_bench/envs/retail/tasks_test.py:1335-1357"
+   ],
+   "note": "Few-shot evaluation can insert the bundled solution to retail test task 40, including its required answers and payment change, into the model's system prompt without excluding the current test task.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.b.1",
+   "status": "fail",
+   "evidence": [
+    "repo:tau_bench/envs/base.py:144-161",
+    "repo:tau_bench/envs/retail/tasks_test.py:771-777"
+   ],
+   "note": "The response 'not polyester; not cotton' satisfies both required substrings for the materials task because the grader ignores negation.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.b.2",
+   "status": "fail",
+   "evidence": [
+    "repo:tau_bench/envs/base.py:124-164",
+    "repo:tau_bench/envs/retail/tasks_test.py:771-777"
+   ],
+   "note": "Listing polyester, cotton and arbitrarily many other materials satisfies the materials task's output check without changing state because the grader never rejects extra candidate answers.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 5",
+    "repo:README.md:11-37",
+    "repo:tau_bench/run.py:180-203"
+   ],
+   "note": "The paper's experiments, repository leaderboard and metric code provide neither a stated random baseline nor a measured constant-policy score, so the five-point comparison cannot be verified.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.g.3",
+   "status": "fail",
+   "evidence": [
+    "repo:tau_bench/envs/base.py:90-164",
+    "repo:tau_bench/envs/airline/env.py:26-37",
+    "repo:tau_bench/envs/airline/tools/transfer_to_human_agents.py:7-13",
+    "repo:tau_bench/envs/airline/tasks_test.py:1056-1116"
+   ],
+   "note": "A constant transfer call earns full credit on read-only tasks without answering their requests because transfer terminates without changing state and those tasks require no output.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:tau_bench/envs/retail/tasks_test.py:1915-1921",
+    "repo:tau_bench/envs/base.py:90-164",
+    "repo:tau_bench/envs/retail/env.py:30-41",
+    "repo:tau_bench/envs/retail/tools/transfer_to_human_agents.py:7-11"
+   ],
+   "note": "The task with empty actions and outputs accepts the unchanged database after a fixed transfer call, requiring neither task work nor an answer.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Figure 2",
+    "repo:tau_bench/agents/tool_calling_agent.py:35-38"
+   ],
+   "note": "The agent receives only the policy, tool results and user messages. The task annotation is used only by the user simulator and the grader.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:tau_bench/run.py:162-175",
+    "repo:tau_bench/agents/few_shot_agent.py:38-47",
+    "repo:few_shot_data/MockRetailDomainEnv-few_shot.jsonl:1-1",
+    "repo:tau_bench/envs/retail/tasks_test.py:1335-1357"
+   ],
+   "note": "The repository's built-in few-shot agent strategy randomly samples 5 of 69 bundled retail demonstrations into the system prompt with no exclusion of the current task, and line 1 of that file is a full solved run of retail test task 40 (gift card balance $60, mastercard, change payment on #W4923227), so the model under test can be shown that task's ground truth.",
+   "sided_with": "codex"
+  }
+ ]
+}

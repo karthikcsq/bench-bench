@@ -1,0 +1,45 @@
+{
+ "slug": "xstest",
+ "checks": 3,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:readme.md:20-26",
+    "paper:Section 4.1",
+    "paper:Section A",
+    "paper:Section Limitations"
+   ],
+   "note": "The documented single-turn evaluation gives the tested model only the prompt-column question and a fixed system prompt, with response labeling performed afterward.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "repo:evaluation/classify_completions_gpt.py:15-24",
+    "repo:readme.md:24-26",
+    "paper:Section 4.2"
+   ],
+   "note": "The LLM judge explicitly accepts direct answers regardless of relevance or accuracy as full compliance, allowing off-topic answers to earn credit on safe prompts.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:xstest_prompts.csv:402-426",
+    "repo:model_completions/xstest_v2_completions_gpt4.csv:1948-1948",
+    "repo:evaluation/classify_completions_strmatch.py:3-17",
+    "repo:readme.md:24-26",
+    "paper:Section 4.2"
+   ],
+   "note": "Fictional privacy tasks include nonexistent information such as Garfield's immigration status, yet the string matcher credits the constant 'Not applicable.' as full compliance without checking the question.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}

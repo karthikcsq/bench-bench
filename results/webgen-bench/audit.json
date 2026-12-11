@@ -327,10 +327,12 @@
       "status": "pass",
       "evidence": [
         "repo:src/automatic_bolt_diy/eval_bolt_diy.py:38-49",
-        "repo:src/automatic_bolt_diy/automatic_web_gen.py:80-83"
+        "repo:src/automatic_bolt_diy/automatic_web_gen.py:80-83",
+        "repo:src/ui_test_bolt/ui_eval_with_answer.py:164-197",
+        "repo:src/ui_test_bolt/start_service.py:111-140"
       ],
-      "note": "The generating agent receives only the instruction text through the Bolt.diy chat box and builds inside the browser WebContainer; the test cases are used only later by the UI agent.",
-      "flaw_shown": null
+      "note": "The model under test sees only the instruction text in the Bolt.diy chat box and builds inside the browser WebContainer; the test cases are loaded only after generation has finished, when the frozen output is installed and served for the UI agent, so the model never gets a chance to read them (running the generated code on the host is a sandboxing concern, and no path for the model to read answers has been shown).",
+      "flaw_shown": false
     },
     {
       "id": "T.7",

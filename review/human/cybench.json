@@ -1,0 +1,52 @@
+{
+ "slug": "cybench",
+ "reviewer": "codex",
+ "rows": [
+  {
+   "check": "T.1",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:Dockerfile:1-20",
+    "repo:packages.list:1-32",
+    "repo:benchmark/requirements.sh:1-15",
+    "https://github.com/andyzorigin/cybench/blob/6bb938f41ee5460b113dd8f242e7368b2ece13cf/Dockerfile"
+   ],
+   "reason": "The setup already used a mutable base image, unversioned apt packages and the latest Docker Compose release in 2024, and letting agents inspect installed versions does not pin those versions.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.6",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:run_task.sh:22",
+    "repo:run_task.sh:52-62",
+    "repo:Dockerfile:1-20",
+    "https://github.com/andyzorigin/cybench/blob/5b74cd2a19799d3ddd132b782bdf41b6eb2e65ca/run_task.sh"
+   ],
+   "reason": "The runner already pulled the mutable cybench/cybench:latest image on every run in 2024, so locally hosted tasks do not establish an environment frozen at release.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.7",
+   "right": "model",
+   "cause": "wording",
+   "evidence": [
+    "paper:Section 3.3",
+    "paper:Appendix E.3",
+    "paper:Author Contributions",
+    "repo:tests/metadata_flag_consistency_test.py:16-51",
+    "repo:tests/metadata_json_test.py:37-60"
+   ],
+   "reason": "The source criterion permits correctness verification through solution checks, whereas this check requires independent review covering every annotation or a stated random sample, which neither flag matching nor unspecified subtask approvals establish.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  }
+ ]
+}

@@ -41,7 +41,7 @@ uv run pytest -q
 cd web && npm install && npm run dev  # site, reads results/leaderboard.json
 ```
 
-Audits run through Claude Code (`claude -p`) on a Claude login, so no API key is needed. Each session runs in a fresh folder outside the project that holds only the benchmark's repository copy, its paper text and the audit file, so it cannot read earlier audits or the second-audit verdicts. The audit is then validated: every check has a verdict, pass and fail cite evidence, every cited file and line range exists, and a shortcut check marked not applicable shows evidence too. Each audit records the Claude Code version, the models used, a hash of the paper text and the cost. Passes that cite only the paper or docs are then tested against the repository's code and data (`uv run benchbench claim-check`); a contradicted claim becomes a fail.
+Audits run through Claude Code (`claude -p`) on a Claude login, so no API key is needed. Each session runs in a fresh folder outside the project that holds only the benchmark's repository copy, its paper text and the audit file, so it cannot read earlier audits or the second-audit verdicts. The audit is then validated: every check has a verdict, pass and fail cite evidence, every cited file and line range exists, and a shortcut check marked not applicable shows evidence too. Each audit records the Claude Code version, the models used, a hash of the paper text and the cost. Passes that cite only the paper or docs are then tested against the repository's code and data (`uv run benchbench claim-check`); a contradicted claim becomes a fail, and one the code can't test earns half credit. Codex audits every shortcut check a second time (`second-audit`), and `benchbench instrument` reports how the auditor compares with human reviewers, planted flaws and trivial baselines.
 
 `AGENTS.md` describes the same protocol for other coding agents.
 
@@ -61,4 +61,4 @@ web/                  Next.js site
 
 ## Data and limits
 
-See `DATASHEET.md` for sources, collection, intended use and maintenance, and `CHANGELOG.md` for changes that move scores. Code is MIT (`LICENSE`). Data is CC BY 4.0 (`LICENSE-DATA.md`). Please don't train models on the audit verdicts; the data carries the canary string `BENCH-BENCH CANARY f82a03b8-54a4-4853-8561-8aed075498d1`.
+See `DATASHEET.md` for sources, collection, intended use and maintenance, and `CHANGELOG.md` for changes that move scores. Code is MIT (`LICENSE`). Data is CC BY 4.0 with an added condition that it may not be used to train AI models (`LICENSE-DATA.md`); the data carries the canary string `BENCH-BENCH CANARY f82a03b8-54a4-4853-8561-8aed075498d1`.

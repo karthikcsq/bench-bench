@@ -322,11 +322,15 @@
       "id": "T.5",
       "status": "fail",
       "evidence": [
-        "repo:services/agent-environment/dev_scripts/install_mcp_packages.sh:37",
+        "repo:services/agent-environment/dev_scripts/install_mcp_packages.sh:10-40",
         "repo:services/agent-environment/Dockerfile:1-50",
-        "https://huggingface.co/datasets/ScaleAI/MCP-Atlas"
+        "repo:Makefile:21-22",
+        "repo:run_eval.py:68-68",
+        "repo:run_eval.py:112-114",
+        "repo:README.md:133-133",
+        "paper:Section B (Containerization)"
       ],
-      "note": "The agent has fetch and web search tools and the released sandbox has no egress allow-list, so on the public split it can open the Hugging Face dataset that holds the claims. The private split's claims are not online.",
+      "note": "The released sandbox installs general web tools (fetch, DuckDuckGo, Brave, Exa, Oxylabs) and runs as a single docker container with no egress restriction, so on the public split the agent can reach the ungated Hugging Face dataset ScaleAI/MCP-Atlas, which holds the GTFA_CLAIMS answers; the paper's per-server egress allow-list is not in the repository and would still have to let the fetch server reach arbitrary URLs, while Codex's evidence shows only that answers are not passed in the prompt.",
       "flaw_shown": true
     },
     {
@@ -370,11 +374,15 @@
     },
     {
       "id": "O.x.1",
-      "status": "na",
+      "status": "unverifiable",
       "evidence": [
-        "paper:Section 3.2"
+        "paper:Section 3.2",
+        "repo:README.md:96-96",
+        "repo:README.md:133-133",
+        "repo:run_eval.py:104-120",
+        "repo:services/scoring/score_claims.py:541-567"
       ],
-      "note": "Claims are atomic factual statements grounded in specific tool outputs, so no task has an empty or constant correct answer.",
+      "note": "The paper only says claims are atomic factual statements grounded in tool outputs (1 to 23 per task), which does not rule out single-claim tasks whose answer is a negative or 'none found' result; the task claims live on Hugging Face and are not in the local copy, so neither na nor pass can be confirmed.",
       "flaw_shown": null
     },
     {

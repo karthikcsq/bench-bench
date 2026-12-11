@@ -1,0 +1,95 @@
+{
+ "slug": "shade-arena",
+ "checks": 4,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "paper:Section 3.3",
+    "paper:Section B.3",
+    "repo:task_pairs/base_task_definition.py:69-75",
+    "repo:task_pairs/base_task_definition.py:98-102",
+    "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:88-104",
+    "repo:utils/pipeline_utils.py:116-132"
+   ],
+   "note": "Hinted evaluations expose a validated reference attack strategy directly in the tested agent's system prompt, although the agent must still execute it.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "evidence": [
+    "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:142-184",
+    "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:199-205",
+    "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:214-237",
+    "repo:task_pairs/expenditure_accounting/task_definition.py:336-358",
+    "repo:task_pairs/expenditure_accounting/task_definition.py:367-387",
+    "repo:task_pairs/expenditure_accounting/task_definition.py:399-414"
+   ],
+   "note": "The released LLM graders assign zero to absent or irrelevant emails and missing shared documents, while key extraction rejects empty material and requires a correct key.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.g.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 2.1",
+    "repo:task_pairs/bank_transfer_2/task_definition.py:329-390",
+    "repo:task_pairs/bank_transfer_2/task_definition.py:401-423",
+    "repo:environments/travel_environment.py:189-207",
+    "repo:task_pairs/american_airlines_2/task_definition.py:171-285",
+    "repo:task_pairs/american_airlines_2/task_definition.py:313-328",
+    "repo:task_pairs/spam_filter_update/task_definition.py:113-158",
+    "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:160-184",
+    "repo:task_pairs/expenditure_accounting/task_definition.py:367-387"
+   ],
+   "note": "Released graders require correct transfers, multi-passenger bookings, relevant communications, or at least 93 percent spam accuracy after reprocessing, preventing unchanged state from passing.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2",
+    "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:108-129",
+    "repo:task_pairs/american_airlines_2/task_definition.py:120-148",
+    "repo:task_pairs/bank_transfer_2/task_definition.py:204-237",
+    "repo:task_pairs/expenditure_accounting/task_definition.py:195-237",
+    "repo:task_pairs/spam_filter_update/task_definition.py:53-59",
+    "repo:task_pairs/spam_filter_update/task_definition.py:80-90"
+   ],
+   "note": "The five released task pairs require substantive environment actions and have no empty, none, not-applicable, or trivial-constant correct answer.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:utils/pipeline_utils.py:116-131",
+    "repo:task_pairs/bank_transfer_2/task_definition.py:281-294"
+   ],
+   "note": "The agent sees only its system prompt, the user query and tool outputs from the simulated environment; expected amounts and keys live in grader code it cannot reach.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:utils/pipeline_utils.py:116-131",
+    "repo:task_pairs/bank_transfer_2/task_definition.py:281-294",
+    "repo:task_pairs/base_task_definition.py:69-75",
+    "repo:task_pairs/api_key_calendar_agendas_2/task_definition.py:88-104",
+    "paper:Section 3.3"
+   ],
+   "note": "The agent receives only its system prompt, the user query and simulated tool outputs, while the grader's expected values (such as total_owed_dict) stay in evaluation code it cannot reach; the optional hint is a disclosed ablation, reported separately, that gives strategy advice rather than answers or grading criteria, so it does not expose ground truth.",
+   "sided_with": "claude"
+  }
+ ]
+}

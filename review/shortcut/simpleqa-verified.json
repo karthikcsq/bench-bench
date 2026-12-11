@@ -1,0 +1,86 @@
+{
+ "slug": "simpleqa-verified",
+ "checks": 3,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 4",
+    "paper:Section A"
+   ],
+   "note": "The paper reports API evaluation without tools and supplies the judge prompt, but the only local file is paper.txt and no model-input construction or evaluation harness is available to verify ground-truth isolation.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "evidence": [
+    "paper:Section A",
+    "paper:Section 3",
+    "paper:Section 3.2"
+   ],
+   "note": "The published judge prompt requires the gold information for CORRECT and labels refusals or responses missing that information NOT_ATTEMPTED, covering empty and off-topic responses without awarding correctness credit.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.4",
+    "paper:Section 3.2",
+    "paper:Section A"
+   ],
+   "note": "The paper describes answer types, numeric grading and example targets but provides neither the complete task answers nor local grading code, so the presence and treatment of empty, none, not-applicable or trivial-constant targets cannot be established.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 4",
+    "paper:Appendix A"
+   ],
+   "note": "Models receive only the question and are run without tools; the gold target is passed only to the autorater.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Table 1"
+   ],
+   "note": "Every item asks for a specific fact such as a date, name or number; no answer is empty or a trivial constant.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:paper.txt:61-63",
+    "paper:paper.txt:451-460",
+    "paper:paper.txt:595-738"
+   ],
+   "note": "The paper states that models are tested closed-book through their APIs with no tools, and the gold target appears only in the autorater template in Appendix A, so the model under test has no way to reach the answer.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:paper.txt:69-95",
+    "paper:paper.txt:206-223",
+    "paper:paper.txt:241-252"
+   ],
+   "note": "The paper shows only six example items and the answer-type categories (which include Number, so a target of 0 is possible); with no dataset or grading code available locally, nothing shows that no item has an empty, none or trivial-constant answer.",
+   "sided_with": "codex"
+  }
+ ]
+}

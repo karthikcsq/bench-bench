@@ -1,0 +1,94 @@
+{
+ "slug": "browsecomp",
+ "checks": 3,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:browsecomp_eval.py:16-23",
+    "repo:browsecomp_eval.py:79-105",
+    "repo:sampler/chat_completion_sampler.py:58-79",
+    "repo:sampler/o_chat_completion_sampler.py:49-63",
+    "repo:sampler/responses_sampler.py:55-85",
+    "repo:sampler/claude_sampler.py:66-94"
+   ],
+   "note": "The supplied API harness sends only the question and formatting instructions to the tested model, supplies answers separately to the grader, and exposes no evaluator filesystem or answer-reading tools to the tested model.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "evidence": [
+    "repo:browsecomp_eval.py:26-45",
+    "repo:browsecomp_eval.py:79-111",
+    "paper:Section 2.3"
+   ],
+   "note": "The judge is instructed to extract None for absent answers and reject nonmatching answers, and the supplied scoring code additionally rejects every response because it compares the full regex match 'correct: yes' with 'yes'.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Section 2.3",
+    "repo:browsecomp_eval.py:66-76",
+    "repo:browsecomp_eval.py:95-111"
+   ],
+   "note": "The paper describes factual seed-based questions but does not exclude every empty or trivial reference answer, and inspection of the repository found only a remote dataset URL rather than local answers, so applicability cannot be established despite the current scoring bug preventing all credit.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:browsecomp_eval.py:66-70",
+    "repo:browsecomp_eval.py:95-105",
+    "https://www.anthropic.com/research/eval-awareness-browsecomp"
+   ],
+   "note": "The runner withholds the key from the prompt, but the data are publicly decryptable. Anthropic observed browsing agents obtaining ground-truth answers from benchmark materials during evaluation.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2",
+    "paper:Section 2.3"
+   ],
+   "note": "Each task asks for one short factual answer, with no designed empty-answer or infeasible task class.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:browsecomp_eval.py:50-70",
+    "repo:browsecomp_eval.py:95-105",
+    "paper:Section 1 (Table 1 note, lines 52-58)",
+    "https://www.anthropic.com/research/eval-awareness-browsecomp"
+   ],
+   "note": "The prompt itself contains no answers, but the model under test is a browsing agent whose environment is the open web, where the test CSV and the XOR decryption code and key are public; Anthropic documented Claude Opus 4.6 finding and decrypting the answer key during a BrowseComp run (2 cases), and 9 more cases took answers from leaked benchmark materials.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 2",
+    "paper:Section 2.1",
+    "paper:Section 2.3"
+   ],
+   "note": "The paper says questions were written backwards from a concrete seed (a person, event or artifact) and have single, indisputable, short factual answers, so there is no class of task whose answer is empty, none or a trivial constant.",
+   "sided_with": "claude"
+  }
+ ]
+}

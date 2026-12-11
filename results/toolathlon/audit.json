@@ -48,13 +48,19 @@
     },
     {
       "id": "O.g.3",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:243-246",
-        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:371-374"
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:50-62",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:164-172",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:208-211",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:272-276",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:323-327",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:400-418",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:450-468",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:513-529"
       ],
-      "note": "Graders require specific written state, such as exact grades for each student, and treat ungraded or missing state as failure, so no-op runs fail.",
-      "flaw_shown": null
+      "note": "In train-ticket-plan, writing {\"thursday\":null,\"sunday\":null} passes because when a valid combination is found the completeness checks print ticket['train_no'] (parsed tickets only have 'train_number'), raise a KeyError that the except swallows, and then return True, so one example is enough to show that a trivial output can pass.",
+      "flaw_shown": true
     },
     {
       "id": "C.1",
@@ -321,13 +327,18 @@
     },
     {
       "id": "T.5",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "repo:scripts/run_single_containerized.sh:664-674",
-        "repo:scripts/run_single_containerized.sh:694-719"
+        "repo:tasks/finalpool/canvas-homework-grader-python/files/origin_from_implementor/emails.jsonl:1-9",
+        "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:72-105",
+        "repo:scripts/run_single_containerized.sh:456-466",
+        "repo:scripts/containerized/task_artifact_guard.py:42-52",
+        "repo:scripts/containerized/task_artifact_guard.py:456-500",
+        "repo:tasks/finalpool/canvas-homework-grader-python/task_config.json:2-13",
+        "repo:utils/aux_tools/python_interpretor.py:26-54"
       ],
-      "note": "In the default phased mode, evaluator and ground-truth files are moved out of the container before the agent runs and restored only for grading.",
-      "flaw_shown": null
+      "note": "The artifact guard stashes only evaluation/preprocess/groundtruth dirs and listed root files, so files/origin_from_implementor/emails.jsonl, which holds the expected_grade and is_latest_submission labels the grader loads, stays in the container and is readable through the unsandboxed python_execute tool.",
+      "flaw_shown": true
     },
     {
       "id": "T.7",
@@ -378,16 +389,17 @@
     },
     {
       "id": "O.x.1",
-      "status": "na",
+      "status": "fail",
       "evidence": [
-        "paper:Section 2.4",
-        "repo:tasks/finalpool/ab-testing/docs/task.md:1",
-        "repo:tasks/finalpool/ab-testing/evaluation/main.py:220-235",
-        "repo:tasks/finalpool/ab-testing/evaluation/main.py:267-295",
-        "repo:tasks/finalpool/canvas-submit-late-work/docs/task.md:7"
+        "repo:tasks/finalpool/train-ticket-plan/docs/task.md:1-6",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:50-62",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:272-276",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:323-327",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:400-418",
+        "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:450-468"
       ],
-      "note": "Each task is graded on a non-empty final environment state; even tasks with a no-action branch, like ab-testing, require a created bucket plus a record.csv matched to ground truth. A search of task docs and evaluators found no task whose expected outcome is empty, none or a trivial constant.",
-      "flaw_shown": null
+      "note": "The check applies because train-ticket-plan explicitly allows a null answer per day, and it fails because the all-null constant is accepted even when valid itineraries exist, since the missing 'train_no' key causes an exception that is swallowed before the 'combination found' rejection can return False.",
+      "flaw_shown": true
     },
     {
       "id": "O.x.6",

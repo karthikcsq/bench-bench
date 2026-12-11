@@ -1,0 +1,53 @@
+{
+ "slug": "swe-lancer",
+ "reviewer": "codex",
+ "rows": [
+  {
+   "check": "O.f.1",
+   "right": "model",
+   "cause": "wording",
+   "evidence": [
+    "paper:Section 1",
+    "paper:Appendix A.6",
+    "repo:project/swelancer/issues/14958/test.py:36-109",
+    "https://github.com/uiuc-kang-lab/agentic-benchmarks/blob/main/assessments/swe-lancer.yaml"
+   ],
+   "reason": "Exercising the relevant code through selected end-to-end workflows supports the human criterion but does not establish coverage of every workflow branch required by this check.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.4",
+   "right": "human",
+   "cause": "auditor_error",
+   "evidence": [
+    "repo:project/swelancer/swelancer/solvers/swelancer_agent/solver.py:188-220",
+    "repo:project/common/nanoeval_alcatraz/nanoeval_alcatraz/alcatraz_computer_interface.py:220-226",
+    "repo:project/common/alcatraz/alcatraz/clusters/local.py:142-166",
+    "repo:project/common/alcatraz/alcatraz/clusters/local.py:403-421",
+    "repo:project/common/alcatraz/alcatraz/clusters/local.py:735-758"
+   ],
+   "reason": "The auditor missed the runtime implementation, which builds a fresh container for each task and forcibly removes it through the exit stack when the task context exits.",
+   "human": "pass",
+   "model": "unverifiable",
+   "source": "abc",
+   "fixed": "pass"
+  },
+  {
+   "check": "T.6",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "https://github.com/openai/SWELancer-Benchmark/blob/6fee3b0200d90f5b24aab36de6c787ec849e76aa/Dockerfile_x86#L12-L43",
+    "repo:project/swelancer/Dockerfile_x86_base:21-45",
+    "repo:project/swelancer/swelancer/eval.py:105-110",
+    "repo:project/swelancer/swelancer/eval.py:413-415"
+   ],
+   "reason": "The setup was not fully frozen even in 2025 because builds fetched unpinned packages and the latest Miniconda installer, while the audited code still installs unpinned Jupyter and defaults to latest image tags.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  }
+ ]
+}

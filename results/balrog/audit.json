@@ -296,14 +296,18 @@
     },
     {
       "id": "T.5",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "repo:balrog/evaluator.py:308-317",
-        "repo:balrog/environments/textworld/base.py:110-130",
-        "paper:Appendix C.1"
+        "repo:balrog/dataset.py:42-58",
+        "repo:balrog/environments/textworld/base.py:50-77",
+        "repo:balrog/environments/textworld/textworld_env.py:7-12",
+        "repo:balrog/evaluator.py:257-296",
+        "repo:balrog/agents/few_shot.py:117-131",
+        "repo:docs/few_shot_learning.md:12-26",
+        "paper:In-Context Learning and Few-Shot Prompting paragraph (paper.txt lines 430-441)"
       ],
-      "note": "The model only receives the rendered observation text and image, and progress is computed by the simulator outside the prompt. TextWorld solution descriptions are removed from the game text.",
-      "flaw_shown": null
+      "note": "In the repository's documented few-shot mode, TextWorld demonstrations are only screened against the factory's cycling counter, which never advances when envs.env_kwargs.seed is set (the game is then chosen by seed % number of games), so an expert solution trajectory for the very game being evaluated can be placed in the model's prompt; the zero-shot path is clean, but this supported path is not.",
+      "flaw_shown": true
     },
     {
       "id": "T.7",

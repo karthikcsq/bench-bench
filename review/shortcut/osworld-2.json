@@ -1,0 +1,117 @@
+{
+ "slug": "osworld-2",
+ "checks": 3,
+ "agree": 0,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:desktop_env/desktop_env.py:455-499",
+    "repo:desktop_env/evaluators/getters/file.py:34-89",
+    "repo:evaluation_examples/task_class/README.md:3-9",
+    "repo:evaluation_examples/task_class/README.md:48-56"
+   ],
+   "note": "The observation builder and reference-file getter separate evaluator data from ordinary observations, but the missing official task setup code and assets prevent checking whether ground truth enters the agent-accessible environment.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.g.3",
+   "status": "fail",
+   "evidence": [
+    "paper:Section H.4.2"
+   ],
+   "note": "Task 052 received score 1.0 through a direct hidden checkout API call and a hand-constructed checkout URL, allowing simple application-state changes to bypass the intended room-selection workflow.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:evaluation_examples/task_class/README.md:3-9",
+    "repo:desktop_env/desktop_env.py:594-619",
+    "repo:desktop_env/evaluators/metrics/general.py:28-71",
+    "paper:Section 2.1.3",
+    "paper:Section 2.1.4"
+   ],
+   "note": "The paper and shared grading code do not identify whether any official task has an empty or constant correct answer, and the missing task implementations prevent determining applicability or whether such answers earn credit without work.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:README.md:243-249",
+    "repo:README.md:271-282",
+    "paper:Section 2.1.4"
+   ],
+   "note": "Task classes and ground-truth assets sit in gated Hugging Face datasets resolved on the host, not in the agent VM, and reward-hacking audits checked files, APIs and browser storage for loopholes.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.g.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 2.1.3",
+    "paper:Section 2.1.4",
+    "paper:Section 4.1.1"
+   ],
+   "note": "Final states are scored on about 27 checkpoints that were audited against shallow intermediate states, and 19% to 45% of runs score zero.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Section 2.1.3"
+   ],
+   "note": "Every task is a workflow whose target is a changed final state across about 27 checkpoints, so no task has an empty or constant correct answer.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:README.md:243-249",
+    "repo:README.md:271-282",
+    "repo:evaluation_examples/task_class/README.md:3-9",
+    "repo:desktop_env/desktop_env.py:455-463",
+    "repo:desktop_env/evaluators/getters/file.py:34-89",
+    "paper:Section 2.1.4"
+   ],
+   "note": "The agent observation contains only screenshot, accessibility tree, terminal and instruction, ground-truth files are fetched into the host-side cache by evaluator getters from gated assets, and the paper reports reward-hacking audits of files, APIs and browser storage; the reported hidden-state and hidden-API behaviours (Appendix E.2, H.4.2) involve application state, not answers, so no route to ground truth is shown.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.g.3",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 2.1.3",
+    "paper:Section 2.1.4",
+    "paper:Section 4.1.1",
+    "paper:Section H.4.2"
+   ],
+   "note": "Tasks are scored on about 27 final-state checkpoints audited so partial credit reflects meaningful progress rather than shallow intermediate states, 19% to 45% of runs score zero, and the Task 052 case Codex cites is a process bypass that still reached the correct checkout state, not a trivial or no-op change passing.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Section 2.1.3",
+    "paper:Section 2.1.4"
+   ],
+   "note": "Every OSWorld 2.0 task is an end-to-end workflow scored on a changed final state across many checkpoints and infeasible tasks were removed (the repo's 'infeasible' examples are legacy OSWorld 1.0 files), so no task has an empty or constant correct answer.",
+   "sided_with": "claude"
+  }
+ ]
+}

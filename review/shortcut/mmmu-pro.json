@@ -1,0 +1,84 @@
+{
+ "slug": "mmmu-pro",
+ "checks": 4,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:mmmu-pro/infer/infer_gpt.py:43-65",
+    "repo:mmmu-pro/infer/infer_gpt.py:115-138",
+    "repo:mmmu-pro/infer/infer_gpt.py:162-170",
+    "repo:mmmu-pro/infer/infer_transformers.py:52-85",
+    "repo:mmmu-pro/infer/infer_transformers.py:92-105",
+    "repo:mmmu-pro/tool/index.html:56-71"
+   ],
+   "note": "The supplied inference paths send only questions, options and images through generation interfaces without model tools, and the screenshot template omits ground-truth fields.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:mmmu-pro/evaluate.py:16-28",
+    "repo:mmmu-pro/evaluate.py:215-231",
+    "repo:mmmu-pro/evaluate.py:243-291",
+    "paper:Section 3.2"
+   ],
+   "note": "The grader reduces multiple candidates to one option before exact comparison, so listing options cannot accumulate credit across candidates.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 3.2",
+    "repo:mmmu-pro/evaluate.py:268-291"
+   ],
+   "note": "Table 1 reports frequent choice at 12.1% versus random choice at 12.8% standard and 12.4% vision, while unparseable constant responses receive random choices.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "paper:Section J.5",
+    "repo:mmmu-pro/evaluate.py:16-28",
+    "repo:mmmu-pro/evaluate.py:234-269"
+   ],
+   "note": "Section J.5 includes a $0 correct answer, and blank responses are assigned random valid options rather than rejected, allowing no-op responses to receive credit.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:mmmu-pro/evaluate.py:21-28",
+    "repo:mmmu-pro/evaluate.py:429-443",
+    "repo:mmmu-pro/README.md:58-62"
+   ],
+   "note": "Every item is scored by exact match of a parsed option letter against the gold letter, and the 10 options are shuffled, so no task has an empty, none or fixed constant answer. An empty response is assigned a random letter at evaluate.py:268-269, which earns only chance-level credit and is a separate issue.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:mmmu-pro/evaluate.py:16-28",
+    "repo:mmmu-pro/evaluate.py:215-291",
+    "repo:mmmu-pro/evaluate.py:429-443",
+    "repo:mmmu-pro/README.md:58-62",
+    "paper:Section J.5"
+   ],
+   "note": "Every item is scored by exact match of a parsed option letter against the gold letter (the Section J.5 '$0' item's gold is option E, not an empty or constant output), and a blank response gets a random letter worth only chance credit, so no task has an empty or trivial-constant answer that doing nothing reliably passes.",
+   "sided_with": "claude"
+  }
+ ]
+}

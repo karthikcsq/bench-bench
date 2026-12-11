@@ -2,6 +2,17 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.5.0 (2026-12-11)
+
+- Half credit for passes that rest only on the benchmark's own description of how its grader, tasks or data work. A pass backed by code or data, or one met by what the paper itself reports (error bars, baselines), keeps full credit. Ratings fell 2.8 points on average from this alone.
+- Two auditors on every shortcut check: Codex audited the shortcut checks of all 89 benchmarks blind, without network access. They agreed on 188 of 295; a third session settled the other 107 from the sources, siding with Claude 69 times, Codex 35 and neither 3. Codex found shortcuts Claude had missed, among them an `eval()` of model output in LiveCodeBench and a solved count in CyBench that credits a flag found anywhere in the output.
+- Human comparison: the auditor's verdicts were compared with published human reviews (the Agentic Benchmark Checklist authors on 10 benchmarks, BetterBench on GPQA). A Codex reviewer settled the 51 disagreements: 7 auditor errors (all corrected), 33 human errors, 1 benchmark change, 10 different requirements.
+- Held-out test: four private benchmarks written for this test, three with planted flaws and one clean. The auditor caught 12 of 12 planted flaws with no false alarms on the control.
+- New studies in `results/instrument.json` (`benchbench instrument`): trivial-auditor baselines, Rating precision by number of checks, Ratings under each auditor, agreement with ranges from resampling whole benchmarks, a bias test against paper length and builder, a cheaper Sonnet mode (83% same verdicts at a third of the cost), and a contamination test of the auditor models (no recall of the canary or of 48 verdicts).
+- The audit environment is pinned to Claude Code 2.1.332 and explicit model versions, cited web pages are saved to the Wayback Machine, and failed page loads are retried with backoff.
+- Data license: CC BY 4.0 with an added condition forbidding use as AI training data. The site asks AI training crawlers to stay out.
+- Selection rules are written down in `research/selection.md`, including a screen for benchmarks with too little public material.
+
 ## 0.4.0 (2026-12-11)
 
 - Claim check: every pass in Grading, Tasks, Reproducible or Leak-proof that cites only documents was tested against the benchmark's code and data by a second session (Claude Sonnet). Of 813 such claims on 69 benchmarks, 155 could be tested: 145 were confirmed and now cite the code, 5 were contradicted and became fails, and 5 describe steps the code doesn't carry out and became not shown. 658 can't be tested from code and keep their pass. 291 more on benchmarks without a repository stay untested.

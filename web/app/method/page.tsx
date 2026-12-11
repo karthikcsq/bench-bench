@@ -132,6 +132,8 @@ function MethodRow({ label, count, children, bs }: { label: string; count: numbe
   );
 }
 
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
 export default function MethodPage() {
   const { data } = loadLeaderboard();
   const checklist = data.checklist ?? [];
@@ -210,6 +212,14 @@ export default function MethodPage() {
           marked Not shown and scores the same as a fail, since someone using the benchmark can&apos;t rely on a step
           that isn&apos;t documented. Checks that don&apos;t fit how a benchmark is built, such as test-case checks for a
           multiple-choice quiz, are left out.
+        </p>
+        <p>
+          A pass that rests only on what the benchmark says it did earns half credit. This covers checks about how the
+          grader, tasks or data work, such as &quot;answer keys were reviewed by a second annotator&quot;, when the only
+          evidence is the paper or README. If the code or data show it, the pass earns full credit. Checks met by what
+          the paper itself reports, such as error bars or baselines, earn full credit from the paper, since the report
+          is the evidence. Without this, a benchmark could raise its Rating by describing practices it doesn&apos;t
+          follow.
         </p>
         <p>
           Every rubric part read from the paper and code has at least seven checks that apply to all benchmarks. Other
@@ -579,6 +589,127 @@ export default function MethodPage() {
         </Block>
       )}
 
+      {data.instrument && (
+        <Block title="Testing the instrument">
+          {data.instrument.human && (
+            <p>
+              People have scored some of the same benchmarks against the same requirements: the authors of the Agentic
+              Benchmark Checklist on {data.instrument.human.benchmarks - 1} agentic benchmarks and BetterBench on GPQA. On
+              the {data.instrument.human.decided} verdicts both made, Bench-Bench&apos;s auditor agrees with them{" "}
+              {pct(data.instrument.human.agreement.share)} of the time (range {pct(data.instrument.human.agreement.ci[0])}{" "}
+              to {pct(data.instrument.human.agreement.ci[1])}).
+              {data.instrument.human_review && (
+                <>
+                  {" "}
+                  A reviewer from a different model family (Codex) checked each of the{" "}
+                  {data.instrument.human_review.reviewed} disagreements against the sources. It found the auditor wrong{" "}
+                  {data.instrument.human_review.auditor_error} times, the human verdict wrong{" "}
+                  {data.instrument.human_review.human_error} times, the benchmark changed since the human review{" "}
+                  {data.instrument.human_review.benchmark_changed} times, and the two requirements worded differently{" "}
+                  {data.instrument.human_review.wording} times. That puts the auditor&apos;s error rate at about{" "}
+                  {pct(data.instrument.human?.auditor_error_rate ?? 0)} of {data.instrument.human?.comparable} comparable
+                  verdicts. Its errors were re-examined and corrected.
+                </>
+              )}
+            </p>
+          )}
+          {data.instrument.second_shortcut && (
+            <p>
+              Shortcut checks can halve a Rating, so each one is audited twice. Codex audits them blind for every
+              benchmark from the code and paper alone, without network access, so it can&apos;t see the first verdicts.
+              The two auditors agreed on {data.instrument.second_shortcut.agree} of{" "}
+              {data.instrument.second_shortcut.checks}. A third session settled the other{" "}
+              {data.instrument.second_shortcut.settled} from the sources, siding with Claude{" "}
+              {data.instrument.second_shortcut.sided_with.claude ?? 0} times, Codex{" "}
+              {data.instrument.second_shortcut.sided_with.codex ?? 0} times and neither{" "}
+              {data.instrument.second_shortcut.sided_with.neither ?? 0} times.
+            </p>
+          )}
+          {data.instrument.heldout && (
+            <p>
+              A private set of {data.instrument.heldout.benchmarks} small benchmarks, written for this test and never
+              published, has known flaws planted in it, plus a clean control. The auditor caught{" "}
+              {data.instrument.heldout.caught} of {data.instrument.heldout.planted} planted flaws and raised{" "}
+              {data.instrument.heldout.control_false_alarms} false alarms on {data.instrument.heldout.control_checks}{" "}
+              checks of the control.
+            </p>
+          )}
+          {data.instrument.baselines && (
+            <p>
+              Trivial auditors give these average Ratings: every check passing{" "}
+              {Math.round((data.instrument.baselines["every check pass"] ?? 0) * 100)}, every check failing{" "}
+              {Math.round((data.instrument.baselines["every check fail"] ?? 0) * 100)}, a coin flip{" "}
+              {Math.round((data.instrument.baselines["coin flip"] ?? 0) * 100)}. Real audits average{" "}
+              {Math.round((data.instrument.baselines["real audits"] ?? 0) * 100)}. A coin-flip auditor&apos;s ranking
+              correlates with the real one at only{" "}
+              {(data.instrument.baselines["coin flip rank correlation with real"] ?? 0).toFixed(2)}.
+            </p>
+          )}
+          {data.instrument.precision && (
+            <p>
+              A typical Rating range is {Math.round(data.instrument.precision.min_detectable_difference * 100)} points
+              wide, so two Ratings need to be about that far apart before the difference means much. With a quarter of
+              the checks the range would be{" "}
+              {Math.round(data.instrument.precision.by_checks[0].median_width * 100)} points wide and with half{" "}
+              {Math.round(data.instrument.precision.by_checks[1].median_width * 100)}, which is why every check is kept.{" "}
+              {pct(data.instrument.precision.pairs_separated)} of benchmark pairs have ranges that don&apos;t overlap.
+            </p>
+          )}
+          {data.instrument.auditors && (
+            <p>
+              On the {data.instrument.auditors.benchmarks} benchmarks Codex audited in full, its verdicts give Ratings
+              that differ from Claude&apos;s by {Math.round(data.instrument.auditors.mean_gap * 100)} points on average
+              and {Math.round(data.instrument.auditors.max_gap * 100)} at most, before disagreements were settled.
+              {data.instrument.cheap_mode && (
+                <>
+                  {" "}
+                  A cheaper mode, the same audit run by Claude Sonnet at about a third of the cost, matches the full
+                  audit on {pct(data.instrument.cheap_mode.same_status)} of verdicts on{" "}
+                  {data.instrument.cheap_mode.benchmarks} benchmarks and moves Ratings by{" "}
+                  {Math.round(data.instrument.cheap_mode.mean_gap * 100)} points on average.
+                </>
+              )}
+            </p>
+          )}
+          {data.instrument.clustered && (
+            <p>
+              Checks on one benchmark share a repository and paper, so agreement rates are given with ranges from
+              resampling whole benchmarks: the two auditors{" "}
+              {pct(data.instrument.clustered.auditor_agreement.ci[0])} to{" "}
+              {pct(data.instrument.clustered.auditor_agreement.ci[1])}, repeated runs{" "}
+              {pct(data.instrument.clustered.repeat_agreement.ci[0])} to{" "}
+              {pct(data.instrument.clustered.repeat_agreement.ci[1])}, documented claims holding up in code{" "}
+              {pct(data.instrument.clustered.claims_held.ci[0])} to {pct(data.instrument.clustered.claims_held.ci[1])}.
+            </p>
+          )}
+          {data.instrument.bias && (
+            <p>
+              Ratings don&apos;t follow paper length (rank correlation{" "}
+              {data.instrument.bias.paper_words_spearman.toFixed(2)} over {data.instrument.bias.paper_benchmarks}{" "}
+              benchmarks). Only {data.instrument.bias.anthropic_benchmarks} rated benchmarks were built by Anthropic,
+              which makes Claude, the auditor; they score{" "}
+              {Math.round(Math.abs(data.instrument.bias.anthropic_gap ?? 0) * 100)} points{" "}
+              {(data.instrument.bias.anthropic_gap ?? 0) >= 0 ? "above" : "below"} the rest, a gap chance alone produces
+              {" "}{pct(data.instrument.bias.anthropic_gap_p ?? 0)} of the time.
+            </p>
+          )}
+          {data.instrument.contamination && (
+            <p>
+              The auditor models have not seen Bench-Bench&apos;s verdicts: asked with no tools, neither recalled the
+              canary string, and they claimed to remember {data.instrument.contamination.verdicts_claimed} of{" "}
+              {data.instrument.contamination.verdicts_asked} published verdicts. Audit sessions can&apos;t fetch
+              Bench-Bench&apos;s repository, and every audit is dated, so Ratings made after a model&apos;s training cutoff
+              can be told apart.
+            </p>
+          )}
+          <p>
+            The environment is pinned: one Claude Code release and explicit model versions, with every cited web page
+            saved to the Wayback Machine near the audit date. Failed page loads are retried with backoff before a citation
+            counts as dead.
+          </p>
+        </Block>
+      )}
+
       <Block title="Probes">
         <p>
           For {data.benchmarks.filter((b) => b.probes.length > 0).length} benchmarks with public items and answer keys,
@@ -640,8 +771,12 @@ export default function MethodPage() {
 
       <Block title="Limits">
         <p>
-          Models make and settle the checks. Two independent models and a third reviewer agree far more often than
-          not, but people have not yet reviewed a sample.
+          Models make and settle the checks. The human comparison covers 11 benchmarks whose human reviews date from 2024
+          and 2025, and nobody has yet reviewed a fresh random sample of verdicts by hand.
+        </p>
+        <p>
+          A Rating range spans about 18 points, so most pairs of benchmarks can&apos;t be told apart; the order of the top
+          and bottom of the list is more reliable than the order in the middle.
         </p>
         <p>Headroom and Novelty need public results for at least ten models, which many agentic benchmarks lack.</p>
         <p>

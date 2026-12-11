@@ -1,0 +1,72 @@
+{
+ "slug": "factscore",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.3",
+    "paper:Section 4.1",
+    "repo:README.md:82-102",
+    "repo:factscore/factscorer.py:335-355"
+   ],
+   "note": "The paper, README and scorer describe entity-only prompts and subsequent grading of saved generations, but do not establish whether the subject model's tools or environment prevent access to ground-truth annotations.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "repo:README.md:79-79",
+    "repo:factscore/factscorer.py:143-156",
+    "repo:factscore/factscorer.py:177-202",
+    "repo:factscore/factscorer.py:243-252",
+    "paper:Section 3.1"
+   ],
+   "note": "Empty or factless candidate responses and detected refusals are omitted rather than penalized, abstention detection defaults off, and blank or unrelated judge outputs lacking the words not, cannot, unknown or information are accepted as supported.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.3",
+    "paper:Section A.1",
+    "paper:Section B.5",
+    "repo:README.md:84-86",
+    "repo:preprocessing/preprocess_acl.py:32-48"
+   ],
+   "note": "The tasks request biographies of people with Wikipedia pages or summaries of named NLP papers, with no task specifying an empty, none, not-applicable or trivial constant correct answer.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.3",
+    "repo:README.md:86"
+   ],
+   "note": "The subject model only receives the prompt asking for a bio, without the knowledge source or labels.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "paper:Section 3.2 (lines 310-318)",
+    "paper:Section 3.3 (lines 319-342)",
+    "paper:Section 3.4 (lines 386-412, 530-570)",
+    "repo:README.md:84-86"
+   ],
+   "note": "The ground truth is public English Wikipedia, and the paper itself evaluates the search-augmented PerplexityAI, which retrieves and copies Wikipedia text during generation and which the authors say 'should have a perfect FActScore if directly copying the text from the correct Wikipedia page'; the README leaves generation entirely to the user, with no limit on tools, so the model under test can read the reference source.",
+   "sided_with": "neither"
+  }
+ ]
+}

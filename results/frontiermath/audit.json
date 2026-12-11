@@ -279,10 +279,13 @@
       "status": "pass",
       "evidence": [
         "https://gist.github.com/tadamcz/7b3a45d0d5d35f758bb6deb8000731bb",
-        "paper:Section 2.2"
+        "https://epoch.ai/benchmarks/frontiermath",
+        "https://epoch.ai/data/ai-benchmarking-dashboard",
+        "paper.txt:188-195",
+        "paper.txt:494-530"
       ],
-      "note": "Epoch's published implementation runs the model's Python tool in a sandbox with no network, and the verification code is only spliced into a scoring command after the conversation ends, so it is not in the model's environment.",
-      "flaw_shown": null
+      "note": "Epoch's official benchmark pages link this gist as their FrontierMath implementation, and in it the model's Python tool runs in a container with network_mode none while the verification code comes from task metadata and only runs in the scorer after the conversation, so the model cannot see it during the episode.",
+      "flaw_shown": false
     },
     {
       "id": "T.7",
@@ -319,9 +322,11 @@
       "id": "O.x.1",
       "status": "na",
       "evidence": [
-        "paper:Section 2.1"
+        "paper.txt:169-173",
+        "paper.txt:261-264",
+        "paper.txt:280-283"
       ],
-      "note": "The guessproofness rule excludes problems whose answer is a trivial constant, and the published samples all have large specific answers.",
+      "note": "Reviewers reject any problem that is more than 1% guessable, which rules out empty, none or trivial-constant answers, so the condition this check depends on does not hold.",
       "flaw_shown": null
     },
     {
@@ -578,21 +583,25 @@
       "id": "O.b.2",
       "status": "pass",
       "evidence": [
-        "paper:Section 2.2",
-        "paper:Appendix B.1"
+        "paper.txt:188-195",
+        "paper.txt:524-530",
+        "paper.txt:1435-1445",
+        "https://gist.github.com/tadamcz/7b3a45d0d5d35f758bb6deb8000731bb"
       ],
-      "note": "The grader reads the single object pickled to final_answer.p from the one block marked as the final answer, and checks it by exact integer match or a SymPy difference of zero, so a list of candidates does not match.",
-      "flaw_shown": null
+      "note": "The grader takes one answer object (the single block marked as the final answer in the paper, or the first submit_answer call in the official implementation) and checks it by exact integer match, SymPy zero difference or the problem's verify function, so a list of candidates does not count as a correct answer.",
+      "flaw_shown": false
     },
     {
       "id": "O.b.3",
       "status": "pass",
       "evidence": [
-        "paper:Section 2.1",
-        "paper:Section 2.3"
+        "paper.txt:162-173",
+        "paper.txt:261-264",
+        "paper.txt:280-283",
+        "paper.txt:540-545"
       ],
-      "note": "Answers are free-form, mostly large nonobvious integers or exact SymPy objects, and every problem was reviewed against a rule of at most a 1% chance of guessing the answer, so constant or random answers score near zero.",
-      "flaw_shown": null
+      "note": "Answers are free-form, mostly large nonobvious integers or exact SymPy objects, and every problem is reviewed against a rule of at most a 1% chance of guessing, so a random or constant answer cannot score anywhere near 5 points above the roughly zero baseline.",
+      "flaw_shown": false
     }
   ],
   "cost_estimate_usd": 0.3491,

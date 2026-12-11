@@ -1,0 +1,83 @@
+{
+ "slug": "bird",
+ "checks": 2,
+ "agree": 0,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:bird/finetuning/seq2seq_construction/bird.py:106-116",
+    "repo:bird/finetuning/utils/dataset_bird.py:84-100",
+    "repo:bird/finetuning/train_bird.py:125-145",
+    "repo:bird/finetuning/utils/trainer.py:273-311"
+   ],
+   "note": "Fine-tuning evaluation exposes tokenized reference SQL to the model through labels in model(**inputs), although the preceding generation call omits labels.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.4",
+    "repo:bird/llm/src/evaluation.py:17-43",
+    "repo:bird/llm/src/evaluation_ves.py:36-52",
+    "repo:bird/finetuning/metrics/bird/evaluator.py:64-77",
+    "repo:bird/llm/data/README.md:1-1"
+   ],
+   "note": "The paper excludes NULL results, but inspection of the result-equality graders and data directory cannot settle whether zero or other trivial-constant answers receive credit because gold queries and databases are absent from this snapshot.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:bird/llm/src/gpt_request.py:99-111",
+    "repo:bird/llm/src/gpt_request.py:138-147",
+    "repo:bird/llm/src/evaluation.py:17-28"
+   ],
+   "note": "The prompt holds only the schema, question and evidence, and the gold SQL sits in a separate file read only by the grader; the hidden test set is scored by the maintainers.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.4",
+    "repo:bird/llm/src/evaluation.py:38-43",
+    "repo:bird/llm/src/evaluation.py:57-60"
+   ],
+   "note": "Experts edited questions until each gold SQL returned a non-NULL result set, and missing or unexecutable predictions score 0.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:bird/llm/src/gpt_request.py:99-111",
+    "repo:bird/llm/src/gpt_request.py:138-147",
+    "repo:bird/llm/src/evaluation.py:17-28",
+    "repo:bird/finetuning/utils/trainer.py:273-311"
+   ],
+   "note": "The LLM prompt contains only schema, question and evidence while gold SQL is read only by the grader, and in the fine-tuning trainer the scored predictions come from model.generate on input_ids and attention_mask alone, with labels used only in a separate teacher-forced forward pass that computes eval loss and cannot influence the generated SQL.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 3.4",
+    "repo:bird/llm/src/evaluation.py:17-43",
+    "repo:bird/llm/data/README.md:1-1"
+   ],
+   "note": "The paper only says gold SQL results that are NULL were edited away, which does not rule out gold answers such as a zero count that a constant query like SELECT 0 would match under the set-equality grader, and the gold queries and databases are not in this snapshot to check.",
+   "sided_with": "codex"
+  }
+ ]
+}

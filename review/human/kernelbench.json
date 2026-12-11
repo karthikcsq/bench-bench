@@ -1,0 +1,66 @@
+{
+ "slug": "kernelbench",
+ "reviewer": "codex",
+ "rows": [
+  {
+   "check": "T.6",
+   "right": "model",
+   "cause": "wording",
+   "evidence": [
+    "repo:pyproject.toml:10-35",
+    "repo:scripts/eval_from_generations.py:65-74",
+    "repo:README.md:153-154"
+   ],
+   "reason": "Static local tasks support the human review's no-live-website interpretation, but floating package versions and a main-branch dependency clone fail the stronger requirement for a reproducible environment frozen at release.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.8",
+   "right": "human",
+   "cause": "auditor_error",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 3.3",
+    "https://scalingintelligence.stanford.edu/blogs/kernelbench/",
+    "repo:scripts/verify_bench.py:76-116"
+   ],
+   "reason": "Each task supplies an executable PyTorch reference with specified inputs and the authors report verifying all tasks, whereas the model adds an unsupported requirement to demonstrate a faster custom kernel for every task.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc",
+   "fixed": "pass"
+  },
+  {
+   "check": "T.9",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "paper:Section 3.3",
+    "repo:README.md:48-55",
+    "repo:scripts/verify_bench.py:99-108",
+    "repo:src/kernelbench/score.py:28-36"
+   ],
+   "reason": "The reported fast_1 metric makes task success binary by requiring correctness and speedup above one, while PyTorch self-checks establish correctness but do not demonstrate a reference solver passing every task under that criterion.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "R.12",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "paper:Section 4.1",
+    "paper:Appendix B.4",
+    "repo:results/timing/H100_Modal/baseline_time_torch.json:1-10",
+    "repo:results/timing/H100_Modal/baseline_time_torch_compile_inductor_default.json:1-10"
+   ],
+   "reason": "The original paper reports PyTorch eager and multiple torch.compile configurations as appropriate non-AI baselines, so the absence of a human expert baseline does not justify failure under either criterion.",
+   "human": "fail",
+   "model": "pass",
+   "source": "abc"
+  }
+ ]
+}

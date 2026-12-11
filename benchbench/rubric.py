@@ -74,6 +74,8 @@ def load_card(slug: str, benchmarks_dir: Path = BENCHMARKS_DIR) -> BenchmarkCard
     path = benchmarks_dir / f"{slug}.yaml"
     if not path.exists() and (ROOT / "self" / f"{slug}.yaml").exists():
         path = ROOT / "self" / f"{slug}.yaml"  # Bench-Bench's own card, audited but not listed
+    if not path.exists() and (DATA_DIR / "heldout" / slug / "card.yaml").exists():
+        path = DATA_DIR / "heldout" / slug / "card.yaml"  # private planted-flaw benchmarks (benchbench/heldout.py)
     if not path.exists():
         raise FileNotFoundError(f"no benchmark card at {path}")
     return _check_category(BenchmarkCard(**yaml.safe_load(path.read_text())))
@@ -81,3 +83,31 @@ def load_card(slug: str, benchmarks_dir: Path = BENCHMARKS_DIR) -> BenchmarkCard
 
 def load_cards(benchmarks_dir: Path = BENCHMARKS_DIR) -> list[BenchmarkCard]:
     return [_check_category(BenchmarkCard(**yaml.safe_load(p.read_text()))) for p in sorted(benchmarks_dir.glob("*.yaml"))]
+
+
+# Rubric parts whose checks describe what the code, grader or data do, so a repository can test them.
+CLAIM_AXES = {"outcome_validity", "task_validity", "reporting", "contamination"}
+# Checks met by what the documents themselves report (results, error bars, baselines, contacts). The document is
+# the evidence, so a document-only pass earns full credit.
+REPORTED = {"R.7", "R.8", "R.10", "R.11", "R.12", "R.14", "R.16", "R.17", "R.19", "R.21", "O.x.2", "O.x.4",
+            "O.x.5", "O.x.6", "O.x.7", "BB.2", "BB.3", "O.c.1", "O.c.3", "K.4"}
+DOC_SUFFIXES = {".md", ".rst", ".txt", ".html", ".htm", ".pdf", ".tex", ".bib"}
+DOCUMENTED_CREDIT = 0.5
+
+
+def code_evidence(e: str) -> bool:
+    """A repo citation to code or data, as opposed to the repository's own documentation."""
+    import re
+    from pathlib import PurePosixPath
+
+    m = re.match(r"repo:(.+?)(?::\d+(?:-\d+)?)?$", e.strip())
+    if not m:
+        return False
+    p = PurePosixPath(m.group(1))
+    return p.suffix.lower() not in DOC_SUFFIXES and not p.name.upper().startswith(("README", "LICENSE", "CHANGELOG"))
+
+
+def documented_only(item_id: str, axis: str, evidence: list[str]) -> bool:
+    """A pass that rests on what the benchmark says it did, with no code or data behind it."""
+    return axis in CLAIM_AXES and item_id not in REPORTED and not any(code_evidence(e) for e in evidence)
+

@@ -290,10 +290,12 @@
       "status": "pass",
       "evidence": [
         "repo:examples/prompts.py:45-56",
-        "repo:examples/create_examples.py:16-23"
+        "repo:examples/create_examples.py:16-39",
+        "repo:README.md:75-91",
+        "repo:eval.py:237-248"
       ],
-      "note": "Prompts contain only the question, the expected output type and few-shot examples; the source paragraph and targets are not shown, and scoring runs offline on saved predictions.",
-      "flaw_shown": null
+      "note": "The prompt templates use only the question, the output type and the few-shot examples, never the source text or targets; the model is queried with a plain text prompt and no tools, and scoring happens offline against targets loaded separately, so there is no channel through which the model could read the ground truth.",
+      "flaw_shown": false
     },
     {
       "id": "T.7",
@@ -337,14 +339,14 @@
     },
     {
       "id": "O.x.1",
-      "status": "na",
+      "status": "unverifiable",
       "evidence": [
-        "paper:Section 2 (Step 2: Question generation, closed-form questions with only one correct short answer)",
-        "paper:Appendix D.2 (answers typed as number, name, date; numerical questions capped at 10%; yes/no questions avoided)",
+        "repo:README.md:57-66",
         "repo:eval.py:275-276",
-        "repo:eval.py:331-338"
+        "repo:eval.py:331-338",
+        "paper:Appendix D.2 (lines 1434-1436)"
       ],
-      "note": "Questions were written to have one concise factual answer of a typed kind, with numerical questions capped at 10% and yes/no avoided, so no answer is empty or a shared constant. An empty prediction is scored as the empty string in eval.py and cannot match a non-empty target.",
+      "note": "The question data is only present as the encrypted benchmark_data.tar.xz.enc and the dev.jsonl lines that Codex cites could not be opened, so it cannot be confirmed that any target is a constant such as 'None' or '0', nor ruled out, since the paper permits up to 10% numerical questions.",
       "flaw_shown": null
     },
     {

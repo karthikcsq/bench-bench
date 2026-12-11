@@ -12,6 +12,8 @@ const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-display", w
 export const metadata: Metadata = {
   title: "Bench-Bench",
   description: "Quality ratings for AI benchmarks.",
+  // Ask crawlers that honour it not to use the pages for AI training.
+  other: { robots: "noai, noimageai" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

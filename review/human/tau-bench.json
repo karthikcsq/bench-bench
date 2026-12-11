@@ -1,0 +1,65 @@
+{
+ "slug": "tau-bench",
+ "reviewer": "codex",
+ "rows": [
+  {
+   "check": "O.g.1",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:tau_bench/envs/base.py:124-142",
+    "repo:README.md:3-5",
+    "https://arxiv.org/html/2512.07850v1#S5",
+    "https://hal.cs.princeton.edu/reliability/benchmark/taubench_airline_original/"
+   ],
+   "reason": "The unchanged original tasks accept one reference database hash despite documented underspecified choices and excluded valid outcomes, so the claimed uniqueness does not hold.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.6",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:tau_bench/envs/user.py:46-53",
+    "repo:README.md:80-85",
+    "repo:setup.py:12-20",
+    "paper:Section 3",
+    "https://github.com/sierra-research/tau-bench/issues/12"
+   ],
+   "reason": "Although the databases are static, the environment uses a live unpinned user-model API and unpinned dependencies, with the gpt-4o simulator already documented in 2024.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.7",
+   "right": "model",
+   "cause": "wording",
+   "evidence": [
+    "paper:Section 4",
+    "https://uiuc-kang-lab.github.io/agentic-benchmarks/assets/checklist.pdf"
+   ],
+   "reason": "Section 4 describes iterative manual annotation and checking against agent runs, satisfying the original broad verification criterion but not documenting the separate review and coverage required by this check.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.9",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "paper:Section 4",
+    "repo:tau_bench/envs/base.py:124-164",
+    "repo:tau_bench/envs/airline/tasks_test.py:45-114",
+    "repo:run.py:39-44"
+   ],
+   "reason": "The supplied reference actions construct the grading target but do not constitute a demonstrated solver passing every task, including the separate required response checks.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  }
+ ]
+}

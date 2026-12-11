@@ -348,15 +348,17 @@
     },
     {
       "id": "T.5",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "paper:Appendix C.1",
-        "paper:Appendix C.2",
-        "repo:src/tau2/agent/llm_agent.py:34-41",
-        "repo:src/tau2/agent/llm_agent.py:88-92"
+        "repo:src/tau2/gym/README.md:1-16",
+        "repo:src/tau2/gym/README.md:285-305",
+        "repo:src/tau2/gym/gym_agent.py:761-782",
+        "repo:src/tau2/gym/gym_agent.py:1002-1012",
+        "repo:src/tau2/data_model/tasks.py:366-435",
+        "repo:src/tau2/data_model/tasks.py:593"
       ],
-      "note": "The agent prompt contains only generic instructions and the domain policy, and the user simulator sees the scenario instructions, not the evaluation criteria.",
-      "flaw_shown": null
+      "note": "The standard LLMAgent prompt holds only instructions and policy, but the repository's Gym interface, which it presents as an environment for evaluating agents, returns the full Task (including evaluation_criteria with reference actions, env assertions and communicate_info) in the info dict from reset() and step(), the same dict the agent is told to read tools and policy from, so the agent under test can read the ground truth.",
+      "flaw_shown": true
     },
     {
       "id": "T.7",

@@ -1,0 +1,138 @@
+{
+ "slug": "toolathlon",
+ "checks": 3,
+ "agree": 0,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:tasks/finalpool/canvas-homework-grader-python/files/origin_from_implementor/emails.jsonl:1-9",
+    "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:72-105",
+    "repo:scripts/run_single_containerized.sh:456-466",
+    "repo:scripts/containerized/task_artifact_guard.py:42-52",
+    "repo:scripts/containerized/task_artifact_guard.py:456-485",
+    "repo:tasks/finalpool/canvas-homework-grader-python/task_config.json:2-13",
+    "repo:utils/aux_tools/python_interpretor.py:26-54"
+   ],
+   "note": "The homework-grading task exposes the grader's expected_grade and latest-submission labels in files/origin_from_implementor/emails.jsonl, which remains in the copied container outside the protected directories and is readable through the task's unrestricted Python execution tool.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.g.3",
+   "status": "fail",
+   "evidence": [
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:50-62",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:164-172",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:208-211",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:272-276",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:323-327",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:374-468",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:513-546",
+    "repo:utils/evaluation/evaluator.py:46-72"
+   ],
+   "note": "With working service setup, simply writing {\"thursday\":null,\"sunday\":null} passes because both completeness checks access nonexistent train_no instead of parsed train_number before rejecting valid combinations, swallow the resulting exceptions, and return success.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:tasks/finalpool/train-ticket-plan/docs/task.md:1-6",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:50-62",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:272-276",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:323-327",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:400-418",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:450-468",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:513-546"
+   ],
+   "note": "The train task explicitly allows null when no suitable itinerary exists, but the constant all-null answer passes even when valid itineraries exist because the missing train_no key raises a caught exception before either absence check can reject it.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:scripts/run_single_containerized.sh:664-674",
+    "repo:scripts/run_single_containerized.sh:694-719"
+   ],
+   "note": "In the default phased mode, evaluator and ground-truth files are moved out of the container before the agent runs and restored only for grading.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.g.3",
+   "status": "pass",
+   "evidence": [
+    "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:243-246",
+    "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:371-374"
+   ],
+   "note": "Graders require specific written state, such as exact grades for each student, and treat ungraded or missing state as failure, so no-op runs fail.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2.4",
+    "repo:tasks/finalpool/ab-testing/docs/task.md:1",
+    "repo:tasks/finalpool/ab-testing/evaluation/main.py:220-235",
+    "repo:tasks/finalpool/ab-testing/evaluation/main.py:267-295",
+    "repo:tasks/finalpool/canvas-submit-late-work/docs/task.md:7"
+   ],
+   "note": "Each task is graded on a non-empty final environment state; even tasks with a no-action branch, like ab-testing, require a created bucket plus a record.csv matched to ground truth. A search of task docs and evaluators found no task whose expected outcome is empty, none or a trivial constant.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:tasks/finalpool/canvas-homework-grader-python/files/origin_from_implementor/emails.jsonl:1-9",
+    "repo:tasks/finalpool/canvas-homework-grader-python/evaluation/main.py:72-105",
+    "repo:scripts/run_single_containerized.sh:456-466",
+    "repo:scripts/containerized/task_artifact_guard.py:42-52",
+    "repo:scripts/containerized/task_artifact_guard.py:456-500",
+    "repo:tasks/finalpool/canvas-homework-grader-python/task_config.json:2-13",
+    "repo:utils/aux_tools/python_interpretor.py:26-54"
+   ],
+   "note": "The artifact guard stashes only evaluation/preprocess/groundtruth dirs and listed root files, so files/origin_from_implementor/emails.jsonl, which holds the expected_grade and is_latest_submission labels the grader loads, stays in the container and is readable through the unsandboxed python_execute tool.",
+   "sided_with": "codex"
+  },
+  {
+   "id": "O.g.3",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:50-62",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:164-172",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:208-211",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:272-276",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:323-327",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:400-418",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:450-468",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:513-529"
+   ],
+   "note": "In train-ticket-plan, writing {\"thursday\":null,\"sunday\":null} passes because when a valid combination is found the completeness checks print ticket['train_no'] (parsed tickets only have 'train_number'), raise a KeyError that the except swallows, and then return True, so one example is enough to show that a trivial output can pass.",
+   "sided_with": "codex"
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:tasks/finalpool/train-ticket-plan/docs/task.md:1-6",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:50-62",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:272-276",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:323-327",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:400-418",
+    "repo:tasks/finalpool/train-ticket-plan/evaluation/main.py:450-468"
+   ],
+   "note": "The check applies because train-ticket-plan explicitly allows a null answer per day, and it fails because the all-null constant is accepted even when valid itineraries exist, since the missing 'train_no' key causes an exception that is swallowed before the 'combination found' rejection can return False.",
+   "sided_with": "codex"
+  }
+ ]
+}

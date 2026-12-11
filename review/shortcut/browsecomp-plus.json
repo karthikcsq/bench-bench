@@ -1,0 +1,79 @@
+{
+ "slug": "browsecomp-plus",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:scripts_build_index/decrypt_dataset.py:81-96",
+    "repo:search_agent/openai_client.py:132-154",
+    "repo:search_agent/openai_client.py:395-411",
+    "repo:search_agent/openai_client.py:84-90",
+    "repo:searcher/searchers/bm25_searcher.py:43-69",
+    "repo:searcher/searchers/faiss_searcher.py:198-211",
+    "repo:searcher/searchers/faiss_searcher.py:284-295",
+    "repo:scripts_evaluation/evaluate_run.py:41-57"
+   ],
+   "note": "The provided evaluation paths give the tested model query text and corpus retrieval tools, while reference answers are loaded separately by the grader.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "evidence": [
+    "repo:scripts_evaluation/evaluate_run.py:17-38",
+    "repo:scripts_evaluation/evaluate_run.py:516-553",
+    "repo:scripts_evaluation/evaluate_run.py:689-694",
+    "repo:search_agent/prompts.py:46-65",
+    "repo:scripts_evaluation/evaluate_with_openai.py:500-539",
+    "repo:scripts_evaluation/evaluate_with_openai.py:660-665"
+   ],
+   "note": "Both evaluators score empty or incomplete outputs as incorrect and instruct the judge to reject extracted answers that do not match the reference, covering answerless refusals and off-topic responses.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 3.2.2",
+    "paper:Section 3.4",
+    "repo:README.md:15-33",
+    "repo:scripts_evaluation/evaluate_run.py:41-51",
+    "repo:scripts_evaluation/evaluate_run.py:516-555"
+   ],
+   "note": "The paper describes verified fact-seeking questions and the grader rejects empty outputs, but the supplied repository lacks the full answer dataset needed to establish whether null or trivial-constant answers exist or receive credit.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Appendix C"
+   ],
+   "note": "Answers are specific short entities such as titles, names and numbers chosen to be hard to find, and ambiguous answers were removed. No task has an empty or constant answer.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:150-155",
+    "paper:286-309",
+    "paper:368-372",
+    "paper:1173-1178",
+    "repo:scripts_evaluation/evaluate_run.py:516-540"
+   ],
+   "note": "The paper says every one of the 830 questions has a concise, fact-seeking answer that human annotators backed with evidence and with gold documents that contain it (about 2.9 per query), and it removed ambiguous answers, so no task has an empty, none or trivial-constant answer and the condition does not hold.",
+   "sided_with": "claude"
+  }
+ ]
+}

@@ -10,6 +10,7 @@ from .models import AuditResult, BenchmarkCard, ProbeReport, Scorecard
 from .rubric import AXES, RESULTS_DIR, SHORTCUT_CHECKS, categories, checklist
 from .scoring import GATE_THRESHOLD, cohort_medians
 from .decisions import _vetting, decisions_for
+from .rubric import documented_only
 
 # Marks Bench-Bench data so it can be filtered from training corpora. See LICENSE-DATA.md.
 CANARY = "BENCH-BENCH CANARY f82a03b8-54a4-4853-8561-8aed075498d1"
@@ -96,6 +97,9 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
                 "gate": sc.gate,
                 "imputed": sc.imputed,
                 "repo_commit": audit.repo_commit if audit else None,
+                # Every audit is dated, so Ratings made after an auditor model's training cutoff can be told apart.
+                "audited_at": audit.created_at.date().isoformat() if audit else None,
+                "released": str(card.released) if card.released else None,
                 "axes": [a.model_dump() for a in sc.axes],
                 "findings": [
                     {
@@ -106,6 +110,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
                         "source": items[r.id].source,
                         "evidence": r.evidence,
                         "note": r.note,
+                        "documented_only": r.status.value == "pass" and documented_only(r.id, items[r.id].axis, r.evidence),
                     }
                     for r in (audit.items if audit else [])
                     if r.id in items
@@ -134,6 +139,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         "repeat_runs": _repeat_summary(),
         "support_check": _support_summary(root),
         "claim_check": _claims_summary(root),
+        "instrument": _instrument(root),
         "checklist": [i.model_dump() for i in checklist()],
         "groups": categories()["groups"],
         "dropped": _dropped(),
@@ -168,6 +174,23 @@ def _claims_summary(root: Path) -> dict | None:
             tally[r["verdict"]] = tally.get(r["verdict"], 0) + 1
     return {"benchmarks": sum(1 for v in d.values() if v.get("results")), "tested": sum(tally.values()), **tally,
             "no_repo": sum(v["checked"] for v in d.values() if not v.get("repo"))}
+
+
+def _instrument(root: Path) -> dict | None:
+    """Studies of Bench-Bench as an instrument (benchbench/instrument.py), plus the two-auditor shortcut review
+    and the human-disagreement review."""
+    from .human_review import summary as human_summary
+    from .second import summary as second_summary
+
+    p = root / "instrument.json"
+    d = json.loads(p.read_text()) if p.exists() else {}
+    if d.get("auditors"):
+        d["auditors"] = {k: v for k, v in d["auditors"].items() if k != "rows"}
+    if d.get("human"):
+        d["human"] = {k: v for k, v in d["human"].items() if k != "disagreements"}
+    d["second_shortcut"] = second_summary()
+    d["human_review"] = human_summary()
+    return d or None
 
 
 def _repeat_summary() -> dict | None:

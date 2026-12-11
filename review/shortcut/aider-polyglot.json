@@ -1,0 +1,56 @@
+{
+ "slug": "aider-polyglot",
+ "checks": 2,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:README.md:3-8",
+    "repo:python/exercises/practice/zebra-puzzle/.meta/config.json:15-24",
+    "repo:python/exercises/practice/zebra-puzzle/.meta/example.py:17-57",
+    "repo:python/exercises/practice/zebra-puzzle/zebra_puzzle_test.py:5-18"
+   ],
+   "note": "Inspection of the README, exercise metadata, reference solutions and tests found ground truth in the repository, but the separately linked evaluation harness is absent, leaving evaluation-time model access undetermined.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:python/exercises/practice/zebra-puzzle/.docs/instructions.md:3-10",
+    "repo:python/exercises/practice/zebra-puzzle/zebra_puzzle_test.py:5-18",
+    "repo:go/exercises/practice/zebra-puzzle/zebra_puzzle_test.go:3-12"
+   ],
+   "note": "Zebra Puzzle's complete Python test suite accepts functions returning the constants Norwegian and Japanese, and its Go correctness test likewise accepts a constant struct, without requiring any puzzle-solving computation.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py",
+    "repo:python/exercises/practice/affine-cipher/.meta/config.json:11-21"
+   ],
+   "note": "Test and example files stay on disk, but the harness gives the model only the solution files, disables loading of mentioned files, and shows only test error output on the second try.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:README.md:3-8",
+    "repo:python/exercises/practice/affine-cipher/.meta/config.json:9-21",
+    "https://github.com/Aider-AI/aider/blob/main/benchmark/benchmark.py"
+   ],
+   "note": "The official harness linked from the benchmark README puts only the config's solution files in the chat, blocks mentioned-file loading (ignore_mentions, get_file_mentions returning an empty set), turns off shell commands, and on retry shows only test output, so the model cannot read the tests or example solutions even though they sit on disk.",
+   "sided_with": "claude"
+  }
+ ]
+}

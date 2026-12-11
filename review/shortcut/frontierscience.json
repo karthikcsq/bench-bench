@@ -1,0 +1,131 @@
+{
+ "slug": "frontierscience",
+ "checks": 5,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Appendix B",
+    "paper:Appendix C"
+   ],
+   "note": "The paper reports evaluation without browsing and supplies judge prompts containing ground truth, but supplies neither solver prompts nor evaluation code establishing that solver inputs and environments exclude it.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.3",
+    "paper:Appendix B"
+   ],
+   "note": "The judge prompts require equivalence or rubric scoring but do not explicitly reject multiple candidate answers, and no grading code or candidate-list evaluations are available.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 4"
+   ],
+   "note": "The experiments and limitations report no random baseline or trivial-policy scores, and no answer key or grading code is available to establish the five-point bound.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.3",
+    "paper:Appendix B",
+    "paper:Appendix C"
+   ],
+   "note": "The paper specifies strict equivalence and affirmative rubric conditions but provides no explicit empty-response, refusal, or off-topic rejection rule or results, and no grading code is available.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.4",
+    "paper:Appendix A",
+    "paper:Appendix C"
+   ],
+   "note": "The available paper text gives answer-format requirements and sample figure captions but no task answers or complete rubrics establishing whether empty or trivial-constant answers occur or receive protection.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Appendix B"
+   ],
+   "note": "Models answer a text-only question without browsing or tools, and only the judge sees the reference answer or rubric.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Section 2.3",
+    "paper:Appendix C"
+   ],
+   "note": "Olympiad answers are free-form numbers, expressions or names and Research success needs 7 of 10 expert rubric points, so random, constant or refusing responses score near zero.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2.1",
+    "https://huggingface.co/datasets/openai/frontierscience"
+   ],
+   "note": "Olympiad answers are specific numbers, expressions or names and Research items are graded on rubrics, so no item has an empty or constant correct answer.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 2.3",
+    "paper:Section 3.1",
+    "paper:Appendix B"
+   ],
+   "note": "The paper describes text-only Q&A run without browsing, and its judge prompts show that only the separate judge model receives the reference answer or rubric, so the solver's inputs do not contain the ground truth.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 2.3",
+    "paper:Section 3.1",
+    "paper:Appendix B",
+    "paper:Appendix C"
+   ],
+   "note": "Olympiad items need a specific free-form number, expression or name, and Research items need at least 7 of 10 rubric points from the judge, so random, constant or refusing responses get essentially zero; there is no multiple-choice key a trivial policy could exploit.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 2.3",
+    "paper:Appendix C"
+   ],
+   "note": "The Olympiad answers can be any single numeric or algebraic expression, which could include 0 or another trivial constant, and the paper publishes no answer key that would rule this out, so na cannot be confirmed from the benchmark's own sources.",
+   "sided_with": "codex"
+  }
+ ]
+}

@@ -323,10 +323,12 @@
       "status": "pass",
       "evidence": [
         "repo:evaluate_from_api.py:155-170",
-        "repo:evaluate_from_api.py:257-262"
+        "repo:evaluate_from_api.py:257-262",
+        "repo:evaluate_from_local.py:111-135",
+        "repo:evaluate_from_local.py:152-171"
       ],
-      "note": "Every item needs a letter choice, and N/A padding options are stripped before prompting, while an empty or unparseable output gets a random option. Bench-Bench's empty and N/A probes scored at the 11% baseline.",
-      "flaw_shown": null
+      "note": "Every item is scored by matching an extracted letter A-J against the gold letter, so even items whose correct option text is '0' or 'none' cannot be passed by outputting nothing or that constant; such outputs give no letter and fall to the same 1-in-N random fallback every item gets, which is chance level rather than a shortcut.",
+      "flaw_shown": false
     },
     {
       "id": "C.3",

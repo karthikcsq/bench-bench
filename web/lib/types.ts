@@ -25,6 +25,7 @@ export type Finding = {
   source: string;
   evidence: string[];
   note: string;
+  documented_only?: boolean;
 };
 
 export type Probe = {
@@ -88,6 +89,20 @@ export type Leaderboard = {
   shortcut_checks?: string[];
   weight_stability?: { variant: string; spearman: number; top10_kept: number }[];
   support_check?: { benchmarks: number; checked: number; unsupported: number } | null;
+  instrument?: {
+    baselines?: Record<string, number | null>;
+    precision?: { by_checks: { share: number; checks: number; median_width: number }[]; min_detectable_difference: number; pairs_separated: number };
+    auditors?: { benchmarks: number; mean_gap: number; max_gap: number; spearman: number };
+    clustered?: Record<string, { share: number; ci: [number, number]; n: number; groups: number }>;
+    bias?: { paper_words_spearman: number; paper_benchmarks: number; anthropic_benchmarks: number; anthropic_gap: number | null; anthropic_gap_p: number | null };
+    material?: { threshold: number; median_unshown: number; flagged: { slug: string; unshown: number }[] };
+    human?: { verdicts: number; decided: number; benchmarks: number; comparable?: number; auditor_error_rate?: number | null; agreement: { share: number; ci: [number, number] }; model_pass_human_fail: number; model_fail_human_pass: number };
+    human_review?: { reviewed: number; auditor_error: number; human_error: number; benchmark_changed: number; wording: number } | null;
+    second_shortcut?: { benchmarks: number; checks: number; agree: number; settled: number; sided_with: Record<string, number> } | null;
+    cheap_mode?: { model: string; benchmarks: number; same_status: number; mean_gap: number; max_gap: number; spearman: number } | null;
+    contamination?: { models: string[]; canary_recalled: number; verdicts_claimed: number; verdicts_correct: number; verdicts_asked: number };
+    heldout?: { benchmarks: number; planted: number; caught: number; control_checks: number; control_false_alarms: number } | null;
+  } | null;
   claim_check?: { benchmarks: number; tested: number; confirmed?: number; contradicted?: number; absent?: number; outside?: number; no_repo: number } | null;
   repeat_runs?: {
     seed: number;

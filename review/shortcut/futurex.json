@@ -1,0 +1,80 @@
+{
+ "slug": "futurex",
+ "checks": 4,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.2.3",
+    "paper:Section 3.2.4",
+    "paper:Section 3.4.1"
+   ],
+   "note": "The main live evaluation stores predictions before events resolve and acquires ground truth afterward, so answers do not yet exist during prediction.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "fail",
+   "evidence": [
+    "paper:Section 3.4.3",
+    "paper:Section 3.3",
+    "paper:Section C.2"
+   ],
+   "note": "The stated F1 metric gives an all-options response credit of 2m/(n+m) for m correct options among n, and prompts permit multiple answers, although Section 3.3 contradictorily claims wrong options earn zero and no grading code is supplied.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.2.2",
+    "paper:Section 3.4.2",
+    "paper:Section 3.4.3",
+    "paper:Section 4.1",
+    "paper:Section 4.2"
+   ],
+   "note": "The only supplied file, paper.txt, mentions 50% random accuracy for binary events but supplies neither an overall random baseline nor trivial-policy scores or answer keys needed to assess the five-point limit.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "paper:Section A",
+    "paper:Section 3.4.3",
+    "paper:Section C.2"
+   ],
+   "note": "Appendix A explicitly gives zero deaths as the correct answer A, so returning the constant boxed A passes that item under the stated answer-only scoring without solving it.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "paper:Section 3.2.3",
+    "paper:Section 4.5.1",
+    "https://huggingface.co/datasets/futurex-ai/Futurex-Online"
+   ],
+   "note": "The paper says some events may already have results when agents are tested, and its past-prediction study shows agents score higher once outcomes are on the web. Nothing restricts search to dates before the question, and outside submitters run their own agents.",
+   "flaw_shown": true
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "paper:Section 3.2.3 (lines 506-510, 548-552)",
+    "paper:Section 4.5.1 (lines 1216-1244)",
+    "paper:Section 3.2.4 (lines 569-571)"
+   ],
+   "note": "The paper admits some events may already have results when agents run, gives agents unrestricted live web search with no date cutoff or filter for already-resolved events, and its past-prediction study shows agents find outcomes once they are online, so the prediction-before-resolution design does not stop the model from reading the ground truth.",
+   "sided_with": "claude"
+  }
+ ]
+}

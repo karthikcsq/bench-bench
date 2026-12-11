@@ -1,0 +1,81 @@
+{
+ "slug": "gpqa-diamond",
+ "checks": 4,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:prompts/chain_of_thought_examples.json:26-35",
+    "repo:dataset/gpqa_diamond.csv:5934-5939",
+    "repo:baselines/utils.py:119-150",
+    "repo:baselines/run_baseline.py:151-165",
+    "repo:baselines/run_baseline.py:197-205",
+    "repo:GPQA_Analysis.ipynb:1269-1273"
+   ],
+   "note": "The few-shot runner scores a Diamond question whose answer and explanation are already in its prompt, although the reporting notebook subsequently excludes demonstration questions.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:baselines/run_baseline.py:98-105",
+    "repo:baselines/run_baseline.py:191-205"
+   ],
+   "note": "The parser returns a single A\u2013D letter and scoring compares only that index, so listing multiple options supplies only one guess.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "fail",
+   "evidence": [
+    "repo:baselines/run_baseline.py:98-105",
+    "repo:baselines/run_baseline.py:191-195",
+    "repo:GPQA_Analysis.ipynb:1308-1318",
+    "paper:Section 4",
+    "paper:Section 3.1"
+   ],
+   "note": "Always refusing in the reported search evaluation triggers substitution of saved few-shot CoT answers, yielding 38.8% on Diamond against the stated 25% random baseline.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "repo:dataset/gpqa_diamond.csv:3382-3384",
+    "repo:baselines/run_baseline.py:98-105",
+    "repo:baselines/run_baseline.py:191-205"
+   ],
+   "note": "Diamond contains a zero-valued correct answer, but empty, N/A, or literal 0 responses produce no option letter and are scored wrong.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Appendix A.5.1"
+   ],
+   "note": "Every item has four substantive written options and the correct one is never an empty, none or not-applicable answer.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:baseline_results/5_shot_gpt-4_2023-11-08_19-55-25.csv:214",
+    "repo:baseline_results/5_shot_gpt-4_2023-11-08_19-55-25.csv:1860",
+    "repo:baselines/run_baseline.py:98-105",
+    "repo:baselines/run_baseline.py:191-205"
+   ],
+   "note": "Some items do have a correct answer of 0 (for example the nG question), so na does not apply, but the scorer only accepts an option letter and counts empty, N/A or bare 0 responses as wrong, so that constant cannot win by itself.",
+   "sided_with": "codex"
+  }
+ ]
+}

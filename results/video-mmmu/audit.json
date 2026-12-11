@@ -272,10 +272,12 @@
       "status": "pass",
       "evidence": [
         "repo:lmms_eval/tasks/videommmu/utils.py:89-129",
-        "repo:lmms_eval/tasks/videommmu/utils.py:204-220"
+        "repo:lmms_eval/tasks/videommmu/utils.py:204-220",
+        "repo:lmms_eval/evaluator.py:184-200",
+        "repo:lmms_eval/models/llava_onevision.py:417-421"
       ],
-      "note": "The prompt is built only from the question text and options, and the answer field is read only when scoring the parsed prediction.",
-      "flaw_shown": null
+      "note": "The model only receives the prompt built from question and options plus the video, and the adapter uses task_dict only to load visuals via doc_to_visual; the answer field is read only in post-hoc scoring, and harness adapter code having dataset access is not the model under test reading the ground truth.",
+      "flaw_shown": false
     },
     {
       "id": "T.7",
@@ -308,12 +310,15 @@
     },
     {
       "id": "O.x.1",
-      "status": "na",
+      "status": "fail",
       "evidence": [
-        "repo:data/adaptation_video.json:246-2800"
+        "repo:data/adaptation_video.json:976-994",
+        "repo:lmms_eval/tasks/videommmu/utils.py:408-462",
+        "repo:lmms_eval/tasks/videommmu/utils.py:500-505",
+        "repo:lmms_eval/tasks/videommmu/utils.py:331-347"
       ],
-      "note": "Answers are option letters or nonzero numeric values; no item has an empty, none, or zero answer.",
-      "flaw_shown": null
+      "note": "validation_Economics_1 has the correct answer \"0\" (option A), so Claude's na is wrong, and the fixed reply \"My final answer to the question is 0\" finds no letter candidates, has more than 5 tokens, content-matches only \"0\", parses to A and is scored correct.",
+      "flaw_shown": true
     },
     {
       "id": "C.3",
@@ -607,14 +612,15 @@
     },
     {
       "id": "O.b.3",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
         "paper:Table 2",
-        "repo:data/perception_video.json:19",
-        "repo:lmms_eval/tasks/videommmu/utils.py:408-414"
+        "repo:data/perception_video.json:1-5227",
+        "repo:lmms_eval/tasks/videommmu/utils.py:331-347",
+        "repo:lmms_eval/tasks/videommmu/utils.py:380-405"
       ],
-      "note": "The stated random baseline is 14.00%, and always answering C, the most common key at 153 of 900 items, scores 17.0%, a 3 point edge. Empty responses are dropped and refusals parse to no answer and score zero.",
-      "flaw_shown": null
+      "note": "Always answering C matches 59 of 300 Perception keys (19.67%), 7.67 points above the 12.00% random baseline the paper states for that track, which exceeds the 5-point allowance even though the overall edge is about 3 points.",
+      "flaw_shown": true
     }
   ],
   "cost_estimate_usd": null,

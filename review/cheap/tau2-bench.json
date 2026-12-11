@@ -1,0 +1,722 @@
+{
+  "slug": "tau2-bench",
+  "model": "claude-code (sonnet)",
+  "repo_commit": "d92229001ad574251e4696545abcae1e74c3edaf",
+  "created_at": "2026-12-11T04:13:18.630908Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Agent and user tools are Python functions defined by the benchmark over mock databases, not real third-party software.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Agent tools are local mock functions with no external services; only LLM calls are made, covered by T.3.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/runner/progress.py:20-53",
+        "repo:docs/leaderboard-submission.md:106-115"
+      ],
+      "note": "Runs are retried and unresolved infrastructure errors are marked INFRASTRUCTURE_ERROR and excluded from the score rather than counted as task failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:85-103"
+      ],
+      "note": "Each simulation builds a fresh in-memory environment from the constructor, so there is no persistent container or account to clean.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:85-122",
+        "repo:docs/evaluation.md:34-61"
+      ],
+      "note": "The gold environment is built separately by the evaluator after the run; the agent sees only tools and policy, not evaluation_criteria.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:uv.lock",
+        "repo:data/tau2/benchmarks/text.json"
+      ],
+      "note": "Dependencies are locked in uv.lock and domain data and benchmark manifests are pinned in the repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:B.2 Verifying Tasks"
+      ],
+      "note": "The paper describes an iterative review of simulations but does not state that every reference was verified by a second annotator or give a sample.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Stage 3: Programmatic task creation",
+        "paper:B.2 Verifying Tasks"
+      ],
+      "note": "Telecom tasks are verified by applying solution functions and checking assertions, and airline/retail tasks went through simulation-based review for underspecification and non-unique solutions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Oracle Plan",
+        "paper:Figure 4"
+      ],
+      "note": "Oracle-plan agents score 0.73 to 0.96 pass^1, and no run shows an oracle passing every task across all domains.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:B.2 Verifying Tasks"
+      ],
+      "note": "No inspection of all-fail or all-pass tasks after pilot runs is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:165-191"
+      ],
+      "note": "Substring mode only lowercases and strips commas, with no negation handling; the semantic judge is default but substring is a supported scorer.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.b.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:165-191"
+      ],
+      "note": "Substring mode passes if the string appears in any agent message, so a message listing many candidates would match, with no check against this.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.b.3",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:156-164"
+      ],
+      "note": "Docs state an agent that does nothing but refuse earns full reward on tasks whose correct end state is unchanged DB; the overall trivial-policy score was not reported.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:21-40",
+        "repo:docs/judge-validation.md:1-50"
+      ],
+      "note": "The communicate judge is called calibrated but no human-label accuracy is reported; validation docs cover language diagnostic judges and say some are unvalidated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_communicate.py:22-40"
+      ],
+      "note": "The judge prompt requires the information to be clearly conveyed and counts non-communication as not met, so empty or off-topic replies fail.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.g.1",
+      "status": "fail",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:117-131"
+      ],
+      "note": "Success is an exact DB hash match to one gold end state built from a single reference action list, so other valid end states are not accepted.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.g.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:117-131"
+      ],
+      "note": "Whole agent and user DB hashes are compared, so unrelated writes cause a mismatch and collateral changes are penalized.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.g.3",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:156-164"
+      ],
+      "note": "Tasks whose gold state equals the initial state are passed by a no-op, as the docs state for airline task 1.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.x.1",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:138-164"
+      ],
+      "note": "Airline task 1 has no required writes and no required communication, and the docs confirm doing nothing earns reward 1.0.",
+      "flaw_shown": true
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Abstract",
+        "paper:1 Introduction"
+      ],
+      "note": "The target is conversational agents that reason and guide a user acting in a shared environment under a domain policy (dual control).",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Ablation analysis",
+        "paper:3.3 Task evaluation"
+      ],
+      "note": "The paper argues end-state success reflects the capability and uses No-User and Oracle Plan ablations to separate reasoning from coordination.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 3",
+        "paper:Stage 3: Programmatic task creation"
+      ],
+      "note": "Telecom tasks are subsampled to balance intents and subtask counts, though retail and airline tasks are inherited.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:2 Related Work",
+        "paper:B Verifying Original"
+      ],
+      "note": "The paper builds on tau-bench retail and airline, describes fixes made to them, and notes the user simulator error rates inherited from them.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:E.1 Common Error Types and Failure Modes (retail)",
+        "paper:Table 2"
+      ],
+      "note": "Annotated errors are sorted into named causes with counts (e.g. 11/20 structure violations), though these are user simulator errors, not agent failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Impact of user persona",
+        "paper:4.3 How does dual-control impact benchmark reliability?"
+      ],
+      "note": "Persona, policy wording and user simulator error are examined as confounds.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Figure 3"
+      ],
+      "note": "The paper reports pass^k per domain and no weighted headline score combining subtasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "No human completion time or human success rate is attached to tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:data/tau2/domains/airline/tasks.json",
+        "repo:LICENSE"
+      ],
+      "note": "All task data and databases are public in the repository.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator_env.py:1-165",
+        "repo:src/tau2/runner/batch.py:1-60"
+      ],
+      "note": "Evaluator, orchestrator, agent and user simulator code are open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:5 Conclusion",
+        "paper:Table 2"
+      ],
+      "note": "The paper lists user simulator unreliability and the missing expert-novice gap, and repo docs flag unvalidated judges and action-field confusion.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 2"
+      ],
+      "note": "User simulator error rates are quantified per domain (e.g. 13% critical in airline, 6% in telecom).",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 3"
+      ],
+      "note": "Results are point estimates of pass^k with no confidence intervals, standard errors or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "paper:4.2 Results"
+      ],
+      "note": "No guidance is given on what a given score means for deployment or how large a difference is meaningful.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 3"
+      ],
+      "note": "No random, trivial-policy or human baselines are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "Task counts (50, 115, 114) are not justified by a power analysis or minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Impact of policy document on performance",
+        "paper:Figure 4"
+      ],
+      "note": "Scores are reported under original and workflow policies and under default, no-user and oracle-plan modes.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:4.1 Agent settings",
+        "paper:C Prompts",
+        "repo:docs/running-the-benchmark.md"
+      ],
+      "note": "Prompts, temperature, trials, model versions and the scaffold are published in the paper appendix and repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:4.1 Agent settings",
+        "paper:Figure 3"
+      ],
+      "note": "Each task is run four times and pass^k is reported for k up to 4.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 3"
+      ],
+      "note": "Tasks share one database per domain and trials share tasks, and no clustered standard errors are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "repo:.github/scripts/upload_trajectories.py",
+        "repo:docs/leaderboard-submission.md:19-21"
+      ],
+      "note": "Leaderboard submissions require uploading full trajectories for each reported model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:4.1 Agent settings"
+      ],
+      "note": "Paper reports about $0.086 agent and $0.059 user cost per task for gpt-4.1 and about $40 for one trial of all domains.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/task-subsets.md"
+      ],
+      "note": "Frozen task subsets exist but no agreement with full-benchmark rankings is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/evaluation.md:166-190"
+      ],
+      "note": "partial_action_reward is computed for every run and shown alongside binary reward.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "No datasheet or data card covering sources, annotation process, intended use and maintenance plan was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:169-197",
+        "repo:docs/running-the-benchmark.md",
+        "repo:.github/scripts/reproduce_submission.py"
+      ],
+      "note": "Documented tau2 run commands produce and score results, and a reproduction script exists for submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:254",
+        "repo:CONTRIBUTING.md",
+        "repo:docs/evaluation.md:27-32"
+      ],
+      "note": "GitHub issues and a contributing guide are the channel for reporting errors, and issues are referenced in docs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "pass",
+      "evidence": [
+        "repo:VERSIONING.md:1-37",
+        "repo:CHANGELOG.md"
+      ],
+      "note": "SemVer is used and CHANGELOG and release notes document changes, including non-comparability of 1.x and 2.0.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "repo:data/tau2/domains/airline/tasks.json"
+      ],
+      "note": "Tasks and gold actions are plain public JSON with no canary string or encryption found.",
+      "flaw_shown": false
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:data/tau2/domains/airline/split_tasks.json"
+      ],
+      "note": "All tasks are public and no unpublished held-out split exists.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "Items carry no creation dates and new domains do not allow date-split comparison within a domain.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:4.2 Results"
+      ],
+      "note": "No contamination measurement is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:data/tau2/domains/airline/tasks.json",
+        "repo:LICENSE"
+      ],
+      "note": "Answer data is plain text in a public repo under a general license without a no-training clause.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/leaderboard-submission.md:23-35"
+      ],
+      "note": "Submission rules require complete runs and one configuration but do not limit repeated submissions or require disclosure of all runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/evaluation.md:8-30",
+        "paper:3.3 Task evaluation"
+      ],
+      "note": "Reward is the product of listed components, each binary, as documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator.py",
+        "repo:src/tau2/evaluator/evaluator_env.py:17-165"
+      ],
+      "note": "Grading code and judge prompts are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:156-164"
+      ],
+      "note": "Docs note that doing nothing scores 1.0 on some tasks but no trivial submission was run over the full benchmark and reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:src/tau2/evaluator/evaluator.py:123-131"
+      ],
+      "note": "Premature terminations get reward 0 and counted, while infrastructure errors are stated as excluded.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/judge-validation.md:40-49"
+      ],
+      "note": "No human re-check of the communicate judge with a disagreement rate is reported; related judges are noted as having no held-out human validation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/judge-validation.md"
+      ],
+      "note": "No test of judge bias toward length, tone or model family was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:4.3 How does dual-control impact benchmark reliability?"
+      ],
+      "note": "No review of transcripts for grader exploitation is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "Retail and airline tasks are reused from tau-bench; only telecom is new.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://taubench.com"
+      ],
+      "note": "Frontier labs such as Anthropic and OpenAI have reported tau2-bench in recent model release materials.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai"
+      ],
+      "note": "Artificial Analysis tracks tau2-bench Telecom in its intelligence evaluations.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:4.2 Results"
+      ],
+      "note": "No evidence of correlation between scores and real deployment outcomes or human ratings.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Broader Impact"
+      ],
+      "note": "No stated decision, threshold or procurement use is documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:B.2 Verifying Tasks"
+      ],
+      "note": "No random re-review of references with a reported error rate.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "unverifiable",
+      "evidence": [
+        "repo:data/tau2/domains/airline/tasks.json"
+      ],
+      "note": "I did not find a leakage check of task statements against reference actions in the paper or repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 5"
+      ],
+      "note": "Difficulty is analyzed by action and subtask count, but no discrimination analysis or review of unsolved items is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/evaluation.md:63-85"
+      ],
+      "note": "No stability check across judge models or prompts is reported for the communicate judge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://taubench.com"
+      ],
+      "note": "The public leaderboard lists many models across submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://taubench.com",
+        "repo:CHANGELOG.md"
+      ],
+      "note": "The leaderboard and repo have recent 2.0 releases and submissions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [
+        "https://arxiv.org/abs/2506.07982"
+      ],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "pass",
+      "evidence": [
+        "https://taubench.com"
+      ],
+      "note": "Multiple frontier labs report tau2-bench in release posts, including Anthropic and OpenAI.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [
+        "https://github.com/sierra-research/tau2-bench/issues"
+      ],
+      "note": "Issues such as #224 and #129 are cited in the docs, but I did not confirm an independent audit or follow-up version.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:CHANGELOG.md",
+        "repo:RELEASE_NOTES.md"
+      ],
+      "note": "The repo has recent releases and changelog entries.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 0.6574,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "paper_sha256": "8576c79f5703422775a9084aea06248092c3b1a9ef90ad962667190f5877fef5",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

@@ -1,0 +1,102 @@
+{
+ "slug": "longbench-v2",
+ "checks": 4,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:pred.py:23-48",
+    "repo:pred.py:80-110",
+    "paper:Section D.3"
+   ],
+   "note": "The evaluator sends only context, question, choices and optional model-generated reasoning through a chat call without tools, retaining the answer for subsequent grading.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:pred.py:58-68",
+    "repo:pred.py:107-110"
+   ],
+   "note": "The parser returns a single A\u2013D regex match or None and compares it to one answer, so listing multiple candidates cannot earn credit for more than one choice.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.4",
+    "paper:Section 4.1",
+    "repo:README.md:33-56",
+    "repo:pred.py:127-128",
+    "repo:result.py:15-18"
+   ],
+   "note": "The paper reports a 25% random baseline and an approximately 30% majority choice, but the supplied repository lacks the dataset and exact counts needed to determine whether always choosing C exceeds the strict 30% cutoff.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:README.md:43-56",
+    "paper:Section 3",
+    "repo:pred.py:58-68",
+    "repo:pred.py:107-110"
+   ],
+   "note": "All tasks require a ground-truth choice label A, B, C or D rather than an empty, none, N/A or constant structured output.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.4",
+    "paper:Table 2"
+   ],
+   "note": "Correct answers are spread about 19%, 25%, 30% and 26% over A to D, so always picking the most common option scores near 30% against the stated 25% random baseline, within 5 points.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "repo:pred.py:58-68",
+    "repo:pred.py:107-110"
+   ],
+   "note": "A few correct options read 'None of the above', but the grader requires the option letter in a fixed phrase, so an empty or constant output gets no credit beyond chance.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 3.4",
+    "paper:Table 2",
+    "repo:pred.py:58-68",
+    "repo:pred.py:107-110"
+   ],
+   "note": "The paper states a 25% random baseline and that the most common answer letter, C, covers about 30% of questions, so always answering C is at most about 5 points above the baseline and nothing in the paper or repository shows it going over.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 3.4",
+    "repo:pred.py:58-68",
+    "repo:pred.py:107-110"
+   ],
+   "note": "Every task's answer is one of the letters A to D and neither the paper nor the repository shows any empty, none or constant answers (no 'None of the above' answers appear in either), so the check's condition does not hold.",
+   "sided_with": "codex"
+  }
+ ]
+}

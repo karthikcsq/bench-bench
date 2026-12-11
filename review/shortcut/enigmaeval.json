@@ -1,0 +1,124 @@
+{
+ "slug": "enigmaeval",
+ "checks": 4,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 3.2",
+    "paper:Section B.2"
+   ],
+   "note": "The evaluation setup and solver prompts describe puzzle inputs and intentional meta-puzzle component answers, but the supplied paper does not establish tool or environment isolation from ground truth and no evaluation harness is available.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section B.2",
+    "paper:Section B.4"
+   ],
+   "note": "The paper specifies string matching and single, pair, or list answer formats, but does not specify how extra candidate answers are handled and no grading code is available to inspect.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Section 3.2",
+    "paper:Section C"
+   ],
+   "note": "The reported evaluations contain model accuracies but no stated random baseline, trivial-policy scores, or complete answer frequencies from which the five-point bound could be established.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2",
+    "paper:Section B.2",
+    "paper:Section B.4"
+   ],
+   "note": "The paper describes word, phrase, and occasional numeric answers but provides neither a complete answer key to establish whether empty, none, or trivial-constant answers occur nor grading code to establish their treatment.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Appendix A.2",
+    "paper:Appendix B.2"
+   ],
+   "note": "Models get a single prompt with the transcribed puzzle and no tools, and annotators removed source-identifying headers and the solution check box so the puzzle cannot be looked up from its input.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 2",
+    "paper:Appendix B.4"
+   ],
+   "note": "Answers are free-text words or phrases that differ across more than a thousand puzzles, so a constant answer, refusal or random string can match at most a handful of items, well under 5 points.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2",
+    "paper:Appendix B.4"
+   ],
+   "note": "Every answer is a word, short phrase or list of them. No puzzle has an empty or constant answer.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:paper.txt:159-162",
+    "paper:paper.txt:173-177",
+    "paper:paper.txt:386-392",
+    "paper:paper.txt:435-517"
+   ],
+   "note": "The paper gives the full model input as a system prompt plus the transcribed puzzle with no tools mentioned, and annotators stripped source-identifying headers and the solution check box, so nothing in the input exposes the answer; meta-puzzles get only the answers to other puzzles, not their own.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:paper.txt:72-76",
+    "paper:paper.txt:173-175",
+    "paper:paper.txt:542-548"
+   ],
+   "note": "Grading is string matching against free-text word or phrase answers to 1184 different puzzles, so the implied random baseline is about zero, and a constant answer or refusal would have to match 59 or more puzzles to gain 5 points, which this answer design rules out.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:paper.txt:72-76",
+    "paper:paper.txt:162-166",
+    "paper:paper.txt:436-438",
+    "paper:paper.txt:542-546"
+   ],
+   "note": "The paper says every solution was checked by hand and tagged as a word or short phrase, a pair, or a list (rarely a number), so no task has an empty, 'none' or trivial-constant answer.",
+   "sided_with": "claude"
+  }
+ ]
+}

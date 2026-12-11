@@ -1,0 +1,54 @@
+{
+ "slug": "erqa",
+ "checks": 4,
+ "agree": 4,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:eval_harness.py:429-435",
+    "repo:eval_harness.py:453-507",
+    "repo:eval_harness.py:134-140",
+    "repo:eval_harness.py:194-214",
+    "repo:eval_harness.py:228-238"
+   ],
+   "note": "The supplied evaluation harness keeps the answer on the evaluator side and sends only question text and images to remote model APIs without tools or filesystem access.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:README.md:7-12",
+    "repo:eval_harness.py:537-556"
+   ],
+   "note": "The grader compares the entire response after removing periods and normalizing whitespace and case against one answer letter, so listing multiple options earns no credit.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "fail",
+   "evidence": [
+    "repo:README.md:7-12",
+    "repo:README.md:121-125",
+    "repo:eval_harness.py:299-300",
+    "repo:eval_harness.py:547-553"
+   ],
+   "note": "A read-only count of the 400 records in the documented data/erqa.tfrecord gives A=123, B=96, C=98 and D=83, so always answering A scores 30.75%, exceeding uniform four-option chance of 25% by 5.75 points, although the paper and README do not explicitly state a random baseline.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "repo:README.md:7-12",
+    "repo:eval_harness.py:537-573"
+   ],
+   "note": "The dataset includes correct Nothing and None options, but all 400 keys are nonempty A\u2013D letters, so empty output or a literal none/no-op answer cannot match the required letter or earn credit.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}

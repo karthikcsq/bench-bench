@@ -1,0 +1,66 @@
+{
+ "slug": "aa-omniscience",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 2.3",
+    "paper:Appendix A.1",
+    "paper:Appendix A.2"
+   ],
+   "note": "The paper states that tested models receive no context or tools, and its prompts reserve the gold target for the separate grader.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "evidence": [
+    "paper:Appendix A.2",
+    "paper:Section 2.4.1"
+   ],
+   "note": "The judge prompt labels empty or refusing responses NOT ATTEMPTED and semantically different answers INCORRECT rather than correct, although universal abstention earns a neutral index score.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.2",
+    "paper:Appendix A.2",
+    "paper:Appendix B"
+   ],
+   "note": "Inspection of the question descriptions, grader prompt and release description cannot establish whether null or trivial-constant targets exist or are protected against constant responses because no question dataset or grading code is supplied.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2.2",
+    "https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public"
+   ],
+   "note": "Answers are specific short facts such as dates, names and numbers, and none is empty, none or a trivial constant.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 2.2 (lines 156-170)",
+    "paper:Section 2.3 Table 2 (lines 203-237)",
+    "paper:Appendix A.2 (lines on NOT ATTEMPTED grade)",
+    "paper:Appendix B"
+   ],
+   "note": "The paper says every question has a single short exact answer (a date, name, number or location) with no empty or not-applicable targets, and an empty or 'don't know' reply is graded NOT ATTEMPTED and scores 0, so the condition does not hold; Codex is wrong that no question data exists, since Appendix B describes a public 10% release.",
+   "sided_with": "claude"
+  }
+ ]
+}

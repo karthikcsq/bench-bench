@@ -1,0 +1,78 @@
+{
+ "slug": "swe-bench-verified",
+ "reviewer": "codex",
+ "rows": [
+  {
+   "check": "O.d.1",
+   "right": "human",
+   "cause": "auditor_error",
+   "evidence": [
+    "https://openai.com/index/introducing-swe-bench-verified/",
+    "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+   ],
+   "reason": "Verified used three independent human reviews per sample to assess test validity and flag gameable tests, and subsequently discovered flaws do not negate that verification process.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc",
+   "fixed": "pass"
+  },
+  {
+   "check": "T.5",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "https://github.com/SWE-bench/SWE-bench/issues/465",
+    "repo:CHANGELOG.md:60-61",
+    "repo:swebench/inference/mini_swe_agent.py:82-106",
+    "https://raw.githubusercontent.com/SWE-agent/mini-swe-agent/main/src/minisweagent/environments/docker.py",
+    "https://github.com/SWE-bench/experiments/blob/main/checklist.md"
+   ],
+   "reason": "Although future git history was removed, runtime solution lookups remain dependent on submitter safeguards rather than enforced network isolation, so the benchmark does not guarantee that agents cannot read ground truth through tools.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.6",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:swebench/task/checks.py:66-69",
+    "repo:swebench/harness/run_evaluation.py:89-95",
+    "https://raw.githubusercontent.com/SWE-bench/SWE-bench/v2.1.0/swebench/harness/test_spec.py",
+    "https://epoch.ai/benchmarks/swe-bench-verified"
+   ],
+   "reason": "Mutable image tags already used before the human review remain in the audited commit, while network-dependent tests and dependency conflicts further undermine reproducibility despite pinned repository commits.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "R.7",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "paper:Section 7",
+    "https://openai.com/index/introducing-swe-bench-verified/"
+   ],
+   "reason": "Before the human review, the paper acknowledged limitations of test-based grading and the Verified release documented human screening, exclusion of flawed tasks, and containerization as mitigation efforts.",
+   "human": "fail",
+   "model": "pass",
+   "source": "abc"
+  },
+  {
+   "check": "R.8",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "paper:Section 7",
+    "https://openai.com/index/introducing-swe-bench-verified/",
+    "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"
+   ],
+   "reason": "The paper already explains shortcomings of passing tests, the 2024 Verified report illustrates score underestimation from flawed tasks, and the 2026 audit additionally quantifies flaws in its selected subset.",
+   "human": "fail",
+   "model": "pass",
+   "source": "abc"
+  }
+ ]
+}

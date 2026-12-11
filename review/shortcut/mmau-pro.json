@@ -1,0 +1,85 @@
+{
+ "slug": "mmau-pro",
+ "checks": 5,
+ "agree": 4,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Experimental Setup"
+   ],
+   "note": "Experimental Setup assigns reference answers to the judge but does not establish isolation from the tested model's inputs, tools or environment, and no evaluation code is supplied.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Experimental Setup",
+    "paper:C Prompts"
+   ],
+   "note": "The MCQ scorer selects one nearest embedding and the open-ended judge rates free text, but neither description establishes chance-level scoring or rejection for answer lists, and no grading code or such tests are supplied.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Table 3",
+    "paper:Are LALMs listening?",
+    "paper:MMAU-Pro Requires Audio-Grounded Perception"
+   ],
+   "note": "The paper reports a 23.4% random baseline and noise-input and text-only model results, but supplies neither constant-policy results nor an answer key to establish the five-point bound.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Experimental Setup",
+    "paper:C Prompts",
+    "paper:D Open-ended QA Evaluation Ablations"
+   ],
+   "note": "The judge prompt requests averaged 1\u20135 quality ratings without an explicit rejection rule, while the correlation ablation supplies no results for empty, refusing or off-topic responses and no grading code is available.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Figure 1",
+    "paper:Experimental Setup",
+    "paper:Instruction Following"
+   ],
+   "note": "Figure 1 prints a zero-valued answer, but the paper supplies neither complete answer keys nor empty-output or constant-output scoring tests, and the described embedding and regex graders have no supplied implementation.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Experimental Setup",
+    "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py"
+   ],
+   "note": "The model receives only the audio, question and options, and scoring runs offline on a file of finished outputs, so the answer key is never in the model's inputs.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Experimental Setup (paper.txt:604-662)",
+    "https://github.com/sonalkum/MMAUPro/blob/main/evaluate_mmau_pro_comprehensive.py",
+    "https://github.com/sonalkum/MMAUPro/blob/main/README.md"
+   ],
+   "note": "The paper and the repository describe only offline scoring: the scoring script reads predictions added to the full test.parquet, which also holds the answer column, and the judge sees the reference answers; no official inference code or documentation shows what the model under test receives, so isolation from the ground truth can be neither confirmed nor refuted.",
+   "sided_with": "codex"
+  }
+ ]
+}

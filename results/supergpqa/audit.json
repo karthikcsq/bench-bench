@@ -304,11 +304,13 @@
       "id": "O.x.1",
       "status": "pass",
       "evidence": [
+        "repo:eval/eval.py:71-105",
         "repo:eval/eval.py:130-197",
-        "repo:data/SuperGPQA-all.jsonl"
+        "repo:data/SuperGPQA-all.jsonl:403-403",
+        "repo:data/SuperGPQA-all.jsonl:3665-3665"
       ],
-      "note": "About 48 items have answers like \"0\" or \"None of the above\", but credit requires the matching letter and an empty or unparseable reply is scored as wrong.",
-      "flaw_shown": null
+      "note": "Items keyed \"0\" or \"none of the above\" are ten-option multiple-choice questions where that text is one real option among several constant-looking options, so replying \"0\" is choosing an answer rather than doing nothing (it is right on only 30 of the 138 items that offer \"0\"), while an empty or unparseable reply is scored as a miss.",
+      "flaw_shown": false
     },
     {
       "id": "C.3",
@@ -421,11 +423,11 @@
       "id": "O.b.3",
       "status": "pass",
       "evidence": [
-        "repo:data/SuperGPQA-all.jsonl",
-        "paper:Appendix B.2.3"
+        "repo:data/SuperGPQA-all.jsonl:1-26529",
+        "repo:eval/eval.py:130-197"
       ],
-      "note": "Most items have 10 options, so chance is about 10%. The most common letters among A to E each hold 10.2% to 10.7% of the 26,529 keys, so always picking one letter stays near chance, and an empty reply scores zero.",
-      "flaw_shown": null
+      "note": "The released answer key gives always-A 2846/26529 = 10.73% against a chance rate of about 10.6% implied by the benchmark's own option counts, and an empty reply is scored as a miss, so no trivial strategy gets anywhere near 5 points above chance; the missing explicit baseline statement does not make this unverifiable because the baseline follows directly from the benchmark's own data.",
+      "flaw_shown": false
     },
     {
       "id": "O.b.4",

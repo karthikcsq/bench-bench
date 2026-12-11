@@ -1,0 +1,129 @@
+{
+ "slug": "critpt",
+ "checks": 4,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.3",
+    "repo:src/critpt/data_loader/json_loader.py:223-246",
+    "repo:src/critpt/notebook_reader/notebook_reader.py:280-291",
+    "repo:data/public_test_challenges/json/Challenge_1.json:9-13",
+    "repo:src/critpt/evaluation/eval_client.py:31-50"
+   ],
+   "note": "The 70 scored test challenges provide descriptions and blank templates to generation while reference answers and tests are withheld for separate server-side grading.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.2",
+    "repo:src/critpt/code_parser/code_parser.py:36-53",
+    "repo:src/critpt/code_parser/helper_functions.py:46-66",
+    "repo:src/critpt/evaluation/eval_client.py:96-109",
+    "repo:src/critpt/submission.py:30-43"
+   ],
+   "note": "The paper describes matching every answer component and the available parser selects one function, but the private server's scoring code is absent, preventing verification that candidate lists returned within that function cannot earn extra credit.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.2",
+    "paper:Section 4.1",
+    "paper:Section 4.2",
+    "repo:README.md:18-34",
+    "repo:README.md:101-105"
+   ],
+   "note": "The paper and repository describe guess-resistant design and model accuracies but provide no stated random baseline or random, constant-answer, refusal, or no-op scores establishing the five-point bound.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:data/public_test_challenges/json/Challenge_37.json:9-13",
+    "repo:src/critpt/code_parser/code_parser.py:10-16",
+    "paper:Section 2.2",
+    "paper:Section 3.2",
+    "paper:Section 3.3"
+   ],
+   "note": "Challenge 37 explicitly permits N/A entries, but the withheld test answers and absent server grader prevent determining whether any complete target is empty or trivial and whether returning that constant receives credit.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:src/critpt/code_parser/helper_functions.py:46-66",
+    "repo:src/critpt/code_parser/code_parser.py:36-53",
+    "repo:data/public_test_challenges/Challenge_1.ipynb:63-80"
+   ],
+   "note": "The answer is the return value of one function in a fixed template, the parser takes only the first code block and rejects code with more than one function, so a response cannot submit several candidates.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 2.2"
+   ],
+   "note": "Answers are free-form numbers, arrays or symbolic expressions chosen to avoid common values like 0 or 1/2, and yes/no answers are always grouped so all must be right, so constant or random answers score near zero.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2.2"
+   ],
+   "note": "The paper states each final answer contains at least one non-universal quantity, and yes/no answers are always grouped with related questions, so no task has an empty or trivial constant answer.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:src/critpt/code_parser/helper_functions.py:46-66",
+    "repo:src/critpt/code_parser/code_parser.py:36-53",
+    "repo:data/public_test_challenges/Challenge_1.ipynb:63-80",
+    "paper:Section 3.2 (lines 479-503)"
+   ],
+   "note": "The parser takes only the first Python code block and rejects anything other than exactly one function, and the paper documents that the returned value is compared element-wise against the gold answer with every component required to match, so a list of candidates cannot earn credit.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 2.2 (lines 260-282)",
+    "paper:Section 3.2 (lines 487-503)"
+   ],
+   "note": "Answers are open-ended floats with set precision, symbolic expressions or tuples that are graded element-wise, and yes/no items are always grouped, so the random baseline is about zero and a constant, random or refusing response cannot plausibly match the 4 or more of 70 challenges needed to beat it by 5 points.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 2.2 (lines 280-282)",
+    "repo:data/public_test_challenges/json/Challenge_37.json:9-10",
+    "repo:src/critpt/code_parser/code_parser.py:12-16",
+    "paper:Section 3.3 (lines 512-517)"
+   ],
+   "note": "The paper says only that each answer 'usually' has a non-universal quantity, Challenge 37 explicitly allows N/A answers, and the test answers are private, so we cannot confirm that no task has a trivial answer; an empty response is rejected, but nothing shows that returning a constant would fail.",
+   "sided_with": "codex"
+  }
+ ]
+}

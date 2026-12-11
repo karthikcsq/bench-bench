@@ -1,0 +1,100 @@
+{
+ "slug": "mind2web-2",
+ "checks": 3,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.5",
+    "paper:Section E.1",
+    "repo:README.md:30-39",
+    "repo:mind2web2/eval_runner.py:118-145"
+   ],
+   "note": "The reported evaluation withholds test graders, supplies task descriptions and citation instructions to solving systems, and grades their collected answers separately.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:mind2web2/eval_toolkit.py:191-209",
+    "repo:eval_scripts/dev_set/overleaf_template.py:76-91",
+    "repo:eval_scripts/dev_set/overleaf_template.py:147-162",
+    "repo:mind2web2/verification_tree.py:94-124",
+    "repo:eval_scripts/README.md:1-1",
+    "paper:Section 4.4"
+   ],
+   "note": "The supplied development graders reject missing required content through extraction rules, padding and critical gates, but the test graders are absent and the reported judge study excludes trivial total failures, leaving benchmark-wide rejection of empty, refusing or off-topic responses unverified.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section C.2",
+    "paper:Section C.3",
+    "paper:Section 3.5",
+    "repo:eval_scripts/dev_set/find_parks.py:10-16",
+    "repo:eval_scripts/dev_set/llava_commit.py:10-26",
+    "repo:eval_scripts/README.md:1-1"
+   ],
+   "note": "The paper's task-design and validation descriptions and the supplied development tasks do not establish whether any of the 120 unavailable test tasks has a null or trivial answer, so neither non-applicability nor protection against constant or no-op submissions can be verified.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "evidence": [
+    "repo:eval_scripts/dev_set/yu_lineage.py:113-124",
+    "repo:mind2web2/eval_toolkit.py:487"
+   ],
+   "note": "Rubrics gate on critical existence nodes that require extracted items and sources, so empty or refusing answers score 0, and the URL verifier is told to reject irrelevant or inaccessible pages.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.2",
+    "repo:eval_scripts/dev_set/find_parks.py:11-13",
+    "repo:eval_scripts/dev_set/find_parks.py:295-323"
+   ],
+   "note": "Every task asks the agent to find and cite specific web items, and the eval scripts pad missing items with empty placeholders that are still verified, so an empty answer earns no credit and no task's correct answer is empty or constant.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:mind2web2/eval_toolkit.py:191-209",
+    "repo:mind2web2/eval_toolkit.py:487",
+    "repo:mind2web2/verification_tree.py:94-124",
+    "repo:eval_scripts/dev_set/yu_lineage.py:113-124",
+    "paper:Section 3.3 (lines 236-243, 284-288)",
+    "paper:Appendix task criteria (lines 1962-1963)"
+   ],
+   "note": "The shared judge toolkit used by every task extracts null for missing content, has the URL verifier reject irrelevant or inaccessible sources, and gates scores on critical nodes, so empty, refusing or off-topic answers score zero; the paper's footnote about excluding trivial failures concerns sampling for the human-agreement study, not whether the judge rejects them.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 3.2 (lines 220-235)",
+    "paper:Appendix task criteria (lines 1956-1969)",
+    "repo:eval_scripts/dev_set/find_parks.py:11-13",
+    "repo:eval_scripts/dev_set/find_parks.py:295-323"
+   ],
+   "note": "The paper requires every task, test set included, to be an information-seeking task that expert validators confirmed was feasible, with answers that must contain text and reference URLs, so no task's correct answer is empty, none or a trivial constant and the condition does not apply.",
+   "sided_with": "claude"
+  }
+ ]
+}

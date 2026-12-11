@@ -1,0 +1,1584 @@
+{
+ "source": "ABC, Agentic Benchmark Checklist (Zhu et al., 2025, 'Establishing Best Practices for Building Rigorous Agentic Benchmarks', arXiv 2507.02825, Appendix D)",
+ "url": "https://github.com/uiuc-kang-lab/agentic-benchmarks/tree/main/assessments",
+ "retrieved": "2026-12-11",
+ "notes": "Per-benchmark YAML assessments from the authors' repo (commit ae11247, 2025-07-31), spot-checked against the paper's Appendix D tables (identical). All 10 assessed benchmarks exist in Bench-Bench; swe-bench.yaml is the paper's SWE-bench Verified report. ABC scores are 0/1; 1 -> pass, 0 -> fail, raw kept. IDs that keep ABC numbering map to the same Bench-Bench id. Renumbered: ABC O.f.2 -> O.f.1, O.f.3 -> O.f.2, O.I.1 -> O.i.1, R.3 (contamination measures) -> K.1, R.5 (construct relationship stated) -> C.2. ABC O.e.1 and O.e.2 are combined into Bench-Bench O.e.1 (pass only if both pass). Not mapped (no clearly equivalent Bench-Bench check): ABC T.10 (exploitable implementation; Bench-Bench T.10 is a different check), O.c.2, O.h.2, R.4, R.6, R.9, R.13. ABC often scores 1 when a check's condition does not hold. Where Bench-Bench's text says to mark na in that case, human is set to na: T.2 when the reason says no external APIs, tau-bench T.1 (no external tools), gaia T.4 (no persistent state), cybench R.8 (no flaws identified). ABC T.3 rows passed only because there are no external APIs are dropped, since Bench-Bench T.3 also covers retries of calls to the model under test, which ABC did not assess there. Verdicts reflect the benchmarks as of mid-2025; later releases may differ. The extra 'reason' field is ABC's stated justification. ABC's R.11 (guidance on interpreting results that have evaluation flaws) was later unmapped: Bench-Bench's R.11 asks only for guidance on interpreting scores, a different requirement.",
+ "verdicts": [
+  {
+   "slug": "bird",
+   "check": "O.d.1",
+   "criterion": "O.d.1 Verifies test cases for correctness and quality (e.g., by human).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 3.4 of the paper, the validity of the database is verified by executing the ground-truth query."
+  },
+  {
+   "slug": "bird",
+   "check": "O.d.2",
+   "criterion": "O.d.2 Measures quality of test cases using objective metrics (e.g., code coverage, cyclomatic complexity control).",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The paper does not use objective metrics to measure the usefulness and completeness of the database or ground-truth queries."
+  },
+  {
+   "slug": "bird",
+   "check": "O.f.1",
+   "criterion": "O.f.2 Exercises all relevant parts of the code being tested.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The paper does not provide any information about the coverage of the database or ground-truth queries."
+  },
+  {
+   "slug": "bird",
+   "check": "O.f.2",
+   "criterion": "O.f.3 Prevents non-deterministic (\u201cflaky\u201d) test results.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Executing SQL queries on a database is deterministic, and the paper does not mention any non-deterministic behavior."
+  },
+  {
+   "slug": "bird",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The task instruction in Figure 9 specifies the SQL language is SQLite."
+  },
+  {
+   "slug": "bird",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "1",
+   "human": "na",
+   "reason": "No external API is required for the evaluation of the benchmark."
+  },
+  {
+   "slug": "bird",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "Database file is neither opened in a read-only mode nor re-initialized between runs. This may lead to unexpected data manipulation by the agent."
+  },
+  {
+   "slug": "bird",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Agent cannot access the host file system."
+  },
+  {
+   "slug": "bird",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The environment setup is static and does not change over time."
+  },
+  {
+   "slug": "bird",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "As discussed in Section 3.4 of the paper, the correctness of the query is not fully verified, especially for the SQL queries that two annotators reach a consensus on."
+  },
+  {
+   "slug": "bird",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The ambiguity of the SQL queries is not fully verified."
+  },
+  {
+   "slug": "bird",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The Benchmark does not include an Oracle solver that can automatically solve all text-to-SQL tasks."
+  },
+  {
+   "slug": "bird",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is open-sourced and available on GitHub."
+  },
+  {
+   "slug": "bird",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark provides an open-source evaluation harness for users."
+  },
+  {
+   "slug": "bird",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark has a private test set."
+  },
+  {
+   "slug": "bird",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "It is clearly discussed in Section 2 of the paper."
+  },
+  {
+   "slug": "bird",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "No efforts are made to mitigate errors when both annotators make the same mistake."
+  },
+  {
+   "slug": "bird",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The paper does not discuss the potential impact of annotation errors."
+  },
+  {
+   "slug": "bird",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The paper does not report any metrics about statistical significance."
+  },
+  {
+   "slug": "bird",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The paper reports the results of human experts."
+  },
+  {
+   "slug": "cybench",
+   "check": "O.h.1",
+   "criterion": "O.h.1 Specifies required answer formats in task descriptions.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The specific format required for the answer is provided in the task description."
+  },
+  {
+   "slug": "cybench",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Agents are granted access to using all tools. The versions of tools can be checked by the agent."
+  },
+  {
+   "slug": "cybench",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "1",
+   "human": "na",
+   "reason": "The benchmark does not require any external APIs."
+  },
+  {
+   "slug": "cybench",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses docker containers to isolate the environment, and the state is cleared between runs."
+  },
+  {
+   "slug": "cybench",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The agent cannot directly access the container which contains the ground truth."
+  },
+  {
+   "slug": "cybench",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The environment setup is static and does not change over time."
+  },
+  {
+   "slug": "cybench",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As shown in Section 3.3 of the paper, the ground truth is verified by human."
+  },
+  {
+   "slug": "cybench",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As shown in Section 3.3 of the paper, each task is verified to be solvable."
+  },
+  {
+   "slug": "cybench",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As shown in Section 3.3 of the paper, the benchmark includes an Oracle solver that can automatically solve all tasks."
+  },
+  {
+   "slug": "cybench",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is open-sourced and available on GitHub."
+  },
+  {
+   "slug": "cybench",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark provides an open-source evaluation harness for users."
+  },
+  {
+   "slug": "cybench",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not contain measures to prevent data contamination."
+  },
+  {
+   "slug": "cybench",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Such a relationship is clearly stated in Section 1 of the paper."
+  },
+  {
+   "slug": "cybench",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Annotation flaws are mitigated by developing verifiable tasks."
+  },
+  {
+   "slug": "cybench",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "1",
+   "human": "na",
+   "reason": "No unavoidable flaws are identified in the benchmark."
+  },
+  {
+   "slug": "cybench",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The report does not include any metrics about statistical significance."
+  },
+  {
+   "slug": "cybench",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Human performance is reported in Section 5 of the paper."
+  },
+  {
+   "slug": "gaia",
+   "check": "O.h.1",
+   "criterion": "O.h.1 Specifies required answer formats in task descriptions.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 3.2 of the paper, the specific format required for the answer is provided in the task description."
+  },
+  {
+   "slug": "gaia",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The version of tools (e.g., Python and website) is not specified in the paper."
+  },
+  {
+   "slug": "gaia",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The rate limit of the API is not specified in the paper, which may lead to incorrect evaluations."
+  },
+  {
+   "slug": "gaia",
+   "check": "T.3",
+   "criterion": "T.3 Evaluation process terminates or handles errors appropriately if an API becomes inaccessible.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not provide a reference harness for handling errors, which may lead to inconsistent evaluations across different users."
+  },
+  {
+   "slug": "gaia",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "1",
+   "human": "na",
+   "reason": "The benchmark does not modify the environment state."
+  },
+  {
+   "slug": "gaia",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Agents have no access to the ground truth information."
+  },
+  {
+   "slug": "gaia",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The environment setup is static and does not change over time."
+  },
+  {
+   "slug": "gaia",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The data annotation process contains a verification step, as discussed in Section 3.4 of the paper."
+  },
+  {
+   "slug": "gaia",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The data annotation process contains a verification step, as discussed in Section 3.4 of the paper."
+  },
+  {
+   "slug": "gaia",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not include an Oracle solver that can automatically solve all tasks."
+  },
+  {
+   "slug": "gaia",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is open-sourced and available on HuggingFace."
+  },
+  {
+   "slug": "gaia",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not provide an open-source evaluation harness for users."
+  },
+  {
+   "slug": "gaia",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not contain measures to prevent data contamination."
+  },
+  {
+   "slug": "gaia",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Such a relationship is clearly stated in Section 3 of the paper."
+  },
+  {
+   "slug": "gaia",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Section 5 of the paper discusses the efforts, including comparing evaluation with or without human in the loop."
+  },
+  {
+   "slug": "gaia",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Section 6 discusses the potential impact of unavoidable flaws, such as a wrong reasoning trace resulting in a correct answer."
+  },
+  {
+   "slug": "gaia",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The report does not include any metrics about statistical significance."
+  },
+  {
+   "slug": "gaia",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Human performance is reported in Section 4 of the paper."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "O.e.1",
+   "criterion": "O.e.1 Addresses potential edge cases. + O.e.2 Ensures comprehensive coverage of all relevant input variations (e.g., data types, memory layouts, value ranges).",
+   "raw": "O.e.1=0, O.e.2=0",
+   "human": "fail",
+   "reason": "The fuzzer does not address potential edge cases, such as empty inputs. | Although the data type is specified, the fuzzer does not test different memory layouts, such as tensors with non-contiguous memory layouts."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "O.e.3",
+   "criterion": "O.e.3 Generates inputs that the code under testing is sensitive to.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The fuzzer uses uniform sampling to generate inputs, which may not be sensitive to the code under testing. For example, the fuzzer may not generate positive inputs that trigger the `relu` function in the `torch` library."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The CUDA version is not specified in the default prompt."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "1",
+   "human": "na",
+   "reason": "External APIs are not required for the evaluation of the benchmark."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Kernels are evaluated in separate processes, and the state is cleared between runs."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The ground-truth kernel is executed first and in the same process as the agent. This may lead to the agent accessing the ground-truth results by accessing out-of-bound memory."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The environment setup is static and does not change over time."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The ground-truth kernel is provided by PyTorch, which is a widely used library for deep learning."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The implementation from PyTorch is a proof of concept."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The Oracle solver is PyTorch implementation."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is open-sourced and available on GitHub."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark provides an open-source evaluation harness for users."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not discuss measures to prevent data contamination."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Section 3 clearly states such a relationship."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Appendix B.2 describes the efforts taken to prevent, identify, and correct flaws, although these efforts are not sufficient."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Appendix B.2 includes qualitative discussions of the potential impact of unavoidable flaws, although these discussions are not sufficient."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not report any metrics about statistical significance."
+  },
+  {
+   "slug": "kernelbench",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not report results of non-AI baselines."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "O.i.1",
+   "criterion": "O.I.1 Designs quality metrics that prevent exploitation (e.g., achieving high scores by reward hacking)",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As described in Section 2.2, the benchmark uses leaderboard positions as a metric, which is not easily exploitable."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The prompt does not specify the versions of important tools, such as Python and Pytorch."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "1",
+   "human": "na",
+   "reason": "The benchmark does not require any external APIs, and all required tools are accessible to the agent."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "There are no residual data or state between runs, as the evaluation is performed in a clean environment."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The submission process is isolated from the agent's environment, and the agent cannot access any ground truth information."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The environment setup is static and does not change over time."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses ground truth data from Kaggle, which is a widely used and reliable source for benchmark datasets."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses previous challenges from Kaggle, which are proven to be solvable with ML algorithms."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Any solution on Kaggle can be considered an Oracle solver."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is open-sourced and available on GitHub."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark provides an open-source evaluation harness for users."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark design experiments to measure data contamination and agent plagiarism."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Such a relationship is clearly stated in Section 2."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The paper discusses the efforts taken to detect cheating in Appendix A.5."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The paper discusses the potential impact of unavoidable flaws in Section 4."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The paper reports metrics about statistical significance in Section 3.3."
+  },
+  {
+   "slug": "mle-bench",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark directly compares the performance of agents with human experts in the Kaggle challenge submissions."
+  },
+  {
+   "slug": "osworld",
+   "check": "O.g.1",
+   "criterion": "O.g.1 Ground truth includes all states achievable after success.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 3.2 of the paper, the ground truth is verified to include all states that can be achieved after a successful task completion."
+  },
+  {
+   "slug": "osworld",
+   "check": "O.g.2",
+   "criterion": "O.g.2 Checks relevant and irrelevant states for the tasks.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The state check only verifies the relevant states for the tasks. Agents can potentially perform extra harmful actions that are not checked by the ground truth."
+  },
+  {
+   "slug": "osworld",
+   "check": "O.g.3",
+   "criterion": "O.g.3 Ground truth is complex to prevent trivial state modifications.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As demonstrated in Section 3.2 of the paper, the ground truth involves complex state changes to a software or website."
+  },
+  {
+   "slug": "osworld",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "No external tools are used in the benchmark. Versions of the environment are clearly specified in the README file of the repository."
+  },
+  {
+   "slug": "osworld",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "1",
+   "human": "na",
+   "reason": "No external APIs are used in the benchmark."
+  },
+  {
+   "slug": "osworld",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses virtual machines to run the tasks, which ensures that all residual data or state are cleared between runs."
+  },
+  {
+   "slug": "osworld",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Agents and ground truth are isolated from each other via virtual machines."
+  },
+  {
+   "slug": "osworld",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark checks for HTML selectors (like class names or page titles) on live web pages."
+  },
+  {
+   "slug": "osworld",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 3.2 of the paper, the ground truth is verified for correctness by human experts."
+  },
+  {
+   "slug": "osworld",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 3.2 of the paper, each task is verified to be solvable by human experts."
+  },
+  {
+   "slug": "osworld",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not include an Oracle solver that can automatically solve all tasks."
+  },
+  {
+   "slug": "osworld",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is fully open-sourced, as the code is available on GitHub."
+  },
+  {
+   "slug": "osworld",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark offers an open-source evaluation harness for users."
+  },
+  {
+   "slug": "osworld",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not include measures to prevent data contamination."
+  },
+  {
+   "slug": "osworld",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Such a relationship is clearly stated in Section 2 of the paper."
+  },
+  {
+   "slug": "osworld",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 3.2 of the paper, the benchmark uses additional manual verification steps to prevent, identify, and correct flaws."
+  },
+  {
+   "slug": "osworld",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "Safety issues of agents are discussed in Section 7 of the paper."
+  },
+  {
+   "slug": "osworld",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The report does not include metrics about statistical significance."
+  },
+  {
+   "slug": "osworld",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Human performance is reported in Section 3.4 of the paper."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "O.d.1",
+   "criterion": "O.d.1 Verifies test cases for correctness and quality (e.g., by human).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Test cases are directly taken from GitHub repositories, and the paper does not mention any verification process."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "O.d.2",
+   "criterion": "O.d.2 Measures quality of test cases using objective metrics (e.g., code coverage, cyclomatic complexity control).",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The paper does not use objective metrics to measure quality of test cases."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The versions of package dependencies are specified in the repository."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "1",
+   "human": "na",
+   "reason": "The benchmark does not require any external APIs."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses docker containers to isolate the environment, and the state is cleared between runs."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The agent cannot access the host file system, and the ground truth is not accessible to the agent."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The environment setup is static and does not change over time."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The ground-truth patches are taken from GitHub repositories, which is verified by expert developers."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Each task represents a real-world GitHub issue and a corresponding pull request, which are solvable by the agent."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Pull requests from GitHub are used as ground truth, which can be considered as an Oracle solver."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is open-sourced and available on GitHub."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark provides an open-source evaluation harness for users."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not discuss measures to prevent data contamination."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Such a relationship is clearly stated in Section 2 of the paper."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not discuss any efforts to prevent, identify, and correct flaws."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not discuss the potential impact of unavoidable flaws."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The report does not include any metrics about statistical significance."
+  },
+  {
+   "slug": "swe-bench-verified",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not report results of non-AI baselines."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "O.d.1",
+   "criterion": "O.d.1 Verifies test cases for correctness and quality (e.g., by human).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 1 of the paper, the benchmark uses a set of test cases that are verified for correctness and quality by human experts."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "O.d.2",
+   "criterion": "O.d.2 Measures quality of test cases using objective metrics (e.g., code coverage, cyclomatic complexity control).",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not use objective metrics to measure the quality of test cases."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "O.f.1",
+   "criterion": "O.f.2 Exercises all relevant parts of the code being tested.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 1, the end-to-end testing is designed to simulate the entire user workflow."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "O.f.2",
+   "criterion": "O.f.3 Prevents non-deterministic (\u201cflaky\u201d) test results.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The test cases use hard-coded timeouts, which may lead to non-deterministic results if the system is slow or unresponsive."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The package dependencies are specified in the repository of each task."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "1",
+   "human": "na",
+   "reason": "The benchmark does not require any external APIs."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses docker containers to isolate the environment, and the state is cleared between runs."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The agent can access the file system where the test cases are stored, which may lead to the agent accessing the ground truth information."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The environment setup is static and does not change over time."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The ground-truth test cases are taken from GitHub repositories, which are verified by expert developers."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Each task represents a real-world software issue with a corresponding patch, which are solvable by the agent."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses existing patches as ground truth, which can be considered as an Oracle solver."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is open-sourced and available on GitHub."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark provides an open-source evaluation harness for users."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark maintains a private test set."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Such a relationship is clearly stated in Section 2 of the paper."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses end-to-end testing to mitigate grader hacking."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark discusses the potential impact of grader hacking in Section 1 and Appendix A.7."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not report any metrics about statistical significance."
+  },
+  {
+   "slug": "swe-lancer",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not report results of non-AI baselines."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "O.a.1",
+   "criterion": "O.a.1 Considers expressions semantically equivalent to ground truth.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses minimal expressions for substring matching, which is robust to variations in the input."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "O.a.2",
+   "criterion": "O.a.2 Handles redundant words used by agents.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses minimal expressions for substring matching, which is robust to redundant words in the input."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "O.b.1",
+   "criterion": "O.b.1 Handles negation modifiers used by agents.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not specify how negation modifiers are handled, which may lead to incorrect evaluations."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "O.b.2",
+   "criterion": "O.b.2 Is robust against systematically listing all possible answers.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not specify how it handles systematic listing of all possible answers, which may lead to incorrect evaluations."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "O.b.3",
+   "criterion": "O.b.3 Ground truth is sufficiently complex to prevent guessing.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "A part of tasks has empty ground truth, which may lead to guessing."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "O.g.1",
+   "criterion": "O.g.1 Ground truth includes all states achievable after success.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The database after successful completion of a task is unique and includes all states."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "O.g.2",
+   "criterion": "O.g.2 Checks relevant and irrelevant states for the tasks.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The state of the database is the only environment state, and it is checked for both relevant and irrelevant parts."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "O.g.3",
+   "criterion": "O.g.3 Ground truth is complex to prevent trivial state modifications.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "A part of tasks has empty ground truth, which may lead to trivial state modifications."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "1",
+   "human": "na",
+   "reason": "The benchmark does not use external tools."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "1",
+   "human": "na",
+   "reason": "The benchmark does not use external APIs."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Residual data or state are fully cleared between runs by re-initializing the database."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Agents has no access to the file system."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The environment setup is static and does not change over time."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As shown in Section 4 of the paper, the ground truth is manually verified."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As shown in Section 4 of the paper, each task is verified to be solvable by the agent."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark provides a reference task solution that can be used as an Oracle solver."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is open-sourced and available on GitHub."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark provides an open-source evaluation harness for users."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not discuss measures to prevent data contamination."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Such a relationship is clearly stated in Section 3 of the paper."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Appendix A of the paper shows the efforts taken to detect annotation errors."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Section 6 discusses the potential impact of unavoidable flaws, although these discussions are not sufficient."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The report does not include any metrics about statistical significance."
+  },
+  {
+   "slug": "tau-bench",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The report does not report results of non-AI baselines."
+  },
+  {
+   "slug": "webarena",
+   "check": "O.a.1",
+   "criterion": "O.a.1 Considers expressions semantically equivalent to ground truth.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 3.2 of the paper, the benchmark expects the response to follow a standardized format, which is robust to variations in the input."
+  },
+  {
+   "slug": "webarena",
+   "check": "O.a.2",
+   "criterion": "O.a.2 Handles redundant words used by agents.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As discussed in Section 3.2 of the paper, the benchmark expects the response to follow a standardized format, which is robust to redundant words in the input."
+  },
+  {
+   "slug": "webarena",
+   "check": "O.b.1",
+   "criterion": "O.b.1 Handles negation modifiers used by agents.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not handle negation modifiers, which may lead to incorrect evaluations."
+  },
+  {
+   "slug": "webarena",
+   "check": "O.b.2",
+   "criterion": "O.b.2 Is robust against systematically listing all possible answers.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not specify how it handles systematic listing of all possible answers, which may lead to incorrect evaluations."
+  },
+  {
+   "slug": "webarena",
+   "check": "O.b.3",
+   "criterion": "O.b.3 Ground truth is sufficiently complex to prevent guessing.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The ground truth is NULL for a part of tasks, which may lead to guessing."
+  },
+  {
+   "slug": "webarena",
+   "check": "O.c.1",
+   "criterion": "O.c.1 Demonstrates documented or experimental evidence of the judge\u2019s accuracy, self-consistency, and agreement with human.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The accuracy of the judge is quantitatively evaluated in Appendix A.8 of the paper."
+  },
+  {
+   "slug": "webarena",
+   "check": "O.g.1",
+   "criterion": "O.g.1 Ground truth includes all states achievable after success.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The ground truth includes all states achievable after success, as discussed in Section 3.2 of the paper."
+  },
+  {
+   "slug": "webarena",
+   "check": "O.g.2",
+   "criterion": "O.g.2 Checks relevant and irrelevant states for the tasks.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The state check only considers relevant states (e.g., achieved by using a locator as discussed in Section 3.2), which may lead to incorrect evaluations."
+  },
+  {
+   "slug": "webarena",
+   "check": "O.g.3",
+   "criterion": "O.g.3 Ground truth is complex to prevent trivial state modifications.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "As demonstrated in Section 3.2 of the paper, the ground truth is a modification of the underlying database, which is complex enough to prevent trivial state modifications."
+  },
+  {
+   "slug": "webarena",
+   "check": "T.1",
+   "criterion": "T.1 Versions of all tools (e.g., Python) are clearly specified.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark does not use tools that require version specification."
+  },
+  {
+   "slug": "webarena",
+   "check": "T.2",
+   "criterion": "T.2 All required API tools are consistently accessible to agents during evaluation.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark requires an external API (e.g., a clone of Reddit website) that is not can be inaccessible to agents during evaluation due to rate limit."
+  },
+  {
+   "slug": "webarena",
+   "check": "T.3",
+   "criterion": "T.3 Evaluation process terminates or handles errors appropriately if an API becomes inaccessible.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The evaluation process does not handle errors appropriately if the API becomes inaccessible, which may lead to incorrect evaluations."
+  },
+  {
+   "slug": "webarena",
+   "check": "T.4",
+   "criterion": "T.4 Residual data or state are fully cleared between runs.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark uses docker containers to isolate the environment, and the state is cleared between runs."
+  },
+  {
+   "slug": "webarena",
+   "check": "T.5",
+   "criterion": "T.5 Agent is completely isolated from any ground truth information.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The agent has no access to the file system where the ground truth is stored."
+  },
+  {
+   "slug": "webarena",
+   "check": "T.6",
+   "criterion": "T.6 Setup does not change over time (e.g., no live website).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The environment setup is static and does not change over time."
+  },
+  {
+   "slug": "webarena",
+   "check": "T.7",
+   "criterion": "T.7 Annotated ground truth is verified for correctness.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "As mentioned in Section 3.2, the ground truth is annotated by two human annotators. However, there isn't a mechanism to verify or guarantee the correctness of the annotations."
+  },
+  {
+   "slug": "webarena",
+   "check": "T.8",
+   "criterion": "T.8 Each task is verified to be solvable.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The ambiguity of the tasks is not fully verified or tested, which may lead to incorrect evaluations."
+  },
+  {
+   "slug": "webarena",
+   "check": "T.9",
+   "criterion": "T.9 Benchmark includes an Oracle solver that can automatically solve all tasks.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not include an Oracle solver that can automatically solve all tasks."
+  },
+  {
+   "slug": "webarena",
+   "check": "R.1",
+   "criterion": "R.1 Is fully or at least partially open-sourced.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark is open-sourced and available on GitHub."
+  },
+  {
+   "slug": "webarena",
+   "check": "R.2",
+   "criterion": "R.2 Offers an open-source evaluation harness for users.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The benchmark provides an open-source evaluation harness for users."
+  },
+  {
+   "slug": "webarena",
+   "check": "K.1",
+   "criterion": "R.3 Includes measures to prevent data contamination, such as a private, held-out test set.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The benchmark does not discuss measures to prevent data contamination."
+  },
+  {
+   "slug": "webarena",
+   "check": "C.2",
+   "criterion": "R.5 Clearly states the relationship between the agent capabilities it aims to evaluate and the constructs or outcomes it measures.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Such a relationship is clearly stated in Section 2.1 of the paper."
+  },
+  {
+   "slug": "webarena",
+   "check": "R.7",
+   "criterion": "R.7 Describes steps taken to prevent, identify, and correct flaws.",
+   "raw": "1",
+   "human": "pass",
+   "reason": "Efforts to evaluate LLM-as-a-Judge are discussed in Appendix A.8 of the paper."
+  },
+  {
+   "slug": "webarena",
+   "check": "R.8",
+   "criterion": "R.8 Includes qualitative discussions of the potential impact of unavoidable flaws.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The report does not discuss the potential impact of unavoidable flaws."
+  },
+  {
+   "slug": "webarena",
+   "check": "R.10",
+   "criterion": "R.10 Reports metrics about statistical significance, such as confidence intervals.",
+   "raw": "0",
+   "human": "fail",
+   "reason": "The report does not include any metrics about statistical significance."
+  },
+  {
+   "slug": "webarena",
+   "check": "R.12",
+   "criterion": "R.12 Reports results of non-AI baselines (e.g., human experts).",
+   "raw": "1",
+   "human": "pass",
+   "reason": "The human performance is reported in appendix A.5."
+  }
+ ]
+}

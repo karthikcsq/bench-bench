@@ -26,6 +26,10 @@ REPOS_DIR = DATA_DIR / "repos"
 # Sessions run here, outside the project, so they cannot read results/ or review/.
 WORK_ROOT = Path.home() / ".cache" / "benchbench" / "work"
 _CLONE_LOCK = __import__("threading").Lock()
+# The audit environment is pinned: one Claude Code release and explicit model IDs, not aliases that move.
+CLAUDE_CODE_VERSION = "2.1.332"
+AUDIT_MODEL = "claude-opus-5-5"
+MODEL_IDS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5"}
 
 READING_RULES = """Reading rules: (1) Checks about what was done, measured or reported credit only the \
 benchmark's own paper, documentation, repository, or official site or leaderboard. Outside studies can show a flaw (a \
@@ -156,6 +160,9 @@ Fix only these problems. Re-read the cited files if a line range is wrong. Then 
 
 def paper_text(card: BenchmarkCard) -> Path | None:
     """Download the paper PDF and extract its text once, so the session can Read it."""
+    private = DATA_DIR / "heldout" / card.slug / "paper.txt"
+    if private.exists():
+        return private
     if not card.paper_url:
         return None
     try:
@@ -231,7 +238,7 @@ def url_status(urls: set[str]) -> dict[str, int]:
     cache = json.loads(URL_CACHE.read_text()) if URL_CACHE.exists() else {}
     todo = [u for u in urls if u not in cache]
 
-    def get(u: str) -> int:
+    def once(u: str) -> int:
         req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (bench-bench citation check)"})
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
@@ -240,6 +247,18 @@ def url_status(urls: set[str]) -> dict[str, int]:
             return e.code
         except Exception:
             return 0
+
+    def get(u: str) -> int:
+        # Rate limits, server errors and dropped connections are retried with backoff before a URL counts as dead.
+        import time
+
+        code = once(u)
+        for wait in (2, 6, 18):
+            if code not in (0, 429) and code < 500:
+                break
+            time.sleep(wait)
+            code = once(u)
+        return code
 
     with ThreadPoolExecutor(max_workers=16) as pool:
         for u, code in zip(todo, pool.map(get, todo)):
@@ -372,6 +391,13 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
     exe = shutil.which("claude")
     if not exe:
         raise RuntimeError("Claude Code (`claude`) is not on PATH. Install it or use --via api.")
+    import os
+
+    have = _claude_version()
+    if have != CLAUDE_CODE_VERSION and not os.environ.get("BENCHBENCH_ANY_CLAUDE"):
+        raise RuntimeError(f"Claude Code {have} is installed but audits are pinned to {CLAUDE_CODE_VERSION}. "
+                           "Install that release, or set BENCHBENCH_ANY_CLAUDE=1 and record why.")
+    model = MODEL_IDS.get(model or "", model) or AUDIT_MODEL
     tools = [
         "Read(./**)",
         "Grep(./**)",
@@ -410,6 +436,17 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
         raise RuntimeError(f"claude exited {proc.returncode}: {proc.stderr[-1500:] or proc.stdout[-1500:]}")
     if result.get("is_error"):
         raise RuntimeError(f"claude reported an error: {str(result.get('result'))[:1500]}")
+    target = cwd / out_file
+    if not target.exists():
+        # Some sessions are refused the write and put the JSON in their reply instead.
+        found = re.findall(r"```(?:json)?\s*([\[{].*?[\]}])\s*```", str(result.get("result") or ""), re.S)
+        for block in reversed(found):
+            try:
+                json.loads(block)
+            except ValueError:
+                continue
+            target.write_text(block)
+            break
     return result
 
 
@@ -628,18 +665,7 @@ def verify_support(card: BenchmarkCard, k: int = 6, seed: int = 0, model: str | 
 
 # Checks about results the paper reports. Released code that does not compute them does not make the report untrue.
 REPORTED_RESULTS = {"R.10", "R.14", "R.16", "R.17", "O.c.3"}
-# Rubric parts whose checks describe what the code, grader or data do, so a repository can test them.
-CLAIM_AXES = {"outcome_validity", "task_validity", "reporting", "contamination"}
-DOC_SUFFIXES = {".md", ".rst", ".txt", ".html", ".htm", ".pdf", ".tex", ".bib"}
-
-
-def _code_evidence(e: str) -> bool:
-    """A repo citation to code or data, as opposed to the repository's own documentation."""
-    m = re.match(r"repo:(.+?)(?::\d+(?:-\d+)?)?$", e.strip())
-    if not m:
-        return False
-    p = Path(m.group(1))
-    return p.suffix.lower() not in DOC_SUFFIXES and not p.name.upper().startswith(("README", "LICENSE", "CHANGELOG"))
+from .rubric import CLAIM_AXES, code_evidence as _code_evidence  # noqa: E402
 
 
 def documented_claims(audit: AuditResult) -> list:

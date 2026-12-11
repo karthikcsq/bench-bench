@@ -9,7 +9,7 @@ CARD = BenchmarkCard(slug="x", name="X", kind="agentic", eval_methods=["substrin
 
 
 def _audit(status):
-    return AuditResult(slug="x", model="m", items=[ItemResult(id=i.id, status=status, evidence=["e"]) for i in applicable_items(CARD)])
+    return AuditResult(slug="x", model="m", items=[ItemResult(id=i.id, status=status, evidence=["repo:grade.py:1-5"]) for i in applicable_items(CARD)])
 
 
 def test_checklist_loads_and_filters():
@@ -115,3 +115,15 @@ def test_fetch_guard_blocks_own_verdicts():
 
     assert run("https://raw.githubusercontent.com/karthikcsq/bench-bench/main/results/x/audit.json") == 2
     assert run("https://github.com/sierra-research/tau-bench") == 0
+
+
+def test_documented_only_pass_earns_half_credit():
+    from benchbench.rubric import documented_only
+
+    assert documented_only("T.7", "task_validity", ["paper:Section 3"])
+    assert not documented_only("T.7", "task_validity", ["paper:Section 3", "repo:data/review.csv:1-9"])
+    assert not documented_only("R.10", "reporting", ["paper:Table 2"])  # the paper's own error bars are the evidence
+    assert not documented_only("C.2", "construct_validity", ["paper:Section 1"])
+    items = [ItemResult(id=i.id, status=Status.PASS, evidence=["paper:Section 1"]) for i in applicable_items(CARD)]
+    sc = build_scorecard(CARD, audit=AuditResult(slug="x", model="m", items=items))
+    assert 0.5 <= sc.axis("task_validity").score < 1.0

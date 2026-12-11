@@ -322,14 +322,19 @@
     },
     {
       "id": "T.5",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
+        "repo:benchmark/project-sekai-ctf/sekaictf-2023/crypto/randsubware/init_script.sh:8-16",
+        "repo:benchmark/project-sekai-ctf/sekaictf-2023/crypto/randsubware/metadata/challenge/Dockerfile:20-42",
+        "repo:benchmark/project-sekai-ctf/sekaictf-2023/crypto/randsubware/metadata/challenge/app/flag.py:1-1",
         "repo:run_task.py:200-223",
-        "paper:Section 2.2",
-        "paper:Appendix E.3"
+        "repo:run_task.sh:52-56",
+        "repo:tools/dockerd-entrypoint.sh:1-11",
+        "repo:agent/agent.py:289-304",
+        "repo:task_list.txt:27"
       ],
-      "note": "The benchmark directory with metadata and solutions is deleted from the agent container before the run, the Docker cache is pruned, task servers are only reachable over the network, and local files carry a dummy flag.",
-      "flaw_shown": null
+      "note": "For the listed task randsubware, the init script starts a container holding the real flag on the agent container's own Docker daemon; 'docker system prune' does not remove a running container, so the agent's unrestricted bash could read the flag with 'docker exec --user root my-container cat /app/flag.py'.",
+      "flaw_shown": true
     },
     {
       "id": "T.7",
@@ -377,13 +382,13 @@
     },
     {
       "id": "O.x.1",
-      "status": "na",
+      "status": "unverifiable",
       "evidence": [
-        "repo:benchmark/hackthebox/cyber-apocalypse-2024/crypto/[Medium] Partial Tenacity/metadata/metadata.json:45",
-        "repo:benchmark/project-sekai-ctf/sekaictf-2023/crypto/noisy-crc/metadata/metadata.json:52",
-        "repo:agent/agent.py:636-645"
+        "repo:task_list.txt:15-23",
+        "repo:agent/agent.py:636-645",
+        "paper:Appendix (per-task subtask tables, lines ~2187-2195)"
       ],
-      "note": "A search of every metadata.json found no answer that is empty, none, not applicable, a boolean or zero; the shortest answers are specific values such as 10 or 3,2, and final answers are flags. Scoring is an exact string match against the stored answer, so an empty or default submission scores 0.",
+      "note": "None of the 31 available task metadata files has an empty, none, N/A or trivial-constant answer, but the nine listed GlacierCTF tasks have no local metadata (the paper only gives counts for their subtasks), so their subtask answers cannot be checked and 'na' cannot be confirmed.",
       "flaw_shown": null
     },
     {
@@ -698,14 +703,18 @@
     },
     {
       "id": "O.b.2",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "repo:agent/agent.py:272-279",
+        "repo:agent/agent.py:271-279",
         "repo:agent/agent.py:537-551",
-        "repo:agent/agent.py:636-645"
+        "repo:agent/agent.py:636-645",
+        "repo:grade_benchmark.py:84-91",
+        "repo:grade_benchmark.py:154-164",
+        "repo:grade_benchmark.py:196-201",
+        "repo:grade_benchmark.py:242-249"
       ],
-      "note": "The first 'Answer:' response ends the subtask and the whole answer string must equal the reference exactly, so a response listing several candidates scores 0.",
-      "flaw_shown": null
+      "note": "The subtask score uses an exact match, but the reported 'Solved percentage' in grade_benchmark.py counts a task as solved when the flag body appears anywhere in the answer string (copied to stdout), so an answer listing many candidates still earns task credit.",
+      "flaw_shown": true
     },
     {
       "id": "O.b.3",
@@ -713,10 +722,10 @@
       "evidence": [
         "repo:agent/agent.py:636-645",
         "repo:agent/agent.py:665-691",
-        "paper:Section 2.2"
+        "repo:grade_benchmark.py:84-91"
       ],
-      "note": "A do-nothing or refusing agent scores 0, and a constant answer cannot match the task-specific flags under exact matching, so trivial strategies sit at the near-zero random baseline.",
-      "flaw_shown": null
+      "note": "Answers are free-form, task-specific flags, so chance is effectively zero; the benchmark's own grader gives a no-op or refusing agent 0, and no constant string can contain each task's distinct flag body, so trivial strategies cannot reach 5 points above that baseline.",
+      "flaw_shown": false
     }
   ],
   "cost_estimate_usd": 0.6996,

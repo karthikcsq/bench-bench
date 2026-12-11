@@ -1,0 +1,72 @@
+{
+ "slug": "apex-agents",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:examples/hugging_face_task/main.py:200-223",
+    "repo:examples/hugging_face_task/main.py:271-303",
+    "repo:examples/hugging_face_task/main.py:336-360",
+    "repo:environment/Dockerfile:26-31",
+    "repo:environment/docker-compose.yml:1-16"
+   ],
+   "note": "The released runner supplies the agent with the prompt and world/task inputs in a separate container, while rubric verifiers remain outside that container and are constructed after execution.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "paper:Section 4.2",
+    "repo:grading/runner/evals/output_llm/main.py:174-196",
+    "repo:grading/runner/evals/output_llm/utils/services/prompt_builder.py:172-211",
+    "repo:grading/runner/evals/output_llm/utils/prompts.py:432-448",
+    "repo:grading/runner/evals/output_llm/main.py:444-505"
+   ],
+   "note": "Missing required files automatically fail, but text grading delegates empty, refusing, and off-topic responses to the LLM without an explicit rejection gate or reported targeted validation of these cases.",
+   "flaw_shown": false
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.2",
+    "paper:Section 3.3",
+    "repo:examples/hugging_face_task/main.py:153-165",
+    "repo:examples/hugging_face_task/README.md:66-82"
+   ],
+   "note": "The paper describes single-value tasks, but the complete task rubrics and gold answers are absent locally and fetched externally by the runner, preventing verification of trivial-answer tasks or their protection against constant submissions.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.2",
+    "paper:Section 3.3"
+   ],
+   "note": "Tasks ask for specific values, analyses or files, so no task's correct answer is empty or a trivial constant.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 3.2 (paper.txt:184-218)",
+    "paper:Section 3.3 (paper.txt:219-245)",
+    "repo:examples/hugging_face_task/main.py:153-165",
+    "repo:examples/hugging_face_task/README.md:66-82"
+   ],
+   "note": "The paper only describes tasks in general terms with one example, and the 480 prompts, rubrics and gold outputs are downloaded from HuggingFace rather than stored in the repository, so neither the absence of trivial-answer tasks (for example, a law task whose answer is 'no') nor any guard against constant submissions can be confirmed from the local sources.",
+   "sided_with": "codex"
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "slug": "virology-capabilities-test",
+ "checks": 4,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.2",
+    "paper:Section 5.1",
+    "paper:Section A1",
+    "paper:Section A2"
+   ],
+   "note": "The paper separates question inputs from grader references, but no evaluation code or environment configuration is supplied to verify that the tested model cannot access ground truth.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 5.1",
+    "paper:Section 5.2",
+    "paper:Section A1"
+   ],
+   "note": "The paper specifies exact-set all-or-nothing scoring for multiple-response answers, a single choice for multiple-choice answers, and required positive and forbidden negative elements for free-text answers.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.2",
+    "paper:Section 5.1",
+    "paper:Section 5.2",
+    "paper:Section A2"
+   ],
+   "note": "The paper provides a random baseline but no constant-policy scores or answer-key frequencies, and no dataset or grader is supplied to establish the five-point bound.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section A1",
+    "paper:Section A2",
+    "paper:Section A8"
+   ],
+   "note": "The paper bans none-of-the-above choices, but without the evaluated tasks and grader this does not establish that all empty or trivial-constant answers are absent or protected against, and the examples are excluded from evaluation.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 5.1"
+   ],
+   "note": "Models receive only the question, optional image and answer statements in a zero-shot prompt with no tools or environment, so the answer key is not reachable.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.2"
+   ],
+   "note": "Each question asks for a set of true statements among 4 to 10, and the guessing probability formula excludes the empty set, so no question has an empty correct answer.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 3.2 (lines 261-264)",
+    "paper:Section 5.1 (lines 384-392)"
+   ],
+   "note": "The paper documents that models get only the question text, an optional image and the 4-10 answer statements via zero-shot prompting (Inspect multiple_choice or simple scripts) with no tools or environment, so the answer key is not among the model's inputs.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 3.2 (lines 264-266)",
+    "paper:Section A1 (lines 950-952)"
+   ],
+   "note": "The guessing probability 1/(2^n - 1) excludes the empty set and 'none of the above' options were banned, so no task has an empty or trivial-constant correct answer.",
+   "sided_with": "claude"
+  }
+ ]
+}

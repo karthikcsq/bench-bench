@@ -1,0 +1,48 @@
+{
+ "slug": "kernelbench",
+ "checks": 3,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "paper:Section 3.1",
+    "repo:scripts/generate_samples.py:109-142",
+    "repo:src/kernelbench/prompts/prompts.toml:79-87",
+    "repo:src/kernelbench/eval.py:488-522",
+    "repo:src/kernelbench/eval.py:184-207"
+   ],
+   "note": "The evaluation prompt supplies the reference implementation and input generators directly, and the CUDA evaluator also executes generated code in the reference implementation's namespace.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.e.3",
+   "status": "fail",
+   "evidence": [
+    "repo:KernelBench/level2/23_Conv3d_GroupNorm_Mean.py:8-36",
+    "repo:src/kernelbench/eval.py:93-102",
+    "repo:src/kernelbench/eval.py:750-805",
+    "repo:src/kernelbench/eval.py:814-848"
+   ],
+   "note": "Despite randomized inputs, level 2 task 23 averages all normalized dimensions of default-affine GroupNorm, yielding zero up to rounding so a constant length-128 zero vector satisfies the grader's FP32 tolerance of 0.0001.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:KernelBench/level2/23_Conv3d_GroupNorm_Mean.py:8-36",
+    "repo:src/kernelbench/eval.py:93-102",
+    "repo:src/kernelbench/eval.py:782-815",
+    "repo:src/kernelbench/eval.py:843-848",
+    "repo:src/kernelbench/eval.py:691-699",
+    "repo:scripts/benchmark_eval_analysis.py:176-207"
+   ],
+   "note": "Level 2 task 23 can receive correctness credit by returning a zero vector without computing its convolution or normalization, and the excessive-speedup check only adds warning metadata that scoring does not exclude.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}

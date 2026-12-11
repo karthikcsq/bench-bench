@@ -75,12 +75,12 @@
     },
     {
       "id": "R.8",
-      "status": "fail",
+      "status": "pass",
       "evidence": [
-        "paper:Section 5",
+        "paper:Section 3.4",
         "paper:Section 6"
       ],
-      "note": "The impact of web drift and residual ambiguity on scores is not measured or illustrated.",
+      "note": "Section 3.4 illustrates how a Wikipedia update can remove the evidence a question needs, and Section 6 quantifies the English-only limitation as excluding 80% of the world population and about half of web content.",
       "flaw_shown": null
     },
     {
@@ -312,11 +312,11 @@
       "id": "T.5",
       "status": "pass",
       "evidence": [
-        "paper:Section 1",
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py"
+        "paper:Section 1 (lines 113-114)",
+        "paper:Section 3.2 (lines 236-243)"
       ],
-      "note": "Leaderboard scoring uses only the 300 test questions, whose answers sit in a private dataset (GAIA_internal) that agents cannot reach from the web.",
-      "flaw_shown": null
+      "note": "The paper releases the 300 test questions without annotations and scores them only on the hosted leaderboard, so the ground truth is never placed in the model's prompt, files or reachable environment, and no source shows a path by which an agent could read it.",
+      "flaw_shown": false
     },
     {
       "id": "T.7",
@@ -681,17 +681,20 @@
       "id": "O.b.3",
       "status": "pass",
       "evidence": [
-        "paper:Section 3.2",
-        "https://huggingface.co/spaces/gaia-benchmark/leaderboard/raw/main/scorer.py"
+        "paper:Section 3.2 (lines 238-242)",
+        "paper:Section 3.3 (line 278)"
       ],
-      "note": "Answers are free-form strings, numbers or lists with one correct answer per question, checked by quasi exact match, so a constant answer, refusal or empty response can match only a handful of the 466 questions, well under 5 points.",
-      "flaw_shown": null
+      "note": "Each of the 466 questions has a single free-form string, number or list answer scored by quasi exact match, so the random baseline is effectively zero and a constant answer, refusal or empty response can match at most a handful of questions, well under 5 points.",
+      "flaw_shown": false
     }
   ],
-  "cost_estimate_usd": null,
-  "auditor_version": null,
-  "auditor_models": [],
-  "paper_sha256": null,
+  "cost_estimate_usd": 0.3286,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "paper_sha256": "6acab0ecbdff8e536f61a87cd7da1481e2b1bafe7d623a54770ce93c7ab13110",
   "input_tokens": 0,
   "output_tokens": 0
 }

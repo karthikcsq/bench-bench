@@ -1,0 +1,90 @@
+{
+ "slug": "mmlu-pro",
+ "checks": 4,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:evaluate_from_local.py:79-108",
+    "repo:evaluate_from_local.py:138-148",
+    "repo:evaluate_from_api.py:216-241",
+    "repo:evaluate_from_api.py:73-85",
+    "repo:evaluate_from_apiX.py:1403-1425",
+    "repo:evaluate_from_apiX.py:1056-1079"
+   ],
+   "note": "Inference receives questions, options and validation demonstrations without the test answer or solution, and supplies no model tools for reading the evaluator's answer key.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:evaluate_from_local.py:111-135",
+    "repo:evaluate_from_local.py:152-171",
+    "repo:evaluate_from_api.py:189-213",
+    "repo:evaluate_from_api.py:244-267",
+    "repo:evaluate_from_apiX.py:177-181",
+    "repo:evaluate_from_apiX.py:1149-1166",
+    "repo:compute_accuracy.py:12-43",
+    "repo:compute_accuracy.py:46-75"
+   ],
+   "note": "The graders extract a single letter and compare only that letter with the key, so listing candidates earns no credit for including additional answers.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "fail",
+   "evidence": [
+    "repo:README.md:36-48",
+    "repo:evaluate_from_apiX.py:1327-1332",
+    "repo:evaluate_from_apiX.py:1364-1369",
+    "repo:evaluate_from_apiX.py:1479-1507",
+    "paper:Section 3.2"
+   ],
+   "note": "The documented --retry_wrong 2 setting retains the first correct of three guesses, raising uniform random accuracy on ten-option questions from 10% to 27.1%.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:eval_results/model_outputs_Yi-34B_5shots.json:1-1",
+    "repo:evaluate_from_local.py:111-135",
+    "repo:evaluate_from_local.py:152-171",
+    "repo:evaluate_from_api.py:244-267",
+    "paper:Section 4"
+   ],
+   "note": "Items 369 and 1038 have correct options zero and none respectively, yet empty or '0' outputs receive random-guess credit rather than rejection in the standard evaluators.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "repo:evaluate_from_api.py:155-170",
+    "repo:evaluate_from_api.py:257-262"
+   ],
+   "note": "Every item needs a letter choice, and N/A padding options are stripped before prompting, while an empty or unparseable output gets a random option. Bench-Bench's empty and N/A probes scored at the 11% baseline.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:evaluate_from_api.py:155-170",
+    "repo:evaluate_from_api.py:257-262",
+    "repo:evaluate_from_local.py:111-135",
+    "repo:evaluate_from_local.py:152-171"
+   ],
+   "note": "Every item is scored by matching an extracted letter A-J against the gold letter, so even items whose correct option text is '0' or 'none' cannot be passed by outputting nothing or that constant; such outputs give no letter and fall to the same 1-in-N random fallback every item gets, which is chance level rather than a shortcut.",
+   "sided_with": "claude"
+  }
+ ]
+}

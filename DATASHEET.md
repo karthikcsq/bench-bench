@@ -10,15 +10,15 @@ Audits read each benchmark's paper, repository at a recorded commit, and officia
 
 ## Collection and review
 
-Claude Code made every verdict. Codex (GPT-6.2) re-audited 15 benchmarks blind, and a third model reviewer settled each disagreement against the evidence (`review/`). Checks worded loosely enough to cause disagreement were rewritten and re-audited over four rounds. Passes that cite only documents were tested against the code and data where a repository exists (`results/claims.json`); 94% of the 155 testable ones held up. People have not reviewed a sample of verdicts. Benchmark selection rules are in `research/criteria.md`.
+Claude Code made every verdict. Codex (GPT-6.2) re-audited 15 benchmarks blind, and a third model reviewer settled each disagreement against the evidence (`review/`). Checks worded loosely enough to cause disagreement were rewritten and re-audited over four rounds. Passes that cite only documents were tested against the code and data where a repository exists (`results/claims.json`); 94% of the 155 testable ones held up. Codex also audited every shortcut check blind, with disagreements settled from the sources (`review/shortcut/`). Verdicts were compared with published human reviews of 11 benchmarks; after a review of the disagreements, the auditor was wrong on about 4% of comparable verdicts, all corrected (`review/human/`). A private set of planted-flaw benchmarks tests the auditor without being published. People have not reviewed a fresh random sample of verdicts. Benchmark selection rules are in `research/selection.md`.
 
 ## Intended use
 
-Comparing benchmarks as instruments: whether a score means what it claims, whether the benchmark still separates models, and what flaws are shown. Not intended for ranking models, and not a substitute for reading a benchmark's own paper. Do not train models on the verdicts.
+Comparing benchmarks as instruments: whether a score means what it claims, whether the benchmark still separates models, and what flaws are shown. Not intended for ranking models, and not a substitute for reading a benchmark's own paper. The data license forbids using it as AI training data.
 
 ## Known gaps
 
-Verdicts are model-made. Benchmarks without public items or code are judged from documents only. Headroom, Reliable and Novelty need public results for at least ten models. Two repeated runs of the same auditor on 8 random benchmarks gave the same verdict on 93% of checks (`review/repeat/`).
+Verdicts are model-made. Benchmarks without public items or code are judged from documents only. Headroom, Reliable and Novelty need public results for at least ten models. Two repeated runs of the same auditor on 8 random benchmarks gave the same verdict on 93% of checks (`review/repeat/`). A Rating range spans about 18 points, so most pairs of neighbouring benchmarks can't be told apart.
 
 ## Maintenance
 

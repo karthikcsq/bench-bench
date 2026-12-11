@@ -1,0 +1,91 @@
+{
+ "slug": "webarena",
+ "checks": 7,
+ "agree": 7,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:browser_env/actions.py:1556-1561",
+    "repo:browser_env/actions.py:1198-1199",
+    "repo:browser_env/envs.py:124-146",
+    "repo:scripts/generate_test_data.py:8-23",
+    "repo:config_files/test.raw.json:6-28"
+   ],
+   "note": "The locally launched browser accepts unrestricted file: navigation, exposing local task configs that contain reference answers without any implemented filesystem isolation.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.b.1",
+   "status": "fail",
+   "evidence": [
+    "repo:evaluation_harness/evaluators.py:78-111",
+    "repo:evaluation_harness/evaluators.py:142-149",
+    "repo:config_files/test.raw.json:96-121"
+   ],
+   "note": "Task 3 accepts a response negating both required product names because must_include checks only their presence and never handles negation.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.b.2",
+   "status": "fail",
+   "evidence": [
+    "repo:evaluation_harness/evaluators.py:98-111",
+    "repo:evaluation_harness/evaluators.py:133-149",
+    "repo:config_files/test.raw.json:96-121"
+   ],
+   "note": "Listing every product passes task 3 whenever both required names appear, since the grader imposes no penalty for additional candidates.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 4",
+    "paper:Section 5",
+    "repo:README.md:55-119"
+   ],
+   "note": "The paper's baseline results and repository evaluation documentation provide no stated random baseline or trivial-policy scores with which to verify the five-point bound.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:evaluation_harness/helper_functions.py:146-208",
+    "repo:evaluation_harness/evaluators.py:150-169",
+    "paper:Section A.7",
+    "paper:Section A.8"
+   ],
+   "note": "The judge prompts request semantic agreement, but neither the code nor the reported judge validation establishes rejection of empty, refusing, or off-topic responses.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.g.3",
+   "status": "fail",
+   "evidence": [
+    "repo:evaluation_harness/evaluators.py:187-236",
+    "repo:config_files/test.raw.json:1412-1428",
+    "repo:browser_env/actions.py:1198-1199",
+    "repo:browser_env/actions.py:1556-1561"
+   ],
+   "note": "Task 44 passes after navigating to data:text/html,http://HOST/dashboard/todos with the configured GitLab host because URL grading checks a substring of netloc plus path without validating the scheme, actual host, or page contents.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:config_files/test.raw.json:715-736",
+    "repo:evaluation_harness/evaluators.py:133-163",
+    "repo:run.py:280-284",
+    "repo:run.py:318-336"
+   ],
+   "note": "Immediately returning stop [N/A] passes task 22 without inspecting reviews or changing state because an exact N/A bypasses the reason judge.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}

@@ -1,0 +1,650 @@
+{
+  "slug": "browsecomp-plus",
+  "model": "claude-code (sonnet)",
+  "repo_commit": "046949032b0328319cc9a02663a759ec601d9402",
+  "created_at": "2026-12-11T04:11:35.422687Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "The only tool is a benchmark-defined search function over a local retriever, not third-party software.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Retrieval is served locally from a fixed corpus, so the agent calls no external service beyond the model under test.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:search_agent/openai_client.py:552-557",
+        "repo:scripts_evaluation/evaluate_run.py:509-523"
+      ],
+      "note": "Clients retry transient errors up to 3 times, but runs that still end with a non-completed status are scored as incorrect rather than rerun or excluded.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Agents run stateless search calls over a static index with no persistent sandbox or accounts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_build_index/decrypt_dataset.py:16-25",
+        "paper:Section 4.3"
+      ],
+      "note": "Answers and qrels are distributed obfuscated and the agent tool only returns corpus passages, so the key is not exposed through tools.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.6",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md",
+        "paper:Section 4.3"
+      ],
+      "note": "A fixed corpus of about 100K documents and prebuilt BM25 and Qwen3-Embedding indexes are released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2.2"
+      ],
+      "note": "14 annotators verified evidence documents, with cross-validation showing over 80% agreement and 830 of 1,005 pairs passing.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2.2",
+        "paper:Section 4.8.1"
+      ],
+      "note": "Humans checked that clues are supported by documents, and an oracle run with gold documents reached 93.49% with the failures reviewed by humans.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.8.1"
+      ],
+      "note": "The oracle setting reaches 93.49% for gpt-4.1 and 83.25% for Qwen3-32B, so no oracle passes every task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.8.1"
+      ],
+      "note": "No review of all-fail or all-pass tasks after pilot runs is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/llm_as_judge.md"
+      ],
+      "note": "Only two LLM judges are compared with each other; judge accuracy against human labels is not reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:523-533",
+        "repo:scripts_evaluation/evaluate_run.py:18-34"
+      ],
+      "note": "Empty or non-completed responses are scored incorrect without the judge, and the judge prompt requires semantic equivalence to the reference answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.2.2"
+      ],
+      "note": "Every question has a specific short verifiable answer from BrowseComp, so none has an empty or constant answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1"
+      ],
+      "note": "The capability is stated as Deep-Research agent effectiveness, separating the retriever from the LLM agent.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.8.1"
+      ],
+      "note": "The paper argues the corpus is answerable but does not argue that accuracy reflects the broader deep research construct.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.2"
+      ],
+      "note": "Queries are the BrowseComp subset that survived filtering and verification, with no sampling across stated sub-areas.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C"
+      ],
+      "note": "Reuse of BrowseComp is acknowledged along with its flawed items, Google Maps queries and ambiguous answers that were removed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.8.1"
+      ],
+      "note": "Only a partial oracle error note (6% context overflow) exists, with no named-cause breakdown of agent failures.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3",
+        "paper:Section 4.8.1"
+      ],
+      "note": "Document truncation to 512 tokens and retriever choice are identified and ablated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "The dataset and corpus are on Hugging Face, with obfuscated queries decrypted by a public script.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py",
+        "repo:search_agent/openai_client.py"
+      ],
+      "note": "Judge scoring code and agent scaffolds for each provider are open.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix C"
+      ],
+      "note": "Problematic cases in BrowseComp are documented along with the filtering applied.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "Impact of truncation is quantified (86.5% of queries still contain the answer in the first 512 tokens).",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4"
+      ],
+      "note": "Tables report point accuracies with no confidence intervals or significance tests.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "No guidance on interpreting scores is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.8.1"
+      ],
+      "note": "BM25 and oracle retrieval are given, but no random, trivial or human baseline for the task.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md",
+        "repo:docs/README.md"
+      ],
+      "note": "README and docs give commands to download data, run agents and score with evaluate_run.py.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "README gives a maintainer email for leaderboard submissions and the repo is on GitHub.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "No version tracking or changelog is documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_build_index/decrypt_dataset.py:16-25"
+      ],
+      "note": "Queries and answers are distributed obfuscated and decrypted by script.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "All queries and answers are released; there is no private held-out split.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "Items come from BrowseComp with no creation dates or later additions.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No contamination measurement is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "No web search was run in this session, so adoption evidence was not checked beyond the repo and paper.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "No web search was run in this session, so adoption evidence was not checked beyond the repo and paper.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "No web search was run in this session, so adoption evidence was not checked beyond the repo and paper.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "No web search was run in this session, so adoption evidence was not checked beyond the repo and paper.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "The paper reports about 12 models; the live leaderboard count was not checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "No web search was run in this session, so recent results were not checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [
+        "https://arxiv.org/abs/2508.06600"
+      ],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "No web search was run in this session, so model cards were not checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "No web search was run in this session, so outside audits were not checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "Commit dates were not checked because shell access was denied in this session.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2.2"
+      ],
+      "note": "No random re-review sample with a reported error rate for references is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "No check for answer leakage in query text is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No item difficulty or discrimination analysis is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.3",
+      "status": "pass",
+      "evidence": [
+        "repo:docs/llm_as_judge.md"
+      ],
+      "note": "GPT-4.1 and Qwen3-32B judges are compared and differ by under 1% on average.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:689"
+      ],
+      "note": "Headline accuracy is a pooled mean over queries.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No human completion time or success rate is attached to tasks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3"
+      ],
+      "note": "No power analysis or minimum detectable difference is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.5"
+      ],
+      "note": "Results use a single prompt template and scaffold per model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix E",
+        "repo:search_agent/prompts.py",
+        "repo:search_agent/openai_client.py:558-563"
+      ],
+      "note": "Prompts, top-k, truncation, iteration budget and per-model run guides are published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4"
+      ],
+      "note": "No repeated runs or run-to-run variance is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4"
+      ],
+      "note": "All queries share one corpus but no clustering-aware standard errors are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/spaces/Tevatron/BrowseComp-Plus"
+      ],
+      "note": "Not confirmed whether per-query transcripts are released for the reported models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:Appendix H"
+      ],
+      "note": "Table 8 reports API cost of proprietary agents.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No smaller subset or cheaper mode with agreement analysis is provided.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.4"
+      ],
+      "note": "Evidence-document recall is reported alongside accuracy.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "unverifiable",
+      "evidence": [
+        "https://huggingface.co/datasets/Tevatron/browsecomp-plus"
+      ],
+      "note": "The dataset card on Hugging Face was not inspected.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts_build_index/decrypt_dataset.py:16-25"
+      ],
+      "note": "Answers use reversible XOR obfuscation with a public key, the corpus is plain text, and no training-use ban was found.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md"
+      ],
+      "note": "Leaderboard accepts emailed submissions with no rules on disclosure, repeated submission or withdrawal.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:18-34",
+        "paper:Section 4.4"
+      ],
+      "note": "A judge yes/no on semantic equivalence gives binary accuracy.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:18-34",
+        "paper:Appendix F"
+      ],
+      "note": "Judge prompt and parsing code are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:523-533"
+      ],
+      "note": "Empty answers are scored incorrect in code, but no trivial submission was run and reported.",
+      "flaw_shown": false
+    },
+    {
+      "id": "O.x.5",
+      "status": "pass",
+      "evidence": [
+        "repo:scripts_evaluation/evaluate_run.py:509-533"
+      ],
+      "note": "Non-completed or empty runs are scored as failures and stay in the denominator.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "repo:docs/llm_as_judge.md"
+      ],
+      "note": "No human recheck of judged responses with a disagreement rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.4"
+      ],
+      "note": "No test of judge bias toward length, format or model family.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4"
+      ],
+      "note": "No review of transcripts for grader exploitation is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Queries are reused from the public BrowseComp dataset.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 0.4256,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "paper_sha256": "0365a6206b0c5ddf4001ca88bb3ab056b980664d55c4eef837534eb701379340",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

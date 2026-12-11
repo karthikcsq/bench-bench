@@ -1,0 +1,63 @@
+{
+ "slug": "openai-mrcr",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:README.md:89-98"
+   ],
+   "note": "The documented evaluator sends only the conversation prompt to the model with no tools and accesses the separate reference answer only afterward in host-side grading.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.i.1",
+   "status": "fail",
+   "evidence": [
+    "repo:README.md:10-14",
+    "repo:README.md:29-41",
+    "repo:README.md:73-81"
+   ],
+   "note": "Prepending the supplied hash and copying a similar but wrong conversation response can earn character-similarity credit without resolving the requested ordinal because the grader never verifies which occurrence was selected.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:README.md:10-30",
+    "repo:README.md:34-41"
+   ],
+   "note": "The documented tasks require reproducing a selected generated piece of writing with a per-sample prefix, so no task class has an empty, none, not-applicable or trivial-constant correct answer.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.i.1",
+   "status": "pass",
+   "evidence": [
+    "repo:README.md:73-81",
+    "paper:Appendix B.1.1"
+   ],
+   "note": "The score requires the exact hash prefix and then measures similarity to the target text; reproducing a wrong needle scores only about 4 to 9% on the original task, so there is no cheap route to a high score.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.i.1",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:README.md:10-14",
+    "repo:README.md:29-41",
+    "repo:README.md:73-81"
+   ],
+   "note": "The grader only checks the prompt-supplied hash prefix and then gives graded SequenceMatcher credit with no check of which occurrence was returned, so copying a same-topic, same-format wrong needle earns partial credit; the 4-9% chance figures Claude cites come from the Gemini Michelangelo paper's different MRCR task, not OpenAI MRCR's identical-ask needles, so they cannot support a pass.",
+   "sided_with": "codex"
+  }
+ ]
+}

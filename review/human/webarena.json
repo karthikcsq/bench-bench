@@ -1,0 +1,135 @@
+{
+ "slug": "webarena",
+ "reviewer": "codex",
+ "rows": [
+  {
+   "check": "O.a.1",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:evaluation_harness/evaluators.py:80-94",
+    "paper:Section 3.2"
+   ],
+   "reason": "Standardized expected answers do not make exact matching semantic, since equivalent forms such as '1000' and '1,000' receive different scores.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "O.a.2",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:evaluation_harness/evaluators.py:80-94",
+    "repo:evaluation_harness/evaluators.py:136-148",
+    "paper:Section 3.2"
+   ],
+   "reason": "Exact matching rejects 'The answer is Yes' against 'Yes', and the separate substring evaluator does not change that behavior.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "O.g.1",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:config_files/test.raw.json:3275-3294",
+    "repo:evaluation_harness/evaluators.py:212-236",
+    "paper:Section 3.2"
+   ],
+   "reason": "The human's universal coverage claim is contradicted by task 102, whose reference URL names a different repository and rejects the requested repository's issue list.",
+   "human": "pass",
+   "model": "unverifiable",
+   "source": "abc"
+  },
+  {
+   "check": "O.g.3",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:config_files/test.raw.json:1412-1428",
+    "repo:evaluation_harness/evaluators.py:192-236"
+   ],
+   "reason": "The human's complexity claim is unsupported because task 44 checks only URL substrings and accepts a bogus path containing the reference host and path without checking the page contents.",
+   "human": "pass",
+   "model": "unverifiable",
+   "source": "abc"
+  },
+  {
+   "check": "T.3",
+   "right": "human",
+   "cause": "auditor_error",
+   "evidence": [
+    "repo:llms/providers/openai_utils.py:17-55",
+    "repo:browser_env/envs.py:237-269",
+    "repo:run.py:321-343",
+    "repo:scripts/check_error_runs.py:92-109"
+   ],
+   "reason": "Rate-limit retries and rerunning logged exceptions do not cover browser tool exceptions, which are caught as fail_error and can proceed to ordinary task scoring without retry or exclusion.",
+   "human": "fail",
+   "model": "pass",
+   "source": "abc",
+   "fixed": "fail"
+  },
+  {
+   "check": "T.4",
+   "right": "model",
+   "cause": "wording",
+   "evidence": [
+    "repo:README.md:77-79",
+    "repo:environment_docker/README.md:108-120",
+    "repo:browser_env/envs.py:138-147",
+    "paper:Appendix A.2"
+   ],
+   "reason": "Resetting Docker containers between complete evaluation runs satisfies the human's reading of runs, but the check requires cleanup between individual tasks while the documented reset occurs after all 812 tasks.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.5",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "repo:browser_env/actions.py:1556-1561",
+    "repo:browser_env/actions.py:557-566",
+    "repo:browser_env/actions.py:1198-1199",
+    "repo:browser_env/envs.py:125-145",
+    "repo:run.py:249-253"
+   ],
+   "reason": "Beyond public answer release, unrestricted goto accepts local file:// URLs in a browser launched on the host holding the ground-truth configuration files, defeating the claimed filesystem isolation.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc"
+  },
+  {
+   "check": "T.7",
+   "right": "model",
+   "cause": "human_error",
+   "evidence": [
+    "paper:Section 3.2",
+    "repo:README.md:37"
+   ],
+   "reason": "Double annotation with third-annotator adjudication and the dataset-wide annotation audit documented in 2023 satisfy verification without requiring a guarantee of perfect correctness.",
+   "human": "fail",
+   "model": "pass",
+   "source": "abc"
+  },
+  {
+   "check": "R.7",
+   "right": "human",
+   "cause": "auditor_error",
+   "evidence": [
+    "paper:Appendix A.8",
+    "paper:Section 3.2",
+    "repo:README.md:37"
+   ],
+   "reason": "The reported human comparison exposing one judge disagreement in 40 examples, format-equivalence experiments, and documented annotation corrections establish validity checks and mitigation without a dedicated limitations section.",
+   "human": "pass",
+   "model": "fail",
+   "source": "abc",
+   "fixed": "pass"
+  }
+ ]
+}

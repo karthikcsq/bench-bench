@@ -4,24 +4,30 @@ from __future__ import annotations
 
 from .models import AuditResult, AxisScore, BenchmarkCard, ProbeReport, Scorecard, Status
 from .probes import probe_validity
-from .rubric import AXES, SHORTCUT_CHECKS, checklist
+from .rubric import AXES, DOCUMENTED_CREDIT, SHORTCUT_CHECKS, checklist, documented_only
 
 GATE_THRESHOLD = 0.8  # shortcut-check pass share below this scales the composite down, to at most half
 
 
 def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict]:
     """Share of applicable items that pass. N/A items are dropped. Unverifiable items count as
-    not passing: a check earns credit only when public evidence shows it passes."""
+    not passing: a check earns credit only when public evidence shows it passes. A pass that rests
+    only on the benchmark's own description of what it did, with no code or data behind it, earns
+    half credit (rubric.documented_only)."""
     if audit is None:
         return None, {}
     by_id = {i.id: i for i in checklist()}
     rows = [r for r in audit.items if by_id.get(r.id) and by_id[r.id].axis == axis and by_id[r.id].scored]
-    passed = sum(r.status == Status.PASS for r in rows)
+    passes = [r for r in rows if r.status == Status.PASS]
+    documented = sum(documented_only(r.id, axis, r.evidence) for r in passes)
+    passed = len(passes)
     failed = sum(r.status == Status.FAIL for r in rows)
     unver = sum(r.status == Status.UNVERIFIABLE for r in rows)
-    detail = {"pass": passed, "fail": failed, "unverifiable": unver, "na": sum(r.status == Status.NA for r in rows)}
+    detail = {"pass": passed, "documented_only": documented, "fail": failed, "unverifiable": unver,
+              "na": sum(r.status == Status.NA for r in rows)}
     counted = passed + failed + unver
-    return (passed / counted if counted else None), detail
+    credit = passed - (1 - DOCUMENTED_CREDIT) * documented
+    return (credit / counted if counted else None), detail
 
 
 def shortcut_gate(audit: AuditResult | None, probes: ProbeReport | None) -> tuple[float | None, dict]:

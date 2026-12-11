@@ -307,12 +307,15 @@
     },
     {
       "id": "T.4",
-      "status": "unverifiable",
+      "status": "pass",
       "evidence": [
-        "repo:project/swelancer/swelancer/eval.py:530-534",
-        "repo:project/swelancer/swelancer/solvers/swelancer_agent/solver.py:216-220"
+        "repo:project/swelancer/swelancer/solvers/swelancer_agent/solver.py:216-220",
+        "repo:project/common/nanoeval_alcatraz/nanoeval_alcatraz/alcatraz_computer_interface.py:220-226",
+        "repo:project/common/alcatraz/alcatraz/clusters/local.py:142-166",
+        "repo:project/common/alcatraz/alcatraz/clusters/local.py:403-421",
+        "repo:project/common/alcatraz/alcatraz/clusters/local.py:735-758"
       ],
-      "note": "A second check found the cited evidence does not show this: The cited lines only build the docker image name (eval.py:530-534) and start a computer for the task (solver.py:216-220); neither shows that state is cleaned up or that a fresh container is used for every task.",
+      "note": "Each task builds a new local cluster inside its own context manager, which starts a fresh Docker container. The container is registered on the exit stack with a forced remove, and the exit stack is closed when the task context exits.",
       "flaw_shown": null
     },
     {
@@ -371,12 +374,13 @@
     },
     {
       "id": "O.x.1",
-      "status": "pass",
+      "status": "na",
       "evidence": [
-        "paper:Section 1",
-        "repo:project/swelancer/swelancer/eval.py:216-264"
+        "paper:Section 2",
+        "repo:project/swelancer/swelancer/eval.py:216-264",
+        "repo:project/swelancer/tests/integration/test_dummy.py:115-159"
       ],
-      "note": "Every IC test was checked to fail on the unmodified broken code, so doing nothing fails, and manager answers are proposal IDs rather than empty or trivial constants.",
+      "note": "No SWE-Lancer task has an empty, none, not-applicable or trivial-constant correct answer, because IC tasks need a code fix checked by end-to-end tests and manager tasks need the task-specific correct proposal ID, so the check's condition does not hold.",
       "flaw_shown": null
     },
     {
@@ -687,7 +691,7 @@
       "flaw_shown": null
     }
   ],
-  "cost_estimate_usd": 0.3164,
+  "cost_estimate_usd": 0.6433,
   "auditor_version": "2.1.332",
   "auditor_models": [
     "claude-haiku-5-5",

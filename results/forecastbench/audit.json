@@ -60,10 +60,14 @@
       "status": "pass",
       "evidence": [
         "repo:src/resolve/_impute.py:36-37",
-        "repo:src/leaderboard/main.py:768-794"
+        "repo:src/leaderboard/main.py:768-794",
+        "repo:src/sources/_dataset.py:71-79",
+        "repo:src/leaderboard/main.py:2408-2419",
+        "repo:src/leaderboard/main.py:245-252",
+        "repo:src/base_eval/naive_and_dummy_forecasters/main.py:428-444"
       ],
-      "note": "Every item has a binary outcome; missing forecasts are imputed as 0.5 and a submission with more than 5 percent imputed forecasts is dropped from the leaderboard, so doing nothing cannot score.",
-      "flaw_shown": null
+      "note": "Outcomes are genuine 0/1 resolutions mixed across questions, so a constant-0 forecast is only right on the questions that resolve 0 and is heavily penalised by Brier loss on the rest (the benchmark even scores 'Always 0', 'Always 1' and 'Always 0.5' as reference baselines), while submitting nothing is imputed at 0.5 and a forecast set with more than 5 percent imputed values is dropped, so neither doing nothing nor a constant passes.",
+      "flaw_shown": false
     },
     {
       "id": "C.1",

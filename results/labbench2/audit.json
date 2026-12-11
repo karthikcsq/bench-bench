@@ -309,12 +309,14 @@
       "id": "T.5",
       "status": "fail",
       "evidence": [
-        "repo:evals/runners/anthropic.py:45-51",
+        "repo:evals/runners/anthropic.py:41-51",
+        "repo:evals/runners/openai.py:28-39",
+        "repo:evals/loader.py:121-126",
         "repo:evals/utils.py:13-16",
         "repo:README.md:18"
       ],
-      "note": "Tool-enabled runs give the model unrestricted web search and web fetch with no blocked domains, while the answers sit in the public Hugging Face dataset and the public GCS validation bucket.",
-      "flaw_shown": null
+      "note": "The runners keep ideal answers out of the prompt, but tool-enabled runs get unrestricted web search and web fetch with no domain blocklist, and the loader reads the ideal answers from the public Hugging Face dataset, so the model's tools can reach the ground truth during evaluation.",
+      "flaw_shown": true
     },
     {
       "id": "T.7",
@@ -660,11 +662,13 @@
       "status": "pass",
       "evidence": [
         "paper:Section 2.1",
-        "repo:evals/evaluators.py:54-78",
-        "repo:src/labbench2/seqqa2/registry.py:36-73"
+        "paper:Table 1",
+        "repo:evals/evaluators.py:52-78",
+        "repo:src/labbench2/seqqa2/registry.py:36-73",
+        "repo:assets/reports_paper/seqqa2/retrieve/gpt-5-2-pro@tools,high.json:1109-1124"
       ],
-      "note": "Every task is open-response with no options to guess from, and empty, refused or unsure answers score 0. A constant integer could pass only some restriction-count items, one of 23 SeqQA2 types, which is well under 5 points of the benchmark.",
-      "flaw_shown": null
+      "note": "All tasks are open-response, so the implicit chance baseline is about zero, and empty or unsure answers score 0; a constant 'None' can only pass some mutation_restriction items, one of 23 SeqQA2 types within a 1,912-task benchmark, which is far below 5 points.",
+      "flaw_shown": false
     }
   ],
   "cost_estimate_usd": null,

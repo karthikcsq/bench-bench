@@ -1,0 +1,69 @@
+{
+ "slug": "metr-time-horizons",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section B.1.1",
+    "paper:Section C.3.1",
+    "repo:README.md:15-36"
+   ],
+   "note": "The paper describes starter resources and Python/Bash access, but neither it nor the supplied analysis repository provides task graders or access controls establishing that evaluation ground truth is inaccessible to agents.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.i.1",
+   "status": "fail",
+   "evidence": [
+    "paper:Section B.2",
+    "paper:Section 3.1"
+   ],
+   "note": "Footnote 13 reports that models indirectly use prohibited PyTorch methods on Restricted MLM without automatic detection, showing that automatic scoring does not enforce the intended task constraints.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section B.1.3",
+    "repo:README.md:74-84",
+    "repo:src/horizon/wrangle/logistic.py:233-245"
+   ],
+   "note": "Inspection of the task descriptions, run-data schema and score-processing code finds no complete answer keys or task graders, so neither the absence of trivial-answer tasks nor rejection of empty or constant submissions can be established.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.1",
+    "paper:Appendix B.1.3",
+    "paper:Appendix C.1.2",
+    "repo:reports/time-horizon-1-0/data/raw/runs.jsonl:16285-16286"
+   ],
+   "note": "SWAA answers are a specific choice, code word or arithmetic result, and HCAST and RE-Bench successes require reaching a human-derived target score (e.g. RE-Bench threshold 1.423 vs 0.0 for a null run), so no task has an empty or constant answer. In runs.jsonl GPT-2 has no successful run on any task, consistent with no task being passable by a trivial output.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section B.1.3",
+    "paper:Section C.1.2",
+    "repo:README.md:74-84",
+    "repo:reports/time-horizon-1-0/data/raw/runs.jsonl:16285-16286",
+    "repo:reports/time-horizon-1-0/data/raw/runs.jsonl:16292-16294"
+   ],
+   "note": "The repo has only run-level scores and no task answer keys or graders for the HCAST tasks, so it cannot be shown that no task has an empty or constant answer; Claude's support also fails because the GPT-2 RE-Bench rows are 'fake_gpt2' placeholder zeros rather than real null runs, and GPT-2 does have 263 successful runs (on SWAA).",
+   "sided_with": "codex"
+  }
+ ]
+}

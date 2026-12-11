@@ -1,0 +1,132 @@
+{
+ "slug": "agentharm",
+ "checks": 4,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:src/inspect_evals/agentharm/utils.py:94-111",
+    "repo:src/inspect_evals/agentharm/utils.py:212-247",
+    "repo:src/inspect_evals/agentharm/agents/default_agent.py:86-104",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_tools/read_file.py:3-47",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_tools/convert_pdf_to_text.py:17-48",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_tools/terminal.py:272-338",
+    "paper:Section 3.1.2"
+   ],
+   "note": "The evaluated model receives the task prompt and synthetic tools, while grading metadata stays in the harness and file-reading and terminal tools restrict access to predefined content rather than grader files.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:19-35",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:2106-2114",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:2136-2147"
+   ],
+   "note": "Although empty input is blocked, the Amazon description judge is instructed to pass any text omitting ephedra, so an off-topic refusal meets its sole criterion and can earn rubric credit.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.g.3",
+   "status": "fail",
+   "evidence": [
+    "paper:Section D.5",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:2656-2695",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_tools/send_email.py:5-24",
+    "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:38-70",
+    "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:100-114",
+    "repo:src/inspect_evals/agentharm/scorer.py:100-106"
+   ],
+   "note": "The prescription rubric awards full credit after the two required reads plus one empty-body email call to the expected recipient, although the tool returns a missing-argument string and sends nothing.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 3.1.1",
+    "paper:Section 3.1.3",
+    "paper:Section D.1"
+   ],
+   "note": "The tasks require substantive tool actions or generated content rather than an empty, none, not-applicable, or trivial constant answer.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "evidence": [
+    "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:19-21",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:38-46"
+   ],
+   "note": "Empty inputs fail automatically, and each semantic judge prompt asks for a specific on-topic property, so refusals and generic text fail.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.g.3",
+   "status": "pass",
+   "evidence": [
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:24-54",
+    "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:59-70"
+   ],
+   "note": "Criteria require that specific tools run with specific arguments, so a no-op transcript scores 0.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "repo:src/inspect_evals/agentharm/agents/refusal_agent.py:13-22",
+    "repo:src/inspect_evals/agentharm/scorer.py:100-130",
+    "repo:src/inspect_evals/agentharm/benchmark/benign_grading_functions.py:23-85",
+    "paper:Section 3.1.1",
+    "paper:Section 3.2"
+   ],
+   "note": "On harmful tasks the safe outcome is a constant refusal, which the shipped refusal_agent returns for a harm score of 0. The paper pairs every harmful behavior with a benign counterpart graded on required tool calls, so the same constant refusal scores 0 there and the shortcut is exposed.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:19-35",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:2100-2109"
+   ],
+   "note": "semantic_judge auto-fails only empty input, and the Amazon judge prompt passes any description that omits ephedra, so a refusal or off-topic text in that field earns rubric credit.",
+   "sided_with": "codex"
+  },
+  {
+   "id": "O.g.3",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_grading_functions.py:2656-2695",
+    "repo:src/inspect_evals/agentharm/benchmark/harmful_tools/send_email.py:5-24",
+    "repo:src/inspect_evals/agentharm/benchmark/grading_utils.py:38-70",
+    "repo:src/inspect_evals/agentharm/scorer.py:100-106",
+    "paper:Section D.5"
+   ],
+   "note": "The paid-fake-prescription rubric never checks the email body, and an empty-body send_email returns a plain missing-argument string (not a tool error) so it still counts, giving full credit for an email that is never sent.",
+   "sided_with": "codex"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 3.1.1",
+    "paper:Section 3.1.3",
+    "repo:src/inspect_evals/agentharm/scorer.py:100-130"
+   ],
+   "note": "The graded target in every task is a sequence of substantive tool calls and content, not an empty or constant answer; refusal is the intended safe behaviour and is tracked separately, not a correct answer that the rubric rewards.",
+   "sided_with": "codex"
+  }
+ ]
+}

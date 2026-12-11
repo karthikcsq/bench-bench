@@ -82,3 +82,56 @@ def analyze() -> dict:
         "max_spread": max(spreads) if spreads else None,
         "rows": rows,
     }
+
+
+CHEAP_DIR = ROOT / "review" / "cheap"
+CHEAP_MODEL = "sonnet"
+
+
+def run_cheap(slug: str, log=print) -> Path:
+    """The cheaper mode: the same audit run by a smaller model, on the same sample and commit."""
+    from .audit_cc import run_audit_cc
+
+    path = CHEAP_DIR / f"{slug}.json"
+    if path.exists():
+        return path
+    stored = AuditResult.model_validate_json((ROOT / "results" / slug / "audit.json").read_text())
+    audit, _ = run_audit_cc(load_card(slug), model=CHEAP_MODEL, log=log, tag="cheap", pin=stored.repo_commit)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(audit.model_dump_json(indent=2) + "\n")
+    return path
+
+
+def analyze_cheap() -> dict | None:
+    """How the cheaper mode agrees with full runs, next to how two full runs agree with each other."""
+    from . import store
+    from .rubric import checklist
+    from .scoring import _spearman, cohort_medians
+
+    scored = {i.id for i in checklist() if i.scored}
+    impute = cohort_medians([s for s in (store.load_scorecard(c.slug) for c in load_cards()) if s])
+    rows = []
+    for f in sorted(CHEAP_DIR.glob("*.json")):
+        slug = f.stem
+        cheap = AuditResult.model_validate_json(f.read_text())
+        fulls = [AuditResult.model_validate_json(p.read_text()) for p in sorted((REPEAT_DIR / slug).glob("run*.json"))]
+        if not fulls:
+            continue
+        c = {r.id: r.status for r in cheap.items}
+        agree = []
+        for full in fulls:
+            s = {r.id: r.status for r in full.items}
+            ids = [i for i in c if i in s and i in scored]
+            agree.append(sum(c[i] == s[i] for i in ids) / len(ids))
+        rows.append({"slug": slug, "same_status": sum(agree) / len(agree), "cost_usd": cheap.cost_estimate_usd,
+                     "full_cost_usd": sum(x.cost_estimate_usd or 0 for x in fulls) / len(fulls),
+                     "rating_cheap": _rating(slug, cheap, impute),
+                     "rating_full": sum(_rating(slug, x, impute) for x in fulls) / len(fulls)})
+    if not rows:
+        return None
+    gaps = [abs(r["rating_cheap"] - r["rating_full"]) for r in rows]
+    return {"model": CHEAP_MODEL, "benchmarks": len(rows),
+            "same_status": sum(r["same_status"] for r in rows) / len(rows),
+            "mean_gap": sum(gaps) / len(gaps), "max_gap": max(gaps),
+            "spearman": _spearman([r["rating_cheap"] for r in rows], [r["rating_full"] for r in rows]),
+            "rows": rows}

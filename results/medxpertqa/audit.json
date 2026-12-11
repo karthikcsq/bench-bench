@@ -45,13 +45,15 @@
     },
     {
       "id": "O.x.1",
-      "status": "na",
+      "status": "pass",
       "evidence": [
-        "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl:1",
-        "repo:eval/utils.py:76-106"
+        "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl:2440",
+        "repo:eval/utils.py:76-102",
+        "repo:eval/main.py:165-183",
+        "repo:eval/eval.ipynb:62-118"
       ],
-      "note": "All 2450 text and 2000 MM items carry a single letter key (label [A-J], none empty), so no answer is empty or a constant. An empty extracted prediction becomes [] and compute_accuracy scores it 0 against the letter label.",
-      "flaw_shown": null
+      "note": "Some items do have a 'none' answer (for example, Text-2439's correct answer is J, 'None of the above...'), so the check applies, and it passes because graders accept only the matching letter: an empty prediction returns False, 'none' matches no option letter, and 'N/A' is read as letter A, which is still wrong for label J.",
+      "flaw_shown": false
     },
     {
       "id": "C.1",
@@ -601,10 +603,12 @@
       "evidence": [
         "repo:eval/data/medxpertqa/input/medxpertqa_text_input.jsonl",
         "repo:eval/data/medxpertqa/input/medxpertqa_mm_input.jsonl",
+        "repo:eval/data/medxpertqa_sampled/input/medxpertqa_sampled_text_input.jsonl:1-244",
+        "repo:eval/eval.ipynb:62-151",
         "paper:Appendix A"
       ],
-      "note": "Options were shuffled and the keys are near uniform: on Text the best constant letter (E or G) scores 10.7% against a 10% baseline, and on MM always E scores 21.2% (424 of 2,000) against 20%. Empty, refusal and random-choice probes all scored at or below 10.4% on Text.",
-      "flaw_shown": null
+      "note": "Always answering the most common letter scores 10.7% on full Text (263/2450, baseline 10%), 21.2% on full MM (424/2000, baseline 20%), 12.3% on sampled Text (30/244) and 20.1% on sampled MM (40/199); Codex's 10/58 figure is correct but comes from a 58-item sub-cell, where picking the best letter after seeing the key is sampling noise (about 1.8 SD) rather than a shortcut a model could use.",
+      "flaw_shown": false
     }
   ],
   "cost_estimate_usd": 0.3708,

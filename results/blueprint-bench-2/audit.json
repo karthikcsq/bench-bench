@@ -286,11 +286,12 @@
       "id": "T.5",
       "status": "pass",
       "evidence": [
-        "paper:Section 2.2",
-        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/agent_predict.py"
+        "paper:Section 2.2 (lines 134-138)",
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/agent_predict.py (build_dataset: only files from dataset/<apt>/imgs/ are copied to /root/imgs/ in the docker sandbox; scorer read_output reads /root/output.png after the agent finishes)",
+        "https://github.com/AndonLabs/Blueprint-Bench-generation/tree/main/dataset/example_house (ground_truth.png and floorplan.png sit beside imgs/, not inside it)"
       ],
-      "note": "Only the imgs folder is copied into the agent container, and ground_truth.png stays outside it; scoring runs after the agent saves its image.",
-      "flaw_shown": null
+      "note": "The official harness copies only the imgs folder into the agent's Docker sandbox (web search disabled), while ground_truth.png sits outside that folder and comparison happens off-container after the output is read, so the agent cannot reach the ground truth.",
+      "flaw_shown": false
     },
     {
       "id": "T.7",

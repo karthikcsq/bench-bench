@@ -389,11 +389,12 @@
       "id": "O.x.1",
       "status": "na",
       "evidence": [
-        "paper:Table 1",
-        "repo:lcb_runner/evaluation/pass_k_utils.py:30-37"
+        "repo:lcb_runner/evaluation/pass_k_utils.py:30-37",
+        "repo:lcb_runner/utils/extraction_utils.py:49-59",
+        "repo:lcb_runner/evaluation/compute_code_execution_metrics.py:7-19"
       ],
-      "note": "Code generation tasks are graded on about 17 tests each with varied expected outputs, and a program must pass all of them, so no task has a single constant answer.",
-      "flaw_shown": null
+      "note": "Code generation tasks must pass all of many varied tests and output-prediction tasks require stating the specific value (an empty answer fails), so no task is passable by doing nothing; Codex's cited minimumSum example and Section E.1 do not appear in paper.txt, and answering -1 where the true output is -1 is simply the correct answer.",
+      "flaw_shown": false
     },
     {
       "id": "O.x.6",
@@ -465,12 +466,15 @@
     },
     {
       "id": "T.5",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "repo:lcb_runner/prompts/code_generation.py:40-51"
+        "repo:lcb_runner/utils/extraction_utils.py:20-25",
+        "repo:lcb_runner/evaluation/compute_test_output_prediction_metrics.py:9-36",
+        "repo:lcb_runner/evaluation/compute_test_output_prediction_metrics.py:39-75",
+        "repo:lcb_runner/evaluation/compute_test_output_prediction_metrics.py:85-93"
       ],
-      "note": "The prompt holds only the problem statement and starter code; hidden tests are not given to the model.",
-      "flaw_shown": null
+      "note": "In test output prediction the model's asserted right-hand side is passed to a bare eval() inside check_testcase_output, whose local scope holds the ground-truth expected_output and whose module imports json, so an answer like json.loads(expected_output) reads the hidden answer and is scored correct.",
+      "flaw_shown": true
     },
     {
       "id": "T.7",

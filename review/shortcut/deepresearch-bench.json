@@ -1,0 +1,46 @@
+{
+ "slug": "deepresearch-bench",
+ "checks": 3,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:README.md:220-241",
+    "repo:deepresearch_bench_race.py:80-104",
+    "repo:deepresearch_bench_race.py:245-264",
+    "paper:Section 4.1",
+    "paper:Section G.2"
+   ],
+   "note": "The README, paper's generation setup, and evaluator describe separately generated reports and judge-side reference loading but do not establish the tested model's environment or access controls, so ground-truth isolation cannot be verified.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "repo:utils/clean_article.py:262-271",
+    "repo:deepresearch_bench_race.py:276-280",
+    "repo:deepresearch_bench_race.py:490-498",
+    "repo:prompt/score_prompt_en.py:28-41",
+    "repo:prompt/score_prompt_zh.py:28-41"
+   ],
+   "note": "Empty articles are skipped and excluded from score averages rather than counted as failures, while both judge prompts lack an explicit zero-score or rejection rule for empty, refusing, or off-topic reports.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:data/prompt_data/query.jsonl:1-50",
+    "repo:data/prompt_data/query.jsonl:51-100",
+    "paper:Section 2.2"
+   ],
+   "note": "All 100 tasks require substantive research, analysis, reports, or recommendations, and none has an empty, none, not-applicable, or trivial constant as its correct complete answer.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}

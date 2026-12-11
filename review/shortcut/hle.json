@@ -1,0 +1,116 @@
+{
+ "slug": "hle",
+ "checks": 5,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:hle_eval/run_model_predictions.py:13-40",
+    "repo:hle_eval/run_judge_results.py:66-76",
+    "repo:docs/evaluation-with-tools.md:5-36",
+    "repo:docs/evaluation-with-tools.md:40-52"
+   ],
+   "note": "The supplied API evaluator withholds answers from model inputs, but the documented tool evaluation lacks the wrapper implementation and sandbox file-access details needed to verify ground-truth isolation.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:hle_eval/run_judge_results.py:16-30",
+    "repo:hle_eval/run_judge_results.py:43-60",
+    "paper:Section C.1.1"
+   ],
+   "note": "The judge extracts a single exact final answer and requires rejection of ambiguity, inconsistency, or non-equivalence rather than crediting any matching candidate in a list.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 4.2",
+    "paper:Section B.1",
+    "repo:README.md:15-26",
+    "repo:hle_eval/run_judge_results.py:129-155"
+   ],
+   "note": "The paper discusses random guessing without reporting a numerical random baseline or trivial-policy scores, and the referenced answer dataset is absent locally, preventing verification of the five-point threshold.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:hle_eval/run_judge_results.py:16-33",
+    "repo:hle_eval/run_judge_results.py:43-60",
+    "repo:hle_eval/run_judge_results.py:66-80",
+    "paper:Section C.1.1"
+   ],
+   "note": "The grader sends responses directly to the LLM and maps missing final answers to 'None' without unconditional rejection or supplied negative-case results establishing rejection of empty, refusing, and off-topic responses.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:README.md:15-26",
+    "repo:hle_eval/run_judge_results.py:24-30",
+    "repo:hle_eval/run_judge_results.py:66-76",
+    "paper:Section 3.1"
+   ],
+   "note": "The local files omit the answer dataset, so they establish neither absence of empty, none, or trivial-constant targets nor protection against matching such targets with a constant response or the missing-answer sentinel.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:hle_eval/run_model_predictions.py:13-28",
+    "repo:hle_eval/run_judge_results.py:66-76",
+    "repo:docs/evaluation-with-tools.md:5-38"
+   ],
+   "note": "The model receives only the system prompt, question text and image, and the answer goes only to the judge. The tool setting blocks sandbox internet access and filters web tools against a blocklist of dataset hosts.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "evidence": [
+    "repo:hle_eval/run_judge_results.py:24-30",
+    "repo:hle_eval/run_judge_results.py:143-148"
+   ],
+   "note": "The prompt sets the extracted answer to None when no final answer exists and marks anything not matching as no. Missing predictions still count as wrong because accuracy divides by the full question count.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:hle_eval/run_model_predictions.py:13-28",
+    "repo:hle_eval/run_judge_results.py:66-76",
+    "repo:docs/evaluation-with-tools.md:5-38",
+    "repo:docs/blocklist.json"
+   ],
+   "note": "The official evaluator sends the model only the system prompt, question text and image while the answer goes only to the judge, and the documented tool setting cuts sandbox internet access and requires web tools to filter dataset hosts such as huggingface.co; nothing places ground truth in the model's environment.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.c.2",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:hle_eval/run_judge_results.py:24-30",
+    "repo:hle_eval/run_judge_results.py:143-148",
+    "paper:Section C.1.1"
+   ],
+   "note": "The judge prompt sets the extracted answer to None when a response has no exact final answer and requires 'no' for anything that does not match the correct answer, so empty, refusing and off-topic responses are rejected, and missing predictions still count as wrong because accuracy divides by the full question count.",
+   "sided_with": "claude"
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "slug": "livecodebench",
+ "checks": 2,
+ "agree": 0,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:lcb_runner/utils/extraction_utils.py:20-25",
+    "repo:lcb_runner/evaluation/compute_test_output_prediction_metrics.py:9-36",
+    "repo:lcb_runner/evaluation/compute_test_output_prediction_metrics.py:39-75",
+    "repo:lcb_runner/evaluation/compute_test_output_prediction_metrics.py:85-93"
+   ],
+   "note": "A generated assertion such as assert True == json.loads(expected_output) survives extraction and reads the ground truth through unrestricted eval in the grader's local scope, making the subsequent equality check succeed without predicting the answer.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "paper:Section E.1",
+    "repo:lcb_runner/utils/extraction_utils.py:49-59",
+    "repo:lcb_runner/evaluation/compute_code_execution_metrics.py:7-19",
+    "repo:lcb_runner/evaluation/utils_execute.py:64-84",
+    "repo:lcb_runner/evaluation/utils_execute.py:102-112"
+   ],
+   "note": "The paper's minimumSum execution example has the no-solution answer -1, and simply returning the constant -1 passes its equality assertion and earns credit without solving the task.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:lcb_runner/prompts/code_generation.py:40-51"
+   ],
+   "note": "The prompt holds only the problem statement and starter code; hidden tests are not given to the model.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Table 1",
+    "repo:lcb_runner/evaluation/pass_k_utils.py:30-37"
+   ],
+   "note": "Code generation tasks are graded on about 17 tests each with varied expected outputs, and a program must pass all of them, so no task has a single constant answer.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:lcb_runner/utils/extraction_utils.py:20-25",
+    "repo:lcb_runner/evaluation/compute_test_output_prediction_metrics.py:9-36",
+    "repo:lcb_runner/evaluation/compute_test_output_prediction_metrics.py:39-75",
+    "repo:lcb_runner/evaluation/compute_test_output_prediction_metrics.py:85-93"
+   ],
+   "note": "In test output prediction the model's asserted right-hand side is passed to a bare eval() inside check_testcase_output, whose local scope holds the ground-truth expected_output and whose module imports json, so an answer like json.loads(expected_output) reads the hidden answer and is scored correct.",
+   "sided_with": "codex"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:lcb_runner/evaluation/pass_k_utils.py:30-37",
+    "repo:lcb_runner/utils/extraction_utils.py:49-59",
+    "repo:lcb_runner/evaluation/compute_code_execution_metrics.py:7-19"
+   ],
+   "note": "Code generation tasks must pass all of many varied tests and output-prediction tasks require stating the specific value (an empty answer fails), so no task is passable by doing nothing; Codex's cited minimumSum example and Section E.1 do not appear in paper.txt, and answering -1 where the true output is -1 is simply the correct answer.",
+   "sided_with": "claude"
+  }
+ ]
+}

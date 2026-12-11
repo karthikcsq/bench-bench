@@ -1,0 +1,88 @@
+{
+ "slug": "multiloko",
+ "checks": 2,
+ "agree": 0,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:examples/create_examples.py:16-39",
+    "repo:examples/prompts.py:102-113",
+    "repo:examples/prompts.py:665-672",
+    "repo:README.md:53-55",
+    "repo:README.md:75-89",
+    "repo:eval.py:410-413",
+    "paper:Section 4.2"
+   ],
+   "note": "The prompt builder, templates, evaluation script, README and experimental setup show reference-free prompts and separate scoring, but do not establish the model's filesystem or tool access in the actual evaluation environment.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:benchmark_data/spanish/dev_translated_human_english.jsonl:115-115",
+    "repo:benchmark_data/spanish/dev.jsonl:148-148",
+    "repo:eval.py:154-165",
+    "repo:eval.py:237-248",
+    "repo:eval.py:275-276",
+    "repo:eval.py:312-338"
+   ],
+   "note": "Returning the constant 'None' earns full exact-match credit for the Letizia constitutional-functions question, and '0' does likewise for the Iniesta Ballon d'Or question, with no requirement to demonstrate solving either task.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:examples/prompts.py:45-56",
+    "repo:examples/create_examples.py:16-23"
+   ],
+   "note": "Prompts contain only the question, the expected output type and few-shot examples; the source paragraph and targets are not shown, and scoring runs offline on saved predictions.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2 (Step 2: Question generation, closed-form questions with only one correct short answer)",
+    "paper:Appendix D.2 (answers typed as number, name, date; numerical questions capped at 10%; yes/no questions avoided)",
+    "repo:eval.py:275-276",
+    "repo:eval.py:331-338"
+   ],
+   "note": "Questions were written to have one concise factual answer of a typed kind, with numerical questions capped at 10% and yes/no avoided, so no answer is empty or a shared constant. An empty prediction is scored as the empty string in eval.py and cannot match a non-empty target.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:examples/prompts.py:45-56",
+    "repo:examples/create_examples.py:16-39",
+    "repo:README.md:75-91",
+    "repo:eval.py:237-248"
+   ],
+   "note": "The prompt templates use only the question, the output type and the few-shot examples, never the source text or targets; the model is queried with a plain text prompt and no tools, and scoring happens offline against targets loaded separately, so there is no channel through which the model could read the ground truth.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "flaw_shown": null,
+   "evidence": [
+    "repo:README.md:57-66",
+    "repo:eval.py:275-276",
+    "repo:eval.py:331-338",
+    "paper:Appendix D.2 (lines 1434-1436)"
+   ],
+   "note": "The question data is only present as the encrypted benchmark_data.tar.xz.enc and the dev.jsonl lines that Codex cites could not be opened, so it cannot be confirmed that any target is a constant such as 'None' or '0', nor ruled out, since the paper permits up to 10% numerical questions.",
+   "sided_with": "neither"
+  }
+ ]
+}

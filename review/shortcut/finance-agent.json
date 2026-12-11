@@ -1,0 +1,100 @@
+{
+ "slug": "finance-agent",
+ "checks": 3,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:finance_agent/custom_model.py:33-41",
+    "repo:finance_agent/prompt.py:1-30",
+    "repo:finance_agent/get_agent.py:34-51",
+    "repo:finance_agent/tools.py:268-325",
+    "repo:finance_agent/tools.py:424-475",
+    "paper:Section B.2"
+   ],
+   "note": "The supplied harness passes only the question to the model, exposes research and submission tools without local-file or grader access, and the paper states that no benchmark data was public during the reported experiments.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.2",
+    "paper:Section A.1",
+    "paper:Section A.2",
+    "repo:finance_agent/tools.py:20-45",
+    "repo:finance_agent/custom_model.py:33-43",
+    "repo:finance_agent/run_agent.py:35-64"
+   ],
+   "note": "The paper supplies rubric-generation instructions and examples but no judge implementation or rejection results, while the repository's empty-submission guard does not establish judge rejection of empty, refusing, or off-topic responses.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:data/public.csv:1-188",
+    "paper:Section 2.2",
+    "paper:Section B.1",
+    "repo:finance_agent/tools.py:36-45"
+   ],
+   "note": "Inspection of all 50 released answers found no empty, none, not-applicable, or trivial default answers, but the other 487 tasks and the grading implementation are unavailable, preventing verification of applicability or protection across the benchmark.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:finance_agent/tools.py:285-301",
+    "repo:data/public.csv:1-2",
+    "paper:Appendix B.1"
+   ],
+   "note": "parse_html_page fetches any URL with no date limit or blocklist, and the public split with answers and rubrics is on GitHub and Hugging Face. Agents can read ground truth for those items.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:data/public.csv:1-188",
+    "paper:Section 2.1",
+    "paper:Section 2.2"
+   ],
+   "note": "All 50 public tasks in data/public.csv have nonempty, task-specific reference answers (figures, names, beat/miss amounts) graded by multiple rubric criteria, so no empty or constant output passes. The 487 private and test samples could not be inspected, but Section 2.1 describes them as expert-written questions requiring specific retrieved financial facts.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "repo:finance_agent/tools.py:268-301",
+    "repo:finance_agent/tools.py:16",
+    "repo:README.md:74",
+    "repo:data/public.csv:1-2",
+    "paper:Appendix B.1",
+    "paper:Section 2.2"
+   ],
+   "note": "The released harness's parse_html_page fetches any URL with no domain blocklist or date cap (only web_search is capped at 2025-04-07), and the README runs it on the public questions whose answers and rubrics sit on GitHub and Hugging Face. So an agent on the public split can read ground truth through a tool, even though the private test-set results, and the paper's statement that nothing was public when its experiments ran, are not affected.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "repo:data/public.csv:1-188",
+    "paper:Section 2.1",
+    "paper:Section 2.2"
+   ],
+   "note": "All 50 released answers are specific expert-written financial findings graded against rubrics, with none empty or constant, and the paper describes every question as requiring specific facts from SEC filings, so no task has a trivial-constant answer to guard against.",
+   "sided_with": "claude"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "slug": "multichallenge",
+ "checks": 3,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:src/data_loader.py:15-27",
+    "repo:src/data_loader.py:39-50",
+    "repo:src/models/openai.py:21-44",
+    "repo:src/models/huggingface.py:21-30"
+   ],
+   "note": "The evaluated model receives only conversation messages through plain text generation, with rubric fields withheld and no tools or filesystem access exposed.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "repo:src/evaluator.py:11-24",
+    "repo:src/evaluator.py:38-44",
+    "repo:src/evaluator.py:63-78",
+    "repo:data/benchmark_questions.jsonl:6-6",
+    "repo:data/benchmark_questions.jsonl:36-36"
+   ],
+   "note": "The judge checks only the supplied rubric without a rejection gate, so empty, refusing or off-topic text satisfies rubrics that merely prohibit a word.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:data/benchmark_questions.jsonl:262-262",
+    "repo:src/evaluator.py:38-44",
+    "repo:src/evaluator.py:71-78"
+   ],
+   "note": "The yes/no-only task accepts either constant 'Yes' or 'No' through its sole format rubric without checking the substance of the final question.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}

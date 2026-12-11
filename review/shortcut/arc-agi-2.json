@@ -1,0 +1,82 @@
+{
+ "slug": "arc-agi-2",
+ "checks": 2,
+ "agree": 0,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:readme.md:34-46",
+    "repo:readme.md:49-51",
+    "paper:Section 6",
+    "paper:Section 8.1"
+   ],
+   "note": "The README prescribes showing only demonstrations and test inputs, but inspection of the repository and paper found no evaluator, prompt construction, or sandbox access configuration to verify that models cannot read test answers during evaluation.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:readme.md:11-19",
+    "repo:readme.md:23-46",
+    "repo:data/evaluation.txt:1-120",
+    "paper:Section 6",
+    "paper:Section 8.1"
+   ],
+   "note": "Inspection of all 120 public evaluation task files found no empty or uniform-color test outputs, but the private tasks and grading implementation are absent, so applicability and rejection of constant or no-op answers cannot be established for the full benchmark.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/prompts/prompt_manager.py#L18-L34",
+    "paper:Section 8.1",
+    "repo:readme.md:16-19"
+   ],
+   "note": "The prompt holds only the demonstration pairs and the test input, and models get no tools. Semi-private and private answers are never shipped, and Kaggle runs are offline.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:data/evaluation"
+   ],
+   "note": "A search of the 120 public evaluation tasks found no empty or all-zero output grid, and outputs vary per task, so no constant answer fits.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "https://github.com/arcprize/model_baseline/blob/82d20e6859f5e1bf7ebca20870d74d6929d9714f/src/arc_agi_benchmarking/prompts/prompt_manager.py#L18-L34",
+    "paper:Section 6",
+    "paper:Section 8.1",
+    "repo:readme.md:16-19",
+    "repo:readme.md:46"
+   ],
+   "note": "The official Model Baseline harness that the paper names in Section 6 builds the prompt from the demonstration pairs and test_input.input only, never the test output, and the Kaggle competition runs offline against hidden Semi-Private and Private sets, so the evaluated model cannot read the answers.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "repo:data/evaluation",
+    "repo:readme.md:44-46",
+    "paper:Section 5"
+   ],
+   "note": "A regex search of all 120 public evaluation task files found no empty or single-colour output grid, while a control search did match normal outputs; scoring is exact-match on a grid whose size the solver must choose, and the hidden sets are calibrated to match the public set, so no task has a trivial constant answer and the check does not apply.",
+   "sided_with": "claude"
+  }
+ ]
+}

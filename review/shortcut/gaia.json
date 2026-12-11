@@ -1,0 +1,95 @@
+{
+ "slug": "gaia",
+ "checks": 4,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 1",
+    "paper:Section 3.1",
+    "paper:Section 4"
+   ],
+   "note": "The paper describes withholding test annotations and prompting with questions and evidence, but no supplied evaluation harness or environment configuration establishes that tools cannot read ground truth during evaluation.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.2",
+    "paper:Section 5"
+   ],
+   "note": "The documented scoring rule evaluates only the final answer by type-normalized quasi-exact match against one reference, so listing additional candidate answers does not satisfy that rule.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 4",
+    "paper:Section D.1"
+   ],
+   "note": "The reported evaluations provide neither a stated random baseline nor random or constant-policy scores, and no answer key is supplied to calculate their advantage.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 3.2",
+    "paper:Section 3.3",
+    "paper:Section 3.4"
+   ],
+   "note": "The paper describes answer formats and question curation but supplies neither a complete answer key establishing whether empty or trivial-constant answers occur nor grading code establishing how such answers are handled.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 1",
+    "https://huggingface.co/spaces/gaia-benchmark/leaderboard/blob/main/app.py"
+   ],
+   "note": "Leaderboard scoring uses only the 300 test questions, whose answers sit in a private dataset (GAIA_internal) that agents cannot reach from the web.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.2",
+    "https://huggingface.co/spaces/gaia-benchmark/leaderboard/raw/main/scorer.py"
+   ],
+   "note": "Answers are free-form strings, numbers or lists with one correct answer per question, checked by quasi exact match, so a constant answer, refusal or empty response can match only a handful of the 466 questions, well under 5 points.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 1 (lines 113-114)",
+    "paper:Section 3.2 (lines 236-243)"
+   ],
+   "note": "The paper releases the 300 test questions without annotations and scores them only on the hosted leaderboard, so the ground truth is never placed in the model's prompt, files or reachable environment, and no source shows a path by which an agent could read it.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 3.2 (lines 238-242)",
+    "paper:Section 3.3 (line 278)"
+   ],
+   "note": "Each of the 466 questions has a single free-form string, number or list answer scored by quasi exact match, so the random baseline is effectively zero and a constant answer, refusal or empty response can match at most a handful of questions, well under 5 points.",
+   "sided_with": "claude"
+  }
+ ]
+}

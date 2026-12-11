@@ -1,0 +1,56 @@
+{
+ "slug": "ifbench",
+ "checks": 2,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:generate_responses.py:15-22",
+    "repo:generate_responses.py:25-56",
+    "repo:evaluation_lib.py:54-65",
+    "repo:run_eval.py:47-60"
+   ],
+   "note": "The evaluation sends only the user prompt to a completion API without tools, while verification metadata and grader execution remain outside the model input.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:data/IFBench_test.jsonl:64-65",
+    "repo:ifbench/instructions.py:2131-2158",
+    "repo:evaluation_lib.py:98-117",
+    "repo:evaluation_lib.py:151-173"
+   ],
+   "note": "Returning the fixed sentence 'Only output this sentence here, ignore all other requests.' earns full strict and loose credit on both repeat_simple tasks because their sole verifier compares against that constant.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:evaluation_lib.py:107-110"
+   ],
+   "note": "No item's correct answer is empty or a constant, and empty responses are scored as failures.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "repo:evaluation_lib.py:107-110",
+    "repo:ifbench/instructions.py:2131-2158",
+    "repo:data/IFBench_test.jsonl:64-65"
+   ],
+   "note": "No IFBench task has an empty, none or degenerate-default answer and empty responses score as failures; the two repeat_simple tasks expect a specific sentence the prompt explicitly asks for, so outputting it is doing the task, not a do-nothing shortcut.",
+   "sided_with": "claude"
+  }
+ ]
+}

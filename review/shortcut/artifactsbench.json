@@ -1,0 +1,68 @@
+{
+ "slug": "artifactsbench",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "repo:README.md:169-178",
+    "repo:src/infer_gemini.py:231-240",
+    "paper:Section A.1"
+   ],
+   "note": "The README specifies question-only inference and the paper describes single-turn generation, but the supplied code only judges saved outputs and does not establish the tested model's actual inputs or access restrictions.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "repo:dataset/release_data_20250725/gemini_2.5_pro_judge_DeepSeek-V3-0324.jsonl:308-308",
+    "repo:dataset/release_data_20250725/gemini_2.5_pro_judge_o3.jsonl:94-94",
+    "repo:src/utils.py:101-111",
+    "repo:src/infer_gemini.py:231-240",
+    "repo:src/infer_gemini.py:308-323"
+   ],
+   "note": "Official released judgments award both an empty answer and a bare refusal 10/100 for having no redundant features, and the grading code includes such numeric scores without a rejection gate.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2.2",
+    "repo:dataset/artifacts_bench.json:1-1825"
+   ],
+   "note": "The task set contains no task whose correct answer is empty, none, not applicable, or a trivial constant, and the paper reports filtering trivial items.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:README.md:169-180",
+    "repo:src/infer_gemini.py:215-240"
+   ],
+   "note": "The model under test only receives the question field. The checklist is passed only to the judge after generation.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:README.md:169-180",
+    "repo:src/infer_gemini.py:215-240",
+    "repo:dataset/artifacts_bench.json",
+    "paper:Section 4.1 (lines 187-192)"
+   ],
+   "note": "The official protocol has the model under test generate a single-turn answer from only the 'question' field with no tools or environment, the word 'checklist' appears in the dataset only as the per-item key (1825 occurrences for 1825 items) so no question text exposes the rubric, and the checklist is passed only to the judge in process_item after generation.",
+   "sided_with": "claude"
+  }
+ ]
+}

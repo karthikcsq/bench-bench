@@ -1,0 +1,72 @@
+{
+ "slug": "forecastbench",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 3.2",
+    "repo:src/question_sampling/_prepare.py:266-287",
+    "repo:src/question_sampling/create_question_set.py:70-86",
+    "repo:src/llm_forecaster/runner.py:83-118",
+    "repo:src/sources/_market.py:118-126"
+   ],
+   "note": "Forecasts precede future resolutions, resolved questions are filtered and early resolutions nullified, and model inputs contain question details and historical values rather than grading outcomes.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.i.1",
+   "status": "fail",
+   "evidence": [
+    "repo:src/resolve/_prepare.py:102-123",
+    "repo:src/resolve/_prepare.py:138-160",
+    "repo:src/orchestration/func_resolve/main.py:282-308",
+    "repo:src/leaderboard/main.py:2643-2680"
+   ],
+   "note": "Market forecast duplicates bypass the dataset-only duplicate check, multiply through the merge, and count separately in the score average, allowing submitters to overweight selected questions without solving additional tasks.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:src/sources/_dataset.py:71-79",
+    "repo:src/resolve/_prepare.py:67-75",
+    "repo:src/leaderboard/main.py:2408-2419",
+    "repo:src/base_eval/naive_and_dummy_forecasters/main.py:424-449"
+   ],
+   "note": "A constant-zero forecast is accepted and earns perfect per-question Brier loss on every zero outcome, so returning that constant earns full credit on negative outcomes without forecasting them.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "repo:src/resolve/_impute.py:36-37",
+    "repo:src/leaderboard/main.py:768-794"
+   ],
+   "note": "Every item has a binary outcome; missing forecasts are imputed as 0.5 and a submission with more than 5 percent imputed forecasts is dropped from the leaderboard, so doing nothing cannot score.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:src/resolve/_impute.py:36-37",
+    "repo:src/leaderboard/main.py:768-794",
+    "repo:src/sources/_dataset.py:71-79",
+    "repo:src/leaderboard/main.py:2408-2419",
+    "repo:src/leaderboard/main.py:245-252",
+    "repo:src/base_eval/naive_and_dummy_forecasters/main.py:428-444"
+   ],
+   "note": "Outcomes are genuine 0/1 resolutions mixed across questions, so a constant-0 forecast is only right on the questions that resolve 0 and is heavily penalised by Brier loss on the rest (the benchmark even scores 'Always 0', 'Always 1' and 'Always 0.5' as reference baselines), while submitting nothing is imputed at 0.5 and a forecast set with more than 5 percent imputed values is dropped, so neither doing nothing nor a constant passes."
+  }
+ ]
+}

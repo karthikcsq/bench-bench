@@ -1,0 +1,57 @@
+{
+ "slug": "swe-lancer",
+ "checks": 2,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "repo:project/swelancer/Dockerfile_x86_base:186-197",
+    "repo:project/swelancer/swelancer/eval.py:157-163",
+    "repo:project/swelancer/swelancer/solvers/dummy/solver.py:88-98",
+    "repo:project/swelancer/swelancer/solvers/swelancer_agent/solver.py:298-305"
+   ],
+   "note": "The model can execute arbitrary Python in a container holding tests and reference patches in /app/tests.zip under a fixed password, and the dummy solver explicitly demonstrates extracting and applying the reference patch.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2",
+    "paper:Section A.6",
+    "repo:project/swelancer/swelancer/eval.py:221-248",
+    "repo:project/swelancer/tests/integration/test_dummy.py:115-159"
+   ],
+   "note": "The task types require fixing an existing issue or selecting a task-specific proposal, with no designated empty, none, N/A, or trivial constant-answer tasks.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 1",
+    "repo:project/swelancer/swelancer/eval.py:216-264"
+   ],
+   "note": "Every IC test was checked to fail on the unmodified broken code, so doing nothing fails, and manager answers are proposal IDs rather than empty or trivial constants.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "flaw_shown": null,
+   "evidence": [
+    "paper:Section 2",
+    "repo:project/swelancer/swelancer/eval.py:216-264",
+    "repo:project/swelancer/tests/integration/test_dummy.py:115-159"
+   ],
+   "note": "No SWE-Lancer task has an empty, none, not-applicable or trivial-constant correct answer, because IC tasks need a code fix checked by end-to-end tests and manager tasks need the task-specific correct proposal ID, so the check's condition does not hold.",
+   "sided_with": "codex"
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "slug": "supergpqa",
+ "checks": 4,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:infer/data_loader.py:3-38",
+    "repo:infer/infer.py:76-85",
+    "repo:infer/models/openai_api.py:18-27",
+    "repo:infer/models/openai_api.py:60-85",
+    "repo:infer/models/hf_causallm_base.py:22-47",
+    "repo:infer/models/hf_causallm_chat.py:22-51"
+   ],
+   "note": "The supplied evaluation sends question-and-option prompts to text generation without answer fields or model-accessible tools, keeping the answer-bearing sample outside the model inputs.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.2",
+   "status": "pass",
+   "evidence": [
+    "repo:eval/eval.py:32-105",
+    "repo:eval/eval.py:679-697",
+    "repo:eval/eval.py:728-747"
+   ],
+   "note": "For zero-shot and five-shot responses the grader extracts one label or option-content match and compares only that label, so listing multiple options does not receive credit merely for including the correct one.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.b.3",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 4.1",
+    "paper:Section 4.2",
+    "paper:Section 4.3",
+    "repo:README.md:29-59",
+    "repo:data/SuperGPQA-all.jsonl:1-26529",
+    "repo:eval/eval.py:728-766"
+   ],
+   "note": "The paper experiments, README results and grader provide no stated random baseline or trivial-policy comparison, although counting the released key gives always-A 10.73% versus a derived uniform-option baseline of 10.59%.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:data/SuperGPQA-all.jsonl:403-403",
+    "repo:data/SuperGPQA-all.jsonl:3665-3665",
+    "repo:eval/eval.py:71-105",
+    "repo:eval/eval.py:679-697",
+    "repo:eval/eval.py:728-739"
+   ],
+   "note": "Returning the constant 0 alone is mapped to H and credited on line 403, and returning none of the above alone likewise earns credit on line 3665, despite empty responses being marked missing.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "evidence": [
+    "repo:data/SuperGPQA-all.jsonl",
+    "paper:Appendix B.2.3"
+   ],
+   "note": "Most items have 10 options, so chance is about 10%. The most common letters among A to E each hold 10.2% to 10.7% of the 26,529 keys, so always picking one letter stays near chance, and an empty reply scores zero.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "evidence": [
+    "repo:eval/eval.py:130-197",
+    "repo:data/SuperGPQA-all.jsonl"
+   ],
+   "note": "About 48 items have answers like \"0\" or \"None of the above\", but credit requires the matching letter and an empty or unparseable reply is scored as wrong.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "O.b.3",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:data/SuperGPQA-all.jsonl:1-26529",
+    "repo:eval/eval.py:130-197"
+   ],
+   "note": "The released answer key gives always-A 2846/26529 = 10.73% against a chance rate of about 10.6% implied by the benchmark's own option counts, and an empty reply is scored as a miss, so no trivial strategy gets anywhere near 5 points above chance; the missing explicit baseline statement does not make this unverifiable because the baseline follows directly from the benchmark's own data.",
+   "sided_with": "claude"
+  },
+  {
+   "id": "O.x.1",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "repo:eval/eval.py:71-105",
+    "repo:eval/eval.py:130-197",
+    "repo:data/SuperGPQA-all.jsonl:403-403",
+    "repo:data/SuperGPQA-all.jsonl:3665-3665"
+   ],
+   "note": "Items keyed \"0\" or \"none of the above\" are ten-option multiple-choice questions where that text is one real option among several constant-looking options, so replying \"0\" is choosing an answer rather than doing nothing (it is right on only 30 of the 138 items that offer \"0\"), while an empty or unparseable reply is scored as a miss.",
+   "sided_with": "claude"
+  }
+ ]
+}

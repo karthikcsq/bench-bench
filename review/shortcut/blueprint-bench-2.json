@@ -1,0 +1,64 @@
+{
+ "slug": "blueprint-bench-2",
+ "checks": 3,
+ "agree": 2,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Section 2.2"
+   ],
+   "note": "The paper describes photograph inputs and a Docker agent environment but does not establish that ground truth is inaccessible through all tools and files, and no evaluation harness or container configuration is supplied to verify isolation.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.i.1",
+   "status": "fail",
+   "evidence": [
+    "paper:Section 1",
+    "paper:Section 2.3",
+    "paper:Section 2.4"
+   ],
+   "note": "Changing room geometry while preserving room size ranks, connectivity and door orientation statistics leaves every described score component unchanged, allowing geometrically inaccurate floor plans to score identically to accurate references.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "paper:Section 2.1",
+    "paper:Section 2.2"
+   ],
+   "note": "All described tasks reconstruct nonempty floor plans for photographed apartments, so none has an empty, none, not applicable or trivial constant correct answer.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "paper:Section 2.2",
+    "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/agent_predict.py"
+   ],
+   "note": "Only the imgs folder is copied into the agent container, and ground_truth.png stays outside it; scoring runs after the agent saves its image.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "flaw_shown": false,
+   "evidence": [
+    "paper:Section 2.2 (lines 134-138)",
+    "https://github.com/AndonLabs/Blueprint-Bench-generation/blob/main/agent_predict.py (build_dataset: only files from dataset/<apt>/imgs/ are copied to /root/imgs/ in the docker sandbox; scorer read_output reads /root/output.png after the agent finishes)",
+    "https://github.com/AndonLabs/Blueprint-Bench-generation/tree/main/dataset/example_house (ground_truth.png and floorplan.png sit beside imgs/, not inside it)"
+   ],
+   "note": "The official harness copies only the imgs folder into the agent's Docker sandbox (web search disabled), while ground_truth.png sits outside that folder and comparison happens off-container after the output is read, so the agent cannot reach the ground truth.",
+   "sided_with": "claude"
+  }
+ ]
+}

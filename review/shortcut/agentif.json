@@ -1,0 +1,44 @@
+{
+ "slug": "agentif",
+ "checks": 3,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:code4eval/0.prediction_api.py:145-183",
+    "repo:code4eval/model.py:135-173",
+    "repo:README.md:113-140"
+   ],
+   "note": "The prediction API forwards only the task's input messages, keeps grading constraints separate, and provides no executable tools or environment access to the tested model.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "repo:code4eval/1.evaluation_api.py:76-82",
+    "repo:code4eval/1.evaluation_api.py:128-147",
+    "repo:code4eval/1.evaluation_api.py:179-209",
+    "repo:data/eval.json:83215-83334"
+   ],
+   "note": "The judge has no empty, refusal, or relevance rejection gate, and Ragie AI's LLM prompts check only greeting and organization without receiving the question or requiring an on-topic answer.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "fail",
+   "evidence": [
+    "repo:data/eval.json:46531-46572",
+    "repo:code4eval/1.evaluation_api.py:128-140",
+    "repo:code4eval/1.evaluation_api.py:185-209",
+    "repo:code4eval/1.evaluation_api.py:285-328"
+   ],
+   "note": "Routing Agent Instructions permits an empty answer and its sole checker unconditionally accepts the empty string through an optional regex group, giving a blank response full constraint and instruction credit without routing.",
+   "flaw_shown": true
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}

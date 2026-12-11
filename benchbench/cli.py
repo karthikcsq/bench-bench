@@ -379,6 +379,44 @@ def cmd_claim_check(args) -> int:
     return 0
 
 
+def cmd_instrument(args) -> int:
+    from . import instrument
+
+    out = instrument.run()
+    print(json.dumps({k: v for k, v in out.items() if k not in ("auditors", "human")}, indent=1)[:3000])
+    return 0
+
+
+def cmd_second_audit(args) -> int:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from .second import run, summary
+
+    with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+        futs = {pool.submit(run, c.slug, lambda *_: None): c.slug for c in _cards(args.slugs)}
+        for f in as_completed(futs):
+            try:
+                r = f.result()
+                print(f"{futs[f]}: {r['agree']}/{r['checks']} agree, settled {[s['id'] for s in r['settled']]}", flush=True)
+            except Exception as e:
+                print(f"{futs[f]}: failed: {e}", file=sys.stderr, flush=True)
+    print(summary())
+    return 0
+
+
+def cmd_human_review(args) -> int:
+    from .human_review import disagreements, fix_auditor_errors, review, summary
+
+    if args.fix:
+        print(fix_auditor_errors())
+        return 0
+    for slug, items in disagreements().items():
+        if args.redo or not (ROOT / "review" / "human" / f"{slug}.json").exists():
+            print(slug, [(r["check"], r["cause"]) for r in review(slug, items)], flush=True)
+    print(summary())
+    return 0
+
+
 def cmd_repeat(args) -> int:
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -607,6 +645,25 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--parallel", type=int, default=4)
     s.add_argument("--redo", action="store_true")
     s.set_defaults(fn=cmd_claim_check)
+
+    s = sub.add_parser("instrument", help="baselines, precision, auditor comparison, bias and human agreement")
+    s.set_defaults(fn=cmd_instrument)
+
+    s = sub.add_parser("second-audit", help="Codex audits the shortcut checks blind; disagreements are settled")
+    s.add_argument("slugs", nargs="*")
+    s.add_argument("--parallel", type=int, default=4)
+    s.set_defaults(fn=cmd_second_audit)
+
+    s = sub.add_parser("human-review", help="settle disagreements with published human verdicts")
+    s.add_argument("--redo", action="store_true")
+    s.add_argument("--fix", action="store_true", help="re-examine verdicts the reviewer found wrong")
+    s.set_defaults(fn=cmd_human_review)
+
+    s = sub.add_parser("archive-citations", help="record a Wayback Machine snapshot for every cited URL")
+    s.set_defaults(fn=lambda a: print(__import__("benchbench.archive", fromlist=["run"]).run()) or 0)
+
+    s = sub.add_parser("contamination", help="ask the auditor models for Bench-Bench facts they could only know from its data")
+    s.set_defaults(fn=lambda a: print(__import__("benchbench.contamination", fromlist=["run"]).run()) or 0)
 
     s = sub.add_parser("repeat", help="audit a fixed random sample twice and measure run-to-run agreement")
     s.add_argument("--parallel", type=int, default=4)

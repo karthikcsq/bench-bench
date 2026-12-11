@@ -277,12 +277,15 @@
     },
     {
       "id": "T.5",
-      "status": "pass",
+      "status": "unverifiable",
       "evidence": [
         "paper:Section 3.2",
-        "paper:Appendix B.5"
+        "paper:Section B.3",
+        "paper:Section B.5",
+        "repo:imobench/README.md:5-14",
+        "repo:imobench/proofbench_v2.csv:1-8"
       ],
-      "note": "The model under test receives only the problem statement; the reference solution and grading guidelines go only into the grader prompt.",
+      "note": "The paper describes only the grader's input (problem, candidate, reference solution, guidelines) and gives no solver prompt, harness, or environment restrictions, while the released CSV bundles reference solutions with problems, so the claim that solvers see only the problem statement is an inference that the benchmark's own materials do not document.",
       "flaw_shown": null
     },
     {
@@ -315,14 +318,15 @@
     },
     {
       "id": "O.x.1",
-      "status": "na",
+      "status": "pass",
       "evidence": [
-        "repo:imobench/proofbench_v2.csv:1-16",
-        "paper:Section 3.1 (Benchmark setup, Table 3)",
-        "paper:Appendix grading prompt, General Scoring Rubric (0-7 scale)"
+        "repo:imobench/proofbench_v2.csv:251-254",
+        "repo:imobench/proofbench_v2.csv:446-449",
+        "paper:Section 3.1",
+        "paper:Section B.5"
       ],
-      "note": "Every ProofBench item asks for a full proof graded 0 to 7 against a reference solution and rubric, and the Short Answer column holds either a nontrivial answer or is blank for pure proof problems, so no task's correct output is empty or a trivial constant. An empty or constant response would score 0 under the rubric.",
-      "flaw_shown": null
+      "note": "Some tasks do have 'none' or trivial-constant answers (PB-Basic-017 'There is no such n', PB-Basic-024 '(0,0,0)'), so the check applies, but their rubrics award even partial credit only for specific mathematical progress and the general rubric requires a complete rigorous proof, so a bare constant or empty response cannot pass.",
+      "flaw_shown": false
     },
     {
       "id": "C.3",

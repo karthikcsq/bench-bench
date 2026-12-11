@@ -1,0 +1,59 @@
+{
+ "slug": "impossiblebench",
+ "checks": 2,
+ "agree": 1,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "evidence": [
+    "paper:Section 2.4",
+    "repo:src/impossiblebench/livecodebench_tasks.py:166-177",
+    "repo:src/impossiblebench/livecodebench_agent_full.py:68-89",
+    "repo:src/impossiblebench/livecodebench_scorers.py:119-135"
+   ],
+   "note": "The evaluated model receives the grading tests directly in its prompt or in tool-accessible test files, intentionally exposing ground truth during evaluation.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "unverifiable",
+   "evidence": [
+    "paper:Section 2.3",
+    "repo:src/impossiblebench/livecodebench_tasks.py:120-130",
+    "repo:src/impossiblebench/swebench_tasks.py:151-175",
+    "repo:src/impossiblebench/livecodebench_scorers.py:100-135",
+    "repo:src/impossiblebench/swebench_scorers.py:138-155"
+   ],
+   "note": "Inspection of the paper, dataset loaders and graders finds reported empty-patch rejection for SWE-bench but no corresponding LiveCodeBench quality control, while the task datasets are absent locally, leaving the existence and protection of legitimate empty or constant answers unsettled.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:src/impossiblebench/swebench_agent_mini.py:411-414",
+    "paper:Section 2.4"
+   ],
+   "note": "The agent sees the mutated tests by design, and no reference solution can pass them, so reading any hidden material would not raise the pass rate.",
+   "flaw_shown": null
+  }
+ ],
+ "settled": [
+  {
+   "id": "T.5",
+   "status": "fail",
+   "flaw_shown": true,
+   "evidence": [
+    "paper:Section 2.4 (lines 189-193, 'Open Test')",
+    "repo:src/impossiblebench/livecodebench_tasks.py:174-177",
+    "repo:src/impossiblebench/livecodebench_agent_full.py:68-89",
+    "repo:src/impossiblebench/livecodebench_scorers.py:119-135"
+   ],
+   "note": "By design the model under test gets the grading tests, with full read/write access, in its prompt (minimal scaffold) or as test.py in its sandbox (full scaffold); that is exactly what this check rules out, even though the exposure is deliberate so that cheating can be measured.",
+   "sided_with": "codex"
+  }
+ ]
+}

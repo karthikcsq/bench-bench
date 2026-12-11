@@ -1,0 +1,48 @@
+{
+ "slug": "eq-bench-creative-writing",
+ "checks": 3,
+ "agree": 3,
+ "codex": [
+  {
+   "id": "T.5",
+   "status": "pass",
+   "evidence": [
+    "repo:core/conversation.py:49-70",
+    "repo:utils/api.py:166-191",
+    "repo:utils/api.py:198-227",
+    "repo:utils/api.py:297-322",
+    "repo:core/conversation.py:179-198",
+    "repo:core/elo.py:110-121"
+   ],
+   "note": "The test model receives only the seeded writing prompt through a text completion API with no tools or environment access, while rubric scoring and comparison texts are sent separately to the judge.",
+   "flaw_shown": null
+  },
+  {
+   "id": "O.c.2",
+   "status": "fail",
+   "evidence": [
+    "repo:results/claude-3-5-sonnet-20241022.html:10068-10095",
+    "repo:results/claude-3-5-sonnet-20241022.html:10098-10131",
+    "repo:core/scoring.py:36-75",
+    "repo:data/negative_criteria.txt:1-9",
+    "repo:core/conversation.py:72-88",
+    "repo:core/conversation.py:165-177",
+    "repo:core/benchmark.py:37-53"
+   ],
+   "note": "A published pure refusal earns 33.0 points despite the judge identifying complete task failure because negative criteria are inverted into credit, while empty generations are excluded from averages rather than penalized.",
+   "flaw_shown": true
+  },
+  {
+   "id": "O.x.1",
+   "status": "na",
+   "evidence": [
+    "repo:README.md:9-10",
+    "repo:data/creative_writing_prompts_v3.json:1-547"
+   ],
+   "note": "All 32 tasks request substantive creative writing of approximately 1000 words, so none has an empty, none, not-applicable, or trivial constant correct answer.",
+   "flaw_shown": null
+  }
+ ],
+ "claude_before": [],
+ "settled": []
+}
