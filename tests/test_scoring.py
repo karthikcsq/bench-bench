@@ -182,3 +182,13 @@ def test_failed_reaudit_overrides_stored_audit(tmp_path, monkeypatch):
     assert store.load_attempt("x")["cause"] == "infra"
     store.record_attempt("x", ok=False, error="audit.json failed validation: T.1 cites a missing file")
     assert store.load_attempt("x")["cause"] == "auditor"
+
+
+def test_withheld_shortcut_checks_do_not_beat_shown_flaws():
+    from benchbench.models import AuditResult, ItemResult, Status
+    from benchbench.rubric import SHORTCUT_CHECKS
+    from benchbench.scoring import shortcut_gate
+
+    hidden = AuditResult(slug="x", model="m", items=[ItemResult(id=i, status=Status.UNVERIFIABLE) for i in SHORTCUT_CHECKS])
+    shown = AuditResult(slug="x", model="m", items=[ItemResult(id=i, status=Status.FAIL, evidence=["repo:a.py:1-2"], flaw_shown=True) for i in SHORTCUT_CHECKS])
+    assert shortcut_gate(hidden, None)[0] == shortcut_gate(shown, None)[0] == 0

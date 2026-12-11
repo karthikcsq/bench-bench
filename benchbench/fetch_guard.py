@@ -4,8 +4,8 @@ pre (PreToolUse on WebFetch/WebSearch): refuse any fetch or search that names Be
 verdicts would be an answer key. Claude Code permission rules can block a whole domain but not one repository. With
 --self (Bench-Bench auditing itself), web searches also leave out GitHub, where the verdicts live.
 
-With --replay YYYYMMDD (reproducing a published audit), every web fetch is redirected to the Wayback Machine's copy
-from that date and web search is refused, so the session reads the web as the original audit saw it.
+With --replay YYYYMMDD (reproducing a published audit), every web fetch is redirected to the Wayback Machine snapshot
+recorded in research/citations/archive.json, or to the copy nearest that date when none was recorded, and web search is refused, so the session reads the web as the original audit saw it.
 
 log (PostToolUse on WebFetch): append each fetched URL and the time to fetched.jsonl in the session folder, so every
 page an auditor read, cited or not, can be archived afterwards.
@@ -18,6 +18,16 @@ import time
 
 BLOCKED = re.compile(r"karthikcsq|bench-bench|benchbench", re.I)
 SELF_BLOCKED_DOMAINS = ["github.com", "raw.githubusercontent.com", "githubusercontent.com"]
+
+
+def _snapshots() -> dict:
+    from pathlib import Path
+
+    p = Path(__file__).resolve().parents[1] / "research" / "citations" / "archive.json"
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return {}
 
 
 def pre(call: dict, self_audit: bool, replay: str | None = None) -> int:
@@ -33,7 +43,9 @@ def pre(call: dict, self_audit: bool, replay: str | None = None) -> int:
         inp = dict(call.get("tool_input", {}))
         url = inp.get("url", "")
         if url and "web.archive.org" not in url:
-            inp["url"] = f"https://web.archive.org/web/{replay}/{url}"
+            # The snapshot recorded for this page when the audit's citations were archived, if there is one;
+            # otherwise Wayback's nearest copy to the audit date.
+            inp["url"] = _snapshots().get(url) or f"https://web.archive.org/web/{replay}/{url}"
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
                                                  "updatedInput": inp}}))
         return 0

@@ -782,32 +782,30 @@
   "checked": 3,
   "repo": true,
   "results": {
-   "R.1": {
-    "id": "R.1",
-    "verdict": "confirmed",
-    "evidence": [
-     "repo:results/leaderboard.json:1-3",
-     "repo:results/claims.json:1-3"
-    ],
-    "reason": "The audits, scorecards, leaderboard and claim-check results are committed in repo/ and carry the data canary, and the held-out planted-flaw set lives separately under data/heldout, which repo/ does not hold."
-   },
    "BB.1": {
     "id": "BB.1",
     "verdict": "confirmed",
     "evidence": [
-     "repo:benchbench/cli.py:662-798",
-     "repo:benchbench/cli.py:370-392"
+     "repo:benchbench/cli.py:726-868",
+     "repo:benchbench/cli.py:209-239",
+     "repo:benchbench/instrument.py:396-422",
+     "repo:results/instrument.json:693-696"
     ],
-    "reason": "Every command and flag in the documented sequence (data, metrics, audit-all, citations, fix-invalid, second-audit, verify-support --k, claim-check, human-review --fix, probe, archive-citations, score, repeat --analyze, instrument) is defined in the CLI; matching the exact published numbers cannot be checked here because audits use live web and model sampling."
+    "reason": "Every subcommand named in the documented pipeline (data, metrics, audit-all, replay-all, instrument, score and the rest) is defined in the CLI, replay-all and the replay comparison are implemented, and the stored replay outputs (11 audits, about 78% same status) match the reported figure."
    },
    "BB.2": {
     "id": "BB.2",
+    "verdict": "outside",
+    "evidence": [],
+    "reason": "A named maintainer and a GitHub issues page are documentation and a human process, so nothing in the code or data can show whether reports are read or answered."
+   },
+   "BB.3": {
+    "id": "BB.3",
     "verdict": "confirmed",
     "evidence": [
-     "repo:web/app/method/page.tsx:511-515",
-     "repo:self/bench-bench.yaml:4-5"
+     "repo:pyproject.toml:1-4"
     ],
-    "reason": "The site's method page points to the project's GitHub repository and says issues are where verdicts are disputed, and the self card records the repository URL."
+    "reason": "The package version in pyproject.toml is 0.6.0, the same as the newest changelog entry, and the changelog lists older versions down to 0.1.0 with the score-moving changes."
    }
   }
  },

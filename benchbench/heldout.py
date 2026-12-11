@@ -14,6 +14,16 @@ from .rubric import DATA_DIR, load_card
 DIR = DATA_DIR / "heldout"
 
 
+def _reviewed_key(d) -> dict:
+    """The answer key without entries the independent key review judged wrong or ambiguous."""
+    key = json.loads((d / "key.json").read_text())
+    review = d / "keyreview.json"
+    if review.exists():
+        bad = {r["id"] for r in json.loads(review.read_text()) if r["judgment"] != "correct"}
+        key = {k: v for k, v in key.items() if k not in bad}
+    return key
+
+
 def run(slug: str, log=print) -> AuditResult:
     from .audit_cc import run_audit_cc
 
@@ -28,7 +38,7 @@ def run(slug: str, log=print) -> AuditResult:
 def score() -> dict | None:
     rows = []
     for d in sorted(p for p in DIR.glob("*") if (p / "audit.json").exists()):
-        key = json.loads((d / "key.json").read_text())
+        key = _reviewed_key(d)
         got = {r.id: r.status for r in AuditResult.model_validate_json((d / "audit.json").read_text()).items}
         for cid, want in key.items():
             have = got.get(cid)
@@ -37,13 +47,15 @@ def score() -> dict | None:
             rows.append({"slug": d.name, "check": cid, "want": want, "got": have.value if have else None, "hit": hit})
     if not rows:
         return None
+    disputed = sum(len(json.loads((d / "key.json").read_text())) - len(_reviewed_key(d))
+                   for d in DIR.glob("*") if (d / "key.json").exists())
     planted = [r for r in rows if r["want"] == "fail"]
     control = [r for r in rows if r["want"] == "pass"]
     (DIR / "score.json").write_text(json.dumps(rows, indent=1) + "\n")
     return {"benchmarks": len({r["slug"] for r in rows}), "planted": len(planted),
             "caught": sum(r["hit"] for r in planted), "control_checks": len(control),
             "control_false_alarms": sum(r["got"] == "fail" for r in control),
-            "control_passed": sum(r["hit"] for r in control)}
+            "control_passed": sum(r["hit"] for r in control), "disputed_keys_excluded": disputed}
 
 
 COMMITMENT = DATA_DIR.parent / "research" / "heldout-commitment.json"
@@ -141,7 +153,7 @@ def item_analysis() -> dict | None:
     right; tasks every model gets right or every model misses are listed for inspection."""
     rows = []
     for d in sorted(p for p in DIR.glob("*") if (p / "key.json").exists()):
-        key = json.loads((d / "key.json").read_text())
+        key = _reviewed_key(d)
         have = {m: {r.id: r.status for r in AuditResult.model_validate_json((d / f).read_text()).items}
                 for m, f in AUDITORS.items() if (d / f).exists()}
         if len(have) < 2:

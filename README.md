@@ -20,7 +20,7 @@ Questions, corrections and disputed verdicts go in [GitHub issues](https://githu
 
 An audited part's score is the share of its checks that pass. A check marked not shown (no public evidence either way) counts as not passing. Checks that almost every benchmark passes or fails are audited but left out of scores. The checklist (`benchbench/checklist.yaml`, 87 checks) adapts the Agentic Benchmark Checklist (Zhu et al., NeurIPS 2025), BetterBench (Reuel et al., NeurIPS 2024) and Bean et al. (2025).
 
-The Rating is the weighted mean of the parts, multiplied by a shortcut factor between 0.5 and 1. The factor drops below 1 when fewer than 80% of the shortcut checks pass or a probe scores well without solving anything. Missing documentation does not trigger it.
+The Rating is the weighted mean of the parts, multiplied by a shortcut factor between 0.5 and 1. The factor drops below 1 when fewer than 80% of the shortcut checks pass or a probe scores well without solving anything. A shortcut check that is not shown counts as not passing, so withholding a grader does not avoid the factor.
 
 Probes are model-free answers (empty, refusal, "N/A", every option, the longest option, doing nothing) run through the benchmark's own grader. A probe that beats chance by at least 5 points and its error bar is an exploit.
 

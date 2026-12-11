@@ -31,17 +31,16 @@ def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict
 
 
 def shortcut_gate(audit: AuditResult | None, probes: ProbeReport | None) -> tuple[float | None, dict]:
-    """Share of decided shortcut checks that pass, lowered further by any measured probe exploit.
-    Not shown items are left out here: the penalty is for shortcuts that were shown to work."""
+    """Share of applicable shortcut checks that pass, lowered further by any measured probe exploit. A shortcut check
+    that is not shown counts as not passing, as on every axis: otherwise withholding a grader would score better than
+    publishing one whose flaws are visible."""
     parts, detail = [], {}
     if audit is not None:
-        rows = [
-            r for r in audit.items
-            if r.id in SHORTCUT_CHECKS and (r.status == Status.PASS or (r.status == Status.FAIL and r.flaw_shown is not False))
-        ]
+        rows = [r for r in audit.items if r.id in SHORTCUT_CHECKS and r.status != Status.NA]
         if rows:
             parts.append(sum(r.status == Status.PASS for r in rows) / len(rows))
         detail["failed"] = [r.id for r in rows if r.status == Status.FAIL]
+        detail["not_shown"] = [r.id for r in rows if r.status == Status.UNVERIFIABLE]
         detail["checked"] = len(rows)
     if probes and probes.outcomes:
         p = probe_validity(probes)

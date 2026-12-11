@@ -2,6 +2,13 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.7.0 (2026-12-11)
+
+- A shortcut check that is not shown now counts as not passing in the shortcut factor, as it already did on every axis. Before, a benchmark that withheld its grader escaped the factor while one with a public, flawed grader was halved. Ratings fell 1.7 points on average and 26 at most. Found by Bench-Bench's own self-audit.
+- Replays read the exact Wayback snapshot recorded for each page when one exists, instead of the copy nearest the audit date.
+- Held-out answer-key entries that the independent key review judged wrong or ambiguous are left out of the held-out counts.
+- The audit prompt says plainly that when Bench-Bench audits itself, the local redacted copy is the material to audit.
+
 ## 0.6.0 (2026-12-11)
 
 - Every not-applicable verdict is re-checked by a second session, since an N/A takes a check out of the score. 57 of 443 could not be confirmed and now count as not shown. Ratings fell 0.2 points on average and at most 2.9.

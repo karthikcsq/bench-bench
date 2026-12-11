@@ -236,9 +236,9 @@ export default function MethodPage() {
           It is then scaled down if the benchmark has shortcuts: ways to get credit without solving the task, such as an
           empty answer that passes, a grader that accepts every option listed at once, or answers the model can read.
           {(data.shortcut_checks ?? []).length} checks look for these ({(data.shortcut_checks ?? []).join(", ")}), along with any probe results. When fewer than 80% of the
-          ones that apply pass, the Rating is scaled in proportion, to half when none pass. A failed shortcut check only
-          counts here when the shortcut was shown to work or the protection is missing from the code. One that was never
-          tested still lowers Grading but doesn&apos;t trigger the penalty.
+          ones that apply pass, the Rating is scaled in proportion, to half when none pass. A shortcut check that is not
+          shown counts as not passing here too, so a benchmark that withholds its grader can&apos;t score better than one
+          whose grader is public and flawed.
         </p>
         <p>
           When a rubric part can&apos;t be measured for a benchmark, the Rating uses the median of the other benchmarks on
@@ -656,7 +656,7 @@ export default function MethodPage() {
                   {" "}
                   Codex reviewed the {data.instrument.heldout_keys.entries} answer-key entries against the sets and judged{" "}
                   {data.instrument.heldout_keys.correct} correct, {data.instrument.heldout_keys.ambiguous} ambiguous and{" "}
-                  {data.instrument.heldout_keys.wrong} wrong.
+                  {data.instrument.heldout_keys.wrong} wrong; the disputed ones are left out of the counts above.
                 </>
               )}
               {data.instrument.heldout_items && (
