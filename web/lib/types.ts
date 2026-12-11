@@ -44,6 +44,7 @@ export type Benchmark = {
   description?: string;
   description_source?: string;
   decisions?: { topic: string; text: string }[];
+  improvements?: Improvement[];
   vetting?: { made_by?: string; standing?: string; reason?: string; nearest_earlier?: string; difference?: string } | null;
   data?: { sources: string[]; n_scores: number; n_items?: number | null; methods: Record<string, string | null> };
   access: "open" | "partial" | "closed";
@@ -78,7 +79,19 @@ export type Category = {
   source?: string;
 };
 
-export type ChecklistItem = { id: string; axis: string; source: string; text: string; applies_to: string[] };
+export type ChecklistItem = { id: string; axis: string; source: string; text: string; applies_to: string[]; fix?: string };
+
+/** A check the benchmark does not fully pass, with the change that would pass it and the Rating points gained. */
+export type Improvement = {
+  id: string;
+  axis: string;
+  status: "fail" | "unverifiable" | "documented_only";
+  shortcut: boolean;
+  scored: boolean;
+  gain: number | null;
+  fix: string;
+  note: string | null;
+};
 
 export type Leaderboard = {
   generated_at: string;

@@ -75,6 +75,8 @@ class ChecklistItem(BaseModel):
     # False for checks that almost no benchmark passes: still audited and shown on Findings, but
     # left out of rubric scores, since a check everyone fails cannot separate benchmarks.
     scored: bool = True
+    # What a benchmark would change to pass this check, shown as a suggested improvement on its page.
+    fix: str = ""
 
     def applies(self, card: BenchmarkCard) -> bool:
         if "all" in self.applies_to:

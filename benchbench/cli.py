@@ -670,7 +670,7 @@ def cmd_score(args) -> int:
             )
         )
     # Composites depend on cohort medians, so every scorecard is refreshed together.
-    from .scoring import auditor_sd, cohort_medians, rating_interval, weight_stability, with_auditor_variance
+    from .scoring import auditor_sd, cohort_medians, improvements, rating_interval, weight_stability, with_auditor_variance
 
     judge_sd = auditor_sd()
 
@@ -682,6 +682,8 @@ def cmd_score(args) -> int:
         mpath = RESULTS_DIR / card.slug / "metrics.json"
         m = json.loads(mpath.read_text()) if mpath.exists() else {}
         metrics = {k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift")}
+        (RESULTS_DIR / card.slug / "improvements.json").write_text(json.dumps(
+            improvements(card, store.audit_or_failed(card), store.load_probes(card.slug), metrics, med), indent=1) + "\n")
         if sc.composite is not None:
             sc.composite_ci = with_auditor_variance(
                 rating_interval(card, store.audit_or_failed(card), store.load_probes(card.slug), metrics, med),

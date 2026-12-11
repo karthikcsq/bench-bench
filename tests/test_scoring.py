@@ -192,3 +192,25 @@ def test_withheld_shortcut_checks_do_not_beat_shown_flaws():
     hidden = AuditResult(slug="x", model="m", items=[ItemResult(id=i, status=Status.UNVERIFIABLE) for i in SHORTCUT_CHECKS])
     shown = AuditResult(slug="x", model="m", items=[ItemResult(id=i, status=Status.FAIL, evidence=["repo:a.py:1-2"], flaw_shown=True) for i in SHORTCUT_CHECKS])
     assert shortcut_gate(hidden, None)[0] == shortcut_gate(shown, None)[0] == 0
+
+
+def test_improvements_rank_fixes_by_rating_gain():
+    from benchbench.rubric import SHORTCUT_CHECKS, checklist
+    from benchbench.scoring import improvements
+
+    a = _audit(Status.PASS)
+    for r in a.items:
+        if r.id == "O.b.2":
+            r.status = Status.FAIL
+        if r.id == "R.10":
+            r.status = Status.UNVERIFIABLE
+        if r.id == "T.7":
+            r.evidence = ["paper:Section 3"]  # a pass resting only on the paper
+    assert all(i.fix for i in checklist())
+    out = improvements(CARD, a, None, {}, {})
+    by = {x["id"]: x for x in out}
+    assert set(by) == {"O.b.2", "R.10", "T.7"}
+    assert by["T.7"]["status"] == "documented_only"
+    assert by["O.b.2"]["shortcut"] and "O.b.2" in SHORTCUT_CHECKS
+    # A failed shortcut check also costs the shortcut factor, so fixing it gains the most.
+    assert out[0]["id"] == "O.b.2" and all(x["gain"] > 0 for x in out)

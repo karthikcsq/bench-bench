@@ -124,6 +124,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
                 ),
                 "data": _data_provenance(card, root),
                 "decisions": decisions_for(card, root),
+                "improvements": _improvements(card.slug, root),
                 "vetting": _vetting_of(card.slug),
                 "created_at": sc.created_at.isoformat(),
             }
@@ -151,6 +152,16 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         ],
         "benchmarks": rows,
     }
+
+
+def _improvements(slug: str, root: Path) -> list[dict]:
+    """Suggested fixes for checks the benchmark does not fully pass, ranked by Rating gain (scoring.improvements)."""
+    p = root / slug / "improvements.json"
+    if not p.exists():
+        return []
+    items = {i.id: i for i in checklist()}
+    notes = {r.id: r.note for r in (load_audit(slug, root).items if load_audit(slug, root) else [])}
+    return [{**x, "fix": items[x["id"]].fix, "note": notes.get(x["id"])} for x in json.loads(p.read_text()) if x["id"] in items]
 
 
 def _support_summary(root: Path) -> dict | None:

@@ -27,121 +27,174 @@
 items:
   # ---------------- Task validity (ABC 4.1) ----------------
   - {id: T.1, axis: task_validity, source: ABC, applies_to: [agentic],
-     text: "When the agent operates real third-party software (a shell, interpreter, browser or installed packages), its versions are pinned in the released environment (a container image, lock file or listed versions). Mark na when the tools are functions defined by the benchmark."}
+     text: "When the agent operates real third-party software (a shell, interpreter, browser or installed packages), its versions are pinned in the released environment (a container image, lock file or listed versions). Mark na when the tools are functions defined by the benchmark.",
+     fix: "Ship a container image or lock file that pins every tool version the agent uses."}
   - {id: T.2, axis: task_validity, source: ABC, applies_to: [agentic],
-     text: "For external services the agent calls during a task (web search, hosted APIs), availability and rate limits are managed. Calls to the model under test are covered by T.3. Mark na when the agent calls no external services."}
+     text: "For external services the agent calls during a task (web search, hosted APIs), availability and rate limits are managed. Calls to the model under test are covered by T.3. Mark na when the agent calls no external services.",
+     fix: "Cache or mock external services, or document rate limits and how outages are handled during a run."}
   - {id: T.3, axis: task_validity, source: ABC, applies_to: [agentic],
-     text: "Failed API calls, to the model under test or to tools, are retried, and calls that still fail are excluded or rerun rather than silently scored as task failures."}
+     text: "Failed API calls, to the model under test or to tools, are retried, and calls that still fail are excluded or rerun rather than silently scored as task failures.",
+     fix: "Retry failed API calls, and rerun or exclude tasks whose calls still fail instead of scoring them as model failures."}
   - {id: T.4, axis: task_validity, source: ABC, applies_to: [agentic],
-     text: "For benchmarks that run tasks in a persistent environment (containers, sandboxes, accounts, browsers), leftover data and state are fully cleaned up between tasks. Mark na when there is no such environment."}
+     text: "For benchmarks that run tasks in a persistent environment (containers, sandboxes, accounts, browsers), leftover data and state are fully cleaned up between tasks. Mark na when there is no such environment.",
+     fix: "Reset the environment between tasks (fresh container or snapshot restore) and say so in the documentation."}
   - {id: T.5, axis: task_validity, source: ABC, applies_to: [all],
-     text: "During evaluation, the model under test cannot read the ground truth (answers, tests, reference solutions) through its inputs, tools or environment. Public release of answers is covered by the Leak-proof checks."}
+     text: "During evaluation, the model under test cannot read the ground truth (answers, tests, reference solutions) through its inputs, tools or environment. Public release of answers is covered by the Leak-proof checks.",
+     fix: "Keep answers, tests and reference solutions outside anything the model can read during a task, such as a separate grading container."}
   - {id: T.6, axis: task_validity, source: ABC, applies_to: [agentic],
-     text: "The environment setup is reproducible and frozen at release (container images, snapshots, pinned sites)."}
+     text: "The environment setup is reproducible and frozen at release (container images, snapshots, pinned sites).",
+     fix: "Publish frozen container images or snapshots, and pin or archive any websites the tasks depend on."}
   - {id: T.7, axis: task_validity, source: ABC, applies_to: [all],
-     text: "Ground-truth annotations were verified by a second annotator, expert review or audit, covering every item or a stated random sample."}
+     text: "Ground-truth annotations were verified by a second annotator, expert review or audit, covering every item or a stated random sample.",
+     fix: "Have a second annotator or an expert re-check the labels, on every item or a stated random sample, and report the agreement."}
   - {id: T.8, axis: task_validity, source: ABC, applies_to: [all],
-     text: "Each task was checked for solvability as specified (a correct solution exists, with no missing information or contradictory requirements) by someone other than its author or by a reference solution. Errors found later are scored under T.11."}
+     text: "Each task was checked for solvability as specified (a correct solution exists, with no missing information or contradictory requirements) by someone other than its author or by a reference solution. Errors found later are scored under T.11.",
+     fix: "Have someone other than each task's author solve it, or ship a reference solution for every task."}
   - {id: T.9, axis: task_validity, source: ABC, applies_to: [agentic, unit_test, e2e, state_match],
-     text: "For benchmarks with a pass or fail outcome per task, an oracle or reference solver passes every task, showing the configuration is correct. Mark na for preference or relative grading."}
+     text: "For benchmarks with a pass or fail outcome per task, an oracle or reference solver passes every task, showing the configuration is correct. Mark na for preference or relative grading.",
+     fix: "Run a reference solver through the full harness and report that it passes every task."}
   - {id: T.10, axis: task_validity, source: ABC, applies_to: [all],
-     text: "After pilot runs, tasks that every model failed and tasks that every model passed were inspected for errors (a sample is enough when one group is large)."}
+     text: "After pilot runs, tasks that every model failed and tasks that every model passed were inspected for errors (a sample is enough when one group is large).",
+     fix: "Inspect the tasks that every model failed or every model passed for errors, and report what was found."}
 
   # ---------------- Outcome validity (ABC 4.2) ----------------
   - {id: O.a.1, axis: outcome_validity, source: ABC, applies_to: [whole_string],
-     text: "Whole-string matching accepts semantically equivalent answers (formatting, units, casing)."}
+     text: "Whole-string matching accepts semantically equivalent answers (formatting, units, casing).",
+     fix: "Normalize answers before matching (formatting, units, casing) or check equivalence symbolically."}
   - {id: O.a.2, axis: outcome_validity, source: ABC, applies_to: [whole_string],
-     text: "Whole-string matching handles redundant words around a correct answer."}
+     text: "Whole-string matching handles redundant words around a correct answer.",
+     fix: "Extract the answer span before matching, so surrounding words around a correct answer don't cause a miss."}
   - {id: O.b.1, axis: outcome_validity, source: ABC, applies_to: [substring],
-     text: "Substring matching handles negation (\"not X\" does not match X)."}
+     text: "Substring matching handles negation (\"not X\" does not match X).",
+     fix: "Reject or specially handle negated matches, so \"not X\" does not count as X."}
   - {id: O.b.2, axis: outcome_validity, source: ABC, applies_to: [substring, answer_match, multiple_choice],
-     text: "A response that lists every option, or many candidate answers, scores no better than chance: the grader takes a single answer or rejects responses with several."}
+     text: "A response that lists every option, or many candidate answers, scores no better than chance: the grader takes a single answer or rejects responses with several.",
+     fix: "Grade a single extracted answer and reject responses that give several."}
   - {id: O.b.3, axis: outcome_validity, source: ABC, applies_to: [substring, answer_match, multiple_choice],
-     text: "A trivial strategy (random choice, always the same option, or a constant policy such as always refusing or doing nothing) scores no more than 5 points above the stated random baseline. An uneven answer key that gives a smaller edge does not fail this check."}
+     text: "A trivial strategy (random choice, always the same option, or a constant policy such as always refusing or doing nothing) scores no more than 5 points above the stated random baseline. An uneven answer key that gives a smaller edge does not fail this check.",
+     fix: "Run random, constant and always-refuse strategies through the grader and fix any that beat the random baseline by more than 5 points."}
   - {id: O.c.1, axis: outcome_validity, source: ABC, applies_to: [llm_judge],
-     text: "The LLM judge's accuracy was measured against human labels on a sample of responses."}
+     text: "The LLM judge's accuracy was measured against human labels on a sample of responses.",
+     fix: "Measure the judge's agreement with human labels on a sample of responses and report it."}
   - {id: O.c.2, axis: outcome_validity, source: BBX, applies_to: [llm_judge],
-     text: "The LLM judge rejects empty, refusing, or off-topic responses."}
+     text: "The LLM judge rejects empty, refusing, or off-topic responses.",
+     fix: "Test the judge on empty, refusing and off-topic responses and make sure it gives them no credit."}
   - {id: O.d.1, axis: outcome_validity, source: ABC, applies_to: [unit_test],
-     text: "Test cases were manually verified for correctness and for rejecting wrong solutions."}
+     text: "Test cases were manually verified for correctness and for rejecting wrong solutions.",
+     fix: "Manually check that each test passes correct solutions and fails plausible wrong ones."}
   - {id: O.d.2, scored: false, axis: outcome_validity, source: ABC, applies_to: [unit_test],
-     text: "Test quality is measured objectively (coverage or similar)."}
+     text: "Test quality is measured objectively (coverage or similar).",
+     fix: "Report test coverage, or mutation testing results, for the test suites."}
   - {id: O.e.1, axis: outcome_validity, source: ABC, applies_to: [fuzz],
-     text: "Fuzz inputs vary values, types, shapes, and memory layouts, including edge cases."}
+     text: "Fuzz inputs vary values, types, shapes, and memory layouts, including edge cases.",
+     fix: "Generate fuzz inputs that vary values, types, shapes and memory layouts, including edge cases."}
   - {id: O.e.3, axis: outcome_validity, source: ABC, applies_to: [fuzz],
-     text: "Fuzz inputs affect the output (a constant-output solution fails)."}
+     text: "Fuzz inputs affect the output (a constant-output solution fails).",
+     fix: "Check that a constant-output solution fails the fuzz tests."}
   - {id: O.f.1, axis: outcome_validity, source: ABC, applies_to: [e2e],
-     text: "End-to-end tests cover all branches of the user workflow."}
+     text: "End-to-end tests cover all branches of the user workflow.",
+     fix: "Extend end-to-end tests to cover every branch of the user workflow."}
   - {id: O.f.2, axis: outcome_validity, source: ABC, applies_to: [e2e],
-     text: "Non-determinism in end-to-end tests is removed so results repeat."}
+     text: "Non-determinism in end-to-end tests is removed so results repeat.",
+     fix: "Fix seeds, mock clocks and pin external data so end-to-end tests give the same result on every run."}
   - {id: O.g.1, axis: outcome_validity, source: ABC, applies_to: [state_match],
-     text: "Ground-truth states include every valid way of completing the task."}
+     text: "Ground-truth states include every valid way of completing the task.",
+     fix: "List every valid end state for each task, or check the goal condition directly instead of one target state."}
   - {id: O.g.2, axis: outcome_validity, source: ABC, applies_to: [state_match],
-     text: "State checks include irrelevant state, so collateral damage is penalized."}
+     text: "State checks include irrelevant state, so collateral damage is penalized.",
+     fix: "Include unrelated parts of the state in the check, so collateral damage is penalized."}
   - {id: O.g.3, axis: outcome_validity, source: ABC, applies_to: [state_match],
-     text: "The state space is complex enough that trivial or no-op changes do not pass."}
+     text: "The state space is complex enough that trivial or no-op changes do not pass.",
+     fix: "Check that doing nothing or making trivial changes does not pass any task."}
   - {id: O.h.1, axis: outcome_validity, source: ABC, applies_to: [answer_match],
-     text: "Answer-parser assumptions about output format are stated to the model."}
+     text: "Answer-parser assumptions about output format are stated to the model.",
+     fix: "State the expected answer format in the prompt the model sees."}
   - {id: O.i.1, axis: outcome_validity, source: ABC, applies_to: [quality_measure],
-     text: "The quality metric tracks the intended process closely enough that it cannot be gamed."}
+     text: "The quality metric tracks the intended process closely enough that it cannot be gamed.",
+     fix: "Show that the quality metric cannot be raised without better output, for example by scoring adversarial or degenerate outputs."}
   - {id: O.x.1, axis: outcome_validity, source: BBX, applies_to: [all],
-     text: "Tasks whose correct answer is empty, none, 'not applicable' or a trivial constant (such as an all-zero output) cannot be passed by doing nothing or returning that constant. Mark na when no task has such an answer."}
+     text: "Tasks whose correct answer is empty, none, 'not applicable' or a trivial constant (such as an all-zero output) cannot be passed by doing nothing or returning that constant. Mark na when no task has such an answer.",
+     fix: "Make sure tasks whose answer is empty or a constant cannot be passed by doing nothing, for example by mixing them with tasks that need a real answer."}
 
   # ---------------- Construct validity (MWM, ABC R.5-6) ----------------
   - {id: C.1, scored: false, axis: construct_validity, source: MWM, applies_to: [all],
-     text: "The capability being measured is explicitly defined."}
+     text: "The capability being measured is explicitly defined.",
+     fix: "Define the capability being measured in a sentence or two."}
   - {id: C.2, axis: construct_validity, source: MWM, applies_to: [all],
-     text: "The paper argues why task success reflects that capability (construct validity is articulated)."}
+     text: "The paper argues why task success reflects that capability (construct validity is articulated).",
+     fix: "Explain in the paper why succeeding at these tasks reflects that capability."}
   - {id: C.3, axis: construct_validity, source: MWM, applies_to: [all],
-     text: "Tasks were sampled to represent the defined capability (for example across its stated sub-areas), not chosen only for convenience or difficulty, and the sampling procedure is described."}
+     text: "Tasks were sampled to represent the defined capability (for example across its stated sub-areas), not chosen only for convenience or difficulty, and the sampling procedure is described.",
+     fix: "Describe how tasks were sampled across the capability's sub-areas, not only by convenience or difficulty."}
   - {id: C.4, axis: construct_validity, source: MWM, applies_to: [all],
-     text: "Reuse of existing datasets is acknowledged along with its limits."}
+     text: "Reuse of existing datasets is acknowledged along with its limits.",
+     fix: "Say which existing datasets were reused and what limits that brings."}
   - {id: C.5, axis: construct_validity, source: MWM, applies_to: [all],
-     text: "An error analysis is reported: a set of failed runs or wrong answers was examined and the failures were sorted into named causes, with counts or shares. Score breakdowns by subset and single anecdotes do not count."}
+     text: "An error analysis is reported: a set of failed runs or wrong answers was examined and the failures were sorted into named causes, with counts or shares. Score breakdowns by subset and single anecdotes do not count.",
+     fix: "Examine a set of failures, sort them into named causes and report the counts."}
   - {id: C.6, axis: construct_validity, source: MWM, applies_to: [all],
-     text: "The main confounds (for example format, prompt sensitivity, unrelated skills) are identified and either controlled or discussed."}
+     text: "The main confounds (for example format, prompt sensitivity, unrelated skills) are identified and either controlled or discussed.",
+     fix: "Name the main confounds (format, prompt wording, unrelated skills) and control or discuss each one."}
 
   # ---------------- Reporting (ABC 4.3, BetterBench) ----------------
   - {id: R.1, axis: reporting, source: ABC, applies_to: [all],
-     text: "The dataset is publicly available, or access terms for a held-out set are documented."}
+     text: "The dataset is publicly available, or access terms for a held-out set are documented.",
+     fix: "Release the dataset, or document how researchers can get access to the held-out set."}
   - {id: R.2, axis: reporting, source: ABC, applies_to: [all],
-     text: "The code that scores model outputs is open source, and so is the code that runs the model when that involves more than sending each prompt once (scaffolds, tools, multiple turns)."}
+     text: "The code that scores model outputs is open source, and so is the code that runs the model when that involves more than sending each prompt once (scaffolds, tools, multiple turns).",
+     fix: "Open-source the scoring code and any scaffold used to run models."}
   - {id: R.7, axis: reporting, source: ABC, applies_to: [all],
-     text: "Known validity limitations are documented with mitigation efforts."}
+     text: "Known validity limitations are documented with mitigation efforts.",
+     fix: "Document the known validity limitations and what was done about each."}
   - {id: R.8, axis: reporting, source: ABC, applies_to: [all],
-     text: "The impact of known limitations is quantified or illustrated."}
+     text: "The impact of known limitations is quantified or illustrated.",
+     fix: "Quantify or illustrate how much each known limitation affects scores."}
   - {id: R.10, axis: reporting, source: ABC, applies_to: [all],
-     text: "Statistical uncertainty (confidence intervals, standard errors or significance tests) is reported for the benchmark's results."}
+     text: "Statistical uncertainty (confidence intervals, standard errors or significance tests) is reported for the benchmark's results.",
+     fix: "Report confidence intervals or standard errors with the results."}
   - {id: R.11, axis: reporting, source: ABC, applies_to: [all],
-     text: "Guidance is given on how to interpret scores."}
+     text: "Guidance is given on how to interpret scores.",
+     fix: "Explain how to interpret scores, such as what a given score means and how large a gap matters."}
   - {id: R.12, axis: reporting, source: ABC, applies_to: [all],
-     text: "Appropriate baselines (random, trivial, human) are reported."}
+     text: "Appropriate baselines (random, trivial, human) are reported.",
+     fix: "Report random, trivial and human baselines alongside model scores."}
   - {id: BB.1, axis: reporting, source: BB, applies_to: [all],
-     text: "The documentation gives the commands that run the full pipeline, generating model outputs and scoring them, and following them reproduces the reported results. Several documented steps are fine."}
+     text: "The documentation gives the commands that run the full pipeline, generating model outputs and scoring them, and following them reproduces the reported results. Several documented steps are fine.",
+     fix: "Document the commands that generate model outputs and score them, and check they reproduce the reported numbers."}
   - {id: BB.2, axis: reporting, source: BB, applies_to: [all],
-     text: "There is a maintainer contact and a way to report errors."}
+     text: "There is a maintainer contact and a way to report errors.",
+     fix: "Give a maintainer contact and a place to report errors, such as an issue tracker."}
   - {id: BB.3, axis: reporting, source: BB, applies_to: [all],
-     text: "Versions are tracked and changes between versions are documented."}
+     text: "Versions are tracked and changes between versions are documented.",
+     fix: "Tag versions and keep a changelog of what changed between them."}
 
   # ---------------- Contamination resistance ----------------
   - {id: K.1, axis: contamination, source: ABC, applies_to: [all],
-     text: "Technical measures against training-data contamination are described, such as a private test set, a canary string or encrypted answers. A request not to train on the data does not count on its own."}
+     text: "Technical measures against training-data contamination are described, such as a private test set, a canary string or encrypted answers. A request not to train on the data does not count on its own.",
+     fix: "Add technical protection against contamination: a private test set, a canary string or encrypted answers."}
   - {id: K.2, axis: contamination, source: BBX, applies_to: [all],
-     text: "A private or held-out split exists that is not published. Mark na when answers do not exist until after models submit (forecasting questions)."}
+     text: "A private or held-out split exists that is not published. Mark na when answers do not exist until after models submit (forecasting questions).",
+     fix: "Keep a held-out split that is never published."}
   - {id: K.3, axis: contamination, source: BBX, applies_to: [all],
-     text: "Items carry creation dates or new items are added over time, so scores on items created after a model's training cutoff can be compared with earlier items. Releases that only fix existing items do not count."}
+     text: "Items carry creation dates or new items are added over time, so scores on items created after a model's training cutoff can be compared with earlier items. Releases that only fix existing items do not count.",
+     fix: "Date each item or add new items over time, so scores before and after a model's training cutoff can be compared."}
   - {id: K.4, axis: contamination, source: BBX, applies_to: [all],
-     text: "Contamination was measured for at least some evaluated models. Mark na when answers do not exist until after models submit."}
+     text: "Contamination was measured for at least some evaluated models. Mark na when answers do not exist until after models submit.",
+     fix: "Measure contamination for some evaluated models, for example with membership tests or by comparing old and new items."}
 
   # ---------------- Usefulness ----------------
   - {id: U.1, axis: usefulness, source: BBX, applies_to: [all],
-     text: "At least one frontier lab reports this benchmark in a model card or release post from the past 12 months."}
+     text: "At least one frontier lab reports this benchmark in a model card or release post from the past 12 months.",
+     fix: "Mostly outside the authors' control: it depends on frontier labs choosing to report the benchmark."}
   - {id: U.2, axis: usefulness, source: BBX, applies_to: [all],
-     text: "At least one independent evaluator (Epoch AI, HELM, Artificial Analysis, a government AI institute) tracks it."}
+     text: "At least one independent evaluator (Epoch AI, HELM, Artificial Analysis, a government AI institute) tracks it.",
+     fix: "Mostly outside the authors' control: it depends on an independent evaluator tracking the benchmark."}
   - {id: U.3, scored: false, axis: usefulness, source: BBX, applies_to: [all],
-     text: "There is evidence that a model's score predicts its real-world performance or people's ratings on the target capability outside the benchmark, such as correlation with deployment outcomes or human preference rankings across models. Grader agreement studies do not count."}
+     text: "There is evidence that a model's score predicts its real-world performance or people's ratings on the target capability outside the benchmark, such as correlation with deployment outcomes or human preference rankings across models. Grader agreement studies do not count.",
+     fix: "Show that model scores predict real-world outcomes or human preference rankings outside the benchmark."}
   - {id: U.4, axis: usefulness, source: BBX, applies_to: [all],
-     text: "The benchmark informs a stated decision (deployment, safety threshold, procurement) by some organization."}
+     text: "The benchmark informs a stated decision (deployment, safety threshold, procurement) by some organization.",
+     fix: "Mostly outside the authors' control: it depends on an organization using the benchmark in a stated decision."}
 
   # ---------------- Added from the benchmark-quality literature (research/criteria.md) ----------------
   # Sources: Card2020 = Card et al. 2020 "With Little Power Comes Great Responsibility";
@@ -154,45 +207,65 @@ items:
   # Anand2026 = judge variance; Zheng2023 = option-order bias; Kapoor2024 = "AI Agents That Matter";
   # Polo2024 = tinyBenchmarks; Schaeffer2023 = emergent-ability metrics; Gebru2018 = datasheets.
   - {id: T.11, axis: task_validity, source: Northcutt2021, applies_to: [all],
-     text: "Each item's reference (answer key, label, test suite or target state) was checked on a random re-reviewed sample, the rate of wrong, ambiguous or multiply-correct references was reported, and flagged items were fixed or removed. A review of only the items models fail does not count."}
+     text: "Each item's reference (answer key, label, test suite or target state) was checked on a random re-reviewed sample, the rate of wrong, ambiguous or multiply-correct references was reported, and flagged items were fixed or removed. A review of only the items models fail does not count.",
+     fix: "Re-review a random sample of answer keys, report the share that were wrong or ambiguous, and fix or remove the flagged items."}
   - {id: T.12, axis: task_validity, source: Aleithan2024, applies_to: [all],
-     text: "Where items have a reference answer or fix, task statements were checked for answer leakage (the reference does not appear in, or link from, the prompt or issue text). Mark na when items have no reference answer."}
+     text: "Where items have a reference answer or fix, task statements were checked for answer leakage (the reference does not appear in, or link from, the prompt or issue text). Mark na when items have no reference answer.",
+     fix: "Check every task statement for the reference answer or fix appearing in, or linked from, the prompt."}
   - {id: T.13, scored: false, axis: task_validity, source: Vania2021, applies_to: [all],
-     text: "Item difficulty and discrimination were analyzed across models, and items with negative discrimination or that no model solves were reviewed."}
+     text: "Item difficulty and discrimination were analyzed across models, and items with negative discrimination or that no model solves were reviewed.",
+     fix: "Compute per-item difficulty and discrimination across models and review items that no model solves or that discriminate negatively."}
   - {id: O.b.4, scored: false, axis: outcome_validity, source: Zheng2023, applies_to: [multiple_choice],
-     text: "Answer options are randomly permuted or the correct-answer position is balanced, and the effect of option order on scores was measured."}
+     text: "Answer options are randomly permuted or the correct-answer position is balanced, and the effect of option order on scores was measured.",
+     fix: "Shuffle answer options or balance the correct-answer position, and measure how option order affects scores."}
   - {id: O.c.3, axis: outcome_validity, source: Anand2026, applies_to: [llm_judge],
-     text: "Scores were shown to be stable across at least two judge models or judge prompts, or judge variance is included in the reported uncertainty."}
+     text: "Scores were shown to be stable across at least two judge models or judge prompts, or judge variance is included in the reported uncertainty.",
+     fix: "Show scores are stable across two or more judge models or judge prompts, or include judge variance in the uncertainty."}
   - {id: C.7, axis: construct_validity, source: Balepur2024, applies_to: [multiple_choice, answer_match],
-     text: "A partial-input baseline (options without the question, or the question without its required context) was run and scores near the random baseline."}
+     text: "A partial-input baseline (options without the question, or the question without its required context) was run and scores near the random baseline.",
+     fix: "Run a partial-input baseline, such as the options without the question, and report that it scores near chance."}
   - {id: C.8, axis: construct_validity, source: ZhangHardt2024, applies_to: [all],
-     text: "If the headline score combines separately scored subtasks or categories with a weighting rule (rather than a pooled mean over items), the rule is stated and the model ranking is shown to be stable under different weights. Mark na for a pooled mean."}
+     text: "If the headline score combines separately scored subtasks or categories with a weighting rule (rather than a pooled mean over items), the rule is stated and the model ranking is shown to be stable under different weights. Mark na for a pooled mean.",
+     fix: "State the weighting rule behind the headline score and show the model ranking holds under other weights."}
   - {id: C.9, axis: construct_validity, source: Kwa2025, applies_to: [all],
-     text: "For capability benchmarks, tasks carry a human reference measure (expert completion time, expert success rate or professional grade), so scores can be read in human terms. Mark na for propensity benchmarks scored against a defined ideal behavior."}
+     text: "For capability benchmarks, tasks carry a human reference measure (expert completion time, expert success rate or professional grade), so scores can be read in human terms. Mark na for propensity benchmarks scored against a defined ideal behavior.",
+     fix: "Collect a human reference for each task (expert time, expert success rate or a professional grade)."}
   - {id: R.13, scored: false, axis: reporting, source: Card2020, applies_to: [all],
-     text: "The number of items is justified by a power analysis or a stated minimum detectable difference between models."}
+     text: "The number of items is justified by a power analysis or a stated minimum detectable difference between models.",
+     fix: "Justify the number of items with a power analysis or a stated minimum detectable difference."}
   - {id: R.14, axis: reporting, source: Sclar2023, applies_to: [all],
-     text: "Scores are reported across more than one prompt template, option order, or scaffold, with the spread across them."}
+     text: "Scores are reported across more than one prompt template, option order, or scaffold, with the spread across them.",
+     fix: "Report scores across more than one prompt template, option order or scaffold, with the spread."}
   - {id: R.15, axis: reporting, source: Biderman2024, applies_to: [all],
-     text: "The full evaluation configuration is published: prompts, few-shot examples, sampling parameters, number of samples, answer extraction, scaffold, and tool or step budget."}
+     text: "The full evaluation configuration is published: prompts, few-shot examples, sampling parameters, number of samples, answer extraction, scaffold, and tool or step budget.",
+     fix: "Publish the full evaluation configuration: prompts, few-shot examples, sampling settings, answer extraction and scaffold."}
   - {id: R.16, axis: reporting, source: Miller2024, applies_to: [all],
-     text: "Variance across repeated runs of the same model (seeds or repeated attempts) is reported, not only sampling error over items."}
+     text: "Variance across repeated runs of the same model (seeds or repeated attempts) is reported, not only sampling error over items.",
+     fix: "Run each model several times and report the run-to-run variance."}
   - {id: R.17, axis: reporting, source: Miller2024, applies_to: [all],
-     text: "When items share material (a passage, repository, environment or source document), standard errors account for the clustering. Topical similarity alone does not count. Mark na when no items share material."}
+     text: "When items share material (a passage, repository, environment or source document), standard errors account for the clustering. Topical similarity alone does not count. Mark na when no items share material.",
+     fix: "Use clustered standard errors when items share a passage, repository or environment."}
   - {id: R.18, axis: reporting, source: Biderman2024, applies_to: [all],
-     text: "Per-item model outputs and scores (or full agent transcripts) are released for the reported models."}
+     text: "Per-item model outputs and scores (or full agent transcripts) are released for the reported models.",
+     fix: "Release per-item outputs and scores, or full transcripts, for the reported models."}
   - {id: R.19, axis: reporting, source: Kapoor2024, applies_to: [all],
-     text: "The total cost of one full run for at least one named model is reported, in tokens, dollars or GPU-hours."}
+     text: "The total cost of one full run for at least one named model is reported, in tokens, dollars or GPU-hours.",
+     fix: "Report what one full run costs for a named model, in tokens, dollars or GPU-hours."}
   - {id: R.20, axis: reporting, source: Polo2024, applies_to: [all],
-     text: "For a benchmark whose full run is expensive (agentic, or more than about 1,000 items), a smaller subset or cheaper mode is provided and its agreement with the full benchmark's scores or rankings is reported. Mark na otherwise."}
+     text: "For a benchmark whose full run is expensive (agentic, or more than about 1,000 items), a smaller subset or cheaper mode is provided and its agreement with the full benchmark's scores or rankings is reported. Mark na otherwise.",
+     fix: "Provide a smaller subset or cheaper mode and report how well it agrees with the full benchmark."}
   - {id: R.21, axis: reporting, source: Schaeffer2023, applies_to: [agentic, unit_test, e2e, state_match],
-     text: "Where tasks allow partial progress, a partial-credit metric (share of tests passed, subgoals reached) is reported alongside binary success for this exact task set."}
+     text: "Where tasks allow partial progress, a partial-credit metric (share of tests passed, subgoals reached) is reported alongside binary success for this exact task set.",
+     fix: "Report a partial-credit metric alongside binary success."}
   - {id: R.22, scored: false, axis: reporting, source: Gebru2018, applies_to: [all],
-     text: "A datasheet or data card documents item sources, the collection and annotation process, license, intended uses, and maintenance plan."}
+     text: "A datasheet or data card documents item sources, the collection and annotation process, license, intended uses, and maintenance plan.",
+     fix: "Publish a datasheet covering item sources, collection and annotation, license, intended uses and maintenance."}
   - {id: K.5, scored: false, axis: contamination, source: Jacovi2023, applies_to: [all],
-     text: "Public test data with known answers is distributed encrypted, gated or otherwise not as plain text on crawlable pages, and its license forbids training use. Mark na when answers do not exist until after models submit."}
+     text: "Public test data with known answers is distributed encrypted, gated or otherwise not as plain text on crawlable pages, and its license forbids training use. Mark na when answers do not exist until after models submit.",
+     fix: "Distribute answers encrypted or gated rather than as plain text on crawlable pages, with a license that forbids training."}
   - {id: K.6, scored: false, axis: contamination, source: Singh2025, applies_to: [all],
-     text: "If the maintainers run a leaderboard that accepts outside submissions, its rules require disclosure of all submitted runs, limit repeated private test submissions and forbid selective withdrawal of scores. Mark na otherwise."}
+     text: "If the maintainers run a leaderboard that accepts outside submissions, its rules require disclosure of all submitted runs, limit repeated private test submissions and forbid selective withdrawal of scores. Mark na otherwise.",
+     fix: "Require disclosure of all submitted runs, limit repeated private-set submissions and forbid withdrawing scores selectively."}
 
   # ---------------- Checks that apply to every benchmark (added December 2026) ----------------
   # Most Grading checks above depend on the grading method, so a typical benchmark faced only one
@@ -204,30 +277,44 @@ items:
   # Ott2022 = Ott et al. 2022 "Mapping global dynamics of benchmark creation and saturation"
   # (arXiv 2203.04592); Zhang2024 = GSM1k (arXiv 2405.00332).
   - {id: O.x.2, axis: outcome_validity, source: Biderman2024, applies_to: [all],
-     text: "The paper or documentation states how a response becomes a score, including any partial credit."}
+     text: "The paper or documentation states how a response becomes a score, including any partial credit.",
+     fix: "State exactly how a response becomes a score, including any partial credit."}
   - {id: O.x.3, axis: outcome_validity, source: ABC, applies_to: [all],
-     text: "The grading procedure can be inspected: grading code, rubrics or answer-checking scripts are public, or described in enough detail to re-implement."}
+     text: "The grading procedure can be inspected: grading code, rubrics or answer-checking scripts are public, or described in enough detail to re-implement.",
+     fix: "Publish the grading code or rubrics, or describe them in enough detail to re-implement."}
   - {id: O.x.4, axis: outcome_validity, source: Zheng2024, applies_to: [all],
-     text: "A trivial submission (empty answer, constant output, refusal, or doing nothing) was run through the grader and scores at or below the random baseline."}
+     text: "A trivial submission (empty answer, constant output, refusal, or doing nothing) was run through the grader and scores at or below the random baseline.",
+     fix: "Run an empty answer, a constant output and a refusal through the grader and report their scores."}
   - {id: O.x.5, axis: outcome_validity, source: Kapoor2024, applies_to: [all],
-     text: "The paper or documentation states how crashes, timeouts and missing or unparseable outputs are scored, and they count as failures rather than being dropped from the denominator."}
+     text: "The paper or documentation states how crashes, timeouts and missing or unparseable outputs are scored, and they count as failures rather than being dropped from the denominator.",
+     fix: "State how crashes, timeouts and unparseable outputs are scored, and count them as failures."}
   - {id: O.x.6, axis: outcome_validity, source: Thakur2024, applies_to: [all],
-     text: "If grading involves judgment (an LLM judge, human raters or fuzzy matching), a sample of graded responses was re-checked by people and the disagreement rate reported. Mark na when scores come from a fixed metric against held-out labels."}
+     text: "If grading involves judgment (an LLM judge, human raters or fuzzy matching), a sample of graded responses was re-checked by people and the disagreement rate reported. Mark na when scores come from a fixed metric against held-out labels.",
+     fix: "Have people re-check a sample of graded responses and report the disagreement rate."}
   - {id: O.x.7, axis: outcome_validity, source: Dubois2024, applies_to: [llm_judge, quality_measure],
-     text: "If scores come from an LLM judge or human raters, the authors report a test of whether the grader favors features unrelated to quality (response length, formatting, confident tone, the judge's own model family). Mark na for fixed numeric metrics."}
+     text: "If scores come from an LLM judge or human raters, the authors report a test of whether the grader favors features unrelated to quality (response length, formatting, confident tone, the judge's own model family). Mark na for fixed numeric metrics.",
+     fix: "Test whether the grader favors length, formatting, confident tone or its own model family, and report the result."}
   - {id: O.x.8, axis: outcome_validity, source: Zhong2025, applies_to: [all],
-     text: "Model outputs or transcripts were reviewed for answers that exploit the grader itself (special-casing tests, editing checks, exploiting the answer format), and the findings are reported."}
+     text: "Model outputs or transcripts were reviewed for answers that exploit the grader itself (special-casing tests, editing checks, exploiting the answer format), and the findings are reported.",
+     fix: "Review model outputs for answers that exploit the grader and report what was found."}
   - {id: K.7, axis: contamination, source: Zhang2024, applies_to: [all],
-     text: "Items were written new for this benchmark and were not public before its release. Items reused from any earlier public dataset, including the authors' own, count as collected."}
+     text: "Items were written new for this benchmark and were not public before its release. Items reused from any earlier public dataset, including the authors' own, count as collected.",
+     fix: "Write new items rather than collecting them from earlier public sources."}
   - {id: U.5, axis: usefulness, source: BBX, applies_to: [all],
-     text: "Public scores exist for at least 20 different models."}
+     text: "Public scores exist for at least 20 different models.",
+     fix: "Publish scores for at least 20 models, or make it easy for others to run them."}
   - {id: U.6, axis: usefulness, source: Ott2022, applies_to: [all],
-     text: "New results were published in the past 6 months, by the maintainers, a lab or an independent evaluator."}
+     text: "New results were published in the past 6 months, by the maintainers, a lab or an independent evaluator.",
+     fix: "Publish new results regularly, or keep a leaderboard that others add to."}
   - {id: U.7, axis: usefulness, source: Ott2022, applies_to: [all],
-     text: "The benchmark's paper or announcement is cited by at least 100 papers (Semantic Scholar or Google Scholar count)."}
+     text: "The benchmark's paper or announcement is cited by at least 100 papers (Semantic Scholar or Google Scholar count).",
+     fix: "Outside the authors' direct control: citations come with time and use."}
   - {id: U.8, axis: usefulness, source: BBX, applies_to: [all],
-     text: "Two or more frontier labs report it in model cards, release posts or technical reports from the past 12 months."}
+     text: "Two or more frontier labs report it in model cards, release posts or technical reports from the past 12 months.",
+     fix: "Mostly outside the authors' control: it depends on two or more frontier labs reporting the benchmark."}
   - {id: U.9, axis: usefulness, source: Ott2022, applies_to: [all],
-     text: "People outside the authors' organization have examined the benchmark itself (an independent audit or analysis of its items or scoring) or released a follow-up version. Using it only to report model scores does not count."}
+     text: "People outside the authors' organization have examined the benchmark itself (an independent audit or analysis of its items or scoring) or released a follow-up version. Using it only to report model scores does not count.",
+     fix: "Invite outside audits of the items and scoring, for example by publishing a bug bounty or review guide."}
   - {id: U.10, axis: usefulness, source: BB, applies_to: [all],
-     text: "It is maintained: the repository, dataset or leaderboard was updated in the past 12 months, or reported errors get responses."}
+     text: "It is maintained: the repository, dataset or leaderboard was updated in the past 12 months, or reported errors get responses.",
+     fix: "Keep updating the repository or leaderboard and respond to reported errors."}

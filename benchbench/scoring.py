@@ -160,6 +160,42 @@ def composite(axes: list[AxisScore], impute: dict[str, float] | None = None,
     return {"composite": mean * factor, "coverage": coverage, "gate": gate, "imputed": imputed}
 
 
+def improvements(card: BenchmarkCard, audit: AuditResult | None, probes: ProbeReport | None, metrics: dict,
+                 impute: dict[str, float]) -> list[dict]:
+    """Checks this benchmark does not fully pass (fail, not shown, or a pass resting only on its own documents), each
+    with how many Rating points it would gain if that check alone passed with code or data behind it. Unscored checks
+    are listed with no gain."""
+    if audit is None:
+        return []
+    by_id = {i.id: i for i in checklist()}
+
+    def rating(a: AuditResult) -> float | None:
+        sc = build_scorecard(card, audit=a, probes=probes, **metrics)
+        return composite(sc.axes, impute)["composite"]
+
+    base = rating(audit)
+    out = []
+    for r in audit.items:
+        item = by_id.get(r.id)
+        if item is None:
+            continue
+        doc = r.status == Status.PASS and documented_only(r.id, item.axis, r.evidence)
+        if r.status not in (Status.FAIL, Status.UNVERIFIABLE) and not doc:
+            continue
+        gain = None
+        if item.scored and base is not None:
+            fixed = audit.model_copy(deep=True)
+            for x in fixed.items:
+                if x.id == r.id:
+                    x.status, x.evidence = Status.PASS, ["repo:fixed.py:1"]
+            after = rating(fixed)
+            gain = round(after - base, 4) if after is not None else None
+        out.append({"id": r.id, "axis": item.axis, "status": "documented_only" if doc else r.status.value,
+                    "shortcut": r.id in SHORTCUT_CHECKS, "scored": item.scored, "gain": gain})
+    out.sort(key=lambda x: (x["gain"] is None, -(x["gain"] or 0), x["id"]))
+    return out
+
+
 def cohort_medians(cards: list[Scorecard]) -> dict[str, float]:
     """Median score per axis across scorecards that have one."""
     out = {}

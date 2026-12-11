@@ -222,6 +222,16 @@ export default function MethodPage() {
           follow.
         </p>
         <p>
+          A benchmark can earn full credit for a practice whose records it can&apos;t publish, such as a private test
+          set or paid annotators&apos; work, by backing the claim with something checkable. It can publish a hash of
+          the private material now and reveal the material later, as Bench-Bench does for its own held-out tests. It
+          can have an outside party with access check the claim and say so publicly, release a random sample, or
+          publish statistics that only the real data could produce, such as per-item difficulty that others can
+          compare with their own model runs. Each benchmark&apos;s page lists its suggested improvements: every check
+          it fails, doesn&apos;t show or passes only on its own word, with the change that would pass it and how many
+          Rating points that one change would add.
+        </p>
+        <p>
           Every rubric part read from the paper and code has at least seven checks that apply to all benchmarks. Other
           checks depend on how answers are graded, so a benchmark graded by unit tests and one graded by a model judge
           face partly different lists. A few benchmarks have fewer checks on one part: writing and arena benchmarks have
@@ -875,10 +885,13 @@ export default function MethodPage() {
         <p>
           Claude fails one shortcut check. A pass that rests only on a benchmark&apos;s own documents earns half credit,
           so a benchmark can still gain some credit by describing practices it doesn&apos;t follow. Giving such passes no
-          credit would close that, at the cost of crediting no human review process unless its records are released.
+          credit would close that, at the cost of crediting no human review process unless its records are released. We
+          keep half credit and list the ways a benchmark can back such a claim instead.
           Most other fails need outside people or time: nobody outside the project uses or cites Bench-Bench yet, no
           person has rechecked a fresh sample of verdicts, verdicts are public plain text, and the rated benchmarks are
-          existing public ones rather than new items.
+          existing public ones rather than new items. Plain-text verdicts are a choice: readable verdicts that anyone can
+          check matter more here than keeping them out of training data, and the private held-out tests measure the
+          auditor in a way training data can&apos;t reach.
         </p>
       </Block>
       {/* SELF-AUDIT END */}

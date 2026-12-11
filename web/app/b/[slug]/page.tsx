@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getBenchmark, loadLeaderboard } from "@/lib/data";
 import { evidenceHref } from "@/lib/format";
 import { axisOf, breakdown, explainAxis } from "@/lib/explain";
-import type { Benchmark, Finding } from "@/lib/types";
+import type { Benchmark, Finding, Improvement } from "@/lib/types";
 import { categoryOf, groupColor } from "@/lib/categories";
 import { CatIcon } from "@/components/cat-icon";
 
@@ -114,6 +114,38 @@ function Disclosure({ title, children }: { title: React.ReactNode; children: Rea
       </summary>
       <div className="border-t border-line px-6 py-5">{children}</div>
     </details>
+  );
+}
+
+
+const IMPROVE_STATUS: Record<Improvement["status"], { word: string; cls: string }> = {
+  fail: { word: "Fail", cls: "text-fail" },
+  unverifiable: { word: "Not shown", cls: "text-warn" },
+  documented_only: { word: "Half credit", cls: "text-muted" },
+};
+
+const BACK_CLAIM =
+  "Back this claim with code or data. If the material has to stay private, publish a hash of it to reveal later, have an outside party check it and say so, release a random sample, or publish statistics only the real data could produce.";
+
+function ImprovementRow({ x, label }: { x: Improvement; label: (k: string) => string }) {
+  const pts = x.gain !== null ? Math.round(x.gain * 1000) / 10 : null;
+  return (
+    <li className="grid gap-x-6 gap-y-1 border-t border-line py-4 sm:grid-cols-[10rem_1fr_4rem]">
+      <span className="self-start pt-0.5 text-[13px] text-fg-2">
+        <span className={`font-medium ${IMPROVE_STATUS[x.status].cls}`}>{IMPROVE_STATUS[x.status].word}</span>
+        <span className="text-muted"> · {label(x.axis)}</span>
+      </span>
+      <div>
+        <p className="text-[15px] text-fg">{x.status === "documented_only" ? BACK_CLAIM : x.fix}</p>
+        {x.note && x.status === "unverifiable" && <p className="mt-1 text-[13px] text-muted">{x.note}</p>}
+        {x.shortcut && x.status !== "documented_only" && (
+          <p className="mt-1 text-[13px] text-muted">Shortcut check: passing it also lifts the shortcut penalty.</p>
+        )}
+      </div>
+      <span className="num self-start text-[14px] sm:text-right" title="Rating points gained if this check alone passed">
+        {pts === null ? <span className="text-faint">Not scored</span> : pts >= 0.1 ? `+${pts}` : <span className="text-faint">+0</span>}
+      </span>
+    </li>
   );
 }
 
@@ -355,6 +387,37 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
               </li>
             ))}
           </ol>
+        </section>
+      )}
+
+      {b.improvements && b.improvements.length > 0 && (
+        <section className="card mt-6 px-6 py-6 sm:px-8">
+          <h2 className="font-serif text-[24px]">
+            Suggested improvements <span className="text-muted">{b.improvements.length}</span>
+          </h2>
+          <p className="mt-2 max-w-2xl text-[14px] text-muted">
+            Every check this benchmark fails, doesn&apos;t show, or passes only on its own word, with the change that
+            would pass it. The number is how many Rating points the benchmark would gain if that check alone passed,
+            with other benchmarks held fixed.
+          </p>
+          <ol className="mt-4">
+            {b.improvements.slice(0, 8).map((x) => (
+              <ImprovementRow key={x.id} x={x} label={label} />
+            ))}
+          </ol>
+          {b.improvements.length > 8 && (
+            <details className="group">
+              <summary className="cursor-pointer list-none border-t border-line pt-4 text-[14px] text-muted hover:text-fg">
+                <span className="group-open:hidden">Show {b.improvements.length - 8} more</span>
+                <span className="hidden group-open:inline">Show fewer</span>
+              </summary>
+              <ol className="mt-2">
+                {b.improvements.slice(8).map((x) => (
+                  <ImprovementRow key={x.id} x={x} label={label} />
+                ))}
+              </ol>
+            </details>
+          )}
         </section>
       )}
 
