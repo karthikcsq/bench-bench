@@ -607,23 +607,30 @@
     },
     {
       "id": "O.b.3",
-      "status": "fail",
+      "status": "pass",
       "evidence": [
-        "https://datasets-server.huggingface.co/statistics?dataset=FlagEval/ERQA&config=default&split=test",
-        "repo:README.md",
+        "repo:data/erqa.tfrecord",
+        "repo:README.md:7",
+        "repo:eval_harness.py:547-548",
         "paper:Section 2.1"
       ],
-      "note": "The answer key is A for 123 of 400 items (B 96, C 98, D 83), so always answering A scores 30.8%, 5.8 points above the 25% chance level for the A to D options the README describes. No random baseline is stated by the authors.",
-      "flaw_shown": true
+      "note": "The TFRecord answer key is A for 123 of 400 items (B 96, C 98, D 83), so always answering A scores 30.75%, but 14 questions offer only two options and 4 only three, putting the per-item random-guess baseline at about 25.96%. Always A therefore beats chance by about 4.8 points, within the 5-point allowance, and no other constant answer or random strategy does better.",
+      "flaw_shown": null
     }
   ],
-  "cost_estimate_usd": 1.0017,
+  "cost_estimate_usd": 2.1279,
   "auditor_version": "2.1.332",
   "auditor_models": [
     "claude-haiku-5-5",
     "claude-opus-5-5"
   ],
-  "auditor_settings": {},
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
   "paper_sha256": "0d89a247524d8a380b3b884fa48d1f34679f439c16fef231f83deb1e8d562582",
   "input_tokens": 0,
   "output_tokens": 0

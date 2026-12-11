@@ -627,6 +627,14 @@ export default function MethodPage() {
               {data.instrument.second_shortcut.sided_with.neither ?? 0} times.
             </p>
           )}
+          {data.instrument.fail_check && (
+            <p>
+              Fails are checked too. A second session re-read the sources behind {data.instrument.fail_check.checked}{" "}
+              randomly drawn fail verdicts on {data.instrument.fail_check.benchmarks} benchmarks;{" "}
+              {data.instrument.fail_check.unsupported} ({pct(data.instrument.fail_check.rate ?? 0)}) did not hold up
+              and were re-examined.
+            </p>
+          )}
           {data.instrument.heldout && (
             <p>
               A private set of {data.instrument.heldout.benchmarks} small benchmarks, written for this test and never
@@ -748,11 +756,26 @@ export default function MethodPage() {
             </p>
           )}
           <p>
-            The environment is pinned: one Claude Code release and explicit model versions. Every page an auditor reads,
-            cited or not, is logged and saved to the Wayback Machine near the audit date. Sessions that fail on rate
-            limits or server errors are retried with backoff, and failed page loads are retried before a citation counts
-            as dead. Auditors read a benchmark&apos;s git history only through a read-only command confined to its
-            repository.
+            An audit whose session fails or whose output is rejected is not dropped: the benchmark stays on the list with
+            every check counted as not shown, which scores well below a coin-flip auditor.
+          </p>
+          <p>
+            The environment is pinned: one Claude Code release, explicit model versions, and a Dockerfile that fixes every
+            tool version. Every page an auditor reads, cited or not, is logged and saved to the Wayback Machine near the
+            audit date. Sessions that fail on rate limits or server errors are retried with backoff, and failed page loads
+            are retried before a citation counts as dead. Auditors read a benchmark&apos;s git history only through a
+            read-only command confined to its repository. A published audit can be replayed on its stored commit with
+            every web page served from the archive as of the audit date and web search off.
+            {data.instrument.replay && data.instrument.replay.rows.length > 0 && (
+              <>
+                {" "}
+                A replay of{" "}
+                {data.instrument.replay.rows.map((r) => data.benchmarks.find((b) => b.slug === r.slug)?.name ?? r.slug).join(", ")}{" "}
+                matched the published verdicts on{" "}
+                {pct(data.instrument.replay.rows.reduce((a, r) => a + r.same_status, 0) / data.instrument.replay.rows.length)}{" "}
+                of checks.
+              </>
+            )}
           </p>
         </Block>
       )}
@@ -787,24 +810,25 @@ export default function MethodPage() {
       </Block>
 
       {/* SELF-AUDIT START */}
-      {/* Numbers from results/bench-bench/ (self/bench-bench.yaml, sixth self-audit, version 0.4.0). */}
+      {/* Numbers from results/bench-bench/ (Claude) and review/independent/bench-bench.json (Codex), version 0.5.0. */}
       <Block title="Self-audit">
         <p>
-          Bench-Bench was audited with its own checklist, treating each rated benchmark as one item and the model
-          auditor as the grader. The first self-audit, before the repository was public, passed 17 of 67 checks for a
-          Rating of 26. Each round of fixes was followed by a fresh audit. The sixth passed 40 of 66 for a Rating of 55
-          (range 28 to 66), which would place it 28th of 90. The median benchmark scores 45.
+          Bench-Bench is audited with its own checklist, treating each rated benchmark as one item and the model auditor
+          as the grader. Each audit runs on a copy with every earlier self-audit verdict removed. The first self-audit,
+          before the repository was public, passed 17 of 67 checks for a Rating of 26. After each round of fixes a fresh
+          audit found what was still wrong, and that was fixed in turn.
         </p>
         <p>
-          The fifth self-audit, run after the claim check was added, found two ways an auditor could still read
-          Bench-Bench&apos;s own verdicts: the self-audit copy kept its git history, and once the repository was public
-          any audit session could fetch it. Both are now closed, and the sixth audit confirmed it.
+          The latest Claude audit passed 52 of 68 decided checks for a Rating of 61 (range 31 to 75), which would place
+          it first of 90; the median benchmark scores 38. CODEX_SENTENCE
         </p>
         <p>
-          One shortcut check still fails. Most passes rest on what a benchmark&apos;s own paper or documentation says.
-          The claim check tests those claims against the code where it can, but about four in five describe things code
-          can&apos;t show, such as how annotators were trained, and they keep their pass. Nobody reviews a sample of
-          verdicts by hand yet, and nobody outside the project uses Bench-Bench, so the Adoption checks fail.
+          Both auditors fail one shortcut check, the same one. A pass that rests only on a benchmark&apos;s own
+          documents earns half credit, so a benchmark can still gain some credit by describing practices it doesn&apos;t
+          follow. Giving such passes no credit would close that, at the cost of crediting no human review process unless
+          its records are released. The other fails need outside people or time: nobody outside the project uses or
+          cites Bench-Bench yet, verdicts are public plain text, and the rated benchmarks are existing public ones rather
+          than new items.
         </p>
       </Block>
       {/* SELF-AUDIT END */}

@@ -380,6 +380,31 @@ def sample_size(audits: dict, impute: dict) -> dict:
     return {"rows": rows}
 
 
+def fail_check() -> dict | None:
+    """How often a sampled fail verdict did not hold up when a second session re-checked it (results/fails.json)."""
+    p = RESULTS_DIR / "fails.json"
+    if not p.exists():
+        return None
+    d = {k: v for k, v in json.loads(p.read_text()).items() if k != "bench-bench"}
+    n = sum(v["checked"] for v in d.values())
+    bad = sum(len(v["unsupported"]) for v in d.values())
+    return {"benchmarks": len(d), "checked": n, "unsupported": bad, "rate": bad / n if n else None}
+
+
+def replay() -> dict | None:
+    """Published audits re-run on their stored commit with the web as archived on their date (review/replay/)."""
+    from .rubric import checklist as _cl
+
+    scored = {i.id for i in _cl() if i.scored}
+    rows = []
+    for f in sorted((ROOT / "review" / "replay").glob("*.json")):
+        new = {r.id: r.status for r in AuditResult.model_validate_json(f.read_text()).items}
+        old = {r.id: r.status for r in store.load_audit(f.stem).items}
+        ids = [i for i in new if i in old and i in scored]
+        rows.append({"slug": f.stem, "same_status": sum(new[i] == old[i] for i in ids) / len(ids)})
+    return {"benchmarks": len(rows), "rows": rows} if rows else None
+
+
 def run() -> dict:
     audits = _audits()
     impute = cohort_medians([s for s in (store.load_scorecard(c.slug) for c in load_cards()) if s])
@@ -397,6 +422,8 @@ def run() -> dict:
         "prompt_variant": analyze_variant(),
         "people": __import__("benchbench.people", fromlist=["agreement"]).agreement(),
         "exploits": exploits(audits),
+        "fail_check": fail_check(),
+        "replay": replay(),
         "cost": cost(audits),
         "cohorts": cohorts(audits, impute),
         "sample_size": sample_size(audits, impute),

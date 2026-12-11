@@ -105,6 +105,8 @@ export type Leaderboard = {
     cost?: { model: string; benchmarks_recorded: number; recorded_usd: number; mean_per_benchmark_usd: number | null; full_run_usd: number | null };
     cohorts?: { cutoff: string; before_n: number; after_n: number; before_mean: number | null; after_mean: number | null };
     sample_size?: { rows: { benchmarks: number; median_range_width: number }[] };
+    fail_check?: { benchmarks: number; checked: number; unsupported: number; rate: number | null } | null;
+    replay?: { benchmarks: number; rows: { slug: string; same_status: number }[] } | null;
     trivial_validation?: Record<string, { accepted: number; of: number }>;
     exploits?: { patterns: Record<string, { benchmarks: number; slugs: string[] }>; unsupported_passes: number; sampled_passes: number };
     heldout?: { benchmarks: number; planted: number; caught: number; control_checks: number; control_false_alarms: number } | null;

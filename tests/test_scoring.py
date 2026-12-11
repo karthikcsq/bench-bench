@@ -151,3 +151,13 @@ def test_validator_rejects_empty_and_refusing_audits(tmp_path):
         ItemResult(id=i.id, status=Status.PASS, evidence=[], note="Nice weather today.") for i in applicable_items(CARD)
     ]).model_dump_json())
     assert any("without evidence" in p for p in validate(CARD, None, path=offtopic, urls=False))
+
+
+def test_failed_audit_is_scored_as_not_shown(monkeypatch):
+    from benchbench import store
+
+    monkeypatch.setattr(store, "load_audit", lambda slug: None)
+    a = store.audit_or_failed(CARD)
+    assert a.items and all(r.status == Status.UNVERIFIABLE for r in a.items)
+    sc = build_scorecard(CARD, audit=a)
+    assert sc.axis("outcome_validity").score == 0.0

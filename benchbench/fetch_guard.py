@@ -4,6 +4,9 @@ pre (PreToolUse on WebFetch/WebSearch): refuse any fetch or search that names Be
 verdicts would be an answer key. Claude Code permission rules can block a whole domain but not one repository. With
 --self (Bench-Bench auditing itself), web searches also leave out GitHub, where the verdicts live.
 
+With --replay YYYYMMDD (reproducing a published audit), every web fetch is redirected to the Wayback Machine's copy
+from that date and web search is refused, so the session reads the web as the original audit saw it.
+
 log (PostToolUse on WebFetch): append each fetched URL and the time to fetched.jsonl in the session folder, so every
 page an auditor read, cited or not, can be archived afterwards.
 """
@@ -17,11 +20,23 @@ BLOCKED = re.compile(r"karthikcsq|bench-bench|benchbench", re.I)
 SELF_BLOCKED_DOMAINS = ["github.com", "raw.githubusercontent.com", "githubusercontent.com"]
 
 
-def pre(call: dict, self_audit: bool) -> int:
+def pre(call: dict, self_audit: bool, replay: str | None = None) -> int:
     target = json.dumps(call.get("tool_input", {}))
     if BLOCKED.search(target):
         print("Bench-Bench's own verdicts are off limits during an audit.", file=sys.stderr)
         return 2
+    if replay:
+        if call.get("tool_name") == "WebSearch":
+            print("This is a replay of a published audit: web search is off. Fetch the pages you need; they are "
+                  "served from the archive as of the original audit date.", file=sys.stderr)
+            return 2
+        inp = dict(call.get("tool_input", {}))
+        url = inp.get("url", "")
+        if url and "web.archive.org" not in url:
+            inp["url"] = f"https://web.archive.org/web/{replay}/{url}"
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
+                                                 "updatedInput": inp}}))
+        return 0
     if self_audit and call.get("tool_name") == "WebSearch":
         inp = dict(call.get("tool_input", {}))
         inp.pop("allowed_domains", None)
@@ -42,7 +57,8 @@ def log(call: dict) -> int:
 def main() -> int:
     call = json.load(sys.stdin)
     mode = sys.argv[1] if len(sys.argv) > 1 else "pre"
-    return log(call) if mode == "log" else pre(call, "--self" in sys.argv)
+    replay = sys.argv[sys.argv.index("--replay") + 1] if "--replay" in sys.argv else None
+    return log(call) if mode == "log" else pre(call, "--self" in sys.argv, replay)
 
 
 if __name__ == "__main__":

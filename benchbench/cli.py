@@ -186,6 +186,19 @@ def _audit_one(slug: str, via: str = "claude-code", model: str | None = None, bu
 
 
 def cmd_audit(args) -> int:
+    if args.replay:
+        # Reproduce a published audit's inputs: stored commit, archived web, no search. Written beside the original.
+        import os
+
+        from .audit_cc import run_audit_cc
+
+        os.environ["BENCHBENCH_REPLAY"] = "1"
+        result, _ = run_audit_cc(load_card(args.slug), model=args.model, tag="replay")
+        out = ROOT / "review" / "replay" / f"{args.slug}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(result.model_dump_json(indent=2) + "\n")
+        print(f"wrote {out.relative_to(ROOT)}")
+        return 0
     _audit_one(args.slug, via=args.via, model=args.model, budget=args.budget, effort=args.effort, no_web=args.no_web)
     return 0
 
@@ -447,6 +460,28 @@ def cmd_repo_git(args) -> int:
     return subprocess.run(["git", "--no-pager", *argv], cwd=repo, env=env).returncode
 
 
+def cmd_verify_fails(args) -> int:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from .audit_cc import verify_fails
+
+    path = RESULTS_DIR / "fails.json"
+    done = json.loads(path.read_text()) if path.exists() else {}
+    cards = [c for c in _cards(args.slugs) if store.load_audit(c.slug) and c.slug not in done]
+    with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+        futs = {pool.submit(verify_fails, c, args.k, 0, "sonnet", lambda *_: None): c.slug for c in cards}
+        for f in as_completed(futs):
+            try:
+                done[futs[f]] = f.result()
+                path.write_text(json.dumps(dict(sorted(done.items())), indent=1) + "\n")
+                print(f"{futs[f]}: {done[futs[f]]['checked']} fails checked, wrong {done[futs[f]]['unsupported']}", flush=True)
+            except Exception as e:
+                print(f"{futs[f]}: failed: {e}", file=sys.stderr, flush=True)
+    n = sum(v["checked"] for v in done.values())
+    print(f"{n} fails checked, {sum(len(v['unsupported']) for v in done.values())} not supported")
+    return 0
+
+
 def cmd_repeat(args) -> int:
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -564,7 +599,7 @@ def cmd_score(args) -> int:
         cards.append(
             build_scorecard(
                 card,
-                audit=store.load_audit(card.slug),
+                audit=store.audit_or_failed(card),
                 probes=store.load_probes(card.slug),
                 discrimination=m.get("discrimination"),
                 novelty=m.get("novelty"),
@@ -587,7 +622,7 @@ def cmd_score(args) -> int:
         metrics = {k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift")}
         if sc.composite is not None:
             sc.composite_ci = with_auditor_variance(
-                rating_interval(card, store.load_audit(card.slug), store.load_probes(card.slug), metrics, med),
+                rating_interval(card, store.audit_or_failed(card), store.load_probes(card.slug), metrics, med),
                 sc.composite, judge_sd)
     (RESULTS_DIR / "stability.json").write_text(json.dumps(weight_stability(cards, med), indent=2) + "\n")
     for sc in cards:
@@ -643,6 +678,8 @@ def main(argv: list[str] | None = None) -> int:
     audit_opts(s)
     s.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"], help="api only")
     s.add_argument("--no-web", action="store_true", help="api only: disable web search")
+    s.add_argument("--replay", action="store_true",
+                   help="re-run a published audit on its stored commit with the web as archived on its date")
     s.set_defaults(fn=cmd_audit)
 
     s = sub.add_parser("audit-all")
@@ -705,6 +742,12 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("people-sample", help="write a random sample of verdicts for people to re-check by hand")
     s.set_defaults(fn=lambda a: print(len(__import__("benchbench.people", fromlist=["sample"]).sample()["rows"]), "rows in review/people/sample.json") or 0)
+
+    s = sub.add_parser("verify-fails", help="re-check a random sample of fail verdicts against their sources")
+    s.add_argument("slugs", nargs="*")
+    s.add_argument("--k", type=int, default=3)
+    s.add_argument("--parallel", type=int, default=8)
+    s.set_defaults(fn=cmd_verify_fails)
 
     s = sub.add_parser("repeat", help="audit a fixed random sample twice and measure run-to-run agreement")
     s.add_argument("--parallel", type=int, default=4)

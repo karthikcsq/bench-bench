@@ -268,3 +268,18 @@ def write_leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> P
     data = {"canary": CANARY, **leaderboard(cards, root)}
     path.write_text(json.dumps(data, indent=2) + "\n")
     return path
+
+
+def audit_or_failed(card: BenchmarkCard) -> AuditResult:
+    """The stored audit, or, when a benchmark's audit failed or was rejected, an audit with every applicable check
+    not shown. A failure is scored, not dropped: it stays in the list and earns no credit for its checks."""
+    from .models import ItemResult, Status
+    from .rubric import applicable_items
+
+    a = load_audit(card.slug)
+    if a is not None:
+        return a
+    return AuditResult(slug=card.slug, model="none", items=[
+        ItemResult(id=i.id, status=Status.UNVERIFIABLE, note="The audit failed or was rejected, so no check is shown.")
+        for i in applicable_items(card)])
+

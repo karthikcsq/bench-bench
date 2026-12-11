@@ -19,6 +19,11 @@ Versions change when the checklist, scoring or audit process changes in a way th
 - Rating ranges include the auditor's run-to-run spread, estimated from the repeated runs, on top of resampling checks. Ranges widened to about 20 points.
 - A reworded prompt with the checklist reversed kept 92% of verdicts on 7 benchmarks and moved Ratings by 6 points on average.
 - Each audit records its session settings (effort, spend cap per session, Claude Code version); `Dockerfile.audit` pins Node, Python, uv, Claude Code and Codex; `REPRODUCE.md` lists the full pipeline in order; every session, failed or not, is logged to `research/runs.jsonl`.
+- Fails are re-checked too: a second session re-read the sources of 267 randomly drawn fail verdicts and found 14 (5%) that did not hold; re-examined, 11 became passes.
+- A failed or rejected audit is scored, not dropped: the benchmark keeps its place with every check not shown.
+- Replay mode (`benchbench audit SLUG --replay`) re-runs a published audit on its stored commit with every web page served from the Wayback Machine as of the audit date and web search off.
+- A PDF or arXiv paper that cannot be fetched after retries stops the audit instead of running without it; a cited page that still fails to load after retries needs an archived copy.
+- `Dockerfile.audit` also pins git and CA certificates through a dated Debian snapshot.
 - `benchbench people-sample` draws 40 random verdicts for people to re-check by hand (`review/people/sample.json`).
 - Selection rules are written down in `research/selection.md`, including a screen for benchmarks with too little public material.
 
