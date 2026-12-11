@@ -100,3 +100,18 @@ def test_validator_rejects_na_shortcut_without_evidence(tmp_path):
     p.write_text(AuditResult(slug=CARD.slug, model="t", items=items).model_dump_json())
     problems = validate(CARD, None, p)
     assert any("O.x.1" in x and "shortcut" in x for x in problems)
+
+
+def test_fetch_guard_blocks_own_verdicts():
+    import json
+    import subprocess
+    import sys
+
+    from benchbench.rubric import ROOT
+
+    def run(url):
+        return subprocess.run([sys.executable, str(ROOT / "benchbench" / "fetch_guard.py")],
+                              input=json.dumps({"tool_input": {"url": url}}), text=True, capture_output=True).returncode
+
+    assert run("https://raw.githubusercontent.com/karthikcsq/bench-bench/main/results/x/audit.json") == 2
+    assert run("https://github.com/sierra-research/tau-bench") == 0

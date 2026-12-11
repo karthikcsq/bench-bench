@@ -327,7 +327,9 @@ def _workspace(card: BenchmarkCard, repo: Path | None, paper: Path | None, exist
             shutil.copytree(repo, work / "repo", symlinks=True)
         # Bench-Bench auditing itself: its own earlier verdicts are the answer key, so they are removed.
         if (work / "repo" / "benchbench" / "checklist.yaml").exists():
-            for leak in (work / "repo" / "results" / card.slug, work / "repo" / "review" / "repeat" / card.slug):
+            # Git history holds every earlier verdict, so the self-audit copy has none.
+            for leak in (work / "repo" / "results" / card.slug, work / "repo" / "review" / "repeat" / card.slug,
+                         work / "repo" / ".git"):
                 shutil.rmtree(leak, ignore_errors=True)
             method = work / "repo" / "web" / "app" / "method" / "page.tsx"
             if method.exists():
@@ -390,6 +392,9 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
         "--disallowedTools", f"Read(/{ROOT}/**)",
         # Bench-Bench auditing itself must not read its own published verdicts.
         *(["WebFetch(domain:github.com)", "WebFetch(domain:raw.githubusercontent.com)"] if slug == "bench-bench" else []),
+        # Every session: no fetching Bench-Bench's own published verdicts (domain rules can't block one repo).
+        "--settings", json.dumps({"hooks": {"PreToolUse": [{"matcher": "WebFetch|WebSearch", "hooks": [
+            {"type": "command", "command": f"{shutil.which('python3') or 'python3'} {ROOT / 'benchbench' / 'fetch_guard.py'}"}]}]}}),
         "--output-format", "json",
         "--no-session-persistence",
     ]
