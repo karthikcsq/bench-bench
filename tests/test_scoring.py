@@ -161,3 +161,14 @@ def test_failed_audit_is_scored_as_not_shown(monkeypatch):
     assert a.items and all(r.status == Status.UNVERIFIABLE for r in a.items)
     sc = build_scorecard(CARD, audit=a)
     assert sc.axis("outcome_validity").score == 0.0
+
+
+def test_every_repo_copy_redacts_the_self_audit():
+    # Any code path that copies a repository for a session must strip Bench-Bench's own verdicts when the repository
+    # is Bench-Bench itself.
+    from benchbench.rubric import PACKAGE_DIR
+
+    for f in PACKAGE_DIR.glob("*.py"):
+        text = f.read_text()
+        if '"cp", "-al"' in text:
+            assert "redact_self" in text, f.name

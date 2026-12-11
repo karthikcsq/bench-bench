@@ -62,6 +62,10 @@ def review(slug: str, items: list[dict]) -> list[dict]:
     if card.repo_url:
         repo, _ = clone_repo(card.repo_url, pin=audit.repo_commit)
         subprocess.run(["cp", "-al", str(repo), str(work / "repo")], check=True)
+        if (work / "repo" / "benchbench" / "checklist.yaml").exists():
+            from .audit_cc import redact_self
+
+            redact_self(work / "repo", card.slug)
     paper = paper_text(card)
     if paper:
         shutil.copy(paper, work / "paper.txt")
