@@ -49,7 +49,8 @@
       "status": "pass",
       "evidence": [
         "repo:README.md:14-16",
-        "repo:README.md:101-105"
+        "repo:README.md:101-105",
+        "repo:data/public_test_challenges/json/Challenge_1.json:10-12"
       ],
       "note": "The 70 test problems are public on GitHub and Hugging Face, and answers are held out with access through a documented grading server.",
       "flaw_shown": null
@@ -371,7 +372,9 @@
       "status": "pass",
       "evidence": [
         "paper:Section 3.3",
-        "repo:README.md:101-105"
+        "repo:README.md:101-105",
+        "repo:data/public_test_challenges/json/Challenge_1.json:11-12",
+        "repo:src/critpt/evaluation/eval_client.py:31-50"
       ],
       "note": "Answers to the 70 test challenges are kept private on a grading server that only accepts full batches and is rate limited.",
       "flaw_shown": null
@@ -546,12 +549,15 @@
     },
     {
       "id": "BB.1",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
+        "repo:src/critpt/__main__.py:53-69",
+        "repo:evaluate_all_results.py:290-313",
+        "repo:.config/multiturn_without_answer_without_tool.json:2-4",
         "repo:README.md:39-111",
         "paper:Section 3.3"
       ],
-      "note": "The README gives setup, the per-model generation commands used for the paper, and the grading command that submits to the server. The paper says these are the same scripts behind the reported results, and Artificial Analysis reproduced them with this pipeline.",
+      "note": "The documentation claims this, but the code shows otherwise: The documented 'generate epochs=5 model=...' commands give no task_config so the CLI exits with 'No task config provided', the bundled config points only at the example challenge, and the grading script needs an --api-key and a results path the README omits.",
       "flaw_shown": null
     },
     {

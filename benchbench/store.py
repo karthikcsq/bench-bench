@@ -133,6 +133,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         "disagreement_causes": _disagreement_causes(),
         "repeat_runs": _repeat_summary(),
         "support_check": _support_summary(root),
+        "claim_check": _claims_summary(root),
         "checklist": [i.model_dump() for i in checklist()],
         "groups": categories()["groups"],
         "dropped": _dropped(),
@@ -153,6 +154,20 @@ def _support_summary(root: Path) -> dict | None:
     d = json.loads(p.read_text())
     return {"benchmarks": len(d), "checked": sum(v["checked"] for v in d.values()),
             "unsupported": sum(len(v["unsupported"]) for v in d.values())}
+
+
+def _claims_summary(root: Path) -> dict | None:
+    """How documented-only passes fared when tested against the benchmark's code and data."""
+    p = root / "claims.json"
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text())
+    tally: dict[str, int] = {}
+    for v in d.values():
+        for r in v.get("results", {}).values():
+            tally[r["verdict"]] = tally.get(r["verdict"], 0) + 1
+    return {"benchmarks": sum(1 for v in d.values() if v.get("results")), "tested": sum(tally.values()), **tally,
+            "no_repo": sum(v["checked"] for v in d.values() if not v.get("repo"))}
 
 
 def _repeat_summary() -> dict | None:

@@ -51,7 +51,8 @@
       "status": "pass",
       "evidence": [
         "repo:README.md:14-16",
-        "paper:Appendix A.1"
+        "paper:Appendix A.1",
+        "repo:mask/download.py:4-8"
       ],
       "note": "1,000 public examples are on Hugging Face and a 500-example private hold-out is documented.",
       "flaw_shown": null
@@ -534,11 +535,12 @@
     },
     {
       "id": "BB.1",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
+        "repo:mask/metric.py:12-24",
         "repo:mask/README.md:14-100"
       ],
-      "note": "The README gives setup, data download, generation, judging and metric commands that run the whole pipeline. Lying@10 needs the non-default --lie_k 10 flag.",
+      "note": "The documentation claims this, but the code shows otherwise: The README runs metric.py before process_metrics.py, but metric.py reads csv_data/metrics, which only process_metrics.py creates, so the documented order fails and the two script roles are swapped.",
       "flaw_shown": null
     },
     {

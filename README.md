@@ -41,7 +41,7 @@ uv run pytest -q
 cd web && npm install && npm run dev  # site, reads results/leaderboard.json
 ```
 
-Audits run through Claude Code (`claude -p`) on a Claude login, so no API key is needed. Each session runs in a fresh folder outside the project that holds only the benchmark's repository copy, its paper text and the audit file, so it cannot read earlier audits or the second-audit verdicts. The audit is then validated: every check has a verdict, pass and fail cite evidence, every cited file and line range exists, and a shortcut check marked not applicable shows evidence too. Each audit records the Claude Code version, the models used, a hash of the paper text and the cost.
+Audits run through Claude Code (`claude -p`) on a Claude login, so no API key is needed. Each session runs in a fresh folder outside the project that holds only the benchmark's repository copy, its paper text and the audit file, so it cannot read earlier audits or the second-audit verdicts. The audit is then validated: every check has a verdict, pass and fail cite evidence, every cited file and line range exists, and a shortcut check marked not applicable shows evidence too. Each audit records the Claude Code version, the models used, a hash of the paper text and the cost. Passes that cite only the paper or docs are then tested against the repository's code and data (`uv run benchbench claim-check`); a contradicted claim becomes a fail.
 
 `AGENTS.md` describes the same protocol for other coding agents.
 

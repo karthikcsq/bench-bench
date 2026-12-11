@@ -537,7 +537,7 @@ export default function MethodPage() {
             Findings page
           </Link>
           : each check should apply to enough benchmarks, separate them, be settled by public evidence and get the same
-          verdict from both auditors.
+          verdict from both auditors, and its passes should hold up against the code.
         </p>
       </Block>
 
@@ -588,6 +588,24 @@ export default function MethodPage() {
           beyond its error bar, is an exploit and lowers Grading and the Rating. A smaller edge, usually from an uneven
           answer key, is shown as skew and not scored.
         </p>
+        {data.claim_check && (
+          <p>
+            Claims are probed too. A pass in Grading, Tasks, Reproducible or Leak-proof that cites only the
+            benchmark&apos;s paper or documentation is handed to a second session (Claude Sonnet), which reads the
+            repository&apos;s code and data to see whether they do what the documents say. Of{" "}
+            {data.claim_check.tested} such claims across {data.claim_check.benchmarks} benchmarks with a repository,{" "}
+            {data.claim_check.confirmed ?? 0} were confirmed and now cite the code, {data.claim_check.contradicted ?? 0}{" "}
+            were contradicted by it and became fails, and {data.claim_check.absent ?? 0} described steps the code
+            doesn&apos;t carry out and became not shown. The other {data.claim_check.outside ?? 0} can&apos;t be tested
+            from code, such as how annotators were trained, and keep their pass. {data.claim_check.no_repo} documented
+            claims on benchmarks with no public repository stay untested. A check whose tested passes hold up less than
+            80% of the time is marked weak on the{" "}
+            <Link href="/findings/#checklist-quality" className="underline underline-offset-4">
+              Findings page
+            </Link>
+            .
+          </p>
+        )}
       </Block>
 
       {/* SELF-AUDIT START */}

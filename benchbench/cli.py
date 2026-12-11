@@ -354,6 +354,31 @@ def cmd_verify_support(args) -> int:
     return 0
 
 
+def cmd_claim_check(args) -> int:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from .audit_cc import claim_check
+
+    path = RESULTS_DIR / "claims.json"
+    done = json.loads(path.read_text()) if path.exists() else {}
+    cards = [c for c in _cards(args.slugs) if store.load_audit(c.slug) and (args.redo or c.slug not in done)]
+    print(f"{len(cards)} benchmarks")
+    with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+        futs = {pool.submit(claim_check, c, args.model, lambda *_: None): c.slug for c in cards}
+        for f in as_completed(futs):
+            try:
+                r = f.result()
+                done[futs[f]] = r
+                path.write_text(json.dumps(dict(sorted(done.items())), indent=1) + "\n")
+                tally = {}
+                for v in r["results"].values():
+                    tally[v["verdict"]] = tally.get(v["verdict"], 0) + 1
+                print(f"{futs[f]}: {r['checked']} documented claims, {tally}", flush=True)
+            except Exception as e:
+                print(f"{futs[f]}: failed: {e}", file=sys.stderr, flush=True)
+    return 0
+
+
 def cmd_repeat(args) -> int:
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -575,6 +600,13 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--parallel", type=int, default=4)
     s.add_argument("--redo", action="store_true")
     s.set_defaults(fn=cmd_verify_support)
+
+    s = sub.add_parser("claim-check", help="test passes that rest only on documents against the code and data")
+    s.add_argument("slugs", nargs="*")
+    s.add_argument("--model", default="sonnet")
+    s.add_argument("--parallel", type=int, default=4)
+    s.add_argument("--redo", action="store_true")
+    s.set_defaults(fn=cmd_claim_check)
 
     s = sub.add_parser("repeat", help="audit a fixed random sample twice and measure run-to-run agreement")
     s.add_argument("--parallel", type=int, default=4)

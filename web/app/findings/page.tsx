@@ -132,7 +132,7 @@ export default function FindingsPage() {
             {[
               [pct(q.score), `of ${q.judged} scored checks meet every test below`],
               [q.agreement !== null ? pct(q.agreement) : "–", `agreement between two independent auditors on ${q.agreement_benchmarks} benchmarks`],
-              [String(q.too_few), "checks apply to too few benchmarks to judge yet"],
+              [q.holds_up != null ? pct(q.holds_up) : "–", `of ${q.holds_up_n ?? 0} documented claims tested against code held up`],
               [String(q.tracked), "checks shown above but not scored, since almost every benchmark passes or fails them"],
             ].map(([v, l]) => (
               <div key={l} className="pr-4">
@@ -144,7 +144,8 @@ export default function FindingsPage() {
           <p className="mt-5 max-w-2xl text-[14px] text-fg-2">
             A check meets the tests when it applies to at least ten benchmarks, between 5% and 95% of them pass it, at most
             20% are Not shown, it does not run against the other checks in its rubric part, and a second auditor working
-            blind gives the same verdict at least 80% of the time. The second auditor was Codex (GPT-6.2) on{" "}
+            blind gives the same verdict at least 80% of the time, and at least 80% of its passes that rest on documents hold up when
+            tested against the benchmark&apos;s code and data. The second auditor was Codex (GPT-6.2) on{" "}
             {q.agreement_benchmarks} benchmarks; a third reviewer settled each disagreement, and checks whose wording caused
             disagreement were rewritten and audited again by both.
           </p>
@@ -168,7 +169,9 @@ export default function FindingsPage() {
                                 ? `${pct(c.unshown_share)} Not shown`
                                 : k === "consistent"
                                   ? "runs against its rubric part"
-                                  : "applies to few",
+                                  : k === "holds_up"
+                                    ? `${pct(c.holds_up ?? 0)} of ${c.holds_up_n} tested passes held up in the code`
+                                    : "applies to few",
                         )
                         .join(", ")}
                     </li>

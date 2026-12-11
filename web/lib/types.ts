@@ -88,6 +88,7 @@ export type Leaderboard = {
   shortcut_checks?: string[];
   weight_stability?: { variant: string; spearman: number; top10_kept: number }[];
   support_check?: { benchmarks: number; checked: number; unsupported: number } | null;
+  claim_check?: { benchmarks: number; tested: number; confirmed?: number; contradicted?: number; absent?: number; outside?: number; no_repo: number } | null;
   repeat_runs?: {
     seed: number;
     benchmarks: number;
@@ -109,6 +110,8 @@ export type Leaderboard = {
     agreement: number | null;
     agreement_n: number;
     agreement_benchmarks: number;
+    holds_up?: number | null;
+    holds_up_n?: number;
     checks: {
       id: string;
       axis: string;
@@ -119,6 +122,8 @@ export type Leaderboard = {
       item_rest_r: number | null;
       agreement: number | null;
       agreement_n: number;
+      holds_up?: number | null;
+      holds_up_n?: number;
       tests: Record<string, boolean>;
       status: "good" | "weak" | "too few";
     }[];

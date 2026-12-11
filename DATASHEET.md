@@ -10,7 +10,7 @@ Audits read each benchmark's paper, repository at a recorded commit, and officia
 
 ## Collection and review
 
-Claude Code made every verdict. Codex (GPT-6.2) re-audited 15 benchmarks blind, and a third model reviewer settled each disagreement against the evidence (`review/`). Checks worded loosely enough to cause disagreement were rewritten and re-audited over four rounds. People have not reviewed a sample of verdicts. Benchmark selection rules are in `research/criteria.md`.
+Claude Code made every verdict. Codex (GPT-6.2) re-audited 15 benchmarks blind, and a third model reviewer settled each disagreement against the evidence (`review/`). Checks worded loosely enough to cause disagreement were rewritten and re-audited over four rounds. Passes that cite only documents were tested against the code and data where a repository exists (`results/claims.json`); 94% of the 155 testable ones held up. People have not reviewed a sample of verdicts. Benchmark selection rules are in `research/criteria.md`.
 
 ## Intended use
 

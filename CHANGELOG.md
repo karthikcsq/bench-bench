@@ -2,6 +2,12 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.4.0 (2026-12-11)
+
+- Claim check: every pass in Grading, Tasks, Reproducible or Leak-proof that cites only documents was tested against the benchmark's code and data by a second session (Claude Sonnet). Of 813 such claims on 69 benchmarks, 155 could be tested: 145 were confirmed and now cite the code, 5 were contradicted and became fails, and 5 describe steps the code doesn't carry out and became not shown. 658 can't be tested from code and keep their pass. 291 more on benchmarks without a repository stay untested.
+- Results the paper reports (error bars, prompt comparisons, judge stability, run-to-run variance) are not counted as absent when the released code doesn't compute them. Two Leak-proof verdicts were reverted by hand for the same reason.
+- The checklist's own evaluation gains a sixth test: at least 80% of a check's tested passes must hold up in the code.
+
 ## 0.3.0 (2026-12-11)
 
 - A not-applicable verdict needs evidence unless the check opens with a condition. 67 such verdicts were re-examined.

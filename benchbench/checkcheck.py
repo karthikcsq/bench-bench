@@ -6,7 +6,9 @@ A scored check passes when it
   3. is settled by public evidence: at most 20% Not shown;
   4. does not run against the rest of its rubric part: item-rest correlation above -0.1;
   5. gets the same verdict from a second, independent auditor at least 80% of the time
-     (only where review/codex/ has a blind re-audit covering it on at least 5 benchmarks).
+     (only where review/codex/ has a blind re-audit covering it on at least 5 benchmarks);
+  6. holds up: of its passes that the claim check tested against code and data, at least 80% were
+     confirmed (only where at least 5 were tested; results/claims.json).
 Checks applying to fewer than MIN_N benchmarks are reported as "too few to judge".
 """
 
@@ -57,6 +59,20 @@ def _codex() -> dict[str, dict[str, str]]:
     return out
 
 
+CLAIMS = RESULTS_DIR / "claims.json"
+
+
+def _claims() -> dict[str, list[str]]:
+    """Claim-check verdicts per check, leaving out claims code and data cannot test."""
+    out: dict[str, list[str]] = {}
+    if CLAIMS.exists():
+        for r in json.loads(CLAIMS.read_text()).values():
+            for v in r.get("results", {}).values():
+                if v["verdict"] != "outside":
+                    out.setdefault(v["id"], []).append(v["verdict"])
+    return out
+
+
 def _corr(x: list[float], y: list[float]) -> float | None:
     n = len(x)
     if n < 3:
@@ -76,7 +92,7 @@ def _norm(s: str) -> str:
 
 def analyze() -> dict:
     items = {i.id: i for i in checklist()}
-    audits, codex = _audits(), _codex()
+    audits, codex, claims = _audits(), _codex(), _claims()
     rows = []
     for cid, it in items.items():
         xs, rest, unshown, n = [], [], 0, 0
@@ -95,6 +111,8 @@ def analyze() -> dict:
                  if s in audits and cid in c and cid in audits[s] and cid != "U.7"]
         agree = sum(a == b for a, b in pairs) / len(pairs) if len(pairs) >= 5 else None
         share = sum(xs) / len(xs) if xs else 0.0
+        tested = claims.get(cid, [])
+        holds = sum(v == "confirmed" for v in tested) / len(tested) if len(tested) >= 5 else None
         r = _corr(xs, rest)
         tests = {
             "applies": n >= MIN_N,
@@ -102,23 +120,27 @@ def analyze() -> dict:
             "settled": (unshown / n if n else 0) <= 0.2,
             "consistent": r is None or r > -0.1,
             "agreement": agree is None or agree >= 0.8,
+            "holds_up": holds is None or holds >= 0.8,
         }
         status = "too few" if n < MIN_N else ("good" if all(tests.values()) else "weak")
         rows.append({
             "id": cid, "axis": it.axis, "scored": it.scored, "n": n, "pass_share": share,
             "unshown_share": unshown / n if n else 0.0, "item_rest_r": r, "agreement": agree,
-            "agreement_n": len(pairs), "tests": tests, "status": status,
+            "agreement_n": len(pairs), "holds_up": holds, "holds_up_n": len(tested), "tests": tests, "status": status,
         })
     judged = [r for r in rows if r["scored"] and r["status"] != "too few"]
     good = [r for r in judged if r["status"] == "good"]
     pairs_all = [(_norm(audits[s][k]), _norm(v)) for s, c in codex.items() if s in audits
                  for k, v in c.items() if k in audits[s] and k in items and items[k].scored and k != "U.7"]
     overall = sum(a == b for a, b in pairs_all) / len(pairs_all) if pairs_all else None
+    tested_all = [v for vs in claims.values() for v in vs]
     return {
         "score": len(good) / len(judged) if judged else None,
         "judged": len(judged), "good": len(good),
         "too_few": sum(r["status"] == "too few" for r in rows if r["scored"]),
         "tracked": sum(not r["scored"] for r in rows),
         "agreement": overall, "agreement_n": len(pairs_all), "agreement_benchmarks": len(codex),
+        "holds_up": sum(v == "confirmed" for v in tested_all) / len(tested_all) if tested_all else None,
+        "holds_up_n": len(tested_all),
         "checks": rows,
     }
