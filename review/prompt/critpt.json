@@ -1,0 +1,617 @@
+{
+  "slug": "critpt",
+  "model": "claude-code",
+  "repo_commit": "c998cd7658795ceaea7230ad0928a2061cc583e3",
+  "created_at": "2026-12-11T05:57:04.728772Z",
+  "items": [
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:10-16",
+        "https://huggingface.co/datasets/CritPt-Benchmark/CritPt/blob/main/README.md"
+      ],
+      "note": "The README says the benchmark is actively maintained with v2 now deployed, and the leaderboard lists models released in 2026. The Hugging Face card was updated about a month before this audit.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://arxiv.org/pdf/2609.13009",
+        "https://epoch.ai/benchmarks/critpt/review"
+      ],
+      "note": "Ansari et al. had experts re-review 56 challenges and found errors in 21. Epoch AI published a separate review that rated CritPt v1 Flawed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/critpt/review",
+        "https://deepmind.google/models/model-cards/gemini-3-1-pro/"
+      ],
+      "note": "In the past 12 months only Anthropic's system cards (Fable 5 and Fable 5.1) report CritPt, on a corrected variant. Searches of Google, OpenAI and xAI model cards turned up no CritPt results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [
+        "https://arxiv.org/abs/2509.26574"
+      ],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/critpt-v2",
+        "repo:README.md:18-34"
+      ],
+      "note": "Artificial Analysis regraded all models on CritPt v2 in November 2026. The repository leaderboard also lists recent 2026 models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/critpt"
+      ],
+      "note": "Artificial Analysis lists CritPt scores for 27 models on the original version, and v2 has its own leaderboard as well.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "pass",
+      "evidence": [
+        "paper:2.2 Benchmark criteria: leakage-resistant and reasoning-focused design",
+        "paper:2.3 Quality control: iterative development and multi-level expert review"
+      ],
+      "note": "All problems were newly written and unpublished, created by physics experts from their own research. Some adapt published results, but the items themselves were not public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:2.3 Quality control: iterative development and multi-level expert review"
+      ],
+      "note": "The paper says responses were analyzed for loopholes during development. It reports no findings on outputs that exploit the grader or the answer format.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "na",
+      "evidence": [
+        "paper:3.2 Auto-grading system"
+      ],
+      "note": "Grading is deterministic, using numeric tolerance, SymPy equivalence and expert test cases against held-out answers. No judge or human rater is involved.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:3.2 Auto-grading system",
+        "repo:evaluate_all_results.py:220-236"
+      ],
+      "note": "The paper mentions a 30-second sandbox timeout, and the server reports a separate timeout_rate. Neither the paper nor the README says that timeouts, crashes or unparseable outputs count as wrong.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:4.1 Challenge-level evaluation: can LLMs solve unseen research problems?"
+      ],
+      "note": "No empty, constant or refusal submission was run through the grader. Only real models were evaluated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/critpt/evaluation/eval_client.py:1-8",
+        "repo:src/critpt/__main__.py:26-29",
+        "repo:README.md:101-111"
+      ],
+      "note": "Grading happens on a private server. The public repo has only an HTTP client, and critpt.evaluation.cli is missing. The per-item tolerances and custom SymPy routines are not described in enough detail to re-implement.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:3.2 Auto-grading system",
+        "paper:3.3 Public evaluation pipeline for CritPt challenges"
+      ],
+      "note": "Each answer is graded as correct or incorrect: numeric answers must fall within tolerance, symbolic answers must be SymPy-equivalent, and functions must pass test cases. Composite answers need every component right, and accuracy is the fraction of challenges solved.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:101-105"
+      ],
+      "note": "The grading server returns private scores to users and does not run a public leaderboard that takes outside submissions. Leaderboard entries come from the maintainers and Artificial Analysis.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "pass",
+      "evidence": [
+        "repo:data/public_test_challenges/json/Challenge_1.json:10-13",
+        "https://huggingface.co/datasets/CritPt-Benchmark/CritPt/blob/main/README.md"
+      ],
+      "note": "Test answers are not distributed: the public answer_code fields contain only the template, and grading is server-side. The dataset card says the data must not be used for training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/CritPt-Benchmark/CritPt/blob/main/README.md"
+      ],
+      "note": "The Hugging Face card covers the newly created expert sources, about 40 hours of expert design and review per problem, the Apache-2.0 license, test-only intended use and active maintenance. The paper adds detail on collection and review.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "na",
+      "evidence": [
+        "paper:3.3 Public evaluation pipeline for CritPt challenges"
+      ],
+      "note": "The test set has only 70 challenges, and the main mode is a two-turn generation rather than an expensive agentic run.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:A.4 API usage statistics"
+      ],
+      "note": "Table 6 gives average tokens and dollar cost per run for each evaluated model, for example 0.268 USD per challenge run for GPT-5 (high).",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "paper:4.4 Detailed analysis of full model responses",
+        "repo:README.md:12-16"
+      ],
+      "note": "Full model responses are released only for the single example challenge. Per-item outputs and scores for the 70 test challenges are not published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:4.2 Checkpoint-level evaluation: smaller tasks that LLMs can assist today?"
+      ],
+      "note": "Checkpoints share their parent challenge's setup, yet checkpoint accuracies are reported with no clustered standard errors, or any standard errors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:4.3 Reliability metric: can we trust LLM outputs?"
+      ],
+      "note": "Five runs are averaged, and a 4-of-5 consistency rate is reported. The spread of aggregate scores across runs is never reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:A.2 Prompts for two-step answer generation from model",
+        "paper:A.3 Detailed API setup used in evaluation",
+        "repo:README.md:65-99",
+        "repo:templates/prompt_template_default.yaml:6-90"
+      ],
+      "note": "Published configuration covers system and parsing prompts, the two-step extraction, reasoning effort and token budgets, five epochs, and the tool setups.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "fail",
+      "evidence": [
+        "paper:4.1 Challenge-level evaluation: can LLMs solve unseen research problems?"
+      ],
+      "note": "There is no robustness analysis across prompt templates. Tool variants are shown only for GPT-5, as capability conditions, and no spread is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:2.1 Source and coverage: hand-curated research challenges from the physics community"
+      ],
+      "note": "The number of challenges (71) is not justified by a power analysis or a minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "fail",
+      "evidence": [
+        "paper:1 Introduction",
+        "paper:2.3 Quality control: iterative development and multi-level expert review"
+      ],
+      "note": "Difficulty is described qualitatively, as warm-up exercises for junior grad students. No expert success rate or completion time on the tasks is measured.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:3.3 Public evaluation pipeline for CritPt challenges"
+      ],
+      "note": "The headline score is pooled accuracy over challenges, not a weighted combination of subscores.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.7",
+      "status": "fail",
+      "evidence": [
+        "paper:4 Results"
+      ],
+      "note": "No partial-input baseline, such as running without the problem setup, was reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:4 Results"
+      ],
+      "note": "There is no item difficulty or discrimination analysis, and challenges no model solves were not reviewed, even though most challenges are unsolved.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2 Benchmark criteria: leakage-resistant and reasoning-focused design"
+      ],
+      "note": "The paper designs answers to resist web search. It documents no check that a reference answer does not appear in or follow from the prompt text.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:2.3 Quality control: iterative development and multi-level expert review",
+        "https://arxiv.org/pdf/2609.13009"
+      ],
+      "note": "No random re-review sample or error rate for the references is reported. An outside audit later found errors in 21 of 56 reviewed challenges.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://epoch.ai/benchmarks/critpt/review"
+      ],
+      "note": "Searches found no organization using CritPt for a stated deployment, safety or procurement decision. Anthropic reports it only as a capability result.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:4.4 Detailed analysis of full model responses"
+      ],
+      "note": "No evidence ties CritPt scores to real-world research performance or to human preference rankings. Expert commentary covers only one example challenge.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://artificialanalysis.ai/evaluations/critpt",
+        "https://epoch.ai/benchmarks/critpt/review"
+      ],
+      "note": "Artificial Analysis tracks both CritPt v1 and v2 and hosts the grading server, and Epoch AI also tracks the benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20&%20Claude%20Mythos%205.1%20System%20Card.pdf",
+        "https://epoch.ai/benchmarks/critpt/review"
+      ],
+      "note": "Anthropic's Fable 5.1 and Mythos 5.1 system card (September 2026) reports CritPt results, on a corrected variant, as Epoch's review documents.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:4.1 Challenge-level evaluation: can LLMs solve unseen research problems?"
+      ],
+      "note": "Contamination is argued away by design and a web-search ablation, but it is not measured for any model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:8-10",
+        "repo:data/public_test_challenges/json/Challenge_1.json:1-22"
+      ],
+      "note": "Items have no creation dates, and v2 revised existing challenges rather than adding dated new ones.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:3.3 Public evaluation pipeline for CritPt challenges",
+        "repo:README.md:101-105"
+      ],
+      "note": "Answers to all 70 test challenges stay private on the grading server, and the checkpoint questions are not published in the repo data.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:3.3 Public evaluation pipeline for CritPt challenges",
+        "repo:README.md:101-105"
+      ],
+      "note": "Answers are private and graded server-side. The server accepts only complete 70-problem batches and allows 10 submissions per account per day.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:10-16"
+      ],
+      "note": "The README names v2 as current but documents no changelog of what changed from v1.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:113-114"
+      ],
+      "note": "Maintainer emails are listed for contact, and the project is on GitHub, where issues can be filed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:58-111",
+        "repo:.config/multiturn_without_answer_without_tool.json:1-13",
+        "https://artificialanalysis.ai/methodology/intelligence-benchmarking"
+      ],
+      "note": "The shipped task config points only at the example challenge, and the grading command path is wrong (../evaluate_all_results.py). Scoring also needs case-by-case API access to a private server.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "fail",
+      "evidence": [
+        "paper:4 Results"
+      ],
+      "note": "No random, trivial or human baseline is reported. Only model comparisons are given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:1 Introduction",
+        "paper:4.2 Checkpoint-level evaluation: smaller tasks that LLMs can assist today?",
+        "paper:4.3 Reliability metric: can we trust LLM outputs?"
+      ],
+      "note": "The paper says what solving a challenge means (warm-up research exercises), warns that small differences below 3% may be noise, and explains the consistency metric.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "fail",
+      "evidence": [
+        "paper:4.1 Challenge-level evaluation: can LLMs solve unseen research problems?"
+      ],
+      "note": "No confidence intervals, standard errors or significance tests are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "fail",
+      "evidence": [
+        "paper:4.3 Reliability metric: can we trust LLM outputs?"
+      ],
+      "note": "Apart from one footnote on five runs being too few, limitations are neither quantified nor illustrated.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "fail",
+      "evidence": [
+        "paper:5 Conclusion"
+      ],
+      "note": "The paper has no limitations section, and validity threats such as reference errors or ambiguity are not documented along with mitigations.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/critpt/evaluation/eval_client.py:1-8",
+        "repo:src/critpt/__main__.py:26-29"
+      ],
+      "note": "The generation code is open, but the scoring code is closed and runs only on the private server.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "repo:data/public_test_challenges/json/Challenge_1.json:1-22",
+        "repo:README.md:101-105"
+      ],
+      "note": "The 70 test problem statements are public on GitHub and Hugging Face, and access to the private answers through the grading server is documented.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:3.1 Two-step answer generation from model",
+        "paper:2.2 Benchmark criteria: leakage-resistant and reasoning-focused design"
+      ],
+      "note": "Formatting is separated from reasoning by two-step generation, guessing is controlled by guess-resistant answers, and retrieval is tested with a web-search ablation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:A.5.2 Expert feedback on model responses"
+      ],
+      "note": "The failure analysis is qualitative and covers only the example challenge. Failures are not sorted into named causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:2.2 Benchmark criteria: leakage-resistant and reasoning-focused design"
+      ],
+      "note": "No existing dataset is reused, since all problems were newly created by experts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:2.1 Source and coverage: hand-curated research challenges from the physics community"
+      ],
+      "note": "Problems came from whichever contributors took part and their own research, and no sampling procedure for representing physics subfields is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:2.2 Benchmark criteria: leakage-resistant and reasoning-focused design",
+        "paper:1 Introduction"
+      ],
+      "note": "The paper argues that search-proof, guess-resistant, research-derived problems require genuine reasoning rather than retrieval or guessing.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:1 Introduction"
+      ],
+      "note": "The capability is defined as LLM reasoning on unseen, entry-level physics research problems in realistic research workflows.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:2.2 Benchmark criteria: leakage-resistant and reasoning-focused design",
+        "repo:data/public_test_challenges/json/Challenge_1.json:10-13"
+      ],
+      "note": "The paper says answers usually include a non-universal quantity. Because reference answers are private, whether any task has a trivial constant answer cannot be checked.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.h.1",
+      "status": "pass",
+      "evidence": [
+        "paper:A.2 Prompts for two-step answer generation from model",
+        "repo:templates/prompt_template_default.yaml:80-90"
+      ],
+      "note": "The model is given the exact code template, along with instructions to fill in the answer and use no extra imports.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.3",
+      "status": "pass",
+      "evidence": [
+        "paper:2.2 Benchmark criteria: leakage-resistant and reasoning-focused design",
+        "paper:4 Results"
+      ],
+      "note": "Answers are open-ended and guess-resistant, and categorical items are bundled so all must be right. Non-reasoning models that the experts saw guessing score 0 percent on challenges.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.b.2",
+      "status": "pass",
+      "evidence": [
+        "paper:2.2 Benchmark criteria: leakage-resistant and reasoning-focused design",
+        "paper:3.2 Auto-grading system"
+      ],
+      "note": "Each answer is one value per slot returned by the template function, compared element-wise, and categorical questions are grouped so that every one must be correct.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:2.3 Quality control: iterative development and multi-level expert review"
+      ],
+      "note": "Responses were analyzed during development, but no inspection of challenges that every model failed or passed is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:2.3 Quality control: iterative development and multi-level expert review"
+      ],
+      "note": "Each problem had peer review by researchers in closely related areas, plus validation of its derivations by additional experts, on top of the author's own solution.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:2.3 Quality control: iterative development and multi-level expert review"
+      ],
+      "note": "For every problem, technical derivations and algebra are validated by physics experts other than the author.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "repo:data/public_test_challenges/json/Challenge_1.json:10-13",
+        "repo:src/critpt/critpt_generate.py:391-397",
+        "repo:README.md:101-105"
+      ],
+      "note": "Test answers exist only on the grading server. The local data has an empty answer_only_code and template-only answer_code, so models with tools cannot read them.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 2.2595,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "auditor_settings": {
+    "effort": "high",
+    "session_budget_usd": 25.0,
+    "claude_code": "2.1.332",
+    "permission_mode": "dontAsk",
+    "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"
+  },
+  "paper_sha256": "50d0b864089cf71355af6db2b1b7a012a1546d7a16eba15a4cbfbcc562e7c1e5",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

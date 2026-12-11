@@ -18,7 +18,7 @@ Comparing benchmarks as instruments: whether a score means what it claims, wheth
 
 ## Known gaps
 
-Verdicts are model-made. Benchmarks without public items or code are judged from documents only. Headroom, Reliable and Novelty need public results for at least ten models. Two repeated runs of the same auditor on 8 random benchmarks gave the same verdict on 93% of checks (`review/repeat/`). A Rating range spans about 18 points, so most pairs of neighbouring benchmarks can't be told apart.
+Verdicts are model-made. Benchmarks without public items or code are judged from documents only. Headroom, Reliable and Novelty need public results for at least ten models. Two repeated runs of the same auditor on 8 random benchmarks gave the same verdict on 93% of checks (`review/repeat/`). A Rating range spans about 20 points once the auditor's run-to-run spread is included, so most pairs of neighbouring benchmarks can't be told apart.
 
 ## Maintenance
 

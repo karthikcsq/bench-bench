@@ -520,11 +520,14 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
         found = re.findall(r"```(?:json)?\s*([\[{].*?[\]}])\s*```", str(result.get("result") or ""), re.S)
         for block in reversed(found):
             try:
-                json.loads(block)
+                data = json.loads(block)
             except ValueError:
                 continue
-            target.write_text(block)
-            break
+            # Only a block of the expected shape: an audit has items, the other files are non-empty lists.
+            if (out_file == "audit.json" and isinstance(data, dict) and data.get("items")) or (
+                    out_file != "audit.json" and isinstance(data, list) and data):
+                target.write_text(block)
+                break
     return result
 
 
@@ -741,7 +744,10 @@ def verify_support(card: BenchmarkCard, k: int = 6, seed: int = 0, model: str | 
         root=work, repo="repo" if repo else "none", paper="paper.txt" if paper else "none", out="verify.json",
         items="\n".join(f"- {r.id}: {text[r.id]}\n  evidence: {r.evidence}\n  auditor's note: {r.note}" for r in sample),
     )
-    _claude(prompt, card.slug, model, None, log, work, out_file="verify.json")
+    for _ in range(3):
+        _claude(prompt, card.slug, model, None, log, work, out_file="verify.json")
+        if (work / "verify.json").exists():
+            break
     got = {v["id"]: v for v in json.loads((work / "verify.json").read_text())}
     if set(got) != {r.id for r in sample}:
         raise RuntimeError(f"verify.json covers {sorted(got)}, expected {sorted(r.id for r in sample)}")

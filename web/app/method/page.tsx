@@ -502,9 +502,10 @@ export default function MethodPage() {
           {data.support_check && (
             <>
               {" "}
-              A second session, using a different model, then opens the cited sources for {data.support_check.checked}{" "}
-              randomly chosen passes across {data.support_check.benchmarks} benchmarks and checks that they show what the
-              verdict claims. {data.support_check.unsupported} did not, and those were changed to not shown.
+              A second session, using a different model, then opens the cited sources for every pass,{" "}
+              {data.support_check.checked} across {data.support_check.benchmarks} audits, and checks that they show what
+              the verdict claims. {data.support_check.unsupported} did not, and those were changed to not shown, so a
+              pass earns credit only when a second reader confirmed its source.
             </>
           )}{" "}
           Code and verdicts are public on{" "}
@@ -821,8 +822,10 @@ export default function MethodPage() {
           and 2025, and nobody has yet reviewed a fresh random sample of verdicts by hand.
         </p>
         <p>
-          A Rating range spans about 18 points, so most pairs of benchmarks can&apos;t be told apart; the order of the top
-          and bottom of the list is more reliable than the order in the middle.
+          A Rating range spans about{" "}
+          {Math.round((data.instrument?.precision?.min_detectable_difference ?? 0.2) * 100)} points, so most pairs of
+          benchmarks can&apos;t be told apart; the order of the top and bottom of the list is more reliable than the order
+          in the middle.
         </p>
         <p>Headroom and Novelty need public results for at least ten models, which many agentic benchmarks lack.</p>
         <p>

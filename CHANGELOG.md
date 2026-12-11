@@ -14,6 +14,12 @@ Versions change when the checklist, scoring or audit process changes in a way th
 - A single source may be the only evidence for at most 8 verdicts in an audit (adoption checks aside), so an auditor that cites the README for everything is rejected. 153 verdicts on 9 benchmarks that leaned on one source were re-examined. Every audit is scanned for this and other signs of gaming the rules.
 - Code evidence needs specific lines: a bare file name no longer earns full credit.
 - Audit sessions read git history only through `benchbench repo-git`, a read-only command confined to the benchmark's repository; in the self-audit, web searches leave out GitHub. Every page an auditor fetches is logged for archiving, and sessions that fail on rate limits or server errors are retried.
+- The support check now covers every pass, not a sample: a second session opened the sources of 2,355 passes and found 117 (5%) not shown by them, which became not shown. A pass earns credit only when a second reader confirmed its source.
+- The self-audit copy loses Bench-Bench's entries in every aggregate file (claims, support, review records), not only its own folders, and the API audit path reads the same redacted copy.
+- Rating ranges include the auditor's run-to-run spread, estimated from the repeated runs, on top of resampling checks. Ranges widened to about 20 points.
+- A reworded prompt with the checklist reversed kept 92% of verdicts on 7 benchmarks and moved Ratings by 6 points on average.
+- Each audit records its session settings (effort, spend cap per session, Claude Code version); `Dockerfile.audit` pins Node, Python, uv, Claude Code and Codex; `REPRODUCE.md` lists the full pipeline in order; every session, failed or not, is logged to `research/runs.jsonl`.
+- `benchbench people-sample` draws 40 random verdicts for people to re-check by hand (`review/people/sample.json`).
 - Selection rules are written down in `research/selection.md`, including a screen for benchmarks with too little public material.
 
 ## 0.4.0 (2026-12-11)
