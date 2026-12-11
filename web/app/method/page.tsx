@@ -487,7 +487,16 @@ export default function MethodPage() {
           Each audit runs in an empty folder holding only that benchmark&apos;s repository, paper and audit file, so the
           auditor can&apos;t see earlier verdicts or other benchmarks&apos; results. The audit records the Claude Code
           version, the models used, a hash of the paper text and the cost. An audit that stops before every check has a
-          verdict is discarded. Code and verdicts are public on{" "}
+          verdict is discarded.
+          {data.support_check && (
+            <>
+              {" "}
+              A second session, using a different model, then opens the cited sources for {data.support_check.checked}{" "}
+              randomly chosen passes across {data.support_check.benchmarks} benchmarks and checks that they show what the
+              verdict claims. {data.support_check.unsupported} did not, and those were changed to not shown.
+            </>
+          )}{" "}
+          Code and verdicts are public on{" "}
           <a href="https://github.com/karthikcsq/bench-bench" className="underline underline-offset-4">
             GitHub
           </a>
@@ -581,6 +590,7 @@ export default function MethodPage() {
         </p>
       </Block>
 
+      {/* SELF-AUDIT START */}
       {/* Numbers from results/bench-bench/ (self/bench-bench.yaml, second self-audit on the public repo, version 0.2.0). */}
       <Block title="Self-audit">
         <p>
@@ -601,6 +611,8 @@ export default function MethodPage() {
           its own earlier verdicts. And citations to paper sections and web pages are not checked automatically.
         </p>
       </Block>
+
+      {/* SELF-AUDIT END */}
 
       <Block title="Name">
         <p>

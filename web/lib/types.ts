@@ -87,6 +87,7 @@ export type Leaderboard = {
   gate_threshold?: number;
   shortcut_checks?: string[];
   weight_stability?: { variant: string; spearman: number; top10_kept: number }[];
+  support_check?: { benchmarks: number; checked: number; unsupported: number } | null;
   repeat_runs?: {
     seed: number;
     benchmarks: number;

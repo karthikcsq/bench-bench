@@ -132,6 +132,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         "weight_stability": json.loads((root / "stability.json").read_text()) if (root / "stability.json").exists() else [],
         "disagreement_causes": _disagreement_causes(),
         "repeat_runs": _repeat_summary(),
+        "support_check": _support_summary(root),
         "checklist": [i.model_dump() for i in checklist()],
         "groups": categories()["groups"],
         "dropped": _dropped(),
@@ -142,6 +143,16 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         ],
         "benchmarks": rows,
     }
+
+
+def _support_summary(root: Path) -> dict | None:
+    """How many sampled pass verdicts a second session found unsupported by their citations."""
+    p = root / "support.json"
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text())
+    return {"benchmarks": len(d), "checked": sum(v["checked"] for v in d.values()),
+            "unsupported": sum(len(v["unsupported"]) for v in d.values())}
 
 
 def _repeat_summary() -> dict | None:
