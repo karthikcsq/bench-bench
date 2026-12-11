@@ -279,8 +279,8 @@ def audit_or_failed(card: BenchmarkCard) -> AuditResult:
 
     a = load_audit(card.slug)
     last = load_attempt(card.slug)
-    # A stored audit counts only if the latest attempt did not fail on the auditor's side. An infrastructure failure
-    # (rate limit, network, timeout) keeps the stored audit, and `score` refuses to publish until it is rerun.
+    # A stored audit counts only if the latest attempt did not fail on the auditor's side (invalid output, refusal, or
+    # running past the session time limit). An infrastructure failure (rate limit, server error, network) keeps the stored audit, and `score` refuses to publish until it is rerun.
     failed = last is not None and not last["ok"] and last["cause"] == "auditor"
     if a is not None and not failed:
         return a
@@ -289,8 +289,8 @@ def audit_or_failed(card: BenchmarkCard) -> AuditResult:
         for i in applicable_items(card)])
 
 
-INFRA = re.compile(r"rate.?limit|overloaded|\b(429|500|502|503|529)\b|timed? ?out|timeout|ECONNRESET|socket|network|"
-                   r"could not be fetched|\bclone\b|\bfetch\b|\bgit\b|exit status 128|\blogin\b|\bauthenticat|\bunauthori[sz]ed\b", re.I)
+INFRA = re.compile(r"rate.?limit|overloaded|\b(429|500|502|503|529)\b|ECONNRESET|socket|network|connection (reset|refused)|"
+                   r"could not be fetched|pinned commit|\bclone\b|\bfetch\b|\bgit\b|exit status 128|\blogin\b|\bauthenticat|\bunauthori[sz]ed\b", re.I)
 
 
 def record_attempt(slug: str, ok: bool, error: str | None = None) -> None:

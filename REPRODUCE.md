@@ -10,11 +10,11 @@ Every published audit records the repository commit it read (`repo_commit`), a h
 uv sync --frozen
 uv run benchbench audit SLUG --replay      # stored commit, web as archived on the audit date, web search off
 uv run benchbench replay-all --n 10        # a seeded random sample of 10 benchmarks
-uv run benchbench instrument               # compares each replay with the published verdicts (results/instrument.json, "replay")
+uv run benchbench instrument               # scores each replay and compares verdicts and Rating with the published audit ("replay")
 uv run benchbench score                    # recomputes every Rating from the stored audits
 ```
 
-`score` is deterministic given the stored audits, so it reproduces the published Ratings exactly. A replayed audit reruns the model on the same frozen inputs, so it differs from the published one only by run-to-run variation, which `review/repeat/` measures and the Rating range includes.
+`score` is deterministic given the stored audits, so it reproduces the published Ratings exactly. A replayed audit reruns the model on the same frozen inputs; `instrument` scores it and reports its Rating beside the published one. A replay repeats the first audit only, while published verdicts also went through the second audit and the support, not-applicable and claim checks, so part of the difference comes from those stages and the rest from run-to-run variation, which `review/repeat/` measures. A pinned commit that cannot be checked out stops the replay. Pages with no recorded snapshot are read from the Wayback copy nearest the audit date.
 
 ## Refreshing every Rating
 

@@ -60,6 +60,9 @@ def clone_repo(url: str, dest_root: Path = REPOS_DIR, pin: str | None = None) ->
             if got.returncode == 0:
                 subprocess.run(["git", "-C", str(path), "reset", "--hard", pin], check=True, capture_output=True)
         head = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        if head != pin:
+            # Never read a different commit than the one asked for: a replay or top-up on the wrong code is wrong.
+            raise RuntimeError(f"could not check out pinned commit {pin} of {url} (have {head})")
         return path, head
     if path.exists():
         subprocess.run(["git", "-C", str(path), "fetch", "--depth=1", "origin"], check=True, capture_output=True)

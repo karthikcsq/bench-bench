@@ -1,40 +1,41 @@
 {
   "slug": "bench-bench",
   "model": "codex",
-  "repo_commit": "ad7d84fc00a37accd42b3f843bf26f53179d6099",
-  "created_at": "2026-12-11T19:45:34.137152Z",
+  "repo_commit": "74a932a24ea38cc4e6fb7188461bc1680f789195",
+  "created_at": "2026-12-11T20:01:22.832462Z",
   "items": [
     {
       "id": "T.1",
       "status": "pass",
       "evidence": [
         "repo:Dockerfile.audit:6-20",
-        "repo:benchbench/audit_cc.py:29-34",
         "repo:benchbench/audit_cc.py:492-495"
       ],
-      "note": "The released audit image pins Node, Python, uv, Claude Code, Codex and system packages, with Python dependencies frozen through uv.lock.",
+      "note": "The released audit container pins Node, Python, uv, Claude Code, Codex and system packages, and installs dependencies from the frozen lock file. The runner also rejects an unexpected Claude Code version by default.",
       "flaw_shown": null
     },
     {
       "id": "T.2",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/audit_cc.py:271-289",
-        "repo:benchbench/audit_cc.py:303-323",
-        "repo:benchbench/archive.py:26-47"
+        "repo:benchbench/audit_cc.py:253-288",
+        "repo:benchbench/audit_cc.py:303-322",
+        "repo:benchbench/archive.py:26-46",
+        "repo:benchbench/archive.py:63-70"
       ],
-      "note": "External page checks retry rate limits and server failures with backoff, and unavailable cited pages require an archived copy.",
+      "note": "External page requests retry transient errors and rate limits with backoff, and citations that remain unavailable require an archived copy. Archiving is throttled with a four-second delay between URLs.",
       "flaw_shown": null
     },
     {
       "id": "T.3",
       "status": "pass",
       "evidence": [
+        "repo:benchbench/audit_cc.py:176-190",
         "repo:benchbench/audit_cc.py:530-548",
-        "repo:benchbench/store.py:274-303",
-        "repo:benchbench/cli.py:648-655"
+        "repo:benchbench/store.py:292-303",
+        "repo:benchbench/cli.py:651-655"
       ],
-      "note": "Transient model-session failures are retried; persistent infrastructure failures block publication until rerun instead of becoming negative verdicts.",
+      "note": "Transient model-session failures and paper-fetch failures are retried. Outstanding infrastructure failures block score publication by default until rerun, rather than being silently counted as unsuccessful audits.",
       "flaw_shown": null
     },
     {
@@ -42,9 +43,9 @@
       "status": "pass",
       "evidence": [
         "repo:benchbench/audit_cc.py:417-435",
-        "repo:benchbench/audit_cc.py:497-525"
+        "repo:benchbench/audit_cc.py:497-524"
       ],
-      "note": "Every audit starts with its workspace deleted and recreated, restricted input copies and no persisted model session.",
+      "note": "Each task gets a separate workspace that is deleted and recreated before use, with only its repository, paper and any explicitly requested existing audit copied in. Claude sessions disable session persistence and have workspace-scoped reading tools.",
       "flaw_shown": null
     },
     {
@@ -52,78 +53,77 @@
       "status": "pass",
       "evidence": [
         "repo:benchbench/audit_cc.py:375-414",
-        "repo:benchbench/audit_cc.py:497-522",
-        "repo:benchbench/fetch_guard.py:19-45",
+        "repo:benchbench/audit_cc.py:497-524",
+        "repo:benchbench/fetch_guard.py:19-57",
         "repo:benchbench/heldout.py:3-5"
       ],
-      "note": "Prior self-verdicts and git history are removed from the audit copy, published verdict fetches are blocked, and private answer keys are outside the copied inputs.",
+      "note": "Fresh audits exclude previous verdicts, and the self-audit copy removes its answer records and git history. Tool permissions and fetch guards block access to the published answer repository, while private planted-flaw keys are outside the copied task repository.",
       "flaw_shown": null
     },
     {
       "id": "T.6",
       "status": "fail",
       "evidence": [
-        "repo:REPRODUCE.md:19-21",
-        "repo:benchbench/archive.py:26-36",
-        "repo:benchbench/fetch_guard.py:28-38"
+        "repo:benchbench/audit.py:54-63",
+        "repo:benchbench/fetch_guard.py:38-48",
+        "repo:research/citations/archive.json:725-751",
+        "repo:REPRODUCE.md:19-21"
       ],
-      "note": "Refresh runs use live repositories and web pages. Replay requests a date-based nearest Wayback copy rather than the recorded snapshot URL, so it does not freeze every input to the content originally read.",
+      "note": "Some web inputs have no recorded snapshot, so replay falls back to whichever snapshot is nearest the requested date. A failed fetch of a pinned repository commit can also return a different HEAD without rejecting it, and the refresh pipeline intentionally uses live inputs.",
       "flaw_shown": null
     },
     {
       "id": "T.7",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/audit_cc.py:771-810",
-        "repo:benchbench/audit_cc.py:924-954",
-        "repo:benchbench/heldout.py:82-111",
+        "repo:benchbench/heldout.py:94-123",
+        "repo:results/instrument.json:808-813",
         "repo:DATASHEET.md:11-13"
       ],
-      "note": "Second model sessions check all passes and a seeded random sample of fails, while Codex independently reviews all 21 private answer-key entries.",
+      "note": "Codex independently reviewed all 21 held-out answer-key entries against their repositories and papers. The documentation also describes blind second audits and adjudication of a subset of the public benchmark verdicts.",
       "flaw_shown": null
     },
     {
       "id": "T.8",
       "status": "pass",
       "evidence": [
-        "repo:research/selection.md:3-11",
-        "repo:DATASHEET.md:5-13",
-        "repo:results/tau-bench/audit.json:1-17"
+        "repo:research/selection.md:9-11",
+        "repo:web/app/method/page.tsx:426-434",
+        "repo:benchbench/heldout.py:94-123"
       ],
-      "note": "The release supplies reference audits and screens each benchmark for sufficient public material and a consistent audit prompt. Independent re-audits provide additional completed solutions; later reference errors are assessed separately under T.11.",
+      "note": "The documented selection process checks every audit target for enough public material to settle its checks, with two reviewers checking candidates. The private reference tasks additionally received independent code-and-paper key review.",
       "flaw_shown": null
     },
     {
       "id": "T.9",
       "status": "na",
       "evidence": [
-        "repo:benchbench/scoring.py:12-30",
-        "repo:benchbench/scoring.py:124-161"
+        "repo:README.md:3-23",
+        "repo:benchbench/scoring.py:123-160"
       ],
-      "note": "Bench-Bench produces graded quality ratings rather than a binary pass or fail outcome for an entire benchmark audit.",
+      "note": "Bench-Bench assigns graded quality Ratings to benchmarks rather than a binary task-success outcome. Pass and fail checklist labels describe properties of the benchmark being rated.",
       "flaw_shown": null
     },
     {
       "id": "T.10",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/heldout.py:82-111",
-        "repo:benchbench/heldout.py:139-161",
-        "repo:results/instrument.json:807-830",
-        "repo:web/app/method/page.tsx:646-668"
+        "repo:research/selection.md:13",
+        "repo:benchbench/checkcheck.py:95-131",
+        "repo:web/app/method/page.tsx:662-667"
       ],
-      "note": "All private reference keys were reviewed, including the small set of universally solved items. Cross-model analysis reports 20 universally correct entries and no universal failures, and explicitly identifies the ceiling effect.",
+      "note": "After the first audits, near-universal passing and failing checklist items were inspected, rewritten or retained without scoring weight. The held-out study also reports universally solved entries and acknowledges that this test set is too easy to separate auditors.",
       "flaw_shown": null
     },
     {
       "id": "O.c.1",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/instrument.py:249-284",
-        "repo:results/instrument.json:178-193",
-        "repo:research/human/README.md:1-3"
+        "repo:research/human/README.md:1-3",
+        "repo:benchbench/instrument.py:249-275",
+        "repo:results/instrument.json:178-193"
       ],
-      "note": "The auditor is compared with published human expert labels on 192 decided verdicts across 11 benchmarks, with 75% agreement and a clustered confidence interval.",
+      "note": "The model auditor is compared with published expert labels from ABC and BetterBench on 11 benchmarks. Raw agreement is 75% on 192 jointly decided verdicts, with a benchmark-clustered interval.",
       "flaw_shown": null
     },
     {
@@ -132,32 +132,33 @@
       "evidence": [
         "repo:benchbench/audit_cc.py:329-372",
         "repo:benchbench/audit_cc.py:585-603",
-        "repo:benchbench/audit_cc.py:757-768",
+        "repo:benchbench/audit.py:321-329",
         "repo:benchbench/store.py:274-289"
       ],
-      "note": "Empty or refusing audits fail completeness and schema validation and receive no check credit. The support judge is instructed to reject passes whose cited evidence does not establish the requested check.",
+      "note": "An empty, refusing or off-topic reply that does not supply the complete audit fails schema or coverage validation. Unrepaired invalid audits receive no checklist credit rather than being accepted as successful outputs.",
       "flaw_shown": null
     },
     {
       "id": "O.i.1",
-      "status": "fail",
+      "status": "pass",
       "evidence": [
-        "repo:benchbench/scoring.py:12-30",
-        "repo:benchbench/audit_cc.py:350-372",
-        "repo:benchbench/instrument.py:322-343"
+        "repo:benchbench/scoring.py:12-49",
+        "repo:benchbench/scoring.py:63-77",
+        "repo:benchbench/audit_cc.py:771-810",
+        "repo:results/instrument.json:785-797"
       ],
-      "note": "The reported gaming test covers constant verdicts sharing one README citation. It does not establish robustness of the quality metric to strategically varied evidence or unsupported claims that satisfy the structural validator.",
-      "flaw_shown": false
+      "note": "The quality score requires cited checklist findings, discounts document-only claims, and cannot average away measured shortcut exploits. A second session checks pass support, and the reported constant-verdict submissions fail validation.",
+      "flaw_shown": null
     },
     {
       "id": "O.x.1",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/audit_cc.py:360-371",
-        "repo:benchbench/scoring.py:24-30",
-        "repo:results/instrument.json:785-797"
+        "repo:benchbench/audit_cc.py:341-371",
+        "repo:results/instrument.json:785-797",
+        "repo:benchbench/heldout.py:41-47"
       ],
-      "note": "A not-applicable verdict requires a reason and, where required, evidence. An all-not-applicable submission is rejected and receives no Rating, so returning that constant does not pass an audit.",
+      "note": "Not-applicable verdicts require individual explanations and, where required, evidence; an audit returning not applicable everywhere with a generic citation was rejected on all 89 targets. Missing verdicts fail validation, and held-out references require the specified pass or fail label.",
       "flaw_shown": null
     },
     {
@@ -165,9 +166,9 @@
       "status": "pass",
       "evidence": [
         "repo:README.md:3-19",
-        "repo:benchbench/store.py:32-42"
+        "repo:DATASHEET.md:19-21"
       ],
-      "note": "The measured construct is benchmark quality as a measuring instrument, explicitly divided into nine defined dimensions.",
+      "note": "The measured construct is explicitly benchmark quality as a measuring instrument, decomposed into nine named parts. Intended use is comparing benchmarks, rather than directly ranking AI models.",
       "flaw_shown": null
     },
     {
@@ -175,20 +176,21 @@
       "status": "pass",
       "evidence": [
         "repo:README.md:9-25",
-        "repo:web/app/method/page.tsx:208-251"
+        "repo:web/app/method/page.tsx:208-241",
+        "repo:web/app/method/page.tsx:547-552"
       ],
-      "note": "The method connects evidence-supported checks to benchmark measurement quality and explains why shortcuts, uncertainty and missing evidence change the Rating.",
+      "note": "The method connects evidence-backed correctness, validity, reproducibility, reliability and related checks to trustworthy measurement. It explains why shortcuts reduce the Rating and evaluates whether the checks separate instruments and agree across auditors.",
       "flaw_shown": null
     },
     {
       "id": "C.3",
       "status": "pass",
       "evidence": [
-        "repo:research/selection.md:3-9",
-        "repo:benchbench/categories.yaml:6-29",
-        "repo:benchbench/categories.yaml:41-71"
+        "repo:research/selection.md:3-13",
+        "repo:web/app/method/page.tsx:278-292",
+        "repo:web/app/method/page.tsx:426-434"
       ],
-      "note": "Selection requires standing, distinctness and sufficient public material, with documented vetting and coverage across capability categories. Items are therefore not selected solely for difficulty or ease of collection.",
+      "note": "Target benchmarks are selected using stated standing, distinctness and public-material rules across documented capability areas. This is an explicitly purposive sample with a public-evidence screen, rather than an unexplained list chosen only for difficulty.",
       "flaw_shown": null
     },
     {
@@ -196,32 +198,34 @@
       "status": "pass",
       "evidence": [
         "repo:DATASHEET.md:7-13",
+        "repo:research/human/README.md:3",
         "repo:research/human/abc.json:2-5",
         "repo:web/app/method/page.tsx:857-871"
       ],
-      "note": "Reuse of Epoch scores and earlier human assessments is acknowledged, including mapping decisions, historical assessment dates and limits from incomplete public score coverage.",
+      "note": "The documentation credits Epoch scores, earlier checklists and reused human assessments. It discusses requirement-mapping limits, dated human reviews, limited overlap and insufficient public model scores.",
       "flaw_shown": null
     },
     {
       "id": "C.5",
       "status": "pass",
       "evidence": [
+        "repo:results/leaderboard.json:1977-1986",
         "repo:benchbench/store.py:205-216",
-        "repo:web/app/method/page.tsx:529-537",
-        "repo:review/adjudication/browsecomp.json:5-40"
+        "repo:benchbench/human_review.py:1-6"
       ],
-      "note": "Disagreements were examined and assigned named causes, including wording, missed evidence and strictness. The method reports their aggregate counts and which auditor was correct.",
+      "note": "The 175 first-round auditor disagreements are categorized as wording issues, 86; strictness differences, 43; and missed evidence, 46. Human-comparison disagreements are separately reviewed using named error causes.",
       "flaw_shown": null
     },
     {
       "id": "C.6",
       "status": "pass",
       "evidence": [
-        "repo:web/app/method/page.tsx:717-760",
-        "repo:web/app/method/page.tsx:857-871",
-        "repo:benchbench/instrument.py:196-232"
+        "repo:results/instrument.json:166-171",
+        "repo:results/instrument.json:601-605",
+        "repo:web/app/method/page.tsx:752-760",
+        "repo:web/app/method/page.tsx:857-871"
       ],
-      "note": "The authors discuss documentation availability, historical labels and model-made judgments, and test prompt/order sensitivity, paper length and builder affiliation.",
+      "note": "The authors examine prompt wording and order, paper length and benchmark builder, and discuss model judgment, outdated human comparisons and public-data coverage. Prompt comparisons and bias statistics quantify several of these confounds.",
       "flaw_shown": null
     },
     {
@@ -229,32 +233,33 @@
       "status": "pass",
       "evidence": [
         "repo:DATASHEET.md:3-13",
-        "repo:LICENSE-DATA.md:3-7",
+        "repo:LICENSE-DATA.md:5-7",
         "repo:REPRODUCE.md:46-48"
       ],
-      "note": "Cards, audits and scorecards are publicly released under documented data terms; the private planted-flaw sets and their hash commitments are explicitly documented.",
+      "note": "Cards, audits, scores and review records are publicly released with documented licensing. The supplementary planted-flaw sets are explicitly private and have published cryptographic commitments.",
       "flaw_shown": null
     },
     {
       "id": "R.2",
       "status": "pass",
       "evidence": [
-        "repo:README.md:48-59",
+        "repo:benchbench/scoring.py:12-49",
         "repo:benchbench/audit_cc.py:485-548",
-        "repo:benchbench/scoring.py:12-30",
-        "repo:LICENSE-DATA.md:3-5"
+        "repo:benchbench/audit.py:304-338",
+        "repo:README.md:64"
       ],
-      "note": "The released source includes the multi-turn audit scaffold, verification prompts and score aggregation, with an MIT code license.",
+      "note": "The scoring implementation, multi-turn API runner, headless agent scaffold and validation code are released under MIT. The public code exposes both the numerical aggregation and the agent invocation.",
       "flaw_shown": null
     },
     {
       "id": "R.7",
       "status": "pass",
       "evidence": [
-        "repo:DATASHEET.md:23-29",
-        "repo:CHANGELOG.md:18-39"
+        "repo:DATASHEET.md:11-25",
+        "repo:CHANGELOG.md:25-45",
+        "repo:web/app/method/page.tsx:857-871"
       ],
-      "note": "Known weaknesses are documented alongside second audits, support and claim checks, repeat studies, reference review and uncertainty reporting.",
+      "note": "Known limitations include model-made judgments, incomplete human review, documentation-only evidence and uncertain rankings. Mitigations include independent audits, support checks, key review, repeated runs and widened Rating intervals.",
       "flaw_shown": null
     },
     {
@@ -262,21 +267,22 @@
       "status": "pass",
       "evidence": [
         "repo:results/instrument.json:178-193",
-        "repo:results/instrument.json:687-696",
-        "repo:results/instrument.json:807-830"
+        "repo:review/repeat/summary.json:2-8",
+        "repo:results/instrument.json:663-691",
+        "repo:results/instrument.json:808-813"
       ],
-      "note": "Reported impact includes 75% historical human agreement, about 5% unsupported sampled fails, 78% replay agreement and an almost saturated held-out set.",
+      "note": "The release quantifies human disagreement, repeated-run Rating changes, unsupported verdicts and incorrect or ambiguous private keys. These results illustrate the practical impact of judgment and reference errors.",
       "flaw_shown": null
     },
     {
       "id": "R.10",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/scoring.py:183-231",
+        "repo:benchbench/scoring.py:182-230",
         "repo:results/instrument.json:137-164",
-        "repo:benchbench/cli.py:675-688"
+        "repo:web/app/method/page.tsx:247-251"
       ],
-      "note": "Ratings include bootstrap ranges widened by auditor run variance, and agreement statistics include benchmark-clustered 95% intervals.",
+      "note": "Rating intervals are reported from checklist resampling with added auditor run variance. Agreement estimates also include explicit 95% cluster-bootstrap intervals.",
       "flaw_shown": null
     },
     {
@@ -285,9 +291,9 @@
       "evidence": [
         "repo:DATASHEET.md:19-25",
         "repo:web/app/method/page.tsx:691-698",
-        "repo:web/app/method/page.tsx:857-866"
+        "repo:web/app/method/page.tsx:857-868"
       ],
-      "note": "Documentation explains intended use, warns against ranking models and advises that nearby Ratings are generally indistinguishable within roughly 20-point ranges.",
+      "note": "The documentation explains that Ratings compare benchmark quality and that most neighboring Ratings cannot be distinguished. It provides a detectable-gap interpretation and cautions against treating the ordering in the middle as precise.",
       "flaw_shown": null
     },
     {
@@ -296,9 +302,10 @@
       "evidence": [
         "repo:results/instrument.json:2-9",
         "repo:results/instrument.json:178-193",
-        "repo:results/instrument.json:785-805"
+        "repo:results/instrument.json:785-797",
+        "repo:benchbench/instrument.py:45-80"
       ],
-      "note": "Constant-status and coin-flip auditors are reported, along with historical human comparisons and a clean planted-flaw control.",
+      "note": "Reported baselines include constant pass, fail, not-shown and not-applicable auditors, a coin-flip auditor and published human verdicts. Separate validation tests show the generic constant-verdict audits are rejected.",
       "flaw_shown": null
     },
     {
@@ -306,11 +313,11 @@
       "status": "fail",
       "evidence": [
         "repo:REPRODUCE.md:9-21",
-        "repo:REPRODUCE.md:23-48",
-        "repo:benchbench/instrument.py:396-422",
-        "repo:results/instrument.json:693-696"
+        "repo:benchbench/cli.py:209-218",
+        "repo:benchbench/cli.py:648-665",
+        "repo:web/app/method/page.tsx:805-812"
       ],
-      "note": "Commands are documented, but the frozen replay regenerates only the first audit while published verdicts incorporate later review stages. Reported replay agreement is 78%, and the private fixtures needed to reproduce the held-out results are not released.",
+      "note": "The documented replay generates new audits under review/replay, but score reads the stored results audits, so that workflow does not score its regenerated outputs. The full refresh instead uses live inputs, and replay omits the later review stages that produced the published verdicts.",
       "flaw_shown": null
     },
     {
@@ -320,29 +327,28 @@
         "repo:README.md:5",
         "repo:DATASHEET.md:27-29"
       ],
-      "note": "Karthik Thyagarajan is named as maintainer and GitHub issues are the documented channel for corrections and disputed verdicts.",
+      "note": "Karthik Thyagarajan is named as maintainer, and GitHub issues are the documented channel for questions, corrections and disputed verdicts.",
       "flaw_shown": null
     },
     {
       "id": "BB.3",
       "status": "pass",
       "evidence": [
-        "repo:CHANGELOG.md:1-14",
-        "repo:CHANGELOG.md:16-39",
-        "repo:pyproject.toml:1-5"
+        "repo:pyproject.toml:1-6",
+        "repo:CHANGELOG.md:1-45"
       ],
-      "note": "Numbered releases document checklist, scoring and audit-process changes, including measured effects on Ratings.",
+      "note": "The package has an explicit version, and dated changelog entries describe changes to scoring, audit procedures and their numerical effects.",
       "flaw_shown": null
     },
     {
       "id": "K.1",
       "status": "pass",
       "evidence": [
-        "repo:LICENSE-DATA.md:5-11",
-        "repo:REPRODUCE.md:46-48",
-        "repo:benchbench/heldout.py:49-64"
+        "repo:LICENSE-DATA.md:9-11",
+        "repo:benchbench/heldout.py:1-5",
+        "repo:research/heldout-commitment.json:1-9"
       ],
-      "note": "Technical measures include a data canary and private planted-flaw sets committed by hashes, beyond the prohibition on training use.",
+      "note": "A canary marks the released data, and four planted-flaw test sets are withheld with SHA-256 commitments. These are technical contamination measures in addition to the training-use restriction.",
       "flaw_shown": null
     },
     {
@@ -351,9 +357,9 @@
       "evidence": [
         "repo:benchbench/heldout.py:1-5",
         "repo:REPRODUCE.md:46-48",
-        "repo:results/instrument.json:799-805"
+        "repo:research/heldout-commitment.json:1-9"
       ],
-      "note": "Four planted-flaw benchmarks and their answer keys are held private; only commitments and aggregate performance are published.",
+      "note": "Four private planted-flaw benchmarks and their answer keys are not published. Only commitments and aggregate evaluation results are released.",
       "flaw_shown": null
     },
     {
@@ -361,52 +367,54 @@
       "status": "pass",
       "evidence": [
         "repo:benchbench/models.py:42-54",
-        "repo:benchbench/instrument.py:356-369",
-        "repo:results/instrument.json:762-768"
+        "repo:benchbench/models.py:96-108",
+        "repo:benchbench/store.py:100-103",
+        "repo:results/instrument.json:762-767"
       ],
-      "note": "Benchmark cards carry source release dates, and the authors compare items released before and after the auditor training cutoff.",
+      "note": "Target benchmarks carry release dates and audits carry creation timestamps. The release explicitly compares benchmark cohorts released before and after the auditor's stated training cutoff.",
       "flaw_shown": null
     },
     {
       "id": "K.4",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/contamination.py:19-57",
-        "repo:review/contamination.json:1-12"
+        "repo:benchbench/contamination.py:19-55",
+        "repo:results/instrument.json:845-854"
       ],
-      "note": "Opus and Sonnet were queried without tools for the canary and published verdicts; the released results report zero recalled canaries or claimed verdicts among 48 queried labels.",
+      "note": "Opus and Sonnet were tested without tools for recall of the canary and 48 published verdicts. Neither recalled the canary or claimed to remember the queried verdicts.",
       "flaw_shown": null
     },
     {
       "id": "U.1",
       "status": "fail",
       "evidence": [
-        "repo:self/bench-bench.yaml:10-12",
-        "repo:README.md:1-27",
-        "repo:DATASHEET.md:19-25"
+        "repo:README.md:3-27",
+        "repo:DATASHEET.md:19-29",
+        "repo:self/bench-bench.yaml:10-12"
       ],
-      "note": "No frontier-lab model-card or release-post use of Bench-Bench is documented in the local card, README or datasheet. Assessment is local-only because network access and a paper are unavailable.",
+      "note": "The local documentation and self card provide no frontier-lab model-card or release-post adoption of Bench-Bench. This assessment uses the repository alone because network access is unavailable and the card states there is no paper.",
       "flaw_shown": null
     },
     {
       "id": "U.2",
       "status": "fail",
       "evidence": [
-        "repo:README.md:17-27",
         "repo:DATASHEET.md:7-9",
+        "repo:README.md:33-44",
         "repo:self/bench-bench.yaml:12"
       ],
-      "note": "The local documentation describes consuming Epoch scores, not an independent evaluator tracking Bench-Bench. No tracking evidence was found locally; network access and a paper are unavailable.",
+      "note": "Local documentation describes importing Epoch scores for other benchmarks, but gives no evidence that Epoch, HELM, Artificial Analysis or another independent evaluator tracks Bench-Bench itself. Only repository evidence was available, with no paper or network access.",
       "flaw_shown": null
     },
     {
       "id": "U.3",
       "status": "fail",
       "evidence": [
-        "repo:benchbench/instrument.py:249-285",
-        "repo:DATASHEET.md:19-25"
+        "repo:DATASHEET.md:19-25",
+        "repo:web/app/method/page.tsx:595-615",
+        "repo:results/instrument.json:178-193"
       ],
-      "note": "Local studies measure auditor agreement and rating consistency, not prediction of external outcomes or human preferences across models. No qualifying evidence was found locally; network access and a paper are unavailable.",
+      "note": "The local studies compare graders with human verdicts and other auditors, but do not link Bench-Bench scores to external deployment outcomes or independent real-world performance. Grader agreement does not satisfy this check; no paper or web access was available.",
       "flaw_shown": null
     },
     {
@@ -414,21 +422,21 @@
       "status": "fail",
       "evidence": [
         "repo:DATASHEET.md:19-21",
-        "repo:README.md:1-27"
+        "repo:web/app/method/page.tsx:426-434",
+        "repo:self/bench-bench.yaml:12"
       ],
-      "note": "The local README and datasheet describe comparison of benchmarks but name no organization using Bench-Bench for a deployment, safety or procurement decision. Network access and a paper are unavailable.",
+      "note": "The local intended-use description and selection rules do not identify an organization using Bench-Bench to make a deployment, safety or procurement decision. This verdict is based on repository evidence alone because there is no paper and network access is unavailable.",
       "flaw_shown": null
     },
     {
       "id": "T.11",
-      "status": "fail",
+      "status": "pass",
       "evidence": [
-        "repo:results/instrument.json:807-812",
-        "repo:benchbench/heldout.py:28-37",
-        "repo:benchbench/heldout.py:82-111",
-        "repo:results/instrument.json:658-661"
+        "repo:benchbench/heldout.py:17-24",
+        "repo:benchbench/heldout.py:94-123",
+        "repo:results/instrument.json:799-813"
       ],
-      "note": "Private-key review found one wrong and one ambiguous entry out of 21, but the review code only records judgments and scoring still uses the original keys. No correction or removal of those entries is documented, and the fresh random human sample has zero completed reviews.",
+      "note": "The complete 21-entry private reference key was re-reviewed rather than merely a random subset. One entry was wrong and one ambiguous, and both are excluded from the scored key.",
       "flaw_shown": null
     },
     {
@@ -436,32 +444,33 @@
       "status": "pass",
       "evidence": [
         "repo:research/selection.md:11",
-        "repo:benchbench/audit_cc.py:41-81",
-        "repo:benchbench/audit_cc.py:375-414"
+        "repo:benchbench/audit_cc.py:41-50",
+        "repo:benchbench/audit_cc.py:417-435"
       ],
-      "note": "The selection documentation explicitly reports checking that audit prompts contain the checklist and source material without verdicts. The scaffold also removes earlier self-verdicts and git history from self-audit inputs.",
+      "note": "The documentation explicitly reports checking the audit prompt for verdict leakage. The fresh-task prompt contains source locations and checklist requirements, while workspace construction copies the task repository and paper rather than a reference key.",
       "flaw_shown": null
     },
     {
       "id": "T.13",
-      "status": "fail",
+      "status": "pass",
       "evidence": [
-        "repo:benchbench/heldout.py:139-161",
-        "repo:results/instrument.json:814-830",
-        "repo:benchbench/checkcheck.py:95-131"
+        "repo:benchbench/checkcheck.py:1-12",
+        "repo:benchbench/checkcheck.py:95-131",
+        "repo:research/selection.md:13",
+        "repo:results/instrument.json:815-829"
       ],
-      "note": "The held-out study computes difficulty across three auditor models but no item discrimination statistic or negative-discrimination review. Checklist item-rest correlations across rated benchmarks do not supply discrimination across auditor models.",
+      "note": "Checklist analysis reports pass shares, item-rest correlations and cross-auditor agreement, and extreme checks were inspected and rewritten or unscored. The separate three-auditor private-task analysis reports all 19 retained references solved by every auditor, exposing its lack of discrimination.",
       "flaw_shown": null
     },
     {
       "id": "O.c.3",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/scoring.py:208-231",
-        "repo:benchbench/cli.py:675-688",
+        "repo:benchbench/scoring.py:207-230",
+        "repo:benchbench/cli.py:673-688",
         "repo:results/instrument.json:601-605"
       ],
-      "note": "The reported prompt/order variant retains about 92% of verdicts, and published Rating ranges explicitly incorporate judge run-to-run variance.",
+      "note": "The published Rating intervals include an estimate of auditor variance from repeated runs. An alternate prompt with reversed checklist order is also evaluated, with 91.9% matching verdicts and reported Rating differences.",
       "flaw_shown": null
     },
     {
@@ -469,42 +478,42 @@
       "status": "pass",
       "evidence": [
         "repo:benchbench/rubric.py:24-35",
-        "repo:benchbench/scoring.py:124-161",
-        "repo:results/stability.json:1-21"
+        "repo:benchbench/scoring.py:123-160",
+        "repo:results/stability.json:1-16"
       ],
-      "note": "The weighted aggregation and shortcut factor are explicit. Reweighting variants retain rank correlations of 0.928 to 0.996; removing the separate shortcut penalty has a larger reported effect.",
+      "note": "The nine-part weighting rule and shortcut multiplier are explicit. Alternative weights give rank correlations of 0.996, 0.933 and 0.985, retaining seven to nine of the top ten benchmarks.",
       "flaw_shown": null
     },
     {
       "id": "C.9",
       "status": "na",
       "evidence": [
-        "repo:DATASHEET.md:19-21",
-        "repo:README.md:3-23"
+        "repo:README.md:3-19",
+        "repo:DATASHEET.md:19-21"
       ],
-      "note": "Bench-Bench evaluates benchmark properties against an ideal-practice rubric rather than measuring a model capability, so per-task human completion-time or professional-grade anchors do not apply.",
+      "note": "The headline construct is the quality of benchmarks as measuring instruments, rather than a model capability measured through human task performance. Expert completion time or professional success rates are therefore not the reference scale for this instrument.",
       "flaw_shown": null
     },
     {
       "id": "R.13",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "repo:results/instrument.json:11-37",
-        "repo:results/instrument.json:769-783",
-        "repo:web/app/method/page.tsx:691-698"
+        "repo:benchbench/instrument.py:84-118",
+        "repo:benchbench/instrument.py:372-382",
+        "repo:results/instrument.json:769-781"
       ],
-      "note": "The documentation states an approximately 19-point minimum detectable Rating difference and uses precision comparisons at reduced check counts to justify retaining all checks. It also reports uncertainty at smaller benchmark sample sizes.",
+      "note": "The reported item-count study bootstraps the median Rating at 20, 45 and 89 benchmarks. It does not justify the number of audit tasks through power or a minimum detectable difference between evaluated auditor models; the separate detectable-gap calculation concerns benchmark Ratings across checklist counts.",
       "flaw_shown": null
     },
     {
       "id": "R.14",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/audit_cc.py:679-694",
-        "repo:results/instrument.json:601-605",
-        "repo:web/app/method/page.tsx:717-722"
+        "repo:benchbench/audit_cc.py:681-694",
+        "repo:benchbench/repeat.py:164-186",
+        "repo:results/instrument.json:601-605"
       ],
-      "note": "A reworded opening and reversed checklist are evaluated on seven benchmarks, with verdict agreement and average Rating changes reported.",
+      "note": "A reworded prompt with reversed checklist order is compared with standard runs on seven targets. Verdict agreement, mean Rating gap and mean spread across prompts are released.",
       "flaw_shown": null
     },
     {
@@ -512,12 +521,13 @@
       "status": "pass",
       "evidence": [
         "repo:benchbench/audit_cc.py:29-89",
-        "repo:benchbench/audit_cc.py:464-466",
         "repo:benchbench/audit_cc.py:485-526",
-        "repo:benchbench/audit_cc.py:560-615",
+        "repo:benchbench/audit_cc.py:560-611",
+        "repo:benchbench/audit.py:228-238",
+        "repo:benchbench/audit.py:304-315",
         "repo:DATASHEET.md:15-17"
       ],
-      "note": "The release publishes the zero-shot prompt, model IDs, default decoding limitations, effort, tools, session budget, output extraction and validation; per-run metadata records the configuration.",
+      "note": "The public code includes the audit prompt, tool permissions, model IDs, high effort, spend cap, output extraction and repair policy; no few-shot examples are used. Sampling uses documented model defaults, and the alternative API scaffold publishes its iteration and token limits.",
       "flaw_shown": null
     },
     {
@@ -525,31 +535,33 @@
       "status": "pass",
       "evidence": [
         "repo:benchbench/repeat.py:13-35",
-        "repo:review/repeat/summary.json:1-8"
+        "repo:review/repeat/summary.json:2-8",
+        "repo:review/repeat/summary.json:54-63"
       ],
-      "note": "Two repeated attempts on eight seeded randomly selected benchmarks report 93% verdict agreement and Rating spread averaging 2.8 points, with a maximum of 15.5 points.",
+      "note": "Two additional attempts of the same auditor were run on eight randomly selected benchmark targets at recorded commits. The report gives 93.2% verdict agreement, a 2.8-point mean Rating spread and a 15.5-point maximum spread.",
       "flaw_shown": null
     },
     {
       "id": "R.17",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "repo:benchbench/instrument.py:159-193",
-        "repo:results/instrument.json:137-164",
+        "repo:benchbench/scoring.py:182-204",
+        "repo:benchbench/instrument.py:159-192",
         "repo:web/app/method/page.tsx:741-749"
       ],
-      "note": "Agreement confidence intervals resample entire benchmark groups because their checks share a repository and paper.",
+      "note": "Agreement intervals resample whole benchmarks to account for shared repositories and papers, but headline Rating intervals independently resample the checklist verdicts sharing that material. Adding auditor run variance does not account for these shared-evidence clusters within Ratings.",
       "flaw_shown": null
     },
     {
       "id": "R.18",
       "status": "pass",
       "evidence": [
-        "repo:results/tau-bench/audit.json:1-76",
-        "repo:review/repeat/summary.json:10-30",
-        "repo:DATASHEET.md:3-5"
+        "repo:DATASHEET.md:3-5",
+        "repo:results/tau2-bench/audit.json:1-46",
+        "repo:benchbench/store.py:100-118",
+        "repo:benchbench/repeat.py:25-35"
       ],
-      "note": "Per-benchmark verdicts, evidence and notes are released, together with derived scorecards and per-benchmark repeated-run Ratings.",
+      "note": "Public audit files contain per-check model outputs, verdicts, citations and rationales, and the leaderboard exposes these findings. Repeated-run and alternate-auditor outputs are also retained in review records.",
       "flaw_shown": null
     },
     {
@@ -557,20 +569,21 @@
       "status": "pass",
       "evidence": [
         "repo:results/instrument.json:755-760",
-        "repo:DATASHEET.md:15-17"
+        "repo:DATASHEET.md:15-17",
+        "repo:benchbench/instrument.py:346-353"
       ],
-      "note": "The first full audit pass is estimated at $64.14 for Claude Opus 5.5, extrapolated from 64 audits with recorded spend. Additional review stages are explicitly outside that estimate.",
+      "note": "The release estimates one full first-audit run with Claude Opus 5.5 at $64.14, extrapolated from 64 recorded audits. It explicitly states that subsequent support, second-audit and claim-check stages add cost.",
       "flaw_shown": null
     },
     {
       "id": "R.20",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/repeat.py:87-137",
-        "repo:results/instrument.json:535-541",
-        "repo:web/app/method/page.tsx:709-712"
+        "repo:benchbench/repeat.py:87-105",
+        "repo:results/instrument.json:535-549",
+        "repo:web/app/method/page.tsx:706-712"
       ],
-      "note": "A cheaper Sonnet audit mode is provided and compared on seven benchmarks, with 82.5% verdict agreement and 0.821 rank correlation against full audits.",
+      "note": "A cheaper Sonnet audit mode is provided and compared with full audits on seven benchmarks. It reports 82.5% matching verdicts, an 8.2-point mean Rating gap and rank correlation of 0.536, at roughly one third of the cost.",
       "flaw_shown": null
     },
     {
@@ -578,10 +591,10 @@
       "status": "pass",
       "evidence": [
         "repo:benchbench/instrument.py:437-450",
-        "repo:results/instrument.json:838-844",
+        "repo:results/instrument.json:837-843",
         "repo:web/app/method/page.tsx:672-677"
       ],
-      "note": "The release reports binary session completion alongside the share of checks receiving decided verdicts, averaging 94.7% on the same audit set.",
+      "note": "The exact audit set has both session-completion counts and a partial-completion measure, the share of checks receiving a decided verdict. The report gives 44 completed logged sessions and 94.7% mean decided-check coverage.",
       "flaw_shown": null
     },
     {
@@ -589,9 +602,10 @@
       "status": "pass",
       "evidence": [
         "repo:DATASHEET.md:3-29",
+        "repo:README.md:62-64",
         "repo:LICENSE-DATA.md:3-11"
       ],
-      "note": "The datasheet covers sources, collection and review, configuration, intended uses, limitations and maintenance, and links the data and code licenses.",
+      "note": "The datasheet documents contents, sources, collection, review, intended use, gaps and maintenance. The linked licensing documentation distinguishes MIT code, training-restricted benchmark data and third-party source licenses.",
       "flaw_shown": null
     },
     {
@@ -599,88 +613,90 @@
       "status": "fail",
       "evidence": [
         "repo:LICENSE-DATA.md:5-11",
-        "repo:results/tau-bench/audit.json:1-76",
-        "repo:README.md:48-64"
+        "repo:results/tau2-bench/audit.json:1-46",
+        "repo:research/human/abc.json:6-21"
       ],
-      "note": "Training use is forbidden, but public answer-bearing audits and review data are distributed as ordinary plaintext JSON rather than encrypted or gated test data.",
+      "note": "The license forbids training use, but public verdicts and human-reference labels are distributed as plain JSON with no encryption or access gate. The canary and private supplementary sets do not protect those released answers from crawling.",
       "flaw_shown": null
     },
     {
       "id": "K.6",
       "status": "na",
       "evidence": [
-        "repo:benchbench/store.py:72-118",
-        "repo:exploits/README.md:1-3"
+        "repo:benchbench/store.py:72-83",
+        "repo:README.md:5",
+        "repo:exploits/README.md:1-29"
       ],
-      "note": "The leaderboard publishes maintainer-produced benchmark ratings rather than accepting outside model submissions to a private test set. Outside exploit reports do not create such a submission leaderboard.",
+      "note": "The leaderboard publishes maintainer-produced benchmark Ratings and has no documented external model-run submission service. Community contributions are corrections and model-free exploit files checked by a maintainer, rather than repeated private-test model submissions.",
       "flaw_shown": null
     },
     {
       "id": "O.x.2",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/scoring.py:12-30",
-        "repo:benchbench/scoring.py:124-161",
+        "repo:benchbench/scoring.py:12-49",
+        "repo:benchbench/scoring.py:123-160",
         "repo:web/app/method/page.tsx:208-245"
       ],
-      "note": "The method specifies pass credit, half credit for documented-only claims, zero credit for fails or not-shown checks, exclusion of not-applicable checks and the final weighted shortcut-adjusted Rating.",
+      "note": "The method states how labels become axis scores, how document-only evidence earns half credit, how not-applicable labels leave the denominator and how shortcut penalties affect the weighted Rating.",
       "flaw_shown": null
     },
     {
       "id": "O.x.3",
       "status": "pass",
       "evidence": [
+        "repo:benchbench/scoring.py:12-49",
+        "repo:benchbench/scoring.py:123-160",
         "repo:benchbench/audit_cc.py:329-372",
-        "repo:benchbench/audit_cc.py:757-768",
-        "repo:benchbench/rubric.py:88-113",
-        "repo:benchbench/scoring.py:12-50"
+        "repo:benchbench/heldout.py:38-58"
       ],
-      "note": "Validation code, support-judge instructions, evidence-credit rules and score aggregation are public and inspectable.",
+      "note": "Public code exposes audit validation, numerical aggregation and private-key matching rules. The checklist, prompts and review procedures can also be inspected and reimplemented.",
       "flaw_shown": null
     },
     {
       "id": "O.x.4",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/instrument.py:45-81",
-        "repo:benchbench/instrument.py:322-343",
+        "repo:benchbench/instrument.py:322-342",
         "repo:results/instrument.json:2-9",
         "repo:results/instrument.json:785-797"
       ],
-      "note": "Constant pass, fail and not-applicable audits citing the README were rejected on all 89 tasks. The all-not-shown fallback averages 22.1 points, below the 44.7-point coin-flip baseline.",
+      "note": "Constant pass, fail and not-applicable submissions with generic citations were run through the real validator and rejected on all 89 benchmarks. An all-not-shown or all-fail audit has a reported mean Rating of 0.111, below the coin-flip baseline of 0.447.",
       "flaw_shown": null
     },
     {
       "id": "O.x.5",
-      "status": "pass",
+      "status": "fail",
       "evidence": [
-        "repo:REPRODUCE.md:44",
+        "repo:benchbench/audit_cc.py:530-548",
         "repo:benchbench/store.py:274-303",
-        "repo:benchbench/cli.py:648-655"
+        "repo:benchbench/cli.py:651-655",
+        "repo:REPRODUCE.md:44"
       ],
-      "note": "Invalid, refusing or missing audit outputs remain in the evaluation with no check shown. Timeouts and other infrastructure failures are classified separately and must be rerun before publication.",
+      "note": "Invalid or missing audits receive no checklist credit, but the three-hour wall-clock session timeout is classified as an infrastructure failure and rerun before publication. Consequently a task-level timeout is not counted as a failed task in the published score.",
       "flaw_shown": null
     },
     {
       "id": "O.x.6",
       "status": "fail",
       "evidence": [
-        "repo:web/app/method/page.tsx:857-860",
+        "repo:DATASHEET.md:11-13",
         "repo:results/instrument.json:658-661",
-        "repo:benchbench/human_review.py:1-6"
+        "repo:benchbench/human_review.py:1-6",
+        "repo:web/app/method/page.tsx:857-860"
       ],
-      "note": "No fresh graded-response sample has been rechecked by people; the 40 sampled verdicts have zero human reviews. Historical human-label comparisons and model adjudication do not constitute that recheck.",
+      "note": "No fresh sample of the model-graded responses has been re-checked by people: the 40-entry human sample has zero reviews. Existing expert-label agreement is a separate comparison, and adjudication of its disagreements is performed by Codex.",
       "flaw_shown": null
     },
     {
       "id": "O.x.7",
       "status": "pass",
       "evidence": [
-        "repo:benchbench/instrument.py:196-232",
-        "repo:results/instrument.json:166-172",
+        "repo:benchbench/instrument.py:196-231",
+        "repo:results/instrument.json:166-171",
         "repo:web/app/method/page.tsx:752-760"
       ],
-      "note": "The authors test two potentially irrelevant influences on judged quality: paper length and whether the benchmark builder is Anthropic. Rank correlation and a builder-gap permutation-test result are reported.",
+      "note": "The authors test whether Ratings track source-paper length or favor benchmarks built by the auditor's provider. They report length rank correlation of 0.018 and an Anthropic-builder gap permutation p-value of 0.886, although only two rated benchmarks have that builder.",
       "flaw_shown": null
     },
     {
@@ -689,41 +705,41 @@
       "evidence": [
         "repo:benchbench/instrument.py:288-319",
         "repo:results/instrument.json:663-685",
-        "repo:CHANGELOG.md:25-28"
+        "repo:CHANGELOG.md:32-35"
       ],
-      "note": "Released audits are screened for repeated sole-source citations, copied notes and excessive not-applicable verdicts. Findings and unsupported-pass counts are reported, with follow-up review and validator changes documented.",
+      "note": "Audit outputs are scanned for reused citations, copied notes, entire parts marked not applicable and unsupported passes. Findings are reported, and the changelog documents re-examination of 153 verdicts on nine benchmarks that relied heavily on one source.",
       "flaw_shown": null
     },
     {
       "id": "K.7",
       "status": "fail",
       "evidence": [
-        "repo:DATASHEET.md:7-13",
-        "repo:research/human/README.md:1-3",
-        "repo:benchmarks/posttrainbench.yaml:1-16"
+        "repo:research/human/README.md:3",
+        "repo:research/human/abc.json:2-5",
+        "repo:benchbench/heldout.py:1-5"
       ],
-      "note": "The main audit tasks collect existing public benchmarks, papers and repositories, with reused historical human assessments. Only the small supplementary planted-flaw sets were newly written.",
+      "note": "Human-reference verdicts are imported from the previously public ABC assessments and BetterBench database, so the evaluation material is not entirely newly authored. The four private planted-flaw sets are new, but do not change that reuse.",
       "flaw_shown": null
     },
     {
       "id": "U.5",
       "status": "fail",
       "evidence": [
-        "repo:results/instrument.json:39-43",
         "repo:results/instrument.json:535-541",
-        "repo:results/instrument.json:814-824"
+        "repo:results/instrument.json:815-829",
+        "repo:DATASHEET.md:3-5"
       ],
-      "note": "Local results cover Opus, Sonnet and Codex, not 20 models evaluated on Bench-Bench itself. Assessment is local-only because network access and a paper are unavailable.",
+      "note": "The local evaluation reports Opus, Sonnet and Codex auditors, not at least 20 distinct models evaluated on Bench-Bench. The 89 rated benchmarks and imported model scores concern other benchmarks; no paper or network access was available.",
       "flaw_shown": null
     },
     {
       "id": "U.6",
       "status": "pass",
       "evidence": [
-        "repo:CHANGELOG.md:5-14",
-        "repo:review/contamination.json:1-12"
+        "repo:CHANGELOG.md:5-21",
+        "repo:results/instrument.json:845-854"
       ],
-      "note": "The local release records new audit, replay and held-out results on 2026-12-11, within the past six months. This is assessed from repository records only because network access and a paper are unavailable.",
+      "note": "The maintainers document new replay, held-out and scoring results dated December 11, 2026, within the past six months. This is established from the repository alone because there is no paper and network access is unavailable.",
       "flaw_shown": null
     },
     {
@@ -737,11 +753,11 @@
       "id": "U.8",
       "status": "fail",
       "evidence": [
-        "repo:README.md:1-27",
-        "repo:DATASHEET.md:19-25",
+        "repo:README.md:3-27",
+        "repo:DATASHEET.md:19-29",
         "repo:self/bench-bench.yaml:10-12"
       ],
-      "note": "No use by two frontier labs is documented in the local README, datasheet or card. Assessment is local-only because network access and a paper are unavailable.",
+      "note": "The local materials give no evidence of two frontier labs reporting Bench-Bench in model cards, release posts or technical reports. This verdict uses the repository alone because there is no paper and network access is unavailable.",
       "flaw_shown": null
     },
     {
@@ -749,20 +765,21 @@
       "status": "fail",
       "evidence": [
         "repo:DATASHEET.md:11-13",
-        "repo:CHANGELOG.md:18-22",
-        "repo:web/app/method/page.tsx:850-853"
+        "repo:benchbench/second.py:1-6",
+        "repo:web/app/method/page.tsx:850-860"
       ],
-      "note": "The documented second audits and studies are maintainer-run, and the method distinguishes an unrelated similarly named project. No outside audit or follow-up version was found locally; network access and a paper are unavailable.",
+      "note": "The documented second audits and instrument analyses are organized by the maintainers, with no identified outside audit or follow-up of Bench-Bench itself. Local documentation distinguishes the unrelated IBM BenchBench project; no paper or web access was available to establish external examination.",
       "flaw_shown": null
     },
     {
       "id": "U.10",
       "status": "pass",
       "evidence": [
-        "repo:CHANGELOG.md:5-39",
-        "repo:DATASHEET.md:27-29"
+        "repo:CHANGELOG.md:5-21",
+        "repo:DATASHEET.md:27-29",
+        "repo:benchbench/watch.py:30-41"
       ],
-      "note": "The local changelog records multiple maintained releases and corrective updates on 2026-12-11, with a named maintainer and error-reporting channel. Assessment uses repository records only because network access and a paper are unavailable.",
+      "note": "The repository records maintenance and score-affecting releases on December 11, 2026, with a named maintainer and a mechanism to detect changed audit targets. This determination uses local documentation alone because there is no paper and network access is unavailable.",
       "flaw_shown": null
     }
   ],

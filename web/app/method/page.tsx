@@ -246,7 +246,9 @@ export default function MethodPage() {
         </p>
         <p>
           The range under each Rating covers two sources of doubt. Resampling the benchmark&apos;s audited checks 400
-          times with replacement shows how much the Rating depends on which checks happened to be asked, and the
+          times with replacement shows how much the Rating depends on which checks happened to be asked; checks that rest
+          on the same source (one file, the paper, one website) are drawn together, since one misread source can move
+          all of them. The
           auditor&apos;s own run-to-run spread, measured on the repeated runs below, is added on top. Scores from public
           model results are held fixed.
         </p>
@@ -669,6 +671,15 @@ export default function MethodPage() {
               )}
             </p>
           )}
+          {data.instrument.auditor_power && Object.keys(data.instrument.auditor_power).length > 0 && (
+            <p>
+              These tests can only tell auditor models apart by so much. At 80% power,{" "}
+              {Object.entries(data.instrument.auditor_power)
+                .map(([k, v]) => `the ${v.tasks} ${k} detect a ${Math.round((v.detectable_gap ?? 0) * 100)}-point gap in accuracy`)
+                .join(", ")}
+              ; a smaller difference between auditors would need more tasks.
+            </p>
+          )}
           {data.instrument.completion && (
             <p>
               {data.instrument.completion.sessions_ok} of {data.instrument.completion.audit_sessions} logged audit sessions
@@ -846,27 +857,28 @@ export default function MethodPage() {
       </Block>
 
       {/* SELF-AUDIT START */}
-      {/* Numbers from results/bench-bench/ (Claude) and review/independent/bench-bench.json (Codex), version 0.5.0; fresh audits of 0.6.0 pending. */}
+      {/* Numbers from results/bench-bench/ (Claude) and review/independent/bench-bench.json (Codex), audits of version 0.7.0. */}
       <Block title="Self-audit">
         <p>
           Bench-Bench is audited with its own checklist, treating each rated benchmark as one item and the model auditor
           as the grader. Each audit runs on a copy with every earlier self-audit verdict removed. The first self-audit,
           before the repository was public, passed 17 of 67 checks for a Rating of 26. After each round of fixes a fresh
-          audit found what was still wrong, and that was fixed in turn.
+          audit found what was still wrong, and that was fixed in turn. Codex&apos;s audit of 0.5.0 gave 43 because two
+          shortcut checks failed; both were fixed in 0.6.0. Claude&apos;s audit of 0.6.0 found that a withheld grader
+          escaped the shortcut factor, fixed in 0.7.0.
         </p>
         <p>
-          The latest Claude audit passed 55 of 66 decided checks for a Rating of 67 (range 35 to 80), which would place
-          it first of 90; the median benchmark scores 38. Codex, auditing blind without network access, gave 43 (rank 36):
-          it failed two shortcut checks, which halved the Rating. Both were fixed in 0.6.0, an API-path web search that
-          could reach the published verdicts and not-applicable verdicts that nothing re-checked.
+          On 0.7.0, the Claude audit passed 56 of 67 decided checks for a Rating of 69 (range 37 to 82). Codex, auditing
+          blind without network access, passed 51 of 66 for 70 (range 60 to 80). Either would place it first of 90; the
+          median benchmark scores 33. The ranges are wide, and they overlap with those of several benchmarks near the top.
         </p>
         <p>
-          Both auditors fail one shortcut check, the same one. A pass that rests only on a benchmark&apos;s own
-          documents earns half credit, so a benchmark can still gain some credit by describing practices it doesn&apos;t
-          follow. Giving such passes no credit would close that, at the cost of crediting no human review process unless
-          its records are released. The other fails need outside people or time: nobody outside the project uses or
-          cites Bench-Bench yet, verdicts are public plain text, and the rated benchmarks are existing public ones rather
-          than new items.
+          Claude fails one shortcut check. A pass that rests only on a benchmark&apos;s own documents earns half credit,
+          so a benchmark can still gain some credit by describing practices it doesn&apos;t follow. Giving such passes no
+          credit would close that, at the cost of crediting no human review process unless its records are released.
+          Most other fails need outside people or time: nobody outside the project uses or cites Bench-Bench yet, no
+          person has rechecked a fresh sample of verdicts, verdicts are public plain text, and the rated benchmarks are
+          existing public ones rather than new items.
         </p>
       </Block>
       {/* SELF-AUDIT END */}

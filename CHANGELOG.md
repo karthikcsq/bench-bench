@@ -7,6 +7,9 @@ Versions change when the checklist, scoring or audit process changes in a way th
 - A shortcut check that is not shown now counts as not passing in the shortcut factor, as it already did on every axis. Before, a benchmark that withheld its grader escaped the factor while one with a public, flawed grader was halved. Ratings fell 1.7 points on average and 26 at most. Found by Bench-Bench's own self-audit.
 - Replays read the exact Wayback snapshot recorded for each page when one exists, instead of the copy nearest the audit date.
 - Held-out answer-key entries that the independent key review judged wrong or ambiguous are left out of the held-out counts.
+- Rating ranges resample checks in clusters by the source they rest on, within each rubric part, so one misread file or paper moves its checks together. The typical range widened from about 21 to 31 points.
+- A pinned commit that cannot be checked out now stops the audit instead of reading the latest code. A session that runs past its time limit counts as a failed audit, not an infrastructure failure.
+- `results/instrument.json` reports how large an accuracy gap between auditor models each test can detect, and each replay's Rating beside the published one.
 - The audit prompt says plainly that when Bench-Bench audits itself, the local redacted copy is the material to audit.
 
 ## 0.6.0 (2026-12-11)

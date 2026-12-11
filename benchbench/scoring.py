@@ -179,9 +179,25 @@ def rescore_with_cohort(cards: list[Scorecard]) -> list[Scorecard]:
     return cards
 
 
+def evidence_cluster(r) -> str:
+    """The source a verdict mainly rests on: a repository file, the paper, or a website."""
+    if not r.evidence:
+        return f"none:{r.id}"
+    e = r.evidence[0]
+    if e.startswith("repo:"):
+        return "repo:" + e[5:].split(":")[0]
+    if e.startswith("paper:"):
+        return "paper"
+    if e.startswith("http"):
+        return e.split("/")[2]
+    return e
+
+
 def rating_interval(card: BenchmarkCard, audit: AuditResult | None, probes: ProbeReport | None, metrics: dict,
                     impute: dict[str, float], n: int = 400, seed: int = 0) -> list[float] | None:
-    """95% interval of the Rating from resampling the audit's checks with replacement.
+    """95% interval of the Rating from resampling the audit's checks with replacement, in clusters: checks whose
+    first piece of evidence is the same source (one file, the paper, one website) are drawn together within each
+    rubric part, since one misread source can move all of them.
 
     Data-measured parts (Headroom, Reliable, Novelty) and probes stay fixed, so this covers the
     uncertainty from which checks happened to be asked, not the uncertainty in public scores."""
@@ -189,11 +205,19 @@ def rating_interval(card: BenchmarkCard, audit: AuditResult | None, probes: Prob
 
     if audit is None:
         return None
+    from .rubric import checklist
+
+    axis_of = {i.id: i.axis for i in checklist()}
     rng = random.Random(seed)
-    items = list(audit.items)
+    # Clusters are drawn within each rubric part, so every part keeps as many clusters as it has.
+    by_axis: dict[str, dict[str, list]] = {}
+    for r in audit.items:
+        by_axis.setdefault(axis_of.get(r.id, "?"), {}).setdefault(evidence_cluster(r), []).append(r)
+    strata = [list(g.values()) for g in by_axis.values()]
     out = []
     for _ in range(n):
-        sample = audit.model_copy(update={"items": [rng.choice(items) for _ in items]})
+        drawn = [r for clusters in strata for _ in clusters for r in rng.choice(clusters)]
+        sample = audit.model_copy(update={"items": drawn})
         sc = build_scorecard(card, audit=sample, probes=probes, **metrics)
         c = composite(sc.axes, impute)["composite"]
         if c is not None:

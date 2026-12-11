@@ -413,7 +413,7 @@ def replay(impute: dict | None = None) -> dict | None:
             card = load_card(f.stem)
             a, b = _rating(card, published, impute), _rating(card, replayed, impute)
             if a is not None and b is not None:
-                row["rating_gap"] = abs(a - b)
+                row.update(published_rating=a, replayed_rating=b, rating_gap=abs(a - b))
         rows.append(row)
     if not rows:
         return None
@@ -450,6 +450,29 @@ def completion(audits) -> dict:
             "partial_min_decided": min(decided) if decided else None}
 
 
+def auditor_power(out: dict) -> dict:
+    """How large a gap in accuracy between two auditor models each test could detect (80% power, two-sided 5%), from
+    its number of audit tasks: the held-out key entries, the human-reviewed verdicts and the shortcut checks audited
+    by two models. A smaller gap needs more tasks than that test has."""
+    import math
+
+    def mdd(n, p):
+        return 2.8 * math.sqrt(2 * p * (1 - p) / n) if n else None
+
+    rows = {}
+    h = out.get("heldout") or {}
+    if h:
+        n = h["planted"] + h["control_checks"]
+        rows["held-out key entries"] = {"tasks": n, "detectable_gap": mdd(n, 0.9)}
+    hu = out.get("human") or {}
+    if hu.get("decided"):
+        rows["verdicts compared with human reviews"] = {"tasks": hu["decided"], "detectable_gap": mdd(hu["decided"], hu["agreement"]["share"])}
+    sc = out.get("second_shortcut") or {}
+    if sc.get("checks"):
+        rows["shortcut checks audited by two models"] = {"tasks": sc["checks"], "detectable_gap": mdd(sc["checks"], sc["agree"] / sc["checks"])}
+    return rows
+
+
 def run() -> dict:
     audits = _audits()
     impute = cohort_medians([s for s in (store.load_scorecard(c.slug) for c in load_cards()) if s])
@@ -479,6 +502,13 @@ def run() -> dict:
         "na_check": na_check(),
         "completion": completion(audits),
     }
+    try:
+        from .second import summary as _shortcut_summary
+
+        out["second_shortcut"] = out.get("second_shortcut") or _shortcut_summary()
+    except Exception:
+        pass
+    out["auditor_power"] = auditor_power(out)
     cont = ROOT / "review" / "contamination.json"
     if cont.exists():
         out["contamination"] = json.loads(cont.read_text()).get("summary")
