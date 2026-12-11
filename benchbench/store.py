@@ -290,7 +290,7 @@ def audit_or_failed(card: BenchmarkCard) -> AuditResult:
 
 
 INFRA = re.compile(r"rate.?limit|overloaded|\b(429|500|502|503|529)\b|timed? ?out|timeout|ECONNRESET|socket|network|"
-                   r"could not be fetched|clone|login|auth", re.I)
+                   r"could not be fetched|\bclone\b|\bfetch\b|\bgit\b|exit status 128|\blogin\b|\bauthenticat|\bunauthori[sz]ed\b", re.I)
 
 
 def record_attempt(slug: str, ok: bool, error: str | None = None) -> None:
