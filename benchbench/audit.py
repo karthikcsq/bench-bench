@@ -246,6 +246,18 @@ def run_audit(
         except Exception as e:  # network or format problems should not kill the audit
             log(f"paper fetch failed: {e}")
 
+    if repo_path is not None and (repo_path / "benchbench" / "checklist.yaml").exists():
+        # Bench-Bench auditing itself through the API: read a redacted copy, as the headless path does.
+        import shutil
+
+        from .audit_cc import WORK_ROOT, redact_self
+
+        copy = WORK_ROOT / f"{card.slug}-api" / "repo"
+        shutil.rmtree(copy.parent, ignore_errors=True)
+        copy.parent.mkdir(parents=True)
+        subprocess.run(["cp", "-al", str(repo_path), str(copy)], check=True)
+        redact_self(copy, card.slug)
+        repo_path = copy
     results: dict[str, ItemResult] = {}
     tools: list = build_tools(RepoTools(repo_path), card, results)
     if web_search:

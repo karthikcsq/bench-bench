@@ -205,6 +205,32 @@ def rating_interval(card: BenchmarkCard, audit: AuditResult | None, probes: Prob
     return [out[int(0.025 * len(out))], out[int(0.975 * len(out)) - 1]]
 
 
+def auditor_sd() -> float | None:
+    """Run-to-run spread of the Rating from the repeated audits (review/repeat/): for a pair of runs with Ratings a
+    and b, (a - b)^2 / 2 estimates the variance of one run."""
+    import json
+
+    from .rubric import ROOT
+
+    p = ROOT / "review" / "repeat" / "summary.json"
+    if not p.exists():
+        return None
+    rows = [r["ratings"] for r in json.loads(p.read_text()).get("rows", []) if None not in r["ratings"]]
+    if not rows:
+        return None
+    return (sum((a - b) ** 2 / 2 for a, b in rows) / len(rows)) ** 0.5
+
+
+def with_auditor_variance(ci: list[float] | None, center: float | None, sd: float | None) -> list[float] | None:
+    """Widen a check-resampling range by the auditor's own run-to-run variance, added in quadrature, so the range
+    covers both which checks were asked and how the auditor happened to answer them."""
+    if ci is None or center is None or not sd:
+        return ci
+    lo = center - ((center - ci[0]) ** 2 + (1.96 * sd) ** 2) ** 0.5
+    hi = center + ((ci[1] - center) ** 2 + (1.96 * sd) ** 2) ** 0.5
+    return [max(0.0, lo), min(1.0, hi)]
+
+
 WEIGHT_VARIANTS = {
     "Equal weights": {k: 1.0 for k in AXES},
     "Checklist parts only": {k: (v["weight"] if "audit" in v["measured_by"] else 0.0) for k, v in AXES.items()},

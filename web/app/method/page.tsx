@@ -245,8 +245,9 @@ export default function MethodPage() {
           that part in its place, so a missing number moves the Rating as little as possible.
         </p>
         <p>
-          The small range under each Rating comes from resampling the benchmark&apos;s audited checks 400 times with
-          replacement. It shows how much the Rating depends on which checks happened to be asked. Scores from public
+          The range under each Rating covers two sources of doubt. Resampling the benchmark&apos;s audited checks 400
+          times with replacement shows how much the Rating depends on which checks happened to be asked, and the
+          auditor&apos;s own run-to-run spread, measured on the repeated runs below, is added on top. Scores from public
           model results are held fixed.
         </p>
         {(data.weight_stability ?? []).length > 0 && (
@@ -671,6 +672,30 @@ export default function MethodPage() {
               )}
             </p>
           )}
+          {data.instrument.prompt_variant && (
+            <p>
+              Rewording the audit prompt and reversing the order of the checklist, on the same{" "}
+              {data.instrument.prompt_variant.benchmarks} benchmarks, kept{" "}
+              {pct(data.instrument.prompt_variant.same_status)} of verdicts and moved Ratings by{" "}
+              {Math.round(data.instrument.prompt_variant.mean_gap * 100)} points on average.
+            </p>
+          )}
+          {data.instrument.cost && data.instrument.cost.full_run_usd && (
+            <p>
+              One full run of the first audit costs about ${Math.round(data.instrument.cost.full_run_usd)} with Claude Opus
+              (${data.instrument.cost.mean_per_benchmark_usd} per benchmark on average, from the spend recorded in{" "}
+              {data.instrument.cost.benchmarks_recorded} audits); the second audit, support and claim checks add sessions
+              on top.
+            </p>
+          )}
+          {data.instrument.sample_size && (
+            <p>
+              With {data.instrument.sample_size.rows[2].benchmarks} benchmarks the median Rating is known to within a
+              range {Math.round(data.instrument.sample_size.rows[2].median_range_width * 100)} points wide; with 45 it
+              would be {Math.round(data.instrument.sample_size.rows[1].median_range_width * 100)} and with 20,{" "}
+              {Math.round(data.instrument.sample_size.rows[0].median_range_width * 100)}.
+            </p>
+          )}
           {data.instrument.clustered && (
             <p>
               Checks on one benchmark share a repository and paper, so agreement rates are given with ranges from
@@ -700,6 +725,15 @@ export default function MethodPage() {
               {data.instrument.contamination.verdicts_asked} published verdicts. Audit sessions can&apos;t fetch
               Bench-Bench&apos;s repository, and every audit is dated, so Ratings made after a model&apos;s training cutoff
               can be told apart.
+              {data.instrument.cohorts && data.instrument.cohorts.after_n > 0 && (
+                <>
+                  {" "}
+                  The {data.instrument.cohorts.after_n} benchmarks released after the auditor&apos;s training cutoff
+                  average {Math.round((data.instrument.cohorts.after_mean ?? 0) * 100)}, against{" "}
+                  {Math.round((data.instrument.cohorts.before_mean ?? 0) * 100)} for the{" "}
+                  {data.instrument.cohorts.before_n} released before it.
+                </>
+              )}
             </p>
           )}
           {data.instrument.trivial_validation && (

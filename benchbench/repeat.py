@@ -135,3 +135,53 @@ def analyze_cheap() -> dict | None:
             "mean_gap": sum(gaps) / len(gaps), "max_gap": max(gaps),
             "spearman": _spearman([r["rating_cheap"] for r in rows], [r["rating_full"] for r in rows]),
             "rows": rows}
+
+
+PROMPT_DIR = ROOT / "review" / "prompt"
+
+
+def run_variant(slug: str, log=print) -> Path:
+    """The same audit with a reworded prompt and the checklist in reverse order, on the same sample and commit."""
+    from .audit_cc import run_audit_cc
+
+    path = PROMPT_DIR / f"{slug}.json"
+    if path.exists():
+        return path
+    stored = AuditResult.model_validate_json((ROOT / "results" / slug / "audit.json").read_text())
+    audit, _ = run_audit_cc(load_card(slug), log=log, tag="variant", pin=stored.repo_commit, variant=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(audit.model_dump_json(indent=2) + "\n")
+    return path
+
+
+def analyze_variant() -> dict | None:
+    """Agreement and Rating spread between the reworded-prompt run and the standard runs, next to the spread
+    between two standard runs."""
+    from . import store
+    from .rubric import checklist
+    from .scoring import cohort_medians
+
+    scored = {i.id for i in checklist() if i.scored}
+    impute = cohort_medians([s for s in (store.load_scorecard(c.slug) for c in load_cards()) if s])
+    rows = []
+    for f in sorted(PROMPT_DIR.glob("*.json")):
+        alt = AuditResult.model_validate_json(f.read_text())
+        fulls = [AuditResult.model_validate_json(p.read_text()) for p in sorted((REPEAT_DIR / f.stem).glob("run*.json"))]
+        if not fulls:
+            continue
+        c = {r.id: r.status for r in alt.items}
+        agree = []
+        for full in fulls:
+            s = {r.id: r.status for r in full.items}
+            ids = [i for i in c if i in s and i in scored]
+            agree.append(sum(c[i] == s[i] for i in ids) / len(ids))
+        ra = _rating(f.stem, alt, impute)
+        rf = [_rating(f.stem, x, impute) for x in fulls]
+        rows.append({"slug": f.stem, "same_status": sum(agree) / len(agree), "rating_variant": ra,
+                     "rating_standard": sum(rf) / len(rf), "spread": max([ra, *rf]) - min([ra, *rf])})
+    if not rows:
+        return None
+    return {"benchmarks": len(rows), "same_status": sum(r["same_status"] for r in rows) / len(rows),
+            "mean_gap": sum(abs(r["rating_variant"] - r["rating_standard"]) for r in rows) / len(rows),
+            "mean_spread": sum(r["spread"] for r in rows) / len(rows), "rows": rows}
+

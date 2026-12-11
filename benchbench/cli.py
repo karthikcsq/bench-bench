@@ -573,7 +573,9 @@ def cmd_score(args) -> int:
             )
         )
     # Composites depend on cohort medians, so every scorecard is refreshed together.
-    from .scoring import cohort_medians, rating_interval, weight_stability
+    from .scoring import auditor_sd, cohort_medians, rating_interval, weight_stability, with_auditor_variance
+
+    judge_sd = auditor_sd()
 
     cards = rescore_with_cohort(cards)
     med = cohort_medians(cards)
@@ -584,7 +586,9 @@ def cmd_score(args) -> int:
         m = json.loads(mpath.read_text()) if mpath.exists() else {}
         metrics = {k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift")}
         if sc.composite is not None:
-            sc.composite_ci = rating_interval(card, store.load_audit(card.slug), store.load_probes(card.slug), metrics, med)
+            sc.composite_ci = with_auditor_variance(
+                rating_interval(card, store.load_audit(card.slug), store.load_probes(card.slug), metrics, med),
+                sc.composite, judge_sd)
     (RESULTS_DIR / "stability.json").write_text(json.dumps(weight_stability(cards, med), indent=2) + "\n")
     for sc in cards:
         store.save(sc, sc.slug, "scorecard")
@@ -698,6 +702,9 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("repo-git", help="read-only git inside an audit workspace's repo/ (used by audit sessions)")
     s.add_argument("git_args", nargs=argparse.REMAINDER)
     s.set_defaults(fn=cmd_repo_git)
+
+    s = sub.add_parser("people-sample", help="write a random sample of verdicts for people to re-check by hand")
+    s.set_defaults(fn=lambda a: print(len(__import__("benchbench.people", fromlist=["sample"]).sample()["rows"]), "rows in review/people/sample.json") or 0)
 
     s = sub.add_parser("repeat", help="audit a fixed random sample twice and measure run-to-run agreement")
     s.add_argument("--parallel", type=int, default=4)

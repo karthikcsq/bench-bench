@@ -29,6 +29,8 @@ _CLONE_LOCK = __import__("threading").Lock()
 # The audit environment is pinned: one Claude Code release and explicit model IDs, not aliases that move.
 CLAUDE_CODE_VERSION = "2.1.332"
 AUDIT_MODEL = "claude-opus-5-5"
+AUDIT_EFFORT = "high"
+SESSION_BUDGET_USD = 25.0  # step limit: a session stops once it has spent this much
 MODEL_IDS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5"}
 
 READING_RULES = """Reading rules: (1) Checks about what was done, measured or reported credit only the \
@@ -346,6 +348,39 @@ def validate(card: BenchmarkCard, repo: Path | None, path: Path | None = None, p
     return problems + check_citations(audit, repo) + check_paper_citations(audit, paper) + check_urls(audit, urls)
 
 
+def redact_self(repo: Path, slug: str) -> None:
+    """Bench-Bench auditing itself: its own earlier verdicts are the answer key, so the copy loses them all. That
+    means git history, every file or folder named after it under results/, review/ and research/, its entries in
+    any aggregate JSON file there, and the Method page's self-audit section. Copied files are hard links, so each
+    changed file is replaced rather than edited in place."""
+    shutil.rmtree(repo / ".git", ignore_errors=True)
+    for top in ("results", "review", "research"):
+        base = repo / top
+        if not base.exists():
+            continue
+        for p in sorted(base.rglob("*"), key=lambda p: -len(p.parts)):
+            if p.name == slug or p.stem == slug:
+                shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
+        for p in base.rglob("*.json"):
+            try:
+                data = json.loads(p.read_text())
+            except (ValueError, UnicodeDecodeError):
+                continue
+            new = data
+            if isinstance(data, dict) and slug in data:
+                new = {k: v for k, v in data.items() if k != slug}
+            elif isinstance(data, list) and any(isinstance(x, dict) and x.get("slug") == slug for x in data):
+                new = [x for x in data if not (isinstance(x, dict) and x.get("slug") == slug)]
+            if new is not data:
+                p.unlink()
+                p.write_text(json.dumps(new, indent=1))
+    method = repo / "web" / "app" / "method" / "page.tsx"
+    if method.exists():
+        text = re.sub(r"\{/\* SELF-AUDIT START \*/\}.*?\{/\* SELF-AUDIT END \*/\}", "", method.read_text(), flags=re.S)
+        method.unlink()
+        method.write_text(text)
+
+
 def _workspace(card: BenchmarkCard, repo: Path | None, paper: Path | None, existing: Path | None, tag: str = "") -> Path:
     """A fresh folder outside the project with only this benchmark's inputs."""
     work = WORK_ROOT / (card.slug + (f"-{tag}" if tag else ""))
@@ -359,16 +394,7 @@ def _workspace(card: BenchmarkCard, repo: Path | None, paper: Path | None, exist
             shutil.copytree(repo, work / "repo", symlinks=True)
         # Bench-Bench auditing itself: its own earlier verdicts are the answer key, so they are removed.
         if (work / "repo" / "benchbench" / "checklist.yaml").exists():
-            # Git history holds every earlier verdict, so the self-audit copy has none.
-            for leak in (work / "repo" / "results" / card.slug, work / "repo" / "review" / "repeat" / card.slug,
-                         work / "repo" / ".git"):
-                shutil.rmtree(leak, ignore_errors=True)
-            method = work / "repo" / "web" / "app" / "method" / "page.tsx"
-            if method.exists():
-                # Copied files are hard links: write a new file rather than editing the shared inode.
-                text = re.sub(r"\{/\* SELF-AUDIT START \*/\}.*?\{/\* SELF-AUDIT END \*/\}", "", method.read_text(), flags=re.S)
-                method.unlink()
-                method.write_text(text)
+            redact_self(work / "repo", card.slug)
     if paper:
         shutil.copy(paper, work / "paper.txt")
     if existing and existing.exists():
@@ -397,6 +423,20 @@ def _context(card: BenchmarkCard, work: Path, repo: Path | None, paper: Path | N
         sc=", ".join(SHORTCUT_CHECKS),
         rules=READING_RULES,
     )
+
+
+RUN_LOG = ROOT / "research" / "runs.jsonl"
+
+
+def _log_run(slug: str, out_file: str, model: str, result: dict) -> None:
+    """Every session, finished or failed, is logged, so failures are counted rather than silently dropped."""
+    from datetime import datetime, timezone
+
+    row = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "slug": slug, "task": out_file,
+           "model": model, "ok": not result.get("is_error"), "cost_usd": result.get("total_cost_usd"),
+           "error": None if not result.get("is_error") else str(result.get("result"))[:200]}
+    with _CLONE_LOCK, RUN_LOG.open("a") as f:
+        f.write(json.dumps(row) + "\n")
 
 
 def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log, cwd: Path,
@@ -440,10 +480,7 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
         "--output-format", "json",
         "--no-session-persistence",
     ]
-    if model:
-        cmd += ["--model", model]
-    if budget:
-        cmd += ["--max-budget-usd", str(budget)]
+    cmd += ["--model", model, "--effort", AUDIT_EFFORT, "--max-budget-usd", str(budget or SESSION_BUDGET_USD)]
     log(f"  claude -p ({slug}) running...")
     import time
 
@@ -463,6 +500,7 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
             break
         log(f"  {slug}: transient failure, retrying in {wait}s")
         time.sleep(wait)
+    _log_run(slug, out_file, model, result)
     if result.get("is_error"):
         raise RuntimeError(f"claude reported an error: {str(result.get('result'))[:1500]}")
     fetched = cwd / "fetched.jsonl"
@@ -521,6 +559,9 @@ def _session(card, prompt, work, repo, model, budget, log) -> tuple[AuditResult,
 
 def _stamp(audit: AuditResult, meta: dict, paper: Path | None) -> AuditResult:
     audit.auditor_version = _claude_version()
+    audit.auditor_settings = {"effort": AUDIT_EFFORT, "session_budget_usd": SESSION_BUDGET_USD,
+                              "claude_code": CLAUDE_CODE_VERSION, "permission_mode": "dontAsk",
+                              "tools": "Read/Grep/Glob in the workspace, WebSearch, WebFetch, validator, repo-git"}
     audit.auditor_models = sorted(set(audit.auditor_models) | set(meta.get("models", [])))
     audit.cost_estimate_usd = round((audit.cost_estimate_usd or 0) + (meta.get("total_cost_usd") or 0), 4)
     if paper:
@@ -537,6 +578,7 @@ def run_audit_cc(
     log=print,
     tag: str = "",
     pin: str | None = None,
+    variant: bool = False,
 ) -> tuple[AuditResult, dict]:
     """Audit a benchmark. Returns the audit without saving it. `tag` keeps parallel runs of the same
     benchmark in separate workspaces (used for repeated runs)."""
@@ -583,12 +625,20 @@ def run_audit_cc(
 
     with _CLONE_LOCK:
         work = _workspace(card, repo, paper, None, tag)
+    items = list(applicable_items(card))
+    if variant:
+        items.reverse()
     prompt = PROMPT.format(
         **_context(card, work, repo, paper),
         commit=commit or "n/a",
         commit_json=json.dumps(commit),
-        checklist="\n".join(f"- {i.id} [{i.axis}]: {i.text}" for i in applicable_items(card)),
+        checklist="\n".join(f"- {i.id} [{i.axis}]: {i.text}" for i in items),
     )
+    if variant:
+        # The prompt-sensitivity run: same rules, reworded opening, checklist in reverse order.
+        prompt = prompt.replace(
+            f'You are auditing the AI benchmark "{card.name}" for Bench-Bench, which scores benchmarks as measuring instruments.',
+            f'Bench-Bench rates AI benchmarks the way one would rate a measuring instrument. Your job is the audit of "{card.name}".')
     audit, meta = _session(card, prompt, work, repo, model, budget_usd, log)
     audit.repo_commit = commit
     audit.model = f"claude-code{f' ({model})' if model else ''}"
@@ -674,7 +724,8 @@ def verify_support(card: BenchmarkCard, k: int = 6, seed: int = 0, model: str | 
 
     out = RESULTS_DIR / card.slug / "audit.json"
     audit = AuditResult.model_validate_json(out.read_text())
-    passes = sorted((r for r in audit.items if r.status == Status.PASS), key=lambda r: r.id)
+    # U.7 is computed from OpenAlex citation counts, not judged, so it is not re-checked here.
+    passes = sorted((r for r in audit.items if r.status == Status.PASS and r.id != "U.7"), key=lambda r: r.id)
     sample = random.Random(f"{seed}:{card.slug}").sample(passes, min(k, len(passes)))
     if not sample:
         return {"checked": 0, "unsupported": []}

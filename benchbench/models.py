@@ -103,6 +103,8 @@ class AuditResult(BaseModel):
     # Provenance: the auditing tool's version, the models it used, and a hash of the paper text it read.
     auditor_version: str | None = None
     auditor_models: list[str] = Field(default_factory=list)
+    # Session settings that can change verdicts: effort, spend cap per session, allowed tools.
+    auditor_settings: dict = Field(default_factory=dict)
     paper_sha256: str | None = None
     input_tokens: int = 0
     output_tokens: int = 0

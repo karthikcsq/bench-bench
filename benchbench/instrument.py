@@ -341,10 +341,49 @@ def trivial_validation(audits: dict) -> dict:
     return out
 
 
+def cost(audits: dict) -> dict:
+    """What one full run costs: the recorded Claude Code spend of each audit (first audit plus any re-examination),
+    summed over the benchmarks that recorded it and scaled to all of them."""
+    spent = [a.cost_estimate_usd for _, a in audits.values() if a.cost_estimate_usd]
+    per = statistics.mean(spent) if spent else None
+    return {"model": "claude-opus-5-5", "benchmarks_recorded": len(spent), "recorded_usd": round(sum(spent), 2),
+            "mean_per_benchmark_usd": round(per, 2) if per else None,
+            "full_run_usd": round(per * len(audits), 2) if per else None}
+
+
+def cohorts(audits: dict, impute: dict) -> dict:
+    """Benchmarks released after the auditor model's training cutoff form a later cohort that the auditor cannot
+    have read about. If Ratings or agreement differed sharply between cohorts, memory rather than reading would be
+    a suspect."""
+    from datetime import date
+
+    cutoff = date(2026, 6, 30)  # Claude Opus 5.5 knowledge cutoff
+    groups: dict[str, list[float]] = {"before": [], "after": []}
+    for slug, (card, a) in audits.items():
+        r = _rating(card, a, impute)
+        if r is not None and card.released:
+            groups["after" if card.released > cutoff else "before"].append(r)
+    return {"cutoff": cutoff.isoformat(), **{f"{k}_n": len(v) for k, v in groups.items()},
+            **{f"{k}_mean": statistics.mean(v) if v else None for k, v in groups.items()}}
+
+
+def sample_size(audits: dict, impute: dict) -> dict:
+    """Is 89 benchmarks enough? The width of the 95% range of the median Rating, from resampling benchmarks, at
+    smaller and full sample sizes."""
+    rng = random.Random(SEED)
+    ratings = [x for x in (_rating(c, a, impute) for c, a in audits.values()) if x is not None]
+    rows = []
+    for n in (20, 45, len(ratings)):
+        meds = [statistics.median(rng.choice(ratings) for _ in range(n)) for _ in range(2000)]
+        lo, hi = _ci(meds)
+        rows.append({"benchmarks": n, "median_range_width": hi - lo})
+    return {"rows": rows}
+
+
 def run() -> dict:
     audits = _audits()
     impute = cohort_medians([s for s in (store.load_scorecard(c.slug) for c in load_cards()) if s])
-    from .repeat import analyze_cheap
+    from .repeat import analyze_cheap, analyze_variant
 
     out = {
         "baselines": baselines(audits, impute),
@@ -355,7 +394,12 @@ def run() -> dict:
         "material": material(audits),
         "human": human(audits),
         "cheap_mode": analyze_cheap(),
+        "prompt_variant": analyze_variant(),
+        "people": __import__("benchbench.people", fromlist=["agreement"]).agreement(),
         "exploits": exploits(audits),
+        "cost": cost(audits),
+        "cohorts": cohorts(audits, impute),
+        "sample_size": sample_size(audits, impute),
         "trivial_validation": trivial_validation(audits),
         "heldout": __import__("benchbench.heldout", fromlist=["score"]).score(),
     }
