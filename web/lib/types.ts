@@ -101,6 +101,8 @@ export type Leaderboard = {
     second_shortcut?: { benchmarks: number; checks: number; agree: number; settled: number; sided_with: Record<string, number> } | null;
     cheap_mode?: { model: string; benchmarks: number; same_status: number; mean_gap: number; max_gap: number; spearman: number } | null;
     contamination?: { models: string[]; canary_recalled: number; verdicts_claimed: number; verdicts_correct: number; verdicts_asked: number };
+    trivial_validation?: Record<string, { accepted: number; of: number }>;
+    exploits?: { patterns: Record<string, { benchmarks: number; slugs: string[] }>; unsupported_passes: number; sampled_passes: number };
     heldout?: { benchmarks: number; planted: number; caught: number; control_checks: number; control_false_alarms: number } | null;
   } | null;
   claim_check?: { benchmarks: number; tested: number; confirmed?: number; contradicted?: number; absent?: number; outside?: number; no_repo: number } | null;

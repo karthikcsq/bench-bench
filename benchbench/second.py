@@ -59,8 +59,11 @@ def _work(card, audit: AuditResult, tag: str):
     work.mkdir(parents=True)
     repo = None
     if card.repo_url:
-        repo, _ = clone_repo(card.repo_url, pin=audit.repo_commit)
-        subprocess.run(["cp", "-al", str(repo), str(work / "repo")], check=True)
+        from .audit_cc import _CLONE_LOCK
+
+        with _CLONE_LOCK:
+            repo, _ = clone_repo(card.repo_url, pin=audit.repo_commit)
+            subprocess.run(["cp", "-al", str(repo), str(work / "repo")], check=True)
     paper = paper_text(card)
     if paper:
         shutil.copy(paper, work / "paper.txt")
@@ -154,3 +157,48 @@ def summary() -> dict | None:
             sided[s.get("sided_with", "neither")] = sided.get(s.get("sided_with", "neither"), 0) + 1
     return {"benchmarks": len(recs), "checks": sum(r["checks"] for r in recs), "agree": sum(r["agree"] for r in recs),
             "settled": sum(len(r["settled"]) for r in recs), "sided_with": sided}
+
+
+INDEPENDENT = ROOT / "review" / "independent"
+
+
+def codex_full(slug: str, log=print) -> AuditResult:
+    """A complete blind audit by Codex, in the same stripped workspace a Claude audit gets, without network.
+    Used for Bench-Bench's own audit, so its Rating does not rest on one model family."""
+    from .audit_cc import PROMPT, _context, _workspace, validate
+
+    card = load_card(slug)
+    repo = None
+    from .audit_cc import _CLONE_LOCK
+
+    if card.repo_url:
+        with _CLONE_LOCK:
+            repo, commit = clone_repo(card.repo_url)
+    paper = paper_text(card)
+    with _CLONE_LOCK:
+        work = _workspace(card, repo, paper, None, "independent")
+    ctx = _context(card, work, repo, paper)
+    ctx["validate"] = "(no validator in this sandbox; follow the rules above exactly)"
+    prompt = PROMPT.format(**ctx, commit=commit if repo else "n/a", commit_json=json.dumps(commit if repo else None),
+                           checklist="\n".join(f"- {i.id} [{i.axis}]: {i.text}" for i in applicable_items(card)))
+    prompt += ("\n\nYou have no network access in this session. For checks that would need the web (U.*), decide from "
+               "the repository and paper alone and say so in the note.")
+    for attempt in range(3):
+        subprocess.run(["codex", "exec", "--skip-git-repo-check", "-s", "workspace-write", "--ephemeral", prompt],
+                       cwd=work, capture_output=True, text=True, timeout=3 * 3600)
+        path = work / "audit.json"
+        if not path.exists():
+            continue
+        problems = validate(card, work / "repo" if repo else None, path=path, paper=work / "paper.txt" if paper else None, urls=False)
+        if not problems:
+            break
+        prompt = (f"The audit file audit.json in this folder failed validation:\n" + "\n".join(problems[:40]) +
+                  "\nFix each problem in place (real evidence only; change a verdict to unverifiable if you cannot cite "
+                  "evidence) and keep every other entry as it is.")
+    else:
+        raise RuntimeError(f"codex audit invalid: {problems[:5]}")
+    audit = AuditResult.model_validate_json((work / "audit.json").read_text())
+    audit.model, audit.repo_commit = "codex", commit if repo else None
+    INDEPENDENT.mkdir(parents=True, exist_ok=True)
+    (INDEPENDENT / f"{slug}.json").write_text(audit.model_dump_json(indent=2) + "\n")
+    return audit

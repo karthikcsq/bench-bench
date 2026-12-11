@@ -11,6 +11,9 @@ Versions change when the checklist, scoring or audit process changes in a way th
 - New studies in `results/instrument.json` (`benchbench instrument`): trivial-auditor baselines, Rating precision by number of checks, Ratings under each auditor, agreement with ranges from resampling whole benchmarks, a bias test against paper length and builder, a cheaper Sonnet mode (83% same verdicts at a third of the cost), and a contamination test of the auditor models (no recall of the canary or of 48 verdicts).
 - The audit environment is pinned to Claude Code 2.1.332 and explicit model versions, cited web pages are saved to the Wayback Machine, and failed page loads are retried with backoff.
 - Data license: CC BY 4.0 with an added condition forbidding use as AI training data. The site asks AI training crawlers to stay out.
+- A single source may be the only evidence for at most 8 verdicts in an audit (adoption checks aside), so an auditor that cites the README for everything is rejected. 153 verdicts on 9 benchmarks that leaned on one source were re-examined. Every audit is scanned for this and other signs of gaming the rules.
+- Code evidence needs specific lines: a bare file name no longer earns full credit.
+- Audit sessions read git history only through `benchbench repo-git`, a read-only command confined to the benchmark's repository; in the self-audit, web searches leave out GitHub. Every page an auditor fetches is logged for archiving, and sessions that fail on rate limits or server errors are retried.
 - Selection rules are written down in `research/selection.md`, including a screen for benchmarks with too little public material.
 
 ## 0.4.0 (2026-12-11)

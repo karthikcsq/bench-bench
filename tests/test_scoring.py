@@ -127,3 +127,11 @@ def test_documented_only_pass_earns_half_credit():
     items = [ItemResult(id=i.id, status=Status.PASS, evidence=["paper:Section 1"]) for i in applicable_items(CARD)]
     sc = build_scorecard(CARD, audit=AuditResult(slug="x", model="m", items=items))
     assert 0.5 <= sc.axis("task_validity").score < 1.0
+
+
+def test_code_evidence_needs_lines():
+    from benchbench.rubric import code_evidence
+
+    assert code_evidence("repo:src/grade.py:10-20")
+    assert not code_evidence("repo:config.yaml")
+    assert not code_evidence("repo:README.md:1-5")

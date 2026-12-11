@@ -14,6 +14,7 @@ from .models import AuditResult
 from .rubric import RESULTS_DIR, ROOT
 
 PATH = ROOT / "research" / "citations" / "archive.json"
+BLOCK = __import__("re").compile(r"karthikcsq|bench-bench", __import__("re").I)
 UA = {"User-Agent": "Mozilla/5.0 (bench-bench citation archiver)"}
 
 
@@ -54,6 +55,10 @@ def run(log=print) -> dict:
         for u in _cited_urls(a):
             if u not in done:
                 todo.setdefault(u, a.created_at.strftime("%Y%m%d"))
+    for f in sorted((ROOT / "research" / "citations" / "fetched").glob("*.json")):
+        for u, t in json.loads(f.read_text()).items():
+            if u not in done and not BLOCK.search(u):
+                todo.setdefault(u, t[:10].replace("-", ""))
     log(f"{len(todo)} URLs to pin")
     for i, (u, stamp) in enumerate(sorted(todo.items())):
         snap = available(u, stamp) or save(u)

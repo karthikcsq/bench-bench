@@ -779,54 +779,39 @@
   }
  },
  "bench-bench": {
-  "checked": 6,
+  "checked": 4,
   "repo": true,
   "results": {
+   "T.7": {
+    "id": "T.7",
+    "verdict": "confirmed",
+    "evidence": [
+     "repo:benchbench/second.py:74-93",
+     "repo:benchbench/second.py:108-116"
+    ],
+    "reason": "second.py has a second model auditor (Codex) re-audit the shortcut checks of every benchmark blind and settle disagreements, though it is a model and not a human annotator."
+   },
    "R.1": {
     "id": "R.1",
     "verdict": "confirmed",
     "evidence": [
-     "repo:results/leaderboard.json:1-20",
-     "repo:results/tau-bench/audit.json:1-20"
+     "repo:benchbench/cli.py:525-569"
     ],
-    "reason": "Audits, metrics, probes and scorecards are committed as JSON data files in the repository."
+    "reason": "The results files (audits, metrics, scorecards, claims.json) and benchmark cards are in the repository, and the score command builds results/leaderboard.json from them."
    },
    "BB.1": {
     "id": "BB.1",
     "verdict": "confirmed",
     "evidence": [
-     "repo:benchbench/cli.py:557-660"
+     "repo:benchbench/cli.py:595-711"
     ],
-    "reason": "The CLI defines the documented data, metrics, audit, audit-all, probe, score and claim-check subcommands; exact verdicts depend on model runs."
+    "reason": "The CLI defines every documented subcommand (data, metrics, audit, audit-all, probe, score, claim-check, second-audit), so the documented pipeline can be run, with audits being model-run and so not exactly repeatable."
    },
    "BB.2": {
     "id": "BB.2",
     "verdict": "outside",
     "evidence": [],
-    "reason": "A maintainer contact and issue tracker are a human process not testable from code or data."
-   },
-   "BB.3": {
-    "id": "BB.3",
-    "verdict": "outside",
-    "evidence": [],
-    "reason": "The changelog is documentation; whether it matches actual changes is not testable from code, and no code ties results to a Bench-Bench version."
-   },
-   "T.11": {
-    "id": "T.11",
-    "verdict": "confirmed",
-    "evidence": [
-     "repo:benchbench/audit_cc.py:591-626",
-     "repo:results/support.json:1-15"
-    ],
-    "reason": "verify_support draws a seeded random sample of passes per benchmark, has a second session re-check them, and downgrades unsupported ones; results are saved."
-   },
-   "O.x.8": {
-    "id": "O.x.8",
-    "verdict": "outside",
-    "evidence": [
-     "repo:benchbench/fetch_guard.py:11-20"
-    ],
-    "reason": "The review of auditor outputs for self-verdict leaks was a human process; the code only blocks fetches and strips self-audit text, and does not itself review transcripts."
+    "reason": "The maintainer name and the GitHub issues route for reporting errors are only in documentation, so code or data cannot test them."
    }
   }
  },

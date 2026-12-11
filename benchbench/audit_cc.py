@@ -297,6 +297,9 @@ def check_urls(audit: AuditResult, enabled: bool) -> list[str]:
     return problems
 
 
+MAX_SOLE_REUSE = 8
+
+
 def validate(card: BenchmarkCard, repo: Path | None, path: Path | None = None, paper: Path | None = None,
              urls: bool = True) -> list[str]:
     from .rubric import checklist
@@ -318,6 +321,16 @@ def validate(card: BenchmarkCard, repo: Path | None, path: Path | None = None, p
         problems.append(f"items that do not apply: {sorted(extra)}")
     if len(got) != len(set(got)):
         problems.append("duplicate item ids")
+    # One source standing alone behind many verdicts means the checks were not each looked up; an auditor that
+    # cites the README for everything would otherwise pass. Adoption checks (U.*) share sources legitimately.
+    sole: dict[str, list[str]] = {}
+    for i in audit.items:
+        if i.status != Status.UNVERIFIABLE and len(i.evidence) == 1 and not i.id.startswith("U."):
+            sole.setdefault(i.evidence[0].strip(), []).append(i.id)
+    for e, ids in sole.items():
+        if len(ids) > MAX_SOLE_REUSE:
+            problems += [f"{i}: its only evidence, {e}, is also the only evidence for {len(ids) - 1} other verdicts; "
+                         "cite the specific section, lines or page that settles this check" for i in ids]
     for i in audit.items:
         has_evidence = any(e.strip() for e in i.evidence)
         if i.status in (Status.PASS, Status.FAIL) and not has_evidence:
@@ -407,9 +420,10 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
         f"Write(./{out_file})",
         f"Edit(./{out_file})",
         f"Bash(uv run --project {ROOT} benchbench validate-audit:*)",
-        "Bash(git -C repo:*)",
+        f"Bash(uv run --project {ROOT} benchbench repo-git:*)",
         "Bash(wc:*)",
     ]
+    guard = f"{shutil.which('python3') or 'python3'} {ROOT / 'benchbench' / 'fetch_guard.py'}"
     cmd = [
         exe, "-p", prompt,
         "--permission-mode", "dontAsk",
@@ -419,8 +433,10 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
         # Bench-Bench auditing itself must not read its own published verdicts.
         *(["WebFetch(domain:github.com)", "WebFetch(domain:raw.githubusercontent.com)"] if slug == "bench-bench" else []),
         # Every session: no fetching Bench-Bench's own published verdicts (domain rules can't block one repo).
-        "--settings", json.dumps({"hooks": {"PreToolUse": [{"matcher": "WebFetch|WebSearch", "hooks": [
-            {"type": "command", "command": f"{shutil.which('python3') or 'python3'} {ROOT / 'benchbench' / 'fetch_guard.py'}"}]}]}}),
+        "--settings", json.dumps({"hooks": {
+            "PreToolUse": [{"matcher": "WebFetch|WebSearch", "hooks": [{"type": "command", "command": f"{guard} pre" + (" --self" if slug == "bench-bench" else "")}]}],
+            "PostToolUse": [{"matcher": "WebFetch", "hooks": [{"type": "command", "command": f"{guard} log"}]}],
+        }}),
         "--output-format", "json",
         "--no-session-persistence",
     ]
@@ -429,13 +445,37 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
     if budget:
         cmd += ["--max-budget-usd", str(budget)]
     log(f"  claude -p ({slug}) running...")
-    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3 * 3600)
-    try:
-        result = json.loads(proc.stdout.strip().splitlines()[-1])
-    except (json.JSONDecodeError, IndexError):
-        raise RuntimeError(f"claude exited {proc.returncode}: {proc.stderr[-1500:] or proc.stdout[-1500:]}")
+    import time
+
+    # Transient failures (rate limits, overloaded servers, dropped connections, timeouts) are retried with backoff;
+    # anything else is an error, and an audit that errors is not saved.
+    transient = re.compile(r"rate.?limit|overloaded|529|503|502|500|timed? ?out|ECONNRESET|socket|network", re.I)
+    for wait in (60, 300, 900, None):
+        try:
+            proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3 * 3600)
+        except subprocess.TimeoutExpired:
+            proc = None
+        try:
+            result = json.loads(proc.stdout.strip().splitlines()[-1]) if proc else {"is_error": True, "result": "timed out"}
+        except (json.JSONDecodeError, IndexError):
+            result = {"is_error": True, "result": f"claude exited {proc.returncode}: {proc.stderr[-1500:] or proc.stdout[-1500:]}"}
+        if not result.get("is_error") or not transient.search(str(result.get("result"))) or wait is None:
+            break
+        log(f"  {slug}: transient failure, retrying in {wait}s")
+        time.sleep(wait)
     if result.get("is_error"):
         raise RuntimeError(f"claude reported an error: {str(result.get('result'))[:1500]}")
+    fetched = cwd / "fetched.jsonl"
+    if fetched.exists():
+        # Every page the auditor read, cited or not, is kept for archiving (benchbench archive-citations).
+        log_path = ROOT / "research" / "citations" / "fetched" / f"{slug}.json"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        seen = json.loads(log_path.read_text()) if log_path.exists() else {}
+        for line in fetched.read_text().splitlines():
+            row = json.loads(line)
+            seen.setdefault(row["url"], row["time"])
+        log_path.write_text(json.dumps(dict(sorted(seen.items())), indent=0) + "\n")
+        fetched.unlink()
     target = cwd / out_file
     if not target.exists():
         # Some sessions are refused the write and put the JSON in their reply instead.

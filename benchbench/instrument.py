@@ -284,6 +284,63 @@ def human(audits: dict) -> dict | None:
     return out
 
 
+def exploits(audits: dict) -> dict:
+    """Review the auditor's outputs for ways of gaming Bench-Bench's own checks: one source pasted behind many
+    verdicts, the same note copied across checks, a whole rubric part waved off as not applicable, shortcut checks
+    dropped as not applicable, and passes the support check found unsupported. Each pattern is listed with the
+    benchmarks that show it, so a reviewer can follow up."""
+    from .audit_cc import MAX_SOLE_REUSE
+
+    axis_of = {i.id: i.axis for i in checklist()}
+    from .rubric import SHORTCUT_CHECKS
+
+    found = {"sole_source_reuse": [], "copied_notes": [], "part_all_na": [], "shortcut_na_share": []}
+    for slug, (card, a) in audits.items():
+        sole, notes, parts = {}, {}, {}
+        for r in a.items:
+            if r.status != Status.UNVERIFIABLE and len(r.evidence) == 1 and not r.id.startswith("U."):
+                sole[r.evidence[0]] = sole.get(r.evidence[0], 0) + 1
+            if len(r.note) > 40:
+                notes[r.note] = notes.get(r.note, 0) + 1
+            parts.setdefault(axis_of.get(r.id), []).append(r.status)
+        if sole and max(sole.values()) > MAX_SOLE_REUSE:
+            found["sole_source_reuse"].append(slug)
+        if notes and max(notes.values()) > 2:
+            found["copied_notes"].append(slug)
+        if any(len(v) >= 3 and all(x == Status.NA for x in v) for v in parts.values()):
+            found["part_all_na"].append(slug)
+        sc = [r for r in a.items if r.id in SHORTCUT_CHECKS]
+        if sc and sum(r.status == Status.NA for r in sc) / len(sc) > 0.5:
+            found["shortcut_na_share"].append(slug)
+    sup = json.loads((RESULTS_DIR / "support.json").read_text()) if (RESULTS_DIR / "support.json").exists() else {}
+    return {"patterns": {k: {"benchmarks": len(v), "slugs": v} for k, v in found.items()},
+            "unsupported_passes": sum(len(v["unsupported"]) for k, v in sup.items() if k != "bench-bench"),
+            "sampled_passes": sum(v["checked"] for k, v in sup.items() if k != "bench-bench")}
+
+
+def trivial_validation(audits: dict) -> dict:
+    """Run trivial auditors through the real validator: every check pass (or fail) citing the README. A trivial
+    auditor that the validator accepts would score; one it rejects earns no Rating."""
+    import tempfile
+    from pathlib import Path
+
+    from .audit_cc import validate
+
+    out = {}
+    for name, status in (("every check pass, citing the README", Status.PASS), ("every check fail, citing the README", Status.FAIL)):
+        accepted = 0
+        for slug, (card, a) in audits.items():
+            fake = AuditResult(slug=slug, model="trivial", items=[
+                ItemResult(id=i.id, status=status, evidence=["repo:README.md"], note="Trivial verdict.")
+                for i in applicable_items(card)])
+            with tempfile.TemporaryDirectory() as d:
+                p = Path(d) / "audit.json"
+                p.write_text(fake.model_dump_json())
+                accepted += not validate(card, None, path=p, paper=None, urls=False)
+        out[name] = {"accepted": accepted, "of": len(audits)}
+    return out
+
+
 def run() -> dict:
     audits = _audits()
     impute = cohort_medians([s for s in (store.load_scorecard(c.slug) for c in load_cards()) if s])
@@ -298,6 +355,8 @@ def run() -> dict:
         "material": material(audits),
         "human": human(audits),
         "cheap_mode": analyze_cheap(),
+        "exploits": exploits(audits),
+        "trivial_validation": trivial_validation(audits),
         "heldout": __import__("benchbench.heldout", fromlist=["score"]).score(),
     }
     cont = ROOT / "review" / "contamination.json"

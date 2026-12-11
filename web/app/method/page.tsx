@@ -702,10 +702,22 @@ export default function MethodPage() {
               can be told apart.
             </p>
           )}
+          {data.instrument.trivial_validation && (
+            <p>
+              Trivial auditors don&apos;t get through. An audit that passes every check citing the README, or fails every
+              check the same way, is rejected by the validator on all{" "}
+              {data.instrument.trivial_validation["every check pass, citing the README"]?.of} benchmarks, because no
+              single source may be the only evidence for more than eight verdicts. Every audit is also scanned for signs
+              of gaming the rules, such as one source pasted behind many verdicts, notes copied across checks, or a whole
+              rubric part waved off as not applicable, and flagged audits are re-examined.
+            </p>
+          )}
           <p>
-            The environment is pinned: one Claude Code release and explicit model versions, with every cited web page
-            saved to the Wayback Machine near the audit date. Failed page loads are retried with backoff before a citation
-            counts as dead.
+            The environment is pinned: one Claude Code release and explicit model versions. Every page an auditor reads,
+            cited or not, is logged and saved to the Wayback Machine near the audit date. Sessions that fail on rate
+            limits or server errors are retried with backoff, and failed page loads are retried before a citation counts
+            as dead. Auditors read a benchmark&apos;s git history only through a read-only command confined to its
+            repository.
           </p>
         </Block>
       )}

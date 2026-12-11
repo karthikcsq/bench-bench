@@ -417,6 +417,36 @@ def cmd_human_review(args) -> int:
     return 0
 
 
+GIT_READ = {"log", "show", "blame", "diff", "ls-files", "rev-parse", "grep", "tag", "describe", "shortlog"}
+
+
+def cmd_repo_git(args) -> int:
+    """Read-only git for audit sessions, confined to ./repo. Options that point git at another repository or run
+    commands are refused, and git may not search parent folders for a repository."""
+    import os
+    import subprocess
+
+    argv = args.git_args
+    if not argv or argv[0] not in GIT_READ:
+        print(f"refused: allowed subcommands are {sorted(GIT_READ)}", file=sys.stderr)
+        return 2
+    bad = ("-C", "--git-dir", "--work-tree", "--exec-path", "-c", "--config", "--namespace", "--ext-diff", "--textconv",
+           "--output", "-o", "--upload-pack", "--super-prefix")
+    for a in argv[1:]:
+        if a in bad or any(a.startswith(b + "=") for b in bad) or a.startswith("/") or ".." in a.split("/") or a.startswith("~"):
+            print(f"refused argument: {a}", file=sys.stderr)
+            return 2
+    repo = os.path.abspath("repo")
+    if not os.path.isdir(os.path.join(repo, ".git")):
+        print("no git history in this workspace", file=sys.stderr)
+        return 2
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["GIT_CEILING_DIRECTORIES"] = os.path.dirname(repo)
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    env["GIT_CONFIG_GLOBAL"] = os.devnull
+    return subprocess.run(["git", "--no-pager", *argv], cwd=repo, env=env).returncode
+
+
 def cmd_repeat(args) -> int:
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -664,6 +694,10 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("contamination", help="ask the auditor models for Bench-Bench facts they could only know from its data")
     s.set_defaults(fn=lambda a: print(__import__("benchbench.contamination", fromlist=["run"]).run()) or 0)
+
+    s = sub.add_parser("repo-git", help="read-only git inside an audit workspace's repo/ (used by audit sessions)")
+    s.add_argument("git_args", nargs=argparse.REMAINDER)
+    s.set_defaults(fn=cmd_repo_git)
 
     s = sub.add_parser("repeat", help="audit a fixed random sample twice and measure run-to-run agreement")
     s.add_argument("--parallel", type=int, default=4)

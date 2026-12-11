@@ -96,11 +96,12 @@ DOCUMENTED_CREDIT = 0.5
 
 
 def code_evidence(e: str) -> bool:
-    """A repo citation to code or data, as opposed to the repository's own documentation."""
+    """A repo citation to specific lines of code or data, as opposed to the repository's own documentation or a
+    bare file name, which says nothing about what the file does."""
     import re
     from pathlib import PurePosixPath
 
-    m = re.match(r"repo:(.+?)(?::\d+(?:-\d+)?)?$", e.strip())
+    m = re.match(r"repo:(.+?):\d+(?:-\d+)?$", e.strip())
     if not m:
         return False
     p = PurePosixPath(m.group(1))
