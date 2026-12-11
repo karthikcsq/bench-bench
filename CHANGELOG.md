@@ -2,6 +2,13 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.3.0 (2026-12-11)
+
+- A not-applicable verdict needs evidence unless the check opens with a condition. 67 such verdicts were re-examined.
+- Paper citations must name a label found in the paper text, and cited URLs must load (404 and 410 fail). 9 dead links were re-examined.
+- Repeated runs: 8 benchmarks drawn at random (seed 2026) audited twice more at the same commit. Same verdict on 93% of 483 checks; Rating moved 3 points on average, 16 at most.
+- When Bench-Bench audits itself, its own earlier verdicts are removed from the copy the auditor reads.
+
 ## 0.2.0 (2026-12-10)
 
 - Audit sessions run in an isolated folder with only the benchmark's repository, paper and audit file.

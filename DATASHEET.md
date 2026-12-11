@@ -18,7 +18,7 @@ Comparing benchmarks as instruments: whether a score means what it claims, wheth
 
 ## Known gaps
 
-Verdicts are model-made. Benchmarks without public items or code are judged from documents only. Headroom, Reliable and Novelty need public results for at least ten models. Repeated runs of the same auditor have not been compared.
+Verdicts are model-made. Benchmarks without public items or code are judged from documents only. Headroom, Reliable and Novelty need public results for at least ten models. Two repeated runs of the same auditor on 8 random benchmarks gave the same verdict on 93% of checks (`review/repeat/`).
 
 ## Maintenance
 

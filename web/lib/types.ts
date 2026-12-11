@@ -87,6 +87,16 @@ export type Leaderboard = {
   gate_threshold?: number;
   shortcut_checks?: string[];
   weight_stability?: { variant: string; spearman: number; top10_kept: number }[];
+  repeat_runs?: {
+    seed: number;
+    benchmarks: number;
+    checks: number;
+    same_status: number | null;
+    same_credit: number | null;
+    mean_spread: number | null;
+    max_spread: number | null;
+    rows: { slug: string; checks: number; same_status: number; same_credit: number; ratings: (number | null)[]; spread: number | null }[];
+  } | null;
   disagreement_causes?: { causes: Record<string, number>; right: Record<string, number> };
   checklist?: ChecklistItem[];
   checklist_quality?: {

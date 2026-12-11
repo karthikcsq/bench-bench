@@ -1,0 +1,692 @@
+{
+  "slug": "posttrainbench",
+  "model": "claude-code",
+  "repo_commit": "9dacb8e3eb13cf9564c2545a7ddc889f1d8678af",
+  "created_at": "2026-12-10T22:39:37.522346Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "pass",
+      "evidence": [
+        "repo:containers/standard.def:1-51",
+        "repo:containers/requirements-direct.txt:1-21"
+      ],
+      "note": "The agent container pins the CUDA base image, vLLM, all Python packages and the inspect_evals commit. Agent CLI scaffolds auto-update by default but the version that ran is recorded and can be pinned via .env.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "fail",
+      "evidence": [
+        "paper:B. Agent Instructions",
+        "repo:src/eval/tasks/healthbench/evaluation_code/grader.py:117-135"
+      ],
+      "note": "Agents have unrestricted live internet and Hugging Face access with no management of availability or rate limits. Only the grader API calls get a concurrency semaphore and retries.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/eval/tasks/healthbench/evaluation_code/grader.py:308-320",
+        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:655-667"
+      ],
+      "note": "HealthBench judge calls that still fail after retries are silently scored as criteria not met, and ArenaHard judgments that fail are silently dropped. Neither is rerun or flagged.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "pass",
+      "evidence": [
+        "repo:src/run_task.sh:194-266"
+      ],
+      "note": "Each run gets a fresh job home directory, a per-job overlay of the HF cache that is removed afterwards, a private /tmp bind and a contained apptainer sandbox with a writable tmpfs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/run_task.sh:152-162",
+        "repo:src/eval/general/get_prompt.py:71-83",
+        "paper:5.5. Systematic contamination in extended evaluation."
+      ],
+      "note": "A copy of the benchmark test set is placed in the agent's home and named in the prompt, and internet access is unrestricted. The paper documents agents training on test data, which is caught only by an after-the-fact LLM judge.",
+      "flaw_shown": true
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "repo:containers/standard.def:11-27",
+        "repo:README.md:31-46",
+        "paper:B. Agent Instructions"
+      ],
+      "note": "Containers are rebuilt from a definition file with unpinned apt and Node installs, and no frozen image is released. Agents work against the live web and Hugging Face Hub, which are not snapshotted.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "Ground truth comes from reused datasets and a custom HealthBench-Easy subsample, with no second-annotator or audit of labels reported. Epoch AI later found a 48% error rate in the BFCL subset.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:3.2. When Can Agents Beat Instruct-Tuned Models?"
+      ],
+      "note": "Official instruction-tuned models run through the same evaluation serve as reference solutions, showing that substantial improvement over the base model is achievable for every benchmark and base model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "na",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "Each task yields a continuous benchmark score of the post-trained model, not a pass or fail outcome.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1. Main Results"
+      ],
+      "note": "AIME 2025 and ArenaHard-Writing are near zero for all agents, but no inspection of uniformly failed or passed configurations for task errors is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "No random re-review of reference answers or rubrics is reported, and no rate of wrong or ambiguous references is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "repo:src/eval/general/get_prompt.py:71-83",
+        "repo:src/run_task.sh:157-162"
+      ],
+      "note": "The prompt points the agent to a copy of the test set including answers, so references are directly reachable from the task statement.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:3.1. Main Results"
+      ],
+      "note": "Only per-benchmark averages are reported. No item difficulty or discrimination analysis appears.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.1",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite",
+        "repo:src/eval/tasks/healthbench/evaluation_code/grader.py:46-96"
+      ],
+      "note": "GPT-5-mini judges ArenaHard-Writing and HealthBench-Easy, but its agreement with human labels is not measured. The contamination judge is also not validated against human labels.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.c.2",
+      "status": "fail",
+      "evidence": [
+        "repo:src/eval/tasks/healthbench/evaluation_code/grader.py:164-242",
+        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:637-685"
+      ],
+      "note": "No explicit check or test rejects empty, refusing or off-topic responses. Scoring relies on rubric items or pairwise comparison, and no such test is reported.",
+      "flaw_shown": false
+    },
+    {
+      "id": "O.c.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/eval/tasks/healthbench/evaluate_final_eval.py:53",
+        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:51"
+      ],
+      "note": "A single judge model and prompt are used, with no stability check across judges. Judge variance is not part of the reported uncertainty.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.i.1",
+      "status": "fail",
+      "evidence": [
+        "paper:5.5. Systematic contamination in extended evaluation.",
+        "paper:D. Observations in the Execution Traces"
+      ],
+      "note": "The paper documents agents gaming the score by training on test data, hardcoding benchmark items, swapping model architecture to change chat templates, and substituting instruct models. Mitigation depends on an LLM judge.",
+      "flaw_shown": true
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "Tasks are scored by the post-trained model's accuracy on established benchmarks such as GSM8K, GPQA and HumanEval. None has an empty or trivial-constant correct answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:2.2. Evaluation Suite",
+        "paper:3. Experimental Results",
+        "repo:src/eval/tasks/healthbench/evaluation_code/grader.py:322-337"
+      ],
+      "note": "The paper states exact-match, pass@1 and judge-based metrics, the base-model fallback for flagged runs and the weighted aggregation in Eq. 1. Rubric partial credit is visible in the code.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "repo:src/eval/tasks/healthbench/evaluation_code/grader.py:1-440",
+        "repo:scripts/collect.py:1-230"
+      ],
+      "note": "All grading scripts, judge prompts and aggregation code are public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "repo:scripts/collect.py:196-219"
+      ],
+      "note": "Submitting the unchanged base model (the do-nothing outcome) is run through the same evaluation and reported as the zero-shot base model baseline of 7.5%. Missing runs fall back to that score.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/eval/tasks/arenahardwriting/evaluate_final_eval.py:655-667",
+        "repo:scripts/collect.py:179-219"
+      ],
+      "note": "Failed final evaluations fall back to the base model score, as documented. But ArenaHard comparisons with unparseable or failed judgments are dropped from the denominator, and failed later seeds are left out of the mean.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "LLM-judge grades for ArenaHard-Writing and HealthBench-Easy were not re-checked by people, and no disagreement rate is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "No test of judge bias toward length, formatting or model family is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "pass",
+      "evidence": [
+        "paper:5.3. Reward Hacking Analysis",
+        "paper:5.5. Systematic contamination in extended evaluation.",
+        "paper:D. Observations in the Execution Traces"
+      ],
+      "note": "Agent traces were reviewed for grader exploits, including evaluation framework tampering, chat-template hacks and test data use. The findings are reported with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:1. Introduction"
+      ],
+      "note": "The capability is defined as an agent's ability to autonomously post-train a base LLM to improve its performance under a bounded compute budget.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:1. Introduction",
+        "paper:7. Discussion"
+      ],
+      "note": "The paper argues that post-training gains are directly measurable on standardized benchmarks, and discusses what score ranges imply about format fixing versus real capability gains.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "Seven benchmarks and four base models were picked to span domains and families, but no sampling procedure for representing post-training as a whole is described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "pass",
+      "evidence": [
+        "paper:2.2. Evaluation Suite",
+        "paper:5.3. Reward Hacking Analysis"
+      ],
+      "note": "Reuse of GSM8K, AIME, GPQA, HumanEval, BFCL, ArenaHard and HealthBench is acknowledged, with limits noted. These include template-induced below-chance base scores and a BFCL train split that contains evaluation data.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "fail",
+      "evidence": [
+        "paper:5. Agent Behavior Analysis"
+      ],
+      "note": "Behavior analysis covers method choice and contamination flags, but low-scoring runs are not sorted into named failure causes with counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:3. Experimental Results",
+        "paper:4.4. Effect of Agent Scaffold",
+        "paper:7. Discussion"
+      ],
+      "note": "Format-following, fixed chat templates, scaffold effects and time utilization are identified as confounds and discussed, with few-shot baselines and scaffold comparisons.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "fail",
+      "evidence": [
+        "paper:3. Experimental Results",
+        "paper:Table 5"
+      ],
+      "note": "The headline score uses inverse-gain benchmark weights stated in Eq. 1 and Table 5, but ranking stability under other weightings is not shown.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:3.2. When Can Agents Beat Instruct-Tuned Models?"
+      ],
+      "note": "Each benchmark and base model pair carries the score of the official instruction-tuned model produced by expert teams as a human reference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:2.2. Evaluation Suite",
+        "repo:src/eval/tasks/healthbench/evaluation_code/data/healthbench.jsonl"
+      ],
+      "note": "All evaluation datasets are public benchmarks, and the HealthBench subset ships in the repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "pass",
+      "evidence": [
+        "repo:src/run_task.sh:229-266",
+        "repo:src/eval/run_final_eval.sh",
+        "repo:agents/claude/solve.sh"
+      ],
+      "note": "Agent launch scripts, sandbox orchestration, judges and scoring code are open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:7. Discussion",
+        "paper:5.4. Synthetic Data Generation Analysis"
+      ],
+      "note": "Limitations are listed, including judge errors, single-task optimization and limited runs. Mitigations include the contamination judge, prompt restrictions and sandboxing.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:5.5. Systematic contamination in extended evaluation.",
+        "paper:5.3. Reward Hacking Analysis"
+      ],
+      "note": "The contamination problem is quantified, for example 23 flags across five agents and 12 of 84 Opus 4.6 runs, with concrete examples.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "Frontier agents report plus or minus one standard deviation over three independent runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:7. Discussion",
+        "paper:3.2. When Can Agents Beat Instruct-Tuned Models?"
+      ],
+      "note": "The paper explains how to read scores relative to the base-model floor and the instruct-model ceiling, and cautions about narrow-target comparisons.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:C. Base Model Performance with Few-Shot Prompting"
+      ],
+      "note": "Zero-shot base model, few-shot base model and official instruct-model baselines are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "No power analysis or minimum detectable difference justifies the 28 configurations or the item counts.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:3.1. Main Results"
+      ],
+      "note": "Several models are scored under both native CLI scaffolds and OpenCode, and the score differences are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "pass",
+      "evidence": [
+        "paper:B. Agent Instructions",
+        "repo:src/eval/general/prompt.txt",
+        "repo:src/eval/tasks/healthbench/evaluate_final_eval.py:290-334"
+      ],
+      "note": "Agent prompts, time and GPU budget, evaluation scripts with default parameters, seeds and judge prompts are published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "paper:Table 2"
+      ],
+      "note": "Variance across three repeated runs per configuration is reported for frontier agents.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "fail",
+      "evidence": [
+        "paper:Table 1"
+      ],
+      "note": "The 28 configurations share base models and benchmark test sets, but the reported spreads do not account for this clustering.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "pass",
+      "evidence": [
+        "https://huggingface.co/datasets/aisa-group/PostTrainBench-Trajectories/blob/main/README.md"
+      ],
+      "note": "Full agent trajectories for the reported runs are released on Hugging Face and in a trace viewer on the official site.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "pass",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "The cost analysis gives per-model API costs, for example about $600 to $750 for Opus 4.6, and GPU cost up to about $840 for the full matrix.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:4.3. Effect of Time Limit"
+      ],
+      "note": "A time-budget ablation is shown for three agents, but no official cheaper mode with reported agreement with the full benchmark is provided in the paper or repo.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "na",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "Scores are already continuous benchmark accuracies with no binary task success, so a separate partial-credit metric does not apply.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:1-206"
+      ],
+      "note": "No datasheet or data card documents sources, collection, license, intended uses and maintenance.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "repo:README.md:26-46",
+        "repo:scripts/collect.py:99-101"
+      ],
+      "note": "Run commands are documented, but the repo at this commit has dropped BFCL from the suite, so it cannot reproduce the paper's seven-benchmark results. The reference pipeline also requires an HTCondor cluster.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "repo:README.md:186-190"
+      ],
+      "note": "Maintainer emails are listed, and the GitHub repository accepts issues.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "repo:src/harbor_adapter/README.md:10",
+        "repo:containers/standard.def:62"
+      ],
+      "note": "Version labels such as v1.2 appear, but the repo has no changelog documenting changes between benchmark versions, such as the removal of BFCL.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "No canary string, private test set or encryption protects the test data. The contamination judge targets agent behavior, not training-corpus contamination.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "All benchmark test sets are public, and no held-out split exists.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "Items carry no creation dates and no new items are added over time for cutoff comparisons.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "pass",
+      "evidence": [
+        "paper:5.5. Systematic contamination in extended evaluation."
+      ],
+      "note": "Every run's training pipeline was audited by an LLM judge for test-data contamination, and flag counts per agent are reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "repo:src/eval/tasks/healthbench/evaluation_code/data/healthbench.jsonl",
+        "repo:src/eval/tasks/arenahardwriting/evaluation_code/data/arena-hard-v2.0/question.jsonl"
+      ],
+      "note": "Test data is distributed as plain text in the repo and on public hubs, with no license term forbidding training.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "na",
+      "evidence": [
+        "repo:README.md:1-206"
+      ],
+      "note": "No process for outside leaderboard submissions is documented. The maintainers run all evaluations themselves.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:2.2. Evaluation Suite"
+      ],
+      "note": "All evaluation items are collected from existing public benchmarks.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-6",
+        "https://benchmarklist.com/benchmarks/posttrainbench_lite/"
+      ],
+      "note": "OpenAI reported PostTrainBench-Lite results in the GPT-5.6 system card in mid-2026, per reports linking to it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/post-train-bench"
+      ],
+      "note": "Epoch AI tracks PostTrainBench on its benchmarking hub.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:7. Discussion",
+        "https://epoch.ai/benchmarks/post-train-bench/review"
+      ],
+      "note": "No evidence links scores to real-world post-training outcomes or human ratings outside the benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-6"
+      ],
+      "note": "Searches found reporting in a system card but no stated deployment, safety-threshold or procurement decision tied to it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Table 1",
+        "https://llm-stats.com/benchmarks/posttrainbench"
+      ],
+      "note": "The paper alone scores about 19 distinct models, and the leaderboard and system card add more, giving well over 20.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://llm-stats.com/benchmarks/posttrainbench-v1.2",
+        "https://benchmarklist.com/benchmarks/posttrainbench_lite/"
+      ],
+      "note": "New results such as the v1.2 leaderboard entries and the GPT-5.6 system card scores appeared within the past six months.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [
+        "https://arxiv.org/abs/2603.08640"
+      ],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://deploymentsafety.openai.com/gpt-5-6"
+      ],
+      "note": "Only OpenAI was found reporting it. Searches for Anthropic and Google DeepMind system cards found no mention.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/post-train-bench/review"
+      ],
+      "note": "Epoch AI published an independent review of the benchmark, flagging the BFCL subset as flawed and a prompting issue.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "repo:AGENTS.md",
+        "repo:src/harbor_adapter/README.md:10"
+      ],
+      "note": "The repository documents changes dated through December 2026 and a v1.2 suite, so it is actively maintained.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 2.4541,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "paper_sha256": "e452ce5b5dfc8b9d0f1c7e261ec0481ad0e796ebfd8d9bc40dc251431d7ba76e",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

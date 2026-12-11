@@ -131,6 +131,7 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         "checklist_quality": _checklist_quality(),
         "weight_stability": json.loads((root / "stability.json").read_text()) if (root / "stability.json").exists() else [],
         "disagreement_causes": _disagreement_causes(),
+        "repeat_runs": _repeat_summary(),
         "checklist": [i.model_dump() for i in checklist()],
         "groups": categories()["groups"],
         "dropped": _dropped(),
@@ -141,6 +142,14 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         ],
         "benchmarks": rows,
     }
+
+
+def _repeat_summary() -> dict | None:
+    """Run-to-run agreement of the auditor, from review/repeat/summary.json."""
+    from .rubric import ROOT
+
+    p = ROOT / "review" / "repeat" / "summary.json"
+    return json.loads(p.read_text()) if p.exists() else None
 
 
 def _disagreement_causes() -> dict:

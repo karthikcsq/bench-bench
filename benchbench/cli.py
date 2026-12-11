@@ -248,7 +248,10 @@ def cmd_validate_audit(args) -> int:
     elif card.repo_url:
         name = _re.sub(r"[^A-Za-z0-9_.-]", "_", card.repo_url.rstrip("/").split("github.com/")[-1])
         repo = REPOS_DIR / name if (REPOS_DIR / name).exists() else None
-    problems = validate(card, repo, Path(args.file).resolve() if args.file else None)
+    from .audit_cc import paper_text
+
+    paper = Path(args.paper).resolve() if args.paper else paper_text(card)
+    problems = validate(card, repo, Path(args.file).resolve() if args.file else None, paper, urls=not args.no_urls)
     for p in problems:
         print(p)
     print("OK" if not problems else f"{len(problems)} problem(s)")
@@ -287,38 +290,64 @@ def cmd_resolve_gaps(args) -> int:
     return 0
 
 
-def cmd_fix_na(args) -> int:
+def cmd_fix_invalid(args) -> int:
+    """Re-examine the items of existing audits that fail the current validator."""
+    import re as _re
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
-    from .audit_cc import fix_items
-    from .models import Status
+    from .audit_cc import REPOS_DIR, fix_items, paper_text, validate
 
-    why = (
-        "These shortcut checks are marked na without evidence. A shortcut check that is na drops out of the shortcut "
-        "gate, so na needs evidence that its condition does not hold, the same as a pass. Look again:"
-    )
     jobs = []
     for card in _cards(args.slugs):
-        audit = store.load_audit(card.slug)
-        if not audit:
+        if store.load_audit(card.slug) is None:
             continue
-        ids = [r.id for r in audit.items if r.status == Status.NA and r.id in SHORTCUT_CHECKS and not any(e.strip() for e in r.evidence)]
+        repo = None
+        if card.repo_url:
+            name = _re.sub(r"[^A-Za-z0-9_.-]", "_", card.repo_url.rstrip("/").split("github.com/")[-1])
+            repo = REPOS_DIR / name if (REPOS_DIR / name).exists() else None
+        problems = validate(card, repo, None, paper_text(card))
+        ids = sorted({p.split(":")[0] for p in problems if _re.match(r"[A-Z]+\.[a-z0-9.]+:", p)})
         if ids:
-            jobs.append((card, ids))
-    print(f"{len(jobs)} benchmarks, {sum(len(i) for _, i in jobs)} items")
+            jobs.append((card, ids, problems))
+    print(f"{len(jobs)} benchmarks, {sum(len(i) for _, i, _ in jobs)} items")
+    if args.dry_run:
+        return 0
 
-    def one(card, ids):
+    def one(card, ids, problems):
+        why = "These items fail Bench-Bench's evidence rules:\n" + "\n".join(f"- {p}" for p in problems) + "\nRe-examine them:"
         audit = fix_items(card, ids, why)
         store.save(audit, card.slug, "audit")
         return {r.id: r.status.value for r in audit.items if r.id in ids}
 
     with ThreadPoolExecutor(max_workers=args.parallel) as pool:
-        futs = {pool.submit(one, c, i): c.slug for c, i in jobs}
+        futs = {pool.submit(one, *j): j[0].slug for j in jobs}
         for f in as_completed(futs):
             try:
-                print(f"{futs[f]}: {f.result()}")
+                print(f"{futs[f]}: {f.result()}", flush=True)
             except Exception as e:
-                print(f"{futs[f]}: failed: {e}", file=sys.stderr)
+                print(f"{futs[f]}: failed: {e}", file=sys.stderr, flush=True)
+    return 0
+
+
+def cmd_repeat(args) -> int:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from . import repeat
+
+    if not args.analyze:
+        jobs = [(s, i) for s in repeat.sample() for i in range(1, repeat.RUNS + 1)]
+        print("sample:", ", ".join(sorted({s for s, _ in jobs})))
+        with ThreadPoolExecutor(max_workers=args.parallel) as pool:
+            futs = {pool.submit(repeat.run, s, i, lambda *_: None): (s, i) for s, i in jobs}
+            for f in as_completed(futs):
+                try:
+                    f.result()
+                    print(f"{futs[f][0]} run {futs[f][1]}: done", flush=True)
+                except Exception as e:
+                    print(f"{futs[f][0]} run {futs[f][1]}: failed: {e}", file=sys.stderr, flush=True)
+    out = repeat.analyze()
+    (repeat.REPEAT_DIR / "summary.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in out.items() if k != "rows"}, indent=2))
     return 0
 
 
@@ -510,12 +539,20 @@ def main(argv: list[str] | None = None) -> int:
         if name == "validate-audit":
             s.add_argument("--file", help="audit file to check instead of results/SLUG/audit.json")
             s.add_argument("--repo", help="repository copy that repo: citations point into")
+            s.add_argument("--paper", help="paper text that paper: citations point into")
+            s.add_argument("--no-urls", action="store_true", help="skip fetching cited URLs")
         s.set_defaults(fn=fn)
 
-    s = sub.add_parser("fix-na", help="re-examine shortcut checks marked na without evidence")
+    s = sub.add_parser("repeat", help="audit a fixed random sample twice and measure run-to-run agreement")
+    s.add_argument("--parallel", type=int, default=4)
+    s.add_argument("--analyze", action="store_true", help="only recompute review/repeat/summary.json")
+    s.set_defaults(fn=cmd_repeat)
+
+    s = sub.add_parser("fix-invalid", help="re-examine audit items that fail the current evidence rules")
     s.add_argument("slugs", nargs="*")
     s.add_argument("--parallel", type=int, default=3)
-    s.set_defaults(fn=cmd_fix_na)
+    s.add_argument("--dry-run", action="store_true")
+    s.set_defaults(fn=cmd_fix_invalid)
 
     s = sub.add_parser("citations", help="measure checklist item U.7 from OpenAlex citation counts")
     s.add_argument("slugs", nargs="*")

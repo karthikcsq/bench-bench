@@ -1,0 +1,670 @@
+{
+  "slug": "remote-labor-index",
+  "model": "claude-code",
+  "repo_commit": null,
+  "created_at": "2026-12-10T22:40:26.014216Z",
+  "items": [
+    {
+      "id": "T.1",
+      "status": "fail",
+      "evidence": [
+        "paper:B.6 Agent Setup",
+        "paper:Section 3.4",
+        "https://github.com/centerforaisafety/rli_evaluation_platform"
+      ],
+      "note": "Agents ran in OpenHands and Ubuntu VMs via the Scrapybara API, but no container image, lock file or software versions are released, and the paper says no specific execution environment is mandated. The public repo holds only the evaluation viewer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.2",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:B.6 Agent Setup"
+      ],
+      "note": "Agents call hosted gpt-image-1, tts-1 and Veo APIs and work in remote VMs, but the paper, repo README and leaderboard say nothing about availability or rate-limit handling. Searched paper appendices, GitHub README and leaderboard page.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.3",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:B.6 Agent Setup",
+        "paper:B.3 Evaluation and Generation Budgets"
+      ],
+      "note": "No retry or rerun policy for failed model or tool API calls is described in the paper, repo README or leaderboard page.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.4",
+      "status": "unverifiable",
+      "evidence": [
+        "paper:B.6 Agent Setup"
+      ],
+      "note": "The computer-use agent ran in remote Ubuntu VM instances, but the paper does not say whether a fresh VM was used per project or how state was cleaned. No scaffold code is public.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 3.4"
+      ],
+      "note": "Agents receive only the brief and input files; human deliverables are held privately, and for long-tail projects whose deliverables exist online a domain blocklist is applied.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.6",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
+      ],
+      "note": "The generation environment is not frozen or released; the paper does not mandate an environment and the 2026 update switched to different scaffolds, VM apps and budgets.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:C.2 Filtering & Cleaning Criteria"
+      ],
+      "note": "Every project went through multiple review rounds checking that the human gold-standard deliverable completes the project and is renderable, with follow-ups to freelancers.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.8",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:C.2 Filtering & Cleaning Criteria"
+      ],
+      "note": "Each task has a reference solution (the professional's deliverable), and reviewers checked briefs and inputs for completeness and that the deliverable satisfies the brief.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.9",
+      "status": "pass",
+      "evidence": [
+        "paper:C.2 Filtering & Cleaning Criteria",
+        "paper:Section 3.4"
+      ],
+      "note": "The human deliverable serves as the reference solution and each was checked to be acceptable to a reasonable client and viewable in the evaluation platform, which defines the pass bar.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.10",
+      "status": "fail",
+      "evidence": [
+        "paper:B.5 Evaluation verification",
+        "paper:Section 4.3"
+      ],
+      "note": "Only AI successes were audited for false positives; the roughly 97 percent of projects every model failed were not inspected for task errors as a group, and a 50-project random sample checked grading rather than task validity.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.i.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:B.4 Evaluation Instructions",
+        "paper:B.5 Evaluation verification"
+      ],
+      "note": "Scores come from holistic expert comparison against the human deliverable from a reasonable-client perspective with majority voting, and all positive judgments were manually audited, leaving little room to game the metric.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.1",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:C.7 Detailed Project Examples"
+      ],
+      "note": "Every project requires substantive deliverable files produced by a professional (videos, CAD models, games), so no task has an empty or constant answer.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.3"
+      ],
+      "note": "The capability is defined as AI agents' ability to automate end-to-end, economically valuable remote freelance projects, operationalized as the automation rate.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 1",
+        "paper:Section 3.1",
+        "paper:Section 5"
+      ],
+      "note": "The paper argues that projects come from real paid freelance transactions with gold deliverables, so success indicates acceptable commissioned work, and compares its time and category distribution with Upwork.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.3",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:C.2 Filtering & Cleaning Criteria",
+        "paper:C.1 Categorization"
+      ],
+      "note": "Projects were sourced by posting a job in each eligible Upwork category plus long-tail sourcing, with explicit exclusion criteria and the resulting 23-category distribution described.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.4",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "No existing benchmark dataset is reused; projects were purchased from freelancers or obtained with permission from authors.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.5",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 4.3"
+      ],
+      "note": "About 400 evaluations were clustered into named failure categories with shares reported in Table 2 (corrupted files 17.6, incomplete 35.7, poor quality 45.6, inconsistencies 14.8 percent).",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:A.3 Effect of Agent Scaffolds",
+        "paper:Section 4.1"
+      ],
+      "note": "Output format is controlled with an evaluation-compatibility prompt and renderability checks, scaffold effects are compared for GPT-5, and prompts were tuned per agent.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://huggingface.co/datasets/cais/rli-public-set",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
+      ],
+      "note": "A 10-project public set is on Hugging Face and the 230-project private set is held out, with a stated contact for having a model evaluated on it.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.2",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.1",
+        "https://github.com/centerforaisafety/rli_evaluation_platform"
+      ],
+      "note": "Only the human evaluation viewer is open source; the Scale AI computer-use scaffold and the augmented OpenHands setup used to run agents are not released.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.7",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 5",
+        "paper:Section 3.4",
+        "paper:B.5 Evaluation verification"
+      ],
+      "note": "Limitations such as excluded work types, uninflated costs and expected drop in annotator agreement are documented, with mitigations like auditing all positives and longer evaluation times.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.8",
+      "status": "pass",
+      "evidence": [
+        "paper:B.5 Evaluation verification",
+        "paper:Section 3.4"
+      ],
+      "note": "Grading error is quantified with a false negative bound of at most 5.8 percent from a 50-project audit and 94.4 percent inter-annotator agreement.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.10",
+      "status": "pass",
+      "evidence": [
+        "paper:B.2 Elo Computation",
+        "paper:Figure 8"
+      ],
+      "note": "Bootstrap 95 percent confidence intervals are reported for Elo scores, though the leaderboard states there is no confidence interval for the automation rate.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.11",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 5"
+      ],
+      "note": "The paper explains that a 400-point Elo gap means 10:1 odds, that the human baseline is fixed at 1,000, and that 100 percent automation would not cover excluded work types.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.12",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Figure 8"
+      ],
+      "note": "The human professional deliverable is the baseline, anchored at Elo 1,000 and defining automation.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.1",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/centerforaisafety/rli_evaluation_platform"
+      ],
+      "note": "The README only covers setting up the viewer for the public set; there are no commands to generate agent deliverables or reproduce the reported scores, which depend on private tasks and human raters.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.2",
+      "status": "pass",
+      "evidence": [
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation",
+        "https://github.com/centerforaisafety/rli_evaluation_platform"
+      ],
+      "note": "The CAIS update gives contact emails, and the GitHub repo has issues enabled for reporting problems.",
+      "flaw_shown": null
+    },
+    {
+      "id": "BB.3",
+      "status": "fail",
+      "evidence": [
+        "https://github.com/centerforaisafety/rli_evaluation_platform",
+        "https://huggingface.co/datasets/cais/rli-public-set"
+      ],
+      "note": "There are no dataset versions, releases or changelog; the repo has a single commit and evaluation-protocol changes are only described in a blog post.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.1",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "A private test set of 230 projects is kept for quantitative evaluation to prevent contamination, plus a domain blocklist.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://labs.scale.com/leaderboard/rli"
+      ],
+      "note": "230 of 240 projects are private and used for all leaderboard scoring.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "https://labs.scale.com/leaderboard/rli"
+      ],
+      "note": "Items carry no creation dates and the fixed 240-project set has not been extended with new items.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:Section 4.2"
+      ],
+      "note": "No contamination measurement is reported for any evaluated model.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.1",
+      "status": "pass",
+      "evidence": [
+        "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+      ],
+      "note": "Anthropic's November 2026 Claude Fable 5.2 release post reports a Remote Labor Index score of 41.3 percent alongside competitor models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.2",
+      "status": "pass",
+      "evidence": [
+        "https://epoch.ai/benchmarks/rli"
+      ],
+      "note": "Epoch AI has an RLI benchmark page sourcing results from the CAIS and Scale leaderboards.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.3",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
+      ],
+      "note": "No evidence relates RLI scores to real deployment outcomes or independent human preference rankings outside the benchmark.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.4",
+      "status": "fail",
+      "evidence": [
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation",
+        "https://www.gov.uk/government/publications/assessment-of-ai-capabilities-and-the-impact-on-the-uk-labour-market/assessment-of-ai-capabilities-and-the-impact-on-the-uk-labour-market"
+      ],
+      "note": "Searches of lab safety frameworks and government labour assessments found no organization tying a stated deployment, safety or procurement decision to RLI; the UK assessment cites GDPval instead.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.11",
+      "status": "fail",
+      "evidence": [
+        "paper:C.2 Filtering & Cleaning Criteria",
+        "paper:B.5 Evaluation verification"
+      ],
+      "note": "Reference deliverables were reviewed during cleaning, but no re-review sample with a reported rate of flawed or ambiguous references is given.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.12",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2",
+        "paper:B.7 Evaluation Platform Details"
+      ],
+      "note": "Apart from a domain blocklist for long-tail projects, there is no reported check that briefs or input files do not contain or link to the reference deliverable.",
+      "flaw_shown": null
+    },
+    {
+      "id": "T.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:Section 4.3"
+      ],
+      "note": "No per-item difficulty or discrimination analysis is reported, and items no model solves were not reviewed.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.8",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.3"
+      ],
+      "note": "The automation rate is a pooled percentage over projects with no category weighting.",
+      "flaw_shown": null
+    },
+    {
+      "id": "C.9",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.1",
+        "paper:C.5 Project cost and completion time."
+      ],
+      "note": "Each project records the professional's completion time and price, reported as distributions with mean 28.9 hours and $632.6.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.13",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The 240-project size is not justified by a power analysis or minimum detectable difference.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.14",
+      "status": "pass",
+      "evidence": [
+        "paper:A.3 Effect of Agent Scaffolds",
+        "paper:Table 3"
+      ],
+      "note": "GPT-5 is reported under both CLI and computer-use scaffolds (1.7 vs 0.8 percent, Elo 436.7 vs 431.6).",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.15",
+      "status": "fail",
+      "evidence": [
+        "paper:B.6 Agent Setup"
+      ],
+      "note": "Prompts and a 1-hour timeout are given, but sampling parameters, step budgets and the scaffold code are not published, and the paper does not mandate an environment.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.16",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2",
+        "paper:B.2 Elo Computation"
+      ],
+      "note": "Each model is run once per project; only bootstrap over projects is reported, not variance across repeated runs.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.17",
+      "status": "na",
+      "evidence": [
+        "paper:Section 3.1"
+      ],
+      "note": "Each project is a separate freelance job with its own brief, inputs and deliverable, so items do not share material.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.18",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/cais/rli-example-deliverables"
+      ],
+      "note": "Only example deliverables for three models on the 10 public projects are released, not per-item outputs or transcripts for the reported results on the private set.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.19",
+      "status": "fail",
+      "evidence": [
+        "paper:Figure 12"
+      ],
+      "note": "Only a pooled average generation cost of $2.34 per deliverable across models is given; no total run cost for a named model is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.20",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "The benchmark is agentic and costly to run and grade by hand, but no cheaper subset with agreement to full scores is provided; the 10-project public set is for qualitative use only.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.21",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Figure 8"
+      ],
+      "note": "Alongside the binary automation rate, an Elo score built from project-completion closeness judgments is reported as a measure of partial progress on the same projects.",
+      "flaw_shown": null
+    },
+    {
+      "id": "R.22",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/cais/rli-public-set",
+        "paper:C.4 Data Collection Details"
+      ],
+      "note": "The paper describes sourcing and cleaning, but the dataset card has only structure, usage, citation and license sections, with no intended uses or maintenance plan.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.5",
+      "status": "fail",
+      "evidence": [
+        "https://huggingface.co/datasets/cais/rli-public-set"
+      ],
+      "note": "The public set with human deliverables is ungated plain files under Apache-2.0, which does not forbid training use.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.6",
+      "status": "fail",
+      "evidence": [
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation",
+        "https://labs.scale.com/leaderboard/rli"
+      ],
+      "note": "Model developers can contact the maintainers to be evaluated on the private set, but no rules on disclosing all runs, limiting repeat submissions or withdrawals are published.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.2",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.3",
+        "paper:Section 3.4"
+      ],
+      "note": "A 3-point scale is defined, automation rate counts ratings of 2 or 3 by majority of three evaluators, and the Elo derivation is specified.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.3",
+      "status": "pass",
+      "evidence": [
+        "paper:B.4 Evaluation Instructions",
+        "paper:B.2 Elo Computation"
+      ],
+      "note": "Evaluator instructions, scales and the Bradley-Terry fitting procedure are described in enough detail to re-implement, and the viewer is open source.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.4",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 4.2"
+      ],
+      "note": "No empty or trivial submission was run through the evaluation process.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.5",
+      "status": "fail",
+      "evidence": [
+        "paper:B.6 Agent Setup",
+        "paper:Section 4.3",
+        "https://blog.pebblous.ai/report/remote-labor-index-denominator-2026-11/en/"
+      ],
+      "note": "The paper does not state how agent crashes, timeouts or missing deliverables are scored, and an outside analysis found results reported over both 240 projects and 218 evaluated ones.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.6",
+      "status": "pass",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:B.5 Evaluation verification"
+      ],
+      "note": "Inter-annotator agreement is 94.4 percent for automation rate and 56.9 percent ternary for Elo, and co-authors re-evaluated 50 random projects and audited all positives.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.4",
+        "paper:B.4 Evaluation Instructions"
+      ],
+      "note": "No test of rater bias toward length, formatting or other features unrelated to quality is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "O.x.8",
+      "status": "fail",
+      "evidence": [
+        "paper:B.5 Evaluation verification"
+      ],
+      "note": "Positive judgments were audited for false positives, but no review of transcripts for grader exploits, such as copying online deliverables, is reported.",
+      "flaw_shown": null
+    },
+    {
+      "id": "K.7",
+      "status": "fail",
+      "evidence": [
+        "paper:Section 3.2"
+      ],
+      "note": "Projects are pre-existing freelancer work samples, and 33 long-tail projects were drawn from digital work already available online.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.5",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/rli"
+      ],
+      "note": "The Scale leaderboard lists 26 distinct models.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.6",
+      "status": "pass",
+      "evidence": [
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation",
+        "https://labs.scale.com/leaderboard/rli"
+      ],
+      "note": "CAIS published new results in July 2026 and the leaderboard now includes newer models such as Claude Fable 5.2.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.7",
+      "status": "unverifiable",
+      "evidence": [],
+      "note": "Set from OpenAlex",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.8",
+      "status": "fail",
+      "evidence": [
+        "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+      ],
+      "note": "Only Anthropic was found reporting RLI in a primary source; searches of OpenAI, Google DeepMind, xAI and Meta sites found no RLI results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.9",
+      "status": "pass",
+      "evidence": [
+        "https://blog.pebblous.ai/report/remote-labor-index-denominator-2026-11/en/"
+      ],
+      "note": "An outside analysis by Pebblous examined RLI's scoring, noting leaderboard denominators of 240 versus the 230-project private set and scaffold changes across results.",
+      "flaw_shown": null
+    },
+    {
+      "id": "U.10",
+      "status": "pass",
+      "evidence": [
+        "https://labs.scale.com/leaderboard/rli",
+        "https://safe.ai/blog/significant-increase-in-digital-labor-automation"
+      ],
+      "note": "The leaderboard was updated with new models during 2026.",
+      "flaw_shown": null
+    }
+  ],
+  "cost_estimate_usd": 2.1851,
+  "auditor_version": "2.1.332",
+  "auditor_models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+  ],
+  "paper_sha256": "983b6373dbe425ae45b526150a83fc9759ae1a5651d6c91c7d8a9c9fb3c5d227",
+  "input_tokens": 0,
+  "output_tokens": 0
+}

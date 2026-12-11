@@ -532,6 +532,44 @@ export default function MethodPage() {
         </p>
       </Block>
 
+      {data.repeat_runs && (
+        <Block title="Repeated runs">
+          <p>
+            To see how much one audit depends on chance, {data.repeat_runs.benchmarks} benchmarks drawn at random (seed{" "}
+            {data.repeat_runs.seed}) were audited twice more with the same auditor, prompt and repository commit. The two
+            runs gave the same verdict on {Math.round((data.repeat_runs.same_status ?? 0) * 100)}% of{" "}
+            {data.repeat_runs.checks} checks, and agreed on whether a check earns credit{" "}
+            {Math.round((data.repeat_runs.same_credit ?? 0) * 100)}% of the time. The Rating moved by{" "}
+            {Math.round((data.repeat_runs.mean_spread ?? 0) * 100)} points on average and{" "}
+            {Math.round((data.repeat_runs.max_spread ?? 0) * 100)} at most.
+          </p>
+          <table className="w-full text-[14px]">
+            <thead>
+              <tr className="border-b border-line text-left text-muted">
+                <th className="py-1.5 font-normal">Benchmark</th>
+                <th className="py-1.5 text-right font-normal">Same verdict</th>
+                <th className="py-1.5 text-right font-normal">Ratings</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.repeat_runs.rows.map((r) => (
+                <tr key={r.slug} className="border-b border-line/60">
+                  <td className="py-1.5">
+                    <Link href={`/b/${r.slug}/`} className="hover:underline">
+                      {data.benchmarks.find((b) => b.slug === r.slug)?.name ?? r.slug}
+                    </Link>
+                  </td>
+                  <td className="num py-1.5 text-right">{Math.round(r.same_status * 100)}%</td>
+                  <td className="num py-1.5 text-right">
+                    {r.ratings.map((x) => (x == null ? "–" : Math.round(x * 100))).join(" and ")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Block>
+      )}
+
       <Block title="Probes">
         <p>
           For {data.benchmarks.filter((b) => b.probes.length > 0).length} benchmarks with public items and answer keys,
