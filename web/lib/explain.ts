@@ -4,7 +4,7 @@ import type { AxisScore, Benchmark, Leaderboard } from "./types";
 export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
   outcome_validity: {
     what: "When the grader marks a task as passed, was it solved?",
-    how: "Read from the grading code. The checks ask whether the scoring rule is written down, whether an empty answer can score, whether anyone measured how often the grader is wrong and whether models can game it.",
+    how: "The checks ask whether the scoring rule is written down, whether an empty answer can score, whether anyone measured how often the grader is wrong and whether models can game it.",
   },
   task_validity: {
     what: "Are the tasks correct and solvable, with the answers kept from the model?",
@@ -20,7 +20,7 @@ export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
   },
   discriminative_power: {
     what: "How much room is left above today's best models?",
-    how: "The benchmark is placed on the same strength scale as the models, which shows where today's strongest models land on it and how soon they will reach the top.",
+    how: "Where data permits, a fitted curve estimates how leading models would score and how long it could take to reach 90% of the usable range.",
   },
   reliability: {
     what: "Are its scores precise enough to rank today's models?",
@@ -71,34 +71,82 @@ export function breakdown(b: Benchmark, data: Leaderboard) {
   return { rows, base, factor, composite: base * factor, totalW };
 }
 
-const pct = (x: number | null | undefined) => (x === null || x === undefined ? "–" : `${Math.round(x * 100)}%`);
+export const points = (x: number, digits = 1) => (100 * x).toFixed(digits).replace(/\.0+$/, "");
+export const percent = (x: number) => points(x) + "%";
+export const corr = (x: number | null | undefined) => (x == null ? "–" : x.toFixed(3));
+export const months = (x: number) => (x > 0 && x < 0.1 ? "under 0.1 months" : `${Number(x.toFixed(1))} months`);
+export const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
-/** One short line on where this benchmark's number came from. */
+/** Also used by the leaderboard tooltips. State the evidence, including when it is weak. */
 export function explainAxis(b: Benchmark, key: string): string {
   const a = axisOf(b, key);
   if (!a) return "";
-  const d = a.detail ?? {};
+  const d = a.detail;
+  if (a.score === null) {
+    const reason = b.decisions?.find(
+      (x) =>
+        x.topic ===
+        ({ reliability: "Reliable", discriminative_power: "Headroom", novelty: "Novelty" } as Record<string, string>)[key],
+    );
+    return reason?.text ?? "There is too little evidence to score this part.";
+  }
   if (key === "novelty") {
-    if (a.score === null) return "No other benchmark shares enough models with it to compare.";
-    if (!d.nearest) return "No earlier benchmark with room left overlaps with it.";
-    return `Closest earlier benchmark: ${d.nearest.name}. Beyond overall strength, they agree ${Math.round(Math.max(0, d.nearest.r) * 100)}%.`;
+    const near = d.nearest;
+    if (d.method === "catalog") {
+      if (near?.similarity === 0)
+        return "No eligible design shares a grading method or task type. This is a catalog estimate.";
+      return near
+        ? `Task type and grading put ${near.name} closest at ${percent(near.similarity)} similarity. This is a catalog estimate.`
+        : "No comparable benchmark qualified in this area. The catalog gives full credit by default.";
+    }
+    if (!near && d.considered === 1)
+      return "The only eligible comparison showed no positive correlation after adjusting for model strength.";
+    if (!near)
+      return d.considered
+        ? `None of the ${count(d.considered, "comparison")} showed a positive correlation after adjusting for model strength.`
+        : "Every benchmark with enough shared models was excluded by date or saturation. Full credit follows by default.";
+    if (near.r_low == null) return `The closest match in the available scores is ${near.name}.`;
+    if (near.r_low === 0)
+      return `Even the strongest match, ${near.name} (${near.n} shared models), is too uncertain to cost points.`;
+    return `Overlap with ${near.name} across ${near.n} shared models costs ${points(1 - a.score, 2)} points after adjusting for model strength.`;
   }
   if (key === "discriminative_power") {
-    if (a.score === null) return "Not enough public model scores yet.";
+    if (d.method === "arena")
+      return `The Elo leader has a ${percent(d.win_rate_vs_5th)} chance of beating fifth place. This measures separation at the top.`;
     if (d.method === "curve") {
-      const exp = Math.round((d.expected_frontier ?? 0) * 100);
-      if ((d.months_to_90 ?? 1) <= 0.5) return `Today's best models would score about ${exp}% of the possible range, so little room is left.`;
-      return `Today's best models would score about ${exp}% of the possible range, reaching 90% in about ${Math.round(d.months_to_90)} months at the current pace.`;
+      const pace =
+        d.months_to_90 == null
+          ? "The recent trend is inconclusive."
+          : d.months_to_90 === 0
+            ? "The estimate already reaches the 90% threshold."
+            : `At the recent pace, reaching 90% would take ${months(d.months_to_90)}.`;
+      return `The fitted curve puts leading models at ${percent(d.expected_frontier)} of the usable range. ${pace}`;
     }
-    return `Best model: ${Math.round((d.best ?? 0) * 100)}, out of ${Math.round((d.ceiling ?? 1) * 100)} possible.`;
+    const room = d.room ?? d.headroom;
+    if (room == null || d.best == null) return "Based on the available model results.";
+    const extra = [d.resolution != null && "separation", d.months_to_ceiling != null && "time to the ceiling"].filter(
+      Boolean,
+    );
+    return `The best result of ${percent(d.best)} leaves ${percent(room)} of the usable range.${extra.length ? " The score also includes " + extra.join(" and ") + "." : ""}`;
   }
   if (key === "reliability") {
-    if (a.score === null) return "Needs error bars or the number of questions, and neither is known for this benchmark yet.";
-    const parts = [];
-    if (typeof d.snr === "number") parts.push(`Recent models are spread ${d.snr.toFixed(1)}× wider than their error bars.`);
-    if (typeof d.rank_stability === "number") parts.push(`A rerun would keep ${Math.round(d.rank_stability * 100)}% of the top-ten ordering.`);
-    if (d.stderr_source === "estimated from item count") parts.push("Error bars estimated from the number of questions.");
-    return parts.join(" ");
+    if (d.mdd == null) return "Based on the available error estimates.";
+    const unit = d.method === "arena" ? `${d.mdd.toFixed(1)} Elo` : `${points(d.mdd)} points`;
+    const gap =
+      d.frontier_gap != null
+        ? ` The typical record improved by ${d.method === "arena" ? d.frontier_gap.toFixed(1) + " Elo" : points(d.frontier_gap) + " points"}.`
+        : "";
+    return `A gap of about ${unit} is needed to tell two models apart.${gap}`;
   }
-  return "";
+  if (d.pass == null) return "";
+  const half = d.documented_only ?? 0;
+  const total = d.pass + d.fail + d.unverifiable;
+  const summary = [
+    `${d.pass - half} full`,
+    half && `${half} half`,
+    d.fail && `${d.fail} failed`,
+    d.unverifiable && `${d.unverifiable} unverified`,
+  ].filter(Boolean);
+  const extra = d.drift ? " · Includes change after release" : d.probe_score != null ? " · Includes grader tests" : "";
+  return `${count(total, "scored check")} · ${summary.join(" · ")}${extra}`;
 }

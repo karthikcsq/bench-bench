@@ -18,7 +18,8 @@ import json
 import math
 from pathlib import Path
 
-from .rubric import RESULTS_DIR, ROOT, checklist
+from .models import ItemResult
+from .rubric import RESULTS_DIR, ROOT, checklist, effective_status, load_cards
 
 MIN_N = 10
 REVIEW = ROOT / "review" / "codex"
@@ -26,9 +27,13 @@ REVIEW = ROOT / "review" / "codex"
 
 def _audits() -> dict[str, dict[str, str]]:
     out = {}
-    for f in RESULTS_DIR.glob("*/audit.json"):
+    # Self-audits and archived cards outside the catalog are not leaderboard entries.
+    for card in load_cards():
+        f = RESULTS_DIR / card.slug / "audit.json"
+        if not f.exists():
+            continue
         a = json.loads(f.read_text())
-        out[a["slug"]] = {r["id"]: r["status"] for r in a["items"]}
+        out[card.slug] = {r["id"]: effective_status(ItemResult.model_validate(r)).value for r in a["items"]}
     return out
 
 

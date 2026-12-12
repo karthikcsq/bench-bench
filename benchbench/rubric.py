@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from .models import BenchmarkCard, ChecklistItem
+from .models import BenchmarkCard, ChecklistItem, ItemResult, Status
 
 PACKAGE_DIR = Path(__file__).parent
 ROOT = PACKAGE_DIR.parent
@@ -17,9 +17,22 @@ DATA_DIR = ROOT / "data"
 
 # Shortcut checks: each catches a way a benchmark gives credit without the task being solved
 # (wrong or empty answers that pass, graders that can be gamed, answers the model can read).
-# Only these, plus measured probe exploits, scale the Rating down. Checks about documentation
-# do not, so the penalty separates broken graders from benchmarks that are merely undocumented.
+# Cited failures and measured probe exploits can scale the Rating down. A missing
+# test or an unverifiable protection costs ordinary axis credit only.
 SHORTCUT_CHECKS = ("O.b.1", "O.b.2", "O.b.3", "O.c.2", "O.e.3", "O.g.3", "O.i.1", "O.x.1", "T.5")
+
+
+def effective_status(row: ItemResult) -> Status:
+    """Apply the current interpretation without changing the original audit.
+
+    A missing test gives no checklist credit but does not demonstrate a flaw.
+    Older audits without a flag can still establish a failure with a citation.
+    """
+    if row.id in SHORTCUT_CHECKS and row.status == Status.FAIL:
+        if row.flaw_shown is False or not any(e.strip() for e in row.evidence):
+            return Status.UNVERIFIABLE
+    return row.status
+
 
 # Axes in report order. "measured_by" says what can feed each axis.
 AXES: dict[str, dict] = {

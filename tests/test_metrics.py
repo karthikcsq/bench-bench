@@ -73,3 +73,67 @@ def test_reliability_estimates_error_bars_from_item_count():
     many = reliability(scores, today, n_items=3000)
     assert few["stderr_source"] == "estimated from item count"
     assert many["score"] > few["score"]  # more questions, less noise
+
+
+def test_novelty_accounts_for_every_eligible_comparison_and_exclusion():
+    data, g, k, sig, rng = _world()
+    target = [Score(m, sig(1.2 * g[m] + 1.2 * k[m] + rng.gauss(0, 0.3))) for m in g]
+    data.meta["b0"]["release_date"] = LATER.isoformat()
+    data.matrix["b1"]["m0"] = 0.99
+    data.matrix["b2"] = dict(list(data.matrix["b2"].items())[:9])
+    n = novelty(data, "target", target, LATER)
+    assert n["later"] == ["b0"]
+    assert n["saturated"] == ["b1"]
+    assert len(n["comparisons"]) == n["considered"] == 6
+    assert n["nearest"] == n["comparisons"][0]
+    assert n["score"] == 1 - n["nearest"]["r_low"] ** 2
+    assert n["matched"] == len(target)
+    assert all(c["n"] >= 10 for c in n["comparisons"])
+
+
+def test_zero_lower_bounds_show_strongest_observed_match_without_a_penalty(monkeypatch):
+    from benchbench import metrics
+
+    data, g, _, sig, _ = _world(n_models=12)
+    target = [Score(m, sig(g[m])) for m in g]
+    values = iter([0.05, 0.4] + [-0.25] * 7)
+    monkeypatch.setattr(metrics, "_residual_corr", lambda *args: next(values))
+    n = novelty(data, "target", target, LATER)
+    assert n["score"] == 1
+    assert n["nearest"]["name"] == "b1"
+    assert n["nearest"]["r_low"] == 0
+    assert n["nearest"] == n["comparisons"][0]
+
+
+def test_headroom_components_reproduce_the_score():
+    from benchbench.metrics import headroom_curve
+
+    data, g, _, sig, _ = _world()
+    target = [Score(m, sig(g[m]), stderr=0.03) for m in g]
+    d = headroom_curve(data, "target", target, 0.2, 1.0)
+    assert d["monthly_gain"] is None and d["months_to_90"] is None
+    assert d["score"] == d["room"] == 1 - d["expected_frontier"]
+    y = d["slope"] * (d["frontier_strength"] - d["difficulty"])
+    assert math.isclose(d["expected_frontier"], 1 / (1 + math.exp(-y)))
+    observed = discriminative_power(target, 0.2, 1.0)
+    assert observed["method"] == "observed"
+    assert observed["pairs"] == 9
+    assert observed["score"] == (observed["headroom"] + observed["resolution"]) / 2
+
+
+def test_catalog_and_arena_expose_their_inputs():
+    from benchbench.collected import elo_separation
+    from benchbench.metrics import novelty_from_catalog
+    from benchbench.models import BenchmarkCard
+
+    target = BenchmarkCard(name="Target", slug="target", eval_methods=["unit_test"])
+    other = BenchmarkCard(name="Other", slug="other", eval_methods=["llm_judge"])
+    near = BenchmarkCard(name="Near", slug="near", eval_methods=["unit_test", "llm_judge"])
+    n = novelty_from_catalog(target, [other, near])
+    assert n["candidates"] == ["Near", "Other"]
+    assert n["nearest"]["similarity"] == 0.75
+    assert n["score"] == 1 - 0.6 * 0.75
+    assert novelty_from_catalog(target, [])["compared"] == 0
+    arena = elo_separation([1500, 1420, 1300, 1440, 1400, 1380])
+    assert (arena["leader_elo"], arena["fifth_elo"]) == (1500, 1380)
+    assert math.isclose(arena["score"], (arena["win_rate_vs_5th"] - 0.5) / 0.25)

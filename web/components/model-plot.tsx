@@ -1,0 +1,260 @@
+"use client";
+
+import { useState, type PointerEvent } from "react";
+import { corr, percent } from "@/lib/explain";
+import type { ModelScore } from "@/lib/types";
+
+type Plot = {
+  name: string;
+  rows: ModelScore[];
+  color: string;
+} & (
+  | { kind: "headroom"; slope: number; difficulty: number; frontier: number; low: number; high: number }
+  | { kind: "novelty"; peer: string }
+);
+
+function logit(score: number) {
+  const p = Math.min(0.99, Math.max(0.01, score));
+  return Math.log(p / (1 - p));
+}
+
+function extent(values: number[], zero = false) {
+  const low = Math.min(...values, zero ? 0 : Infinity);
+  const high = Math.max(...values, zero ? 0 : -Infinity);
+  const padding = (high - low || 1) * 0.06;
+  return [low - padding, high + padding];
+}
+
+const fixed = (x: number) => Number(x.toFixed(3));
+const tick = (x: number) => x.toFixed(2);
+
+// Round the step, keeping zero on the grid for differences from expected scores.
+function ticks(low: number, high: number, raw = false) {
+  if (raw) return Array.from({ length: 5 }, (_, i) => low + ((high - low) * i) / 4);
+  const interval = (high - low) / 4;
+  const unit = 10 ** Math.floor(Math.log10(interval));
+  const steps = [1, 2, 2.5, 5, 10];
+  const step = unit * steps.reduce((a, b) => (Math.abs(b - interval / unit) < Math.abs(a - interval / unit) ? b : a));
+  const first = Math.ceil(low / step);
+  return Array.from({ length: Math.floor(high / step) - first + 1 }, (_, i) => (first + i) * step);
+}
+
+/** Plot the observations used by the scorer. The dropdown also works for overlapping dots. */
+export function ModelPlot(props: Plot) {
+  const [index, setIndex] = useState(0);
+  const [adjusted, setAdjusted] = useState(true);
+  const curve = props.kind === "headroom";
+  const rows = props.rows;
+  if (!rows.length) return null;
+  const pts = rows.map((row) =>
+    curve
+      ? { x: row.strength!, y: row.score }
+      : adjusted
+        ? { x: row.peer_residual!, y: row.residual! }
+        : { x: logit(row.peer!), y: logit(row.score) },
+  );
+  const [left, right] = extent([...pts.map((p) => p.x), ...(curve ? [props.frontier] : [])], !curve && adjusted);
+  const [bottom, top] = curve
+    ? [0, Math.max(1, props.high, ...pts.map((p) => p.y))]
+    : extent(
+        pts.map((p) => p.y),
+        adjusted,
+      );
+  const x = (v: number) => fixed((100 * (v - left)) / (right - left));
+  const y = (v: number) => fixed((100 * (top - v)) / (top - bottom));
+  const fitted = (v: number) =>
+    curve ? props.low + (props.high - props.low) / (1 + Math.exp(-props.slope * (v - props.difficulty))) : 0;
+  const selected = rows[index] ? index : 0;
+  const row = rows[selected];
+  const point = pts[selected];
+  const seen = new Set<string>();
+  const duplicate = new Set<string>();
+  for (const r of rows) {
+    if (seen.has(r.model)) duplicate.add(r.model);
+    seen.add(r.model);
+  }
+
+  function pick(event: PointerEvent<SVGSVGElement>) {
+    const box = event.currentTarget.getBoundingClientRect();
+    let best = Infinity;
+    let nearest = 0;
+    pts.forEach((p, i) => {
+      const distance = Math.hypot(
+        (x(p.x) * box.width) / 100 - (event.clientX - box.left),
+        (y(p.y) * box.height) / 100 - (event.clientY - box.top),
+      );
+      if (distance < best) {
+        best = distance;
+        nearest = i;
+      }
+    });
+    if (best < (event.pointerType === "mouse" ? 10 : 20)) setIndex(nearest);
+  }
+
+  const lookupLabel = curve ? "Inspect a Headroom result" : "Inspect a shared model";
+  const tickLabel = (v: number) => (curve || adjusted ? tick(v) : percent(1 / (1 + Math.exp(-v))));
+  const xpos = x(point.x);
+  const ypos = y(point.y);
+  return (
+    <figure className="plot num">
+      <figcaption className="plot-controls">
+        {curve ? (
+          <div className="plot-key">
+            <span>
+              <b style={{ background: props.color }} />
+              {rows.length} models
+            </span>
+            <span>
+              <i style={{ background: props.color }} />
+              Fitted score
+            </span>
+            <span>
+              <em />
+              Leading models
+            </span>
+          </div>
+        ) : (
+          <div className="switch-group" aria-label="Score adjustment" role="group">
+            {[false, true].map((value) => (
+              <button key={String(value)} type="button" aria-pressed={value === adjusted} onClick={() => setAdjusted(value)}>
+                {value ? "Adjusted for strength" : "Raw scores"}
+              </button>
+            ))}
+          </div>
+        )}
+        <select
+          className="model-picker"
+          aria-label={lookupLabel}
+          value={selected}
+          onChange={(e) => setIndex(Number(e.target.value))}
+        >
+          {rows.map((r, i) => (
+            <option key={i} value={i}>
+              {r.model}
+              {duplicate.has(r.model) ? ` · ${r.version ?? r.source}` : ""}
+            </option>
+          ))}
+        </select>
+      </figcaption>
+      <div className="plot-frame">
+        <span className="plot-vertical" title={props.name}>
+          {props.name}
+        </span>
+        {ticks(bottom, top, !curve && !adjusted).map((v) => (
+          <div key={v} className="grid-row" style={{ top: `${y(v)}%` }}>
+            <span>{curve ? percent(v) : tickLabel(v)}</span>
+          </div>
+        ))}
+        {ticks(left, right, !curve && !adjusted).map((v) => (
+          <div key={v} className="grid-col" style={{ left: `${x(v)}%` }}>
+            <span>{tickLabel(v)}</span>
+          </div>
+        ))}
+        {!curve && adjusted && (
+          <>
+            <div className="origin-x" style={{ left: `${x(0)}%` }} />
+            <div className="origin-y" style={{ top: `${y(0)}%` }} />
+          </>
+        )}
+        {curve && (
+          <>
+            <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute h-full w-full">
+              <polyline
+                points={Array.from({ length: 101 }, (_, i) => `${i},${y(fitted(left + ((right - left) * i) / 100))}`).join(
+                  " ",
+                )}
+                fill="none"
+                stroke={props.color}
+                strokeWidth="2"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            <div className="origin-x" style={{ left: `${x(props.frontier)}%`, borderStyle: "dashed" }} />
+            <span
+              className="frontier-mark"
+              style={{ left: `${x(props.frontier)}%`, top: `${y(fitted(props.frontier))}%` }}
+            />
+          </>
+        )}
+        <svg
+          aria-hidden
+          className="absolute h-full w-full cursor-crosshair overflow-visible"
+          onPointerDown={pick}
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse") pick(e);
+          }}
+        >
+          {pts.map((p, i) => (
+            <circle
+              key={i}
+              cx={`${x(p.x)}%`}
+              cy={`${y(p.y)}%`}
+              r="3.5"
+              fill={props.color}
+              fillOpacity={curve ? 0.65 : 0.88}
+              stroke="white"
+              strokeWidth=".75"
+            />
+          ))}
+          <circle cx={`${xpos}%`} cy={`${ypos}%`} r="7" fill="white" stroke={props.color} strokeWidth="1.3" />
+          <circle cx={`${xpos}%`} cy={`${ypos}%`} r="4.6" fill={props.color} />
+        </svg>
+        <span
+          className="plot-tip"
+          style={{
+            left: `${xpos}%`,
+            top: `${ypos}%`,
+            transform: `translate(-${xpos}%, ${ypos < 15 ? "12px" : "calc(-100% - 12px)"})`,
+          }}
+        >
+          {row.model}
+        </span>
+        <span className="plot-horizontal">{curve ? "Model strength" : props.peer}</span>
+      </div>
+      <div className="plot-readout" aria-live="polite">
+        {curve ? (
+          <>
+            <span>
+              Observed <strong>{percent(row.score)}</strong>
+            </span>
+            <span>
+              Fitted <strong>{percent(fitted(point.x))}</strong>
+            </span>
+            <span>
+              Strength <strong>{corr(point.x)}</strong>
+            </span>
+          </>
+        ) : (
+          <>
+            <span>
+              {props.name} <strong>{percent(row.score)}</strong>
+              {adjusted && ` (${point.y >= 0 ? "+" : ""}${corr(point.y)})`}
+            </span>
+            <span>
+              {props.peer} <strong>{percent(row.peer!)}</strong>
+              {adjusted && ` (${point.x >= 0 ? "+" : ""}${corr(point.x)})`}
+            </span>
+          </>
+        )}
+      </div>
+      <p className="plot-legend">
+        {curve ? (
+          <>
+            The diamond marks the fitted score of {percent(fitted(props.frontier))} at the median{" "}
+            <a href="/method/#model-strength">strength</a> of the five strongest models.
+          </>
+        ) : adjusted ? (
+          <>
+            Above zero, a model beat expectations on {props.name}. Right of zero, it beat expectations on {props.peer}.
+            Differences are in <a href="/method/#model-strength">log odds</a>.
+          </>
+        ) : (
+          <>
+            Each dot pairs the same model’s two scores. The axes use a <a href="/method/#model-strength">log-odds scale</a>,
+            which spreads out scores near 0% and 100%.
+          </>
+        )}
+      </p>
+    </figure>
+  );
+}

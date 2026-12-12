@@ -35,7 +35,9 @@ Adoption evidence marked (r) comes from memory of 2025 and early 2026 model card
 | 21 | Vending-Bench 2 | agents / agentic | Long-horizon business simulation. | Gemini 3 and Claude launches (r). | 75 (`vending_bench_2_external.csv`, dollar score, unbounded) | none found | 2502.15840 (v1) | closed |
 | 22 | ARC-AGI-1 | reasoning / static | Predecessor to the existing ARC-AGI-2 card; many scores. | ARC Prize leaderboard. | 96 in matrix (`ARC-AGI`) | arcprize/ARC-AGI | 1911.01547 | partial |
 
-Others seen and set aside for now: OSWorld 2.0 (9 matrix models; better as a version note on the OSWorld card), FrontierSWE and FrontierCode (Epoch data but little lab adoption yet), CursorBench (closed, vendor-run), SimpleBench and WeirdML (independent leaderboards, no paper), BFCL (no verified arXiv paper found; repo ShishirPatil/gorilla verifies), and WebDev Arena (Elo scores, not bounded accuracy).
+Update on 2026-12-12. [FrontierCode 2.0](vetting/frontiercode.yaml) now qualifies through Google DeepMind’s reporting and Artificial Analysis’s independent evaluation.
+
+Others seen and set aside on 2026-12-10: OSWorld 2.0 (9 matrix models; better as a version note on the OSWorld card), FrontierSWE and FrontierCode (Epoch data but little lab adoption yet), CursorBench (closed, vendor-run), SimpleBench and WeirdML (independent leaderboards, no paper), BFCL (no verified arXiv paper found; repo ShishirPatil/gorilla verifies), and WebDev Arena (Elo scores, not bounded accuracy).
 
 ## Recommendation
 

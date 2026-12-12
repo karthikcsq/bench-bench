@@ -11,7 +11,7 @@ from .models import AuditResult, BenchmarkCard, ProbeReport, Scorecard
 from .rubric import AXES, RESULTS_DIR, SHORTCUT_CHECKS, categories, checklist
 from .scoring import GATE_THRESHOLD, cohort_medians
 from .decisions import _vetting, decisions_for
-from .rubric import documented_only
+from .rubric import documented_only, effective_status
 
 # Marks Bench-Bench data so it can be filtered from training corpora. See LICENSE-DATA.md.
 CANARY = "BENCH-BENCH CANARY f82a03b8-54a4-4853-8561-8aed075498d1"
@@ -100,13 +100,15 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
                 "repo_commit": audit.repo_commit if audit else None,
                 # Every audit is dated, so Ratings made after an auditor model's training cutoff can be told apart.
                 "audited_at": audit.created_at.date().isoformat() if audit else None,
+                "audit_model": audit.model if audit else None,
                 "released": str(card.released) if card.released else None,
                 "axes": [a.model_dump() for a in sc.axes],
                 "findings": [
                     {
                         "id": r.id,
                         "axis": items[r.id].axis,
-                        "status": r.status.value,
+                        "status": effective_status(r).value,
+                        **({"flaw_shown": r.flaw_shown} if r.id in SHORTCUT_CHECKS and r.status.value == "fail" else {}),
                         "text": items[r.id].text,
                         "source": items[r.id].source,
                         "evidence": r.evidence,
@@ -257,7 +259,7 @@ def _vetting_of(slug: str) -> dict | None:
 
 def _data_provenance(card: BenchmarkCard, root: Path) -> dict:
     """Where the score data behind the data-based rubric parts came from."""
-    from .collected import SCORES_DIR
+    from .collected import SCORES_DIR, load_meta
 
     mpath = root / card.slug / "metrics.json"
     m = json.loads(mpath.read_text()) if mpath.exists() else {}
@@ -265,10 +267,14 @@ def _data_provenance(card: BenchmarkCard, root: Path) -> dict:
     sources = [x for x, on in (("Epoch AI", bool(card.epoch)), ("collected", collected)) if on]
     return {
         "sources": sources,
+        "source_urls": (["https://epoch.ai/benchmarks"] if card.epoch else [])
+                       + [url for url in load_meta(card.slug).get("sources", []) or []
+                          if isinstance(url, str) and url.startswith(("https://", "http://"))],
+        "as_of": m.get("as_of"),
         "n_scores": m.get("n_scores", 0),
         "n_items": m.get("n_items"),
         "methods": {
-            k: (m.get(src) or {}).get("method", "curve" if k == "headroom" else "data") if m.get(src) else None
+            k: (m.get(src) or {}).get("method", "observed" if k == "headroom" else "data") if m.get(src) else None
             for k, src in (("headroom", "discrimination"), ("reliable", "reliability"), ("novelty", "novelty"))
         },
     }

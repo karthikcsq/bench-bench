@@ -68,13 +68,11 @@ def decisions_for(card: BenchmarkCard, root: Path = RESULTS_DIR) -> list[dict]:
         src = card.epoch.benchmark or card.epoch.file
         parts.append(f"Epoch AI's public data ({src})")
     if collected:
-        srcs = meta.get("sources") or []
-        first = srcs[0] if isinstance(srcs, list) and srcs else None
-        parts.append("scores we collected from public sources" + (f", mainly {first}" if first else ""))
+        parts.append("our collection of public results")
     if parts:
-        text = f"Model scores come from {' and '.join(parts)}: {n} models in total."
+        text = f"We used scores for {n} models from {' and '.join(parts)}."
         if meta.get("setting"):
-            text += f" Setting used: {str(meta['setting']).strip()}"
+            text += f" {str(meta['setting']).strip()}"
         add("Model scores", text)
     else:
         add("Model scores", "No public per-model scores were found, so only the checklist parts are measured.")
@@ -82,7 +80,12 @@ def decisions_for(card: BenchmarkCard, root: Path = RESULTS_DIR) -> list[dict]:
     # Conversions
     scale = str(meta.get("scale", "")).lower()
     if scale.startswith("elo"):
-        add("Scale", "Scores are Elo ratings, which have no ceiling. Headroom and Reliable use the arena methods described on the method page.")
+        text = "Elo has no ceiling. Headroom compares the first and fifth ratings."
+        if (m.get("reliability") or {}).get("method") == "arena":
+            text += " Reliable uses the published Elo intervals."
+        else:
+            text += " Reliable uses scores converted to win probabilities against the median entry."
+        add("Scale", text)
     elif str(meta.get("direction", "")).lower().startswith("lower") or (card.epoch and card.epoch.lower_is_better):
         add("Scale", "Lower is better on this benchmark, so scores are flipped (1 minus the score) before rating.")
 
@@ -95,7 +98,7 @@ def decisions_for(card: BenchmarkCard, root: Path = RESULTS_DIR) -> list[dict]:
     # Headroom
     h = m.get("discrimination")
     if not h:
-        add("Headroom", "Not measured: no public scores.")
+        add("Headroom", "No usable score range was available." if n else "No public scores were available.")
     elif h.get("method") == "curve":
         add("Headroom", f"Fitted on the difficulty curve from {h.get('n_models')} models. Today's strongest models would land at about {_pct(h.get('expected_frontier'))}% of the possible range.")
     elif h.get("method") == "best score":
@@ -103,7 +106,12 @@ def decisions_for(card: BenchmarkCard, root: Path = RESULTS_DIR) -> list[dict]:
     elif h.get("method") == "arena":
         add("Headroom", f"An arena with no ceiling, so Headroom measures how clearly the leaders are separated: the top model would beat the fifth-best {_pct(h.get('win_rate_vs_5th'))}% of the time.")
     else:
-        add("Headroom", "Based on the best score, the ceiling and the trend of the best score over the past 18 months.")
+        parts = ["room above the best reported score"]
+        if h.get("resolution") is not None:
+            parts.append("separation between adjacent leading scores")
+        if h.get("months_to_ceiling") is not None:
+            parts.append("time to the ceiling at the recent pace")
+        add("Headroom", "Uses " + ", ".join(parts) + ".")
 
     # Reliable
     r = m.get("reliability")
@@ -127,19 +135,22 @@ def decisions_for(card: BenchmarkCard, root: Path = RESULTS_DIR) -> list[dict]:
     elif nv.get("method") == "catalog":
         near = nv.get("nearest")
         if near:
-            add("Novelty", f"Too few models overlap with other benchmarks to compare scores, so we compared how it is graded with earlier benchmarks in the same area that still have room. Closest: {near['name']} ({_pct(near['similarity'])}% similar).")
+            add("Novelty", f"The score comparison was inconclusive. The closest match by grading method and task type was {near['name']} ({_pct(near['similarity'])}% similar).")
         else:
-            add("Novelty", "Too few models overlap to compare scores, and no earlier benchmark in the same area still has room, so it counts as original.")
+            add("Novelty", "No catalog comparison qualified. Full credit reflects the lack of a qualifying comparison.")
+    elif near := nv.get("nearest"):
+        add("Novelty", f"Compared with {near['name']} across {near['n']} models. The correlation after adjusting for overall strength was {near['r']:.3f}. The lower bound used for scoring was {near['r_low']:.3f}.")
+    elif nv.get("considered"):
+        add("Novelty", "No qualifying comparison showed a positive correlation after adjusting for overall strength.")
     else:
-        near = nv.get("nearest")
-        if near:
-            add("Novelty", f"Closest earlier benchmark with room left: {near['name']}. Once overall model strength is removed, they agree {_pct(max(0.0, near.get('r', 0)))}% (cautious estimate {_pct(near.get('r_low'))}%).")
-        else:
-            add("Novelty", "No earlier benchmark that still has room left overlaps with it, so it counts as original.")
+        add("Novelty", "All comparisons with enough shared models were excluded by date or saturation.")
 
     # Hand-made decisions and collection notes
-    for text in _manual().get(card.slug, []) or []:
-        add("Decision", text)
+    for note in _manual().get(card.slug, []) or []:
+        if isinstance(note, dict):
+            d.append({"topic": "Decision", "text": note["text"], "context": note["context"]})
+        else:
+            add("Decision", note)
     if meta.get("notes"):
         add("Collection notes", " ".join(str(meta["notes"]).split()))
     return d

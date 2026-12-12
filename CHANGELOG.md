@@ -2,6 +2,16 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.8.0 (2026-12-12)
+
+- Unverified shortcut checks and missing tests still earn zero ordinary credit. The extra multiplier now counts only documented failures and measured grader weaknesses. With the same 90 audits and model results, 34 ratings rose and none fell. The mean increase was 3.69 points. The number of penalties fell from 70 to 52.
+- Future second reviews distinguish a confirmed failure from a missing test. Reports link the earlier reviews and flag differences. Checklist analysis excludes the self-audit and treats untested shortcut safeguards as unverified. Of 70 checks that could be assessed, 55 met every applicable threshold.
+- Rebuilt benchmark reports around a score breakdown with links to each verdict, source and suggested change. The Method page includes calculators for shortcuts, Headroom and Novelty. Findings links to the underlying evidence.
+- Added [Cognition’s FrontierCode 2.0](https://cognition.com/frontiercode) with 37 weighted scores. Its preliminary Rating uses a direct review of the public documentation and examples. The grader is private and an independent reviewer has yet to check the audit.
+- Each benchmark page now explains its Rating and links every scored part to the underlying evidence. Headroom shows the fit or the fallback that applied. Novelty shows the comparison pool and exclusions, the scores before and after adjusting for model strength, and the uncertainty behind the deduction.
+- The metric files retain model results and fitted strengths. A single strength fit now serves all calculations for the same omitted benchmark. When lower bounds tie, the page names the pair with the higher adjusted correlation. All 89 previous Novelty scores are unchanged.
+- Fixed FActScore’s ceiling after converting error rates to accuracy. Its best score leaves 1% room, replacing a missing Headroom value. Its rounded Rating moved from 25 to 23. Refreshing the rolling date windows moved SWE-bench Pro from 59 to 58 and Kaggle Game Arena from 50 to 51.
+
 ## 0.7.1 (2026-12-12)
 
 No Rating changed.

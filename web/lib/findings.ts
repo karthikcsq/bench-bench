@@ -12,7 +12,7 @@ export type CheckStat = {
   share: number; // passing share of n
 };
 
-/** Pass, fail and not-shown counts for every checklist item across all audited benchmarks. */
+/** Pass, fail and unverified counts for every checklist item across all audited benchmarks. */
 export function checkStats(data: Leaderboard): CheckStat[] {
   return (data.checklist ?? []).map((c) => {
     const s: CheckStat = { id: c.id, axis: c.axis, text: c.text, pass: [], fail: [], unshown: [], na: 0, n: 0, share: 0 };
@@ -30,7 +30,7 @@ export function checkStats(data: Leaderboard): CheckStat[] {
   });
 }
 
-/** Benchmarks with at least one shortcut check failed where the shortcut was shown to work. */
+/** Benchmarks with at least one shortcut check failed with a documented flaw. */
 export function withShortcut(data: Leaderboard): Benchmark[] {
   return data.benchmarks.filter(
     (b) => (b.axes.find((a) => a.axis === "outcome_validity")?.detail?.shortcuts?.failed ?? []).length > 0,

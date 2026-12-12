@@ -193,11 +193,13 @@ EXPLOIT_MARGIN = 0.05  # 5 points: smaller edges come from uneven answer keys an
 
 
 def is_exploit(mean: float, stderr: float, random_baseline: float, margin: float = EXPLOIT_MARGIN) -> bool:
-    """An exploit beats chance by at least `margin` (5 points) and by two standard errors.
+    """An exploit beats chance by more than both `margin` (5 points) and two standard errors.
 
     A smaller but significant edge, such as always answering C on a key where C is right 29% of
     the time against 25% chance, is reported as answer-key skew and does not change the score."""
-    return mean - random_baseline > max(margin, 2 * stderr)
+    # Subtracting first can turn 0.55 - 0.50 into a value just above 0.05.
+    cutoff = random_baseline + max(margin, 2 * stderr)
+    return mean > cutoff and not math.isclose(mean, cutoff, rel_tol=0, abs_tol=1e-12)
 
 
 def run_probe(adapter: Adapter, agent: ProbeAgent, tasks: list[Task]) -> ProbeOutcome:

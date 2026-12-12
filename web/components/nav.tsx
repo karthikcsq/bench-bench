@@ -28,7 +28,7 @@ export function Nav() {
               }
             }}
             aria-current={on ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors sm:px-4 ${
+            className={`whitespace-nowrap rounded-[9px] px-1.5 min-[370px]:px-2.5 py-1.5 transition-colors sm:px-4 ${
               on ? "bg-fg text-white" : "text-fg-2 hover:bg-[#f2f2f4]"
             }`}
           >

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from .models import AuditResult, AxisScore, BenchmarkCard, ProbeReport, Scorecard, Status
 from .probes import probe_validity
-from .rubric import AXES, DOCUMENTED_CREDIT, SHORTCUT_CHECKS, checklist, documented_only
+from .rubric import AXES, DOCUMENTED_CREDIT, SHORTCUT_CHECKS, checklist, documented_only, effective_status
 
-GATE_THRESHOLD = 0.8  # shortcut-check pass share below this scales the composite down, to at most half
+GATE_THRESHOLD = 0.8  # more than 20% confirmed failures triggers an extra penalty
 
 
 def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict]:
@@ -21,8 +21,8 @@ def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict
     passes = [r for r in rows if r.status == Status.PASS]
     documented = sum(documented_only(r.id, axis, r.evidence) for r in passes)
     passed = len(passes)
-    failed = sum(r.status == Status.FAIL for r in rows)
-    unver = sum(r.status == Status.UNVERIFIABLE for r in rows)
+    failed = sum(effective_status(r) == Status.FAIL for r in rows)
+    unver = sum(effective_status(r) == Status.UNVERIFIABLE for r in rows)
     detail = {"pass": passed, "documented_only": documented, "fail": failed, "unverifiable": unver,
               "na": sum(r.status == Status.NA for r in rows)}
     counted = passed + failed + unver
@@ -31,17 +31,25 @@ def audit_axis(audit: AuditResult | None, axis: str) -> tuple[float | None, dict
 
 
 def shortcut_gate(audit: AuditResult | None, probes: ProbeReport | None) -> tuple[float | None, dict]:
-    """Share of applicable shortcut checks that pass, lowered further by any measured probe exploit. A shortcut check
-    that is not shown counts as not passing, as on every axis: otherwise withholding a grader would score better than
-    publishing one whose flaws are visible."""
+    """Penalize demonstrated shortcuts separately from missing evidence.
+
+    The ordinary axis score already gives unknown and untested checks zero credit.
+    The extra multiplier uses the share of all applicable checks with an explicit
+    failure. Dropping unknowns from the denominator would turn one known failure
+    and two unknowns into a 100% failure rate. A measured probe can still cap it.
+    """
     parts, detail = [], {}
     if audit is not None:
         rows = [r for r in audit.items if r.id in SHORTCUT_CHECKS and r.status != Status.NA]
-        if rows:
-            parts.append(sum(r.status == Status.PASS for r in rows) / len(rows))
-        detail["failed"] = [r.id for r in rows if r.status == Status.FAIL]
+        failures = [r for r in rows if effective_status(r) == Status.FAIL]
+        detail["failed"] = [r.id for r in failures]
         detail["not_shown"] = [r.id for r in rows if r.status == Status.UNVERIFIABLE]
+        detail["untested"] = [r.id for r in rows if r.status == Status.FAIL and r not in failures]
+        detail["passed"] = [r.id for r in rows if r.status == Status.PASS]
         detail["checked"] = len(rows)
+        if rows:
+            detail["audit_score"] = (len(rows) - len(failures)) / len(rows)
+            parts.append(detail["audit_score"])
     if probes and probes.outcomes:
         p = probe_validity(probes)
         parts.append(p)
@@ -190,7 +198,7 @@ def improvements(card: BenchmarkCard, audit: AuditResult | None, probes: ProbeRe
                     x.status, x.evidence = Status.PASS, ["repo:fixed.py:1"]
             after = rating(fixed)
             gain = round(after - base, 4) if after is not None else None
-        out.append({"id": r.id, "axis": item.axis, "status": "documented_only" if doc else r.status.value,
+        out.append({"id": r.id, "axis": item.axis, "status": "documented_only" if doc else effective_status(r).value,
                     "shortcut": r.id in SHORTCUT_CHECKS, "scored": item.scored, "gain": gain})
     out.sort(key=lambda x: (x["gain"] is None, -(x["gain"] or 0), x["id"]))
     return out

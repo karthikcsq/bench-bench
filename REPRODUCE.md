@@ -4,7 +4,7 @@ Use the pinned environment in `Dockerfile.audit` (Claude Code 2.1.332, Codex 0.1
 
 ## Checking a published Rating
 
-Every published audit records the repository commit it read (`repo_commit`), a hash of the paper text it read (`paper_sha256`) and every web page its session fetched (`research/citations/fetched/`), with Wayback Machine copies listed in `research/citations/archive.json`. A replay freezes all three:
+The standard audit records the repository commit (`repo_commit`) and paper hash (`paper_sha256`) where available, plus fetched pages (`research/citations/fetched/`), with Wayback Machine copies listed in `research/citations/archive.json`. A replay freezes all three:
 
 ```bash
 uv sync --frozen
@@ -16,9 +16,21 @@ uv run benchbench score                    # recomputes every Rating from the st
 
 `score` is deterministic given the stored audits, so it reproduces the published Ratings exactly. A replayed audit reruns the model on the same frozen inputs; `instrument` scores it and reports its Rating beside the published one. A replay repeats the first audit only, while published verdicts also went through the second audit and the support, not-applicable and claim checks, so part of the difference comes from those stages and the rest from run-to-run variation, which `review/repeat/` measures. A pinned commit that cannot be checked out stops the replay. Pages with no recorded snapshot are read from the Wayback copy nearest the audit date.
 
+### Recomputing the shortcut multiplier
+
+Run `uv run --frozen benchbench score` against the stored evidence. Each scorecard records `shortcuts` under Grading. Its `checked` count includes passed, failed, unverified (`not_shown`) and untested safeguards. Exclusions do not count. Only the `failed` list reduces the audit share. The lower of this share and the optional `probe_score` is `gate`. Use the [rating formula](README.md#shortcut-penalty) with the unrounded axis scores. Rebuild `repeat --analyze` and `instrument` when changing the rule, then run `score` again to include those studies.
+
+The files in `review/shortcut/` preserve historical second opinions. The original comparison grouped unverified checks with failures. Version 0.8.0 distinguishes them when a fresh second audit is run. The published review counts describe those original sessions.
+
+### FrontierCode 2.0
+
+We used the weighted Score column on [Cognition’s leaderboard](https://cognition.com/frontiercode) on December 12, 2026. The 37 best-effort rows, including harness and effort, are in [the snapshot](research/scores/frontiercode.csv). The earlier Epoch Main series covers 1.1, so we keep it separate. A match to an Epoch version estimates model strength and may use a different effort setting.
+
+The [2.0 report](https://cognition.com/blog/frontier-code-2.0) and public examples stand in for a paper and repository. GPT-6.3 Astra followed the direct review protocol in [AGENTS.md](AGENTS.md). This audit has no private grader access or second review. `uv run benchbench validate-audit frontiercode` checks the verdicts and citations. `uv run benchbench score frontiercode` rebuilds the Rating from stored metrics. Running `metrics` again can move the results as the date window and Epoch data change.
+
 ## Refreshing every Rating
 
-This is the sequence that produced the published data. It reads each benchmark's repository at its current commit and the live web, so it measures the benchmarks as they are now; where a benchmark has changed, its verdicts change with it.
+This is the standard sequence for a full refresh. It reads each benchmark's repository at its current commit and the live web, so it measures the benchmarks as they are now; where a benchmark has changed, its verdicts change with it.
 
 ```bash
 uv run benchbench data                         # Epoch AI scores

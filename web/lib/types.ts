@@ -17,6 +17,19 @@ export type AxisScore = {
   detail: Record<string, any>;
 };
 
+export type ModelScore = {
+  model: string;
+  source: string;
+  version?: string;
+  released?: string;
+  stderr?: number;
+  score: number;
+  strength: number | null;
+  peer?: number;
+  residual?: number;
+  peer_residual?: number;
+};
+
 export type Finding = {
   id: string;
   axis: string;
@@ -26,6 +39,7 @@ export type Finding = {
   evidence: string[];
   note: string;
   documented_only?: boolean;
+  flaw_shown?: boolean | null;
 };
 
 export type Probe = {
@@ -43,10 +57,13 @@ export type Benchmark = {
   name: string;
   description?: string;
   description_source?: string;
-  decisions?: { topic: string; text: string }[];
+  released?: string | null;
+  audited_at?: string | null;
+  audit_model?: string | null;
+  decisions?: { topic: string; text: string; context?: "novelty" | "review" }[];
   improvements?: Improvement[];
-  vetting?: { made_by?: string; standing?: string; reason?: string; nearest_earlier?: string; difference?: string } | null;
-  data?: { sources: string[]; n_scores: number; n_items?: number | null; methods: Record<string, string | null> };
+  vetting?: { sources?: string[]; made_by?: string; standing?: string; reason?: string; nearest_earlier?: string; difference?: string } | null;
+  data?: { sources: string[]; source_urls?: string[]; as_of?: string; n_scores: number; n_items?: number | null; methods: Record<string, string | null> };
   access: "open" | "partial" | "closed";
   kind: "static" | "agentic";
   category?: string;
@@ -79,7 +96,7 @@ export type Category = {
   source?: string;
 };
 
-export type ChecklistItem = { id: string; axis: string; source: string; text: string; applies_to: string[]; fix?: string };
+export type ChecklistItem = { id: string; axis: string; source: string; text: string; applies_to: string[]; scored?: boolean; fix?: string };
 
 /** A check the benchmark does not fully pass, with the change that would pass it and the Rating points gained. */
 export type Improvement = {
@@ -97,6 +114,7 @@ export type Leaderboard = {
   generated_at: string;
   axes: Axis[];
   benchmarks: Benchmark[];
+  sample_scores?: Record<string, ModelScore[]>;
   medians?: Record<string, number>;
   gate_threshold?: number;
   shortcut_checks?: string[];

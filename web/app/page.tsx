@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { loadLeaderboard } from "@/lib/data";
+import { loadLeaderboard, tableRows } from "@/lib/data";
 import { ChartCard } from "@/components/bar-chart";
 import { chartMetrics } from "@/lib/chart-data";
 import { groups } from "@/lib/categories";
@@ -30,7 +30,7 @@ export default function Home() {
 
       <section className="mt-10">
         <h2 className="mb-4 font-serif text-[26px]">All scores</h2>
-        <LeaderboardTable axes={data.axes} benchmarks={bs} groups={groups(data)} categories={data.categories ?? []} />
+        <LeaderboardTable axes={data.axes} benchmarks={tableRows(bs)} groups={groups(data)} categories={data.categories ?? []} />
       </section>
     </>
   );

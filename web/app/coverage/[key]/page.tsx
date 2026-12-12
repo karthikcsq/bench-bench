@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadLeaderboard } from "@/lib/data";
+import { loadLeaderboard, tableRows } from "@/lib/data";
 import { groups } from "@/lib/categories";
 import { chartMetrics } from "@/lib/chart-data";
 import { areaStats, coverageScore } from "@/lib/coverage";
@@ -70,7 +70,7 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
           <ChartCard metrics={chartMetrics(data, st.bs)} groups={[]} />
           <section className="mt-10">
             <h2 className="mb-4 font-serif text-[26px]">Benchmarks</h2>
-            <LeaderboardTable axes={data.axes} benchmarks={st.bs} groups={[]} categories={data.categories ?? []} />
+            <LeaderboardTable axes={data.axes} benchmarks={tableRows(st.bs)} groups={[]} categories={data.categories ?? []} />
           </section>
         </>
       )}

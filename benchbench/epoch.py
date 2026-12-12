@@ -36,6 +36,7 @@ class EpochData:
     model_dates: dict[str, date] = field(default_factory=dict)
     meta: dict[str, dict] = field(default_factory=dict)
     name_to_key: dict[str, str] = field(default_factory=dict)  # plain model name -> matrix model key
+    model_names: dict[str, str] = field(default_factory=dict)  # version key -> public name
 
     def scores(self, source: EpochSource) -> list[Score]:
         """Scores for one benchmark, from the matrix or a per-benchmark CSV."""
@@ -76,6 +77,8 @@ class EpochData:
             v = v / source.scale
             if source.lower_is_better:
                 v = 1.0 - v
+            if row.get("Name"):
+                self.model_names.setdefault(model, row["Name"])
             s = Score(model, v, _date(row.get("Release date")), se)
             if model not in best or s.value > best[model].value:
                 best[model] = s
@@ -126,6 +129,7 @@ def load(root: Path = EPOCH_DIR / "raw") -> EpochData:
         if d:
             data.model_dates[model] = d
         if row.get("Model"):
+            data.model_names[model] = row["Model"]
             counts[(row["Model"], model)] = counts.get((row["Model"], model), 0) + 1
     # For each plain model name, the matrix key with the most benchmark results.
     best: dict[str, tuple[int, str]] = {}

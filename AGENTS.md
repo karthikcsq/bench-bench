@@ -11,6 +11,7 @@ uv run benchbench data           # fetch Epoch AI score data
 uv run benchbench metrics        # discrimination + novelty for every card
 uv run benchbench score          # scorecards + results/leaderboard.json
 cd web && npm install && npm run build   # static site in web/out
+python3 tests/check-reports.py           # from web/, validate the static reports
 ```
 
 ## Auditing a Benchmark as a Coding Agent
@@ -24,7 +25,8 @@ cd web && npm install && npm run build   # static site in web/out
    - `pass`: clearly satisfied.
    - `fail`: clearly not satisfied, or the evidence shows a flaw. Missing documentation counts as a fail for reporting items.
    - `na`: does not apply to how this benchmark is built. Say why. On a shortcut check (`benchbench.rubric.SHORTCUT_CHECKS`), na also needs evidence that its condition does not hold.
-   - `unverifiable`: no public evidence either way after searching the repo, the paper and the web. It scores the same as a fail, so say in the note where you looked.
+   - `unverifiable`: no public evidence either way after searching the repo, the paper and the web. It earns zero ordinary credit and adds no shortcut penalty. Say where you looked.
+   - On a shortcut `fail`, set `flaw_shown` to `true` only if cited evidence establishes the flaw. Use `false` for a missing test. If the available sources do not resolve the check, use `unverifiable`.
 5. `pass` and `fail` need evidence: `repo:path/to/file.py:120-134` (relative to the repo root, at the prepared commit), `paper:Section 3.2`, or a URL. Notes are one or two plain sentences.
 6. Write `results/SLUG/audit.json`:
 
@@ -34,7 +36,7 @@ cd web && npm install && npm run build   # static site in web/out
   "model": "<model that did the audit>",
   "repo_commit": "<repo_commit from prepare, or null>",
   "items": [
-    {"id": "T.5", "status": "fail", "evidence": ["repo:grader.py:40-52"], "note": "Answers are mounted inside the agent container."}
+    {"id": "T.5", "status": "fail", "flaw_shown": true, "evidence": ["repo:grader.py:40-52"], "note": "Answers are mounted inside the agent container."}
   ]
 }
 ```

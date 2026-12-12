@@ -20,3 +20,10 @@ def test_exploit_threshold_respects_noise():
     assert not is_exploit(0.27, 0.02, 0.25)  # within margin of chance
     assert not is_exploit(0.40, 0.10, 0.25)  # above margin but under two standard errors
     assert is_exploit(0.40, 0.03, 0.25)
+
+
+def test_exploit_must_strictly_exceed_both_thresholds():
+    assert not is_exploit(0.55, 0.01, 0.50)
+    assert not is_exploit(0.45, 0.10, 0.25)
+    assert is_exploit(0.450001, 0.10, 0.25)
+    assert is_exploit(0.550001, 0.01, 0.50)

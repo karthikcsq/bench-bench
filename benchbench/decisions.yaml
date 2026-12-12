@@ -1,6 +1,6 @@
 # Decisions made by hand about individual benchmarks, in plain language. Each entry is shown on
-# that benchmark's page under "How these numbers were made". Decisions that follow automatically
-# from the data (which method produced a number, conversions, sources) are generated in store.py.
+# that benchmark's page under "Sources & data". A mapping may also specify where to show
+# the note inline. Decisions that follow from the data are generated in decisions.py.
 
 aa-omniscience:
   - "Scores are net: correct answers minus wrong ones, from -1 to 1, with abstaining scored 0. We map them onto 0 to 1, so a model that abstains on everything lands at 0.5, and we use 0.5 as the random baseline."
@@ -30,7 +30,7 @@ webdev-arena:
   - "Scores are Elo ratings from human votes, with no ceiling, so Headroom and Reliable use the arena methods. Ratings come from LMArena's own dataset on Hugging Face because its website blocked automated reading."
 
 eq-bench-creative-writing:
-  - "Scores are Elo ratings from pairwise comparisons judged by a model, so Headroom and Reliable use the arena methods. One person maintains it; it stays because a frontier lab reported it in a model card."
+  - "Scores are Elo ratings from pairwise comparisons judged by a model. No Elo intervals were published, so Reliable uses the item-count estimate. One person maintains it; it stays because a frontier lab reported it in a model card."
 
 swe-lancer:
   - "The original repository now redirects to openai/preparedness, where the benchmark lives; the audit was done there."
@@ -70,3 +70,16 @@ browsecomp:
 
 gpqa-diamond:
   - "The quoted description comes from the GPQA paper and describes the full 448-question set; this card covers the 198-question Diamond subset."
+
+frontiercode:
+  - context: novelty
+    text: >-
+      Only seven models in this snapshot also have a FrontierCode 1.1 Main score under the
+      same Epoch key. That falls short of the ten needed to compare 2.0 with its predecessor.
+  - context: review
+    text: >-
+      This preliminary audit uses Cognition’s public documentation and examples. The grader
+      is private and a second reviewer has yet to check the verdicts.
+
+factscore:
+  - "The best observed error rate is 1%. After converting error to 1 minus error, the best score is 99% and the ceiling is 100%. The eight results mix browsing and non-browsing settings."

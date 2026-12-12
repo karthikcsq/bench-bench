@@ -1,71 +1,145 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { loadLeaderboard } from "@/lib/data";
 import { checkStats, withShortcut, type CheckStat } from "@/lib/findings";
-import type { Benchmark } from "@/lib/types";
+import { checkNames, shortcuts } from "@/lib/checks";
+import { breakdown, percent, points } from "@/lib/explain";
+import { Fold, NextLink } from "@/components/reader-parts";
+import { Icon } from "@/components/reader-icon";
+import type { Benchmark, Leaderboard } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Findings · Bench-Bench" };
 
-const pct = (x: number) => `${Math.round(x * 100)}%`;
-
-function Names({ bs }: { bs: Benchmark[] }) {
+function Names({ bs, hash }: { bs: Benchmark[]; hash: string }) {
   return (
     <>
       {bs.map((b, i) => (
         <span key={b.slug}>
           {i > 0 && ", "}
-          <Link href={`/b/${b.slug}/`} className="text-fg underline decoration-line-2 underline-offset-2 hover:decoration-fg">
-            {b.name}
-          </Link>
+          <a href={`/b/${b.slug}/#${hash}`}>{b.name}</a>
         </span>
       ))}
     </>
   );
 }
 
-function Bar({ s }: { s: CheckStat }) {
-  const w = (k: number) => `${(k / Math.max(1, s.n)) * 100}%`;
+function CheckRow({ s }: { s: CheckStat }) {
+  const sets = [
+    { label: "Passed", bs: s.pass, color: "var(--pass)" },
+    { label: "Failed", bs: s.fail, color: "var(--fail)" },
+    { label: "Unverified", bs: s.unshown, color: "var(--warn)" },
+  ];
   return (
-    <div className="flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full bg-line" aria-hidden>
-      {s.pass.length > 0 && <span className="h-full bg-pass" style={{ width: w(s.pass.length) }} />}
-      {s.fail.length > 0 && <span className="h-full bg-fail" style={{ width: w(s.fail.length) }} />}
-      {s.unshown.length > 0 && <span className="h-full bg-warn/70" style={{ width: w(s.unshown.length) }} />}
-    </div>
+    <details className="finding" suppressHydrationWarning>
+      <summary>
+        <span>{checkNames[s.id]}</span>
+        <span className="finding-bar" aria-hidden="true">
+          {sets
+            .filter((x) => x.bs.length)
+            .map((x) => (
+              <i key={x.label} style={{ flex: x.bs.length, background: x.color }} />
+            ))}
+        </span>
+        <span className="num">
+          {Math.round(s.share * 100)}%<small> of {s.n}</small>
+        </span>
+        <Icon name="down" size={15} />
+      </summary>
+      {/* Native fragment navigation opens the containing disclosure. */}
+      <div id={`finding-${s.id}`}>
+        <p>{s.text}</p>
+        <NextLink href={`/method/#rule-${s.id}`}>Read the check · {s.id}</NextLink>
+        {sets
+          .filter((x) => x.bs.length)
+          .map((x) => (
+            <Fold
+              key={x.label}
+              title={
+                <span style={{ color: x.color }}>
+                  {x.label} ({x.bs.length})
+                </span>
+              }
+            >
+              <Names bs={x.bs} hash={`check-${s.id}`} />
+            </Fold>
+          ))}
+      </div>
+    </details>
   );
 }
 
-function CheckRow({ s }: { s: CheckStat }) {
+function ShortcutSummary({ data }: { data: Leaderboard }) {
+  const tested = withShortcut(data);
+  const affected = data.benchmarks
+    .map((b) => ({ b, ...breakdown(b, data) }))
+    .filter((x) => x.factor < 1)
+    .sort((a, z) => z.base - z.composite - (a.base - a.composite));
+  const unknown = data.benchmarks.filter((b) => {
+    const c = shortcuts(b);
+    return c.not_shown.length + c.untested.length > 0 && c.failed.length === 0;
+  });
+  const exempt = tested.filter((b) => b.gate != null && b.gate >= (data.gate_threshold ?? 0.8));
   return (
-    <details className="group border-t border-line first:border-t-0">
-      <summary className="grid cursor-pointer list-none grid-cols-[3.25rem_1fr_3rem] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[3.25rem_1fr_9rem_3rem]">
-        <span className="font-mono text-[12px] text-faint">{s.id}</span>
-        <span className="text-[14px] leading-snug text-fg">{s.text}</span>
-        <span className="col-span-2 col-start-2 sm:col-span-1 sm:col-start-3 sm:row-start-1">
-          <Bar s={s} />
-        </span>
-        <span className="num col-start-3 row-start-1 text-right sm:col-start-4">
-          <span className="block text-[15px] font-semibold">{pct(s.share)}</span>
-          <span className="block text-[11px] text-faint">of {s.n}</span>
-        </span>
-      </summary>
-      <div className="space-y-1.5 pb-4 pl-[4.25rem] text-[13px] text-fg-2">
-        {s.pass.length > 0 && (
-          <p>
-            <span className="text-pass">Pass ({s.pass.length}):</span> <Names bs={s.pass} />
-          </p>
-        )}
-        {s.fail.length > 0 && (
-          <p>
-            <span className="text-fail">Fail ({s.fail.length}):</span> <Names bs={s.fail} />
-          </p>
-        )}
-        {s.unshown.length > 0 && (
-          <p>
-            <span className="text-warn">Not shown ({s.unshown.length}):</span> <Names bs={s.unshown} />
-          </p>
-        )}
+    <section className="card mt-6 p-5 sm:p-7" id="shortcut-findings">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2>Shortcuts</h2>
+        <NextLink href="/method/#shortcuts">How the penalty works</NextLink>
       </div>
-    </details>
+      <p className="note">
+        A documented failure can mean the agent could access an answer. It doesn’t establish that a model used it.
+      </p>
+      <div className="folds">
+        <Fold title={`${affected.length} benchmarks lost rating points`}>
+          <table className="reading-table">
+            <thead>
+              <tr>
+                <th>Benchmark</th>
+                <th>Failed</th>
+                <th>Average</th>
+                <th>Penalty</th>
+                <th>Rating</th>
+              </tr>
+            </thead>
+            <tbody>
+              {affected.map(({ b, base, composite }) => {
+                const c = shortcuts(b);
+                return (
+                  <tr key={b.slug}>
+                    <td>
+                      <a href={`/b/${b.slug}/#shortcuts`}>{b.name}</a>
+                    </td>
+                    <td>
+                      {c.failed.length} / {c.checked}
+                    </td>
+                    <td>{points(base)}</td>
+                    <td>−{points(base - composite)}</td>
+                    <td>{points(composite, 0)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Fold>
+        {exempt.length > 0 && (
+          <Fold
+            title={
+              exempt.length === 1
+                ? "1 benchmark stayed at the threshold"
+                : `${exempt.length} had failures within the allowance`
+            }
+          >
+            <p>
+              Failures in up to {percent(1 - (data.gate_threshold ?? 0.8))} of applicable checks cost ordinary credit. The
+              extra multiplier stays at 1 unless a grader test sets a lower limit.
+            </p>
+            <Names bs={exempt} hash="shortcuts" />
+          </Fold>
+        )}
+        <Fold title={`${unknown.length} had unverified checks and no documented failures`}>
+          <p>Missing evidence earns zero on the relevant check in Grading or Tasks. It adds no shortcut penalty.</p>
+          <Names bs={unknown} hash="shortcuts" />
+        </Fold>
+      </div>
+    </section>
   );
 }
 
@@ -73,120 +147,126 @@ export default function FindingsPage() {
   const { data } = loadLeaderboard();
   const stats = checkStats(data).filter((s) => s.n > 0);
   const byId = Object.fromEntries(stats.map((s) => [s.id, s]));
-  const total = data.benchmarks.length;
-  const shortcut = withShortcut(data);
   const q = data.checklist_quality;
   const headline = [
-    { value: shortcut.length / total, label: "have a working shortcut to score without solving the task" },
-    { value: byId["R.10"]?.share ?? 0, label: "report error bars or confidence intervals" },
-    { value: byId["O.x.6"]?.share ?? 0, label: "measured how often their grader is wrong" },
-    { value: byId["K.4"]?.share ?? 0, label: "measured training-data contamination in any model" },
-  ];
-
+    {
+      value: withShortcut(data).length / data.benchmarks.length,
+      label: "have a documented shortcut failure",
+      id: "shortcut-findings",
+    },
+    { value: byId["R.10"]?.share ?? 0, label: "report uncertainty in their scores", id: "finding-R.10" },
+    { value: byId["O.x.6"]?.share ?? 0, label: "had people recheck judgment calls", id: "finding-O.x.6" },
+    { value: byId["K.4"]?.share ?? 0, label: "tested for exposure during training", id: "finding-K.4" },
+  ].filter((h) => h.id === "shortcut-findings" || byId[h.id.slice("finding-".length)]);
   return (
-    <>
-      <section className="pb-8 pt-10 sm:pt-14">
-        <h1 className="font-serif text-[40px] leading-[1.05] sm:text-[52px]">Findings</h1>
-      </section>
-
-      <section className="card grid grid-cols-2 divide-line px-2 py-5 md:grid-cols-4 md:divide-x">
+    <div className="findings">
+      <h1 className="pt-6 pb-7 font-serif text-[40px] font-semibold tracking-tight sm:text-[48px]">Findings</h1>
+      <section className="card grid grid-cols-2 divide-line px-2 py-4 md:grid-cols-4 md:divide-x">
         {headline.map((h) => (
-          <div key={h.label} className="px-5 py-2">
-            <div className="num font-serif text-[40px] leading-none">{pct(h.value)}</div>
-            <div className="mt-2 text-[13px] leading-snug text-fg-2">{h.label}</div>
-          </div>
+          <a key={h.id} href={`#${h.id}`} className="px-4 py-2 hover:text-build">
+            <strong className="num font-serif text-[36px] leading-none">{Math.round(h.value * 100)}%</strong>
+            <div className="mt-1 text-[14px] leading-snug">{h.label}</div>
+          </a>
         ))}
       </section>
-
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-fg-2">
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-pass" />Pass</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-fail" />Fail</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-warn/70" />Not shown</span>
+      <ShortcutSummary data={data} />
+      <div className="credit-key mt-8">
+        <strong>Share passing each check</strong>
+        <span>
+          <i className="bg-pass" />
+          Passed
+        </span>
+        <span>
+          <i className="bg-fail" />
+          Failed
+        </span>
+        <span>
+          <i className="bg-warn" />
+          Unverified
+        </span>
       </div>
-
-      {data.axes
-        .filter((ax) => stats.some((s) => s.axis === ax.key))
-        .map((ax) => {
-          const rows = stats.filter((s) => s.axis === ax.key).sort((a, b) => a.share - b.share || b.n - a.n);
-          return (
-            <section key={ax.key} className="card mt-5 px-6 py-6 sm:px-8">
-              <div className="flex items-baseline justify-between gap-4">
-                <h2 className="font-serif text-[24px]">{ax.label}</h2>
-                <Link href={`/method/#${ax.key}`} className="text-[13px] text-muted underline underline-offset-4 hover:text-fg">
-                  {ax.short}
-                </Link>
+      {data.axes.map((ax) => {
+        const rows = stats.filter((s) => s.axis === ax.key).sort((a, z) => a.share - z.share || z.n - a.n);
+        return (
+          rows.length > 0 && (
+            <section key={ax.key} className="card mt-4 px-4 py-5 sm:px-7">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <h2>{ax.label}</h2>
+                <NextLink href={`/method/#${ax.key}`}>Scoring rules</NextLink>
               </div>
-              <div className="mt-3">
-                {rows.map((s) => (
-                  <CheckRow key={s.id} s={s} />
-                ))}
-              </div>
+              {rows.map((s) => (
+                <CheckRow key={s.id} s={s} />
+              ))}
             </section>
-          );
-        })}
-
-      {q && q.score !== null && (
-        <section id="checklist-quality" className="card mt-5 scroll-mt-8 px-6 py-6 sm:px-8">
-          <h2 className="font-serif text-[24px]">Checking the checklist</h2>
-          <div className="mt-4 grid grid-cols-2 gap-y-4 sm:grid-cols-4">
-            {[
-              [pct(q.score), `of ${q.judged} scored checks meet every test below`],
-              [q.agreement !== null ? pct(q.agreement) : "–", `agreement between two independent auditors on ${q.agreement_benchmarks} benchmarks`],
-              [q.holds_up != null ? pct(q.holds_up) : "–", `of ${q.holds_up_n ?? 0} documented claims tested against code held up`],
-              [String(q.tracked), "checks shown above but not scored, since almost every benchmark passes or fails them"],
-            ].map(([v, l]) => (
-              <div key={l} className="pr-4">
-                <div className="num font-serif text-[32px] leading-none">{v}</div>
-                <div className="mt-2 text-[13px] leading-snug text-fg-2">{l}</div>
-              </div>
-            ))}
-          </div>
-          <p className="mt-5 max-w-2xl text-[14px] text-fg-2">
-            A check meets the tests when it applies to at least ten benchmarks, between 5% and 95% of them pass it, at most
-            20% are Not shown, it does not run against the other checks in its rubric part, and a second auditor working
-            blind gives the same verdict at least 80% of the time, and at least 80% of its passes that rest on documents hold up when
-            tested against the benchmark&apos;s code and data. The second auditor was Codex (GPT-6.2) on{" "}
-            {q.agreement_benchmarks} benchmarks; a third reviewer settled each disagreement, and checks whose wording caused
-            disagreement were rewritten and audited again by both.
+          )
+        );
+      })}
+      {q?.score != null && (
+        <section id="checklist-quality" className="card mt-6 p-5 sm:p-7">
+          <h2>Checking the checklist</h2>
+          <p className="lede">
+            {q.good} of {q.judged} scored checks met every test we could run. We track {q.tracked} more without scoring them.
           </p>
-          {q.checks.some((c) => c.scored && c.status === "weak") && (
-            <div className="mt-4 text-[13px] text-fg-2">
-              <p className="font-medium text-fg">Checks that miss a test</p>
-              <ul className="mt-1 space-y-1">
-                {q.checks
-                  .filter((c) => c.scored && c.status === "weak")
-                  .map((c) => (
-                    <li key={c.id}>
-                      <span className="font-mono text-[12px] text-faint">{c.id}</span>{" "}
-                      {Object.entries(c.tests)
-                        .filter(([, ok]) => !ok)
-                        .map(([k]) =>
-                          k === "agreement"
-                            ? `auditors agree ${pct(c.agreement ?? 0)} of ${c.agreement_n}`
-                            : k === "separates"
-                              ? `${pct(c.pass_share)} pass`
-                              : k === "settled"
-                                ? `${pct(c.unshown_share)} Not shown`
-                                : k === "consistent"
-                                  ? "runs against its rubric part"
-                                  : k === "holds_up"
-                                    ? `${pct(c.holds_up ?? 0)} of ${c.holds_up_n} tested passes held up in the code`
-                                    : "applies to few",
-                        )
-                        .join(", ")}
-                    </li>
+          <div className="folds">
+            <Fold title="What makes a check useful?">
+              <table className="reading-table">
+                <thead>
+                  <tr>
+                    <th>Test</th>
+                    <th>Requirement</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["Enough examples", "At least 10 benchmarks qualify."],
+                    ["Distinguishes benchmarks", "5% to 95% pass."],
+                    ["Public evidence", "At most 20% are unverified."],
+                    ["Consistency", "Correlation with the other checks in the measure exceeds −0.1 when available."],
+                    ["Auditor agreement", "At least 80% when there are five or more independent reviews."],
+                    ["Claims hold up", "Code supports at least 80% of the tested claims when five or more can be checked."],
+                  ].map(([k, v]) => (
+                    <tr key={k}>
+                      <td>{k}</td>
+                      <td>{v}</td>
+                    </tr>
                   ))}
-              </ul>
-            </div>
-          )}
+                </tbody>
+              </table>
+              <p>
+                The agreement comparison groups failures and unverified checks together because both earn zero credit.
+                Agreement was {percent(q.agreement ?? 0)} across {q.agreement_benchmarks} benchmarks. Code supported{" "}
+                {percent(q.holds_up ?? 0)} of {q.holds_up_n} testable claims.
+              </p>
+            </Fold>
+            <Fold title="Which checks missed a threshold?">
+              {q.checks
+                .filter((c) => c.scored && c.status !== "good")
+                .map((c) => (
+                  <p key={c.id}>
+                    <a href={`/method/#rule-${c.id}`}>{checkNames[c.id]}</a> ·{" "}
+                    {Object.entries(c.tests)
+                      .filter(([, ok]) => !ok)
+                      .map(([k]) =>
+                        k === "agreement"
+                          ? `${percent(c.agreement ?? 0)} agreement across ${c.agreement_n} reviews`
+                          : k === "separates"
+                            ? `${percent(c.pass_share)} pass`
+                            : k === "settled"
+                              ? `${percent(c.unshown_share)} unverified`
+                              : k === "consistent"
+                                ? "weak alignment with other checks"
+                                : k === "holds_up"
+                                  ? `${percent(c.holds_up ?? 0)} of ${c.holds_up_n} claims held up`
+                                  : "too few examples",
+                      )
+                      .join(", ")}
+                  </p>
+                ))}
+            </Fold>
+          </div>
+          <NextLink href="/method/#audit-quality">Audit studies and limitations</NextLink>
         </section>
       )}
-
-      <p className="mt-6 max-w-2xl text-[13px] text-muted">
-        Not shown means no public evidence settled the check either way; it scores the same as a fail. Headroom, Reliable
-        and Novelty come from model results rather than checks, so they are not listed here.{" "}
-        <Link href="/method/" className="underline underline-offset-4">Method</Link>
-      </p>
-    </>
+    </div>
   );
 }

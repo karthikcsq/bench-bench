@@ -20,6 +20,8 @@ import json
 import shutil
 import subprocess
 import sys
+from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 from . import epoch, metrics, probes, store
@@ -59,10 +61,17 @@ def cmd_metrics(args) -> int:
     from . import collected
 
     data = epoch.load()
+    as_of = date.today()
     every = load_cards()
     wanted = {c.slug for c in _cards(args.slugs)}
     results: dict[str, dict] = {}
     info: dict[str, dict] = {}
+
+    # The same leave-one-out fit drives Headroom, Novelty, drift, and the model plot.
+    # Targets outside the matrix all use the full fit. Cache only during this run.
+    @lru_cache(maxsize=None)
+    def strength(exclude: str) -> dict[str, float]:
+        return metrics._fit_general_factor(data.matrix, exclude=exclude)
 
     # Pass 1: everything that can be computed directly from score data.
     for card in every:
@@ -71,9 +80,9 @@ def cmd_metrics(args) -> int:
         scores = data.scores(card.epoch) if card.epoch else []
         # An arena's Elo rows are on a different scale from Epoch's fractions, so never mix them:
         # with an Epoch source, the Elo rows only feed the arena-specific Headroom and Reliable.
+        epoch_keys = {s.model for s in scores}
         if not (arena and scores):
-            have = {s.model for s in scores}
-            scores += [s for s in collected.load_scores(card.slug, data, meta) if s.model not in have]
+            scores += [s for s in collected.load_scores(card.slug, data, meta) if s.model not in epoch_keys]
         rb, ceil = _bounds(card, data)
         if card.random_baseline is None and meta.get("random_baseline") is not None:
             rb = float(meta["random_baseline"])
@@ -83,22 +92,32 @@ def cmd_metrics(args) -> int:
         released = _released(card, data)
         target_name = card.epoch.benchmark if card.epoch and card.epoch.benchmark else card.name
 
+        theta = strength(target_name if target_name in data.matrix else "")
         if arena:
             disc = collected.elo_separation(collected.raw_elos(card.slug))
         else:
             disc = (
-                metrics.headroom_curve(data, target_name, scores, rb, ceil)
-                or metrics.discriminative_power(scores, rb, ceil)
+                metrics.headroom_curve(data, target_name, scores, rb, ceil, today=as_of, theta=theta)
+                or metrics.discriminative_power(scores, rb, ceil, today=as_of)
                 or metrics.headroom_best_score(scores, rb, ceil)
             )
-        rel = metrics.reliability(collected.elo_rows(card.slug)) if arena else metrics.reliability(scores, n_items=n_items)
+        nov = metrics.novelty(data, target_name, scores, released, theta=theta)
+        evidence = metrics.model_evidence(data, scores, theta, nov, epoch_keys)
+        if disc and not arena:
+            disc["matched"] = sum(row["strength"] is not None for row in evidence)
+            disc["best_model"] = evidence[0]["model"]
+            disc["tied"] = sum(row["score"] == disc["best"] for row in evidence)
+        rel = (metrics.reliability(collected.elo_rows(card.slug), today=as_of) if arena
+               else metrics.reliability(scores, today=as_of, n_items=n_items))
         if arena and rel:
             rel.update(method="arena", stderr_source="published Elo intervals")
         results[card.slug] = {
             "discrimination": disc,
             "reliability": rel,
-            "novelty": metrics.novelty(data, target_name, scores, released) if scores else None,
-            "drift": metrics.release_drift(data, target_name, scores, released, rb, ceil) if scores else None,
+            "novelty": nov,
+            "drift": metrics.release_drift(data, target_name, scores, released, rb, ceil, theta=theta) if scores else None,
+            "as_of": as_of.isoformat(),
+            "model_scores": evidence,
             "n_scores": len(scores),
             "n_items": n_items,
         }
@@ -110,6 +129,7 @@ def cmd_metrics(args) -> int:
             "rb": rb,
             "ceil": ceil,
             "target": target_name,
+            "theta": theta,
         }
 
     # Pass 2: fallbacks that lean on what pass 1 measured elsewhere.
@@ -122,7 +142,10 @@ def cmd_metrics(args) -> int:
             r["reliability"] = metrics.reliability_from_items(r["n_items"], best, reference_step)
         if r["reliability"] is None:
             sc, rb_, ceil_, tn = info[slug]["scores"], info[slug]["rb"], info[slug]["ceil"], info[slug]["target"]
-            r["reliability"] = metrics.reliability_from_scatter(data, tn, sc, rb_, ceil_) if sc else None
+            if sc:
+                r["reliability"] = metrics.reliability_from_scatter(
+                    data, tn, sc, rb_, ceil_, theta=info[slug]["theta"], today=as_of,
+                )
         if r["novelty"] is None:
             earlier = [
                 info[k]["card"]
@@ -133,6 +156,12 @@ def cmd_metrics(args) -> int:
                 and (released is None or (info[k]["released"] is not None and info[k]["released"] < released))
             ]
             r["novelty"] = metrics.novelty_from_catalog(card, earlier)
+            r["novelty"]["released"] = released.isoformat() if released else None
+            shared = {s.model for s in info[slug]["scores"] if s.model in info[slug]["theta"]}
+            r["novelty"]["max_shared"] = max(
+                (len(shared.intersection(values)) for name, values in data.matrix.items()
+                 if name != info[slug]["target"]), default=0,
+            )
 
     fmt = lambda x: f"{x['score']:.2f}" if x and x.get("score") is not None else "–"  # noqa: E731
     for slug, r in results.items():

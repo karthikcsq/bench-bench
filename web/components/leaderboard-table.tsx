@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import type { Axis, Benchmark, Category, Group } from "@/lib/types";
+import type { tableRows } from "@/lib/data";
+import type { Axis, Category, Group } from "@/lib/types";
 import { groupColor } from "@/lib/categories";
 import { CatIcon } from "./cat-icon";
 
+type Row = ReturnType<typeof tableRows>[number];
 type Dir = "asc" | "desc";
 
 const scoreText = (s: number | null) => (s === null ? "text-faint" : "text-fg");
@@ -18,7 +20,7 @@ export function LeaderboardTable({
   categories,
 }: {
   axes: Axis[];
-  benchmarks: Benchmark[];
+  benchmarks: Row[];
   groups: Group[];
   categories: Category[];
 }) {
@@ -27,7 +29,7 @@ export function LeaderboardTable({
   const router = useRouter();
   const [sort, setSort] = useState<{ key: string; dir: Dir }>({ key: "composite", dir: "desc" });
 
-  const val = (b: Benchmark, key: string): number | string | null =>
+  const val = (b: Row, key: string): number | string | null =>
     key === "name" ? b.name.toLowerCase() : key === "composite" ? b.composite : (b.axes.find((a) => a.axis === key)?.score ?? null);
 
   const rows = useMemo(
@@ -112,14 +114,30 @@ export function LeaderboardTable({
                   </span>
                 </Link>
               </td>
-              <td className="border-x border-line px-3 py-3 text-center text-[16px] font-semibold">
-                {b.composite === null ? "–" : Math.round(b.composite * 100)}
+              <td className="border-x border-line text-center text-[16px] font-semibold">
+                <Link
+                  href={`/b/${b.slug}/#rating-breakdown`}
+                  prefetch={false}
+                  onClick={event => event.stopPropagation()}
+                  aria-label={`${b.name} · Rating breakdown`}
+                  className="block px-3 py-3 hover:bg-line hover:underline"
+                >
+                  {b.composite === null ? "–" : Math.round(b.composite * 100)}
+                </Link>
               </td>
               {axes.map((a) => {
                 const s = b.axes.find((x) => x.axis === a.key)?.score ?? null;
                 return (
-                  <td key={a.key} className={`px-3 py-3 text-center ${scoreText(s)}`}>
-                    {s === null ? "–" : Math.round(s * 100)}
+                  <td key={a.key} className={`text-center ${scoreText(s)}`}>
+                    <Link
+                      href={`/b/${b.slug}/#${a.key}`}
+                      prefetch={false}
+                      onClick={event => event.stopPropagation()}
+                      aria-label={`${b.name} · ${a.label} · ${s === null ? "unavailable" : Math.round(s * 100)}`}
+                      className="block rounded-lg px-3 py-3 hover:bg-line hover:underline"
+                    >
+                      {s === null ? "–" : Math.round(s * 100)}
+                    </Link>
                   </td>
                 );
               })}

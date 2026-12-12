@@ -1,8 +1,7 @@
 """Data-driven axes: discriminative power and novelty, computed from public model scores.
 
-Novelty asks how much of a benchmark's variation across models is already explained by
-(a) a general-capability factor fitted on every other benchmark, and (b) its single most
-similar benchmark. A benchmark whose scores are mostly predicted by either adds little.
+Novelty compares residuals after accounting for overall model strength. Only overlap
+with a qualifying benchmark can reduce the score. The strength fit itself costs nothing.
 """
 
 from __future__ import annotations
@@ -82,8 +81,10 @@ def discriminative_power(
         parts.append(min(1.0, months_to_ceiling / 24.0))  # 2+ years of runway = full marks
     return {
         "score": float(np.mean(parts)),
+        "method": "observed",
         "headroom": headroom,
         "resolution": resolution,
+        "pairs": len(pairs) if resolution is not None else None,
         "best": best,
         "ceiling": ceiling,
         "random_baseline": random_baseline,
@@ -154,13 +155,17 @@ PRIOR_MIN_OVERLAP = 10  # small overlaps are discounted by the lower confidence 
 SATURATED_HEADROOM = 0.10  # an earlier benchmark with less room than this no longer counts as a source
 
 
+def _residuals(a: np.ndarray, b: np.ndarray, g: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    X = np.stack([np.ones_like(g), g], 1)
+    return (a - X @ np.linalg.lstsq(X, a, rcond=None)[0],
+            b - X @ np.linalg.lstsq(X, b, rcond=None)[0])
+
+
 def _residual_corr(a: np.ndarray, b: np.ndarray, g: np.ndarray) -> float:
     """Correlation of a and b after regressing each on g (a partial correlation)."""
     if len(g) < 4 or np.std(g) == 0:
         return float("nan")
-    X = np.stack([np.ones_like(g), g], 1)
-    ra = a - X @ np.linalg.lstsq(X, a, rcond=None)[0]
-    rb = b - X @ np.linalg.lstsq(X, b, rcond=None)[0]
+    ra, rb = _residuals(a, b, g)
     if np.std(ra) == 0 or np.std(rb) == 0:
         return float("nan")
     return float(np.corrcoef(ra, rb)[0, 1])
@@ -179,7 +184,8 @@ def _headroom_of(data: EpochData, name: str, vals: dict[str, float]) -> float | 
 
 
 def novelty(
-    data: EpochData, target_name: str, target: list[Score], released: date | None = None
+    data: EpochData, target_name: str, target: list[Score], released: date | None = None,
+    *, theta: dict[str, float] | None = None,
 ) -> dict | None:
     """Does this benchmark tell you something that earlier, still-useful benchmarks don't?
 
@@ -196,69 +202,114 @@ def novelty(
     if len(tvals) < MIN_MODELS:
         return None
 
-    theta = _fit_general_factor(data.matrix, exclude=target_name)
+    if theta is None:
+        theta = _fit_general_factor(data.matrix, exclude=target_name)
     shared = [m for m in tvals if m in theta]
     y = _logit(np.array([tvals[m] for m in shared])) if shared else np.array([])
     r2_general = _r2(y, np.array([theta[m] for m in shared])) if len(shared) >= MIN_MODELS else None
 
-    nearest, considered, skipped_saturated, skipped_later = None, 0, 0, 0
+    comparisons, saturated, later = [], [], []
+    insufficient = {}
     for b, vals in data.matrix.items():
         if b == target_name:
             continue
         common = [m for m in tvals if m in vals and m in theta]
         if len(common) < PRIOR_MIN_OVERLAP:
+            insufficient[b] = len(common)
             continue
         b_released = _date((data.meta.get(b) or {}).get("release_date"))
         if released and b_released and b_released >= released:
-            skipped_later += 1
+            later.append(b)
             continue
         hr = _headroom_of(data, b, vals)
         if hr is not None and hr < SATURATED_HEADROOM:
-            skipped_saturated += 1
+            saturated.append(b)
             continue
-        considered += 1
         g = np.array([theta[m] for m in common])
         ya = _logit(np.array([tvals[m] for m in common]))
         yb = _logit(np.array([vals[m] for m in common]))
-        r_raw = float(np.corrcoef(ya, yb)[0, 1])
+        r_raw = float(np.corrcoef(ya, yb)[0, 1]) if np.std(ya) and np.std(yb) else None
         # Agreement beyond overall strength: correlate what's left after removing the general
         # factor from both. Different methods that both track capability leave unrelated residuals.
         r = _residual_corr(ya, yb, g)
-        if math.isnan(r) or r <= 0:
-            continue
-        r_low = _r_lower_bound(r, len(common) - 1)
-        if nearest is None or r_low > nearest["r_low"]:
-            nearest = {
-                "name": b,
-                "r": r,
-                "r_raw": r_raw,
-                "r_low": r_low,
-                "n": len(common),
-                "released": b_released.isoformat() if b_released else None,
-            }
+        r_low = _r_lower_bound(r, len(common) - 1) if r > 0 else 0.0
+        comparisons.append({
+            "name": b,
+            "r": r if math.isfinite(r) else None,
+            "r_raw": r_raw,
+            "r_low": r_low,
+            "n": len(common),
+            "released": b_released.isoformat() if b_released else None,
+        })
 
-    if nearest is None and not (skipped_saturated or skipped_later):
-        # No other benchmark shares enough models to compare against: unknown, not novel.
+    # Small samples frequently tie at zero. Show the strongest observed match in a tie.
+    comparisons.sort(key=lambda c: (c["r_low"], c["r"] if c["r"] is not None else -2), reverse=True)
+    nearest = next((c for c in comparisons if c["r"] is not None and c["r"] > 0), None)
+    if nearest is None and not (saturated or later):
+        # No usable positive comparison or dated/saturated exclusion. Use the catalog fallback.
         return None
     return {
         "score": 1.0 - (nearest["r_low"] ** 2 if nearest else 0.0),
         "r2_general": r2_general,
         "nearest": nearest,
-        "considered": considered,
-        "skipped_saturated": skipped_saturated,
-        "skipped_later": skipped_later,
+        "considered": len(comparisons),
+        "skipped_saturated": len(saturated),
+        "skipped_later": len(later),
+        "comparisons": comparisons,
+        "insufficient": dict(sorted(insufficient.items(), key=lambda x: (-x[1], x[0]))),
+        "saturated": saturated,
+        "later": later,
+        "matched": len(shared),
+        "released": released.isoformat() if released else None,
         "n_models": len(tvals),
     }
+
+
+def model_evidence(
+    data: EpochData, target: list[Score], theta: dict[str, float], comparison: dict | None, epoch_keys: set[str],
+) -> list[dict]:
+    """Inputs for this benchmark page only, separate from the aggregate leaderboard.
+
+    Preserve the model scores used by the engine, including scores that could not be matched.
+    The closest pair uses its own regressions on shared models, not the Headroom curve.
+    """
+    nearest = (comparison or {}).get("nearest")
+    peer = data.matrix[nearest["name"]] if nearest and "r" in nearest else {}
+    common = [s for s in target if s.model in theta and s.model in peer]
+    paired = {}
+    if common:
+        ra, rb = _residuals(
+            _logit(np.array([s.value for s in common])),
+            _logit(np.array([peer[s.model] for s in common])),
+            np.array([theta[s.model] for s in common]),
+        )
+        for s, a, b in zip(common, ra, rb):
+            paired[s.model] = {"peer": peer[s.model], "residual": float(a), "peer_residual": float(b)}
+    return [
+        {
+            "model": data.model_names.get(s.model, s.model.removeprefix("ext:")),
+            "source": "Epoch AI" if s.model in epoch_keys else "Collected",
+            **({"version": s.model} if s.model in data.model_names and data.model_names[s.model] != s.model else {}),
+            **({"released": s.release.isoformat()} if s.release else {}),
+            **({"stderr": s.stderr} if s.stderr is not None else {}),
+            "score": s.value,
+            "strength": theta.get(s.model),
+            **paired.get(s.model, {}),
+        }
+        for s in sorted(target, key=lambda s: -s.value)
+    ]
 
 
 # ---------------------------------------------------------------- shared: fit on the strength scale
 
 
-def _strength_fit(data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float):
+def _strength_fit(data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float,
+                  theta: dict[str, float] | None = None):
     """Place the benchmark on the overall-strength scale, the way Epoch AI's Capabilities Index
     does: logit(share of the usable range) = mu + slope * strength. Returns the fit, the strength
     of every model, and the per-model points used. None when too few models overlap."""
-    theta = _fit_general_factor(data.matrix, exclude=target_name)
+    if theta is None:
+        theta = _fit_general_factor(data.matrix, exclude=target_name)
     if not theta:
         return None
     span = ceil - rb
@@ -296,7 +347,8 @@ def _frontier_strength(theta: dict[str, float], dates: dict, today: date) -> tup
 
 
 def headroom_curve(
-    data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float, today: date | None = None
+    data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float, today: date | None = None,
+    *, theta: dict[str, float] | None = None,
 ) -> dict | None:
     """Where today's frontier sits on this benchmark's difficulty curve, and how long until it
     reaches 90% of the usable range at the frontier's recent pace.
@@ -306,7 +358,7 @@ def headroom_curve(
     score = mean(room, runway)
     """
     today = today or date.today()
-    fit = _strength_fit(data, target_name, target, rb, ceil)
+    fit = _strength_fit(data, target_name, target, rb, ceil, theta)
     if fit is None or fit["slope"] <= 0.05:
         return None
     C, g = _frontier_strength(fit["theta"], data.model_dates, today)
@@ -322,6 +374,8 @@ def headroom_curve(
         "expected_frontier": expected,
         "room": room,
         "months_to_90": months,
+        "frontier_strength": C,
+        "monthly_gain": g,
         "difficulty": -fit["mu"] / fit["slope"],
         "slope": fit["slope"],
         "best": max(s.value for s in target),
@@ -391,6 +445,8 @@ def reliability(
         return None
     return {
         "score": float(np.mean(parts)),
+        "recent_models": len(recent),
+        "median_stderr": se_med,
         "snr": snr,
         "snr_score": snr_score,
         "mdd": mdd,
@@ -416,7 +472,7 @@ def _kendall(a: np.ndarray, b: np.ndarray) -> float:
 
 def release_drift(
     data: EpochData, target_name: str, target: list[Score], released: date | None, rb: float, ceil: float,
-    lag_days: int = 182, min_side: int = 10,
+    lag_days: int = 182, min_side: int = 10, *, theta: dict[str, float] | None = None,
 ) -> dict | None:
     """Do models released well after the benchmark score above what their overall strength
     predicts? A positive gap (in logit units) suggests leakage into training data or training
@@ -425,7 +481,7 @@ def release_drift(
     """
     if released is None:
         return None
-    fit = _strength_fit(data, target_name, target, rb, ceil)
+    fit = _strength_fit(data, target_name, target, rb, ceil, theta)
     if fit is None:
         return None
     resid = fit["y"] - (fit["mu"] + fit["slope"] * fit["t"])
@@ -508,14 +564,18 @@ def novelty_from_catalog(card, earlier: list) -> dict:
         "method": "catalog",
         "nearest": {"name": e.name, "similarity": top},
         "compared": len(earlier),
+        "candidates": [e.name for _, e in scored],
     }
 
 
-def reliability_from_scatter(data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float) -> dict | None:
+def reliability_from_scatter(
+    data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float,
+    *, theta: dict[str, float] | None = None, today: date | None = None,
+) -> dict | None:
     """With no error bars and no question count: estimate noise from how far scores scatter
     around the benchmark's difficulty curve. The scatter includes real differences between
     models as well as noise, so this overstates noise and the result is a cautious lower bound."""
-    fit = _strength_fit(data, target_name, target, rb, ceil)
+    fit = _strength_fit(data, target_name, target, rb, ceil, theta)
     if fit is None:
         return None
     span = ceil - rb
@@ -525,7 +585,7 @@ def reliability_from_scatter(data: EpochData, target_name: str, target: list[Sco
     if se <= 0:
         return None
     with_se = [Score(s.model, s.value, s.release or data.model_dates.get(s.model), se) for s, _ in fit["pts"]]
-    out = reliability(with_se)
+    out = reliability(with_se, today=today)
     if out:
         out.update(method="scatter", stderr_source="scatter around the difficulty curve (upper bound on noise)")
     return out

@@ -1,6 +1,6 @@
 # Bench-Bench
 
-Bench-Bench rates AI benchmarks as measuring instruments. Each benchmark gets a Rating out of 100 built from nine rubric parts, and every audit verdict cites the line of code, paper section or web page it rests on.
+Bench-Bench rates how much you can learn from an AI benchmark’s results. Each rating combines nine measures into a score out of 100. Every pass and failure cites its evidence.
 
 Questions, corrections and disputed verdicts go in [GitHub issues](https://github.com/karthikcsq/bench-bench/issues). Shortcut exploits go in `exploits/` (see `exploits/README.md`).
 
@@ -18,13 +18,23 @@ Questions, corrections and disputed verdicts go in [GitHub issues](https://githu
 | Adoption | Do labs and evaluators use it? | Audit with web search, OpenAlex citations |
 | Leak-proof | Are its answers unlikely to be in training data? | Audit (half weight) |
 
-An audited part's score is the share of its checks that pass. A check marked not shown (no public evidence either way) counts as not passing. Checks that almost every benchmark passes or fails are audited but left out of scores. The checklist (`benchbench/checklist.yaml`, 87 checks) adapts the Agentic Benchmark Checklist (Zhu et al., NeurIPS 2025), BetterBench (Reuel et al., NeurIPS 2024) and Bean et al. (2025).
+We score the applicable checks on each audited measure. A pass earns one point. Some implementation claims earn half a point when only the authors’ documentation supports them. Failed and unverified checks earn zero. Excluded and unscored checks stay out of the denominator. The [87 checks](benchbench/checklist.yaml) draw on the [Agentic Benchmark Checklist](https://arxiv.org/abs/2507.02825), [BetterBench](https://arxiv.org/abs/2411.12990) and [Measuring What Matters](https://arxiv.org/abs/2511.04703).
 
-The Rating is the weighted mean of the parts, multiplied by a shortcut factor between 0.5 and 1. The factor drops below 1 when fewer than 80% of the shortcut checks pass or a probe scores well without solving anything. A shortcut check that is not shown counts as not passing, so withholding a grader does not avoid the factor.
+## Shortcut penalty
 
-Probes are model-free answers (empty, refusal, "N/A", every option, the longest option, doing nothing) run through the benchmark's own grader. A probe that beats chance by at least 5 points and its error bar is an exploit.
+A shortcut lets a model earn credit without solving the task. Nine checks cover ways this can happen. We count a cited failure when the evidence shows a flaw. An unverified protection or a missing test still earns zero credit in Grading or Tasks, but adds no extra penalty.
 
-The full method is on the site's Method page and in `web/app/method/page.tsx`.
+The penalty starts when documented failures exceed 20% of applicable shortcut checks. Unverified checks stay in the denominator. A probe can also set a limit. We run simple answers through the benchmark’s grader and check whether the highest score beats chance by more than five percentage points and more than two standard errors. When it does, we subtract the excess above chance as a fraction of the usable range from 1. That result caps both Grading and the share used in the formula below.
+
+```text
+share  = 1 − documented failures / applicable shortcut checks
+factor = 0.5 + 0.5 × min(1, share / 0.8)
+rating = weighted average × factor
+```
+
+Without applicable checks or a probe, the factor stays at 1. [FrontierCode 2.0](results/frontiercode/scorecard.json) has one documented failure and two unverified checks. Its factor is 0.9167. A weighted average of 50.21 gives a rating of 46.
+
+Select a score in the table to inspect its calculation. Headroom shows the fitted curve or the measure used when a curve is unavailable. Novelty shows which models overlap, how the scores change after adjusting for strength, and why a comparison costs points. The [Method page](web/app/method/page.tsx) includes interactive examples.
 
 ## Usage
 
@@ -41,9 +51,11 @@ uv run pytest -q
 cd web && npm install && npm run dev  # site, reads results/leaderboard.json
 ```
 
-Audits run through Claude Code (`claude -p`) on a Claude login, so no API key is needed. Each session runs in a fresh folder outside the project that holds only the benchmark's repository copy, its paper text and the audit file, so it cannot read earlier audits or the second-audit verdicts. The audit is then validated: every check has a verdict, pass and fail cite evidence, every cited file and line range exists, and a shortcut check marked not applicable shows evidence too. Each audit records the Claude Code version, the models used, a hash of the paper text and the cost. Passes that cite only the paper or docs are then tested against the repository's code and data (`uv run benchbench claim-check`); a contradicted claim becomes a fail, and one the code can't test earns half credit. Codex audits every shortcut check a second time (`second-audit`), and `benchbench instrument` reports how the auditor compares with human reviewers, planted flaws and trivial baselines.
+The standard audit uses Claude Code (`claude -p`) in a fresh directory with the benchmark’s repository and paper. The auditor cannot read previous verdicts. Validation checks that every applicable rule has a verdict and that repository citations point to existing files and line ranges. A shortcut exclusion also needs a citation.
 
-`AGENTS.md` describes the same protocol for other coding agents.
+`uv run benchbench claim-check` compares claims from documentation with the available code. A contradiction fails the check. A practice described only by the authors may earn half credit if the code cannot settle the question. `second-audit` asks Codex to review shortcut checks independently. `benchbench instrument` measures how well the audits hold up against human reviews and other tests.
+
+`AGENTS.md` describes the direct protocol for other coding agents. FrontierCode 2.0 has a preliminary documentation audit using that protocol. See [REPRODUCE.md](REPRODUCE.md#frontiercode-20) for its sources and review status.
 
 ## Layout
 

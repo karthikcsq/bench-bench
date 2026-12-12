@@ -184,14 +184,47 @@ def test_failed_reaudit_overrides_stored_audit(tmp_path, monkeypatch):
     assert store.load_attempt("x")["cause"] == "auditor"
 
 
-def test_withheld_shortcut_checks_do_not_beat_shown_flaws():
+def test_shortcut_penalty_distinguishes_missing_evidence_from_explicit_failures():
     from benchbench.models import AuditResult, ItemResult, Status
     from benchbench.rubric import SHORTCUT_CHECKS
     from benchbench.scoring import shortcut_gate
 
     hidden = AuditResult(slug="x", model="m", items=[ItemResult(id=i, status=Status.UNVERIFIABLE) for i in SHORTCUT_CHECKS])
     shown = AuditResult(slug="x", model="m", items=[ItemResult(id=i, status=Status.FAIL, evidence=["repo:a.py:1-2"], flaw_shown=True) for i in SHORTCUT_CHECKS])
-    assert shortcut_gate(hidden, None)[0] == shortcut_gate(shown, None)[0] == 0
+    assert shortcut_gate(hidden, None)[0] == 1
+    assert shortcut_gate(shown, None)[0] == 0
+    assert build_scorecard(CARD, audit=hidden).axis("task_validity").score == 0
+    assert build_scorecard(CARD, audit=hidden).axis("outcome_validity").score == 0
+
+    mixed = AuditResult(slug="x", model="m", items=[
+        ItemResult(id="T.5", status=Status.FAIL, evidence=["repo:a.py:1-2"], flaw_shown=True),
+        ItemResult(id="O.c.2", status=Status.UNVERIFIABLE),
+        ItemResult(id="O.x.1", status=Status.FAIL, evidence=["paper:Section 2"], flaw_shown=False),
+        ItemResult(id="O.b.2", status=Status.NA),
+    ])
+    score, detail = shortcut_gate(mixed, None)
+    assert score == 2 / 3 and detail["checked"] == 3
+    assert detail["failed"] == ["T.5"] and detail["passed"] == []
+    assert detail["untested"] == ["O.x.1"] and detail["not_shown"] == ["O.c.2"]
+    assert build_scorecard(CARD, audit=mixed).axis("outcome_validity").score == 0
+    mixed.items[1].status = Status.PASS
+    assert shortcut_gate(mixed, None)[0] == score  # resolving an unknown as safe changes the axis only
+    mixed.items[0].flaw_shown = None
+    assert shortcut_gate(mixed, None)[0] == score  # cited legacy failure
+    mixed.items[0].evidence = []
+    assert shortcut_gate(mixed, None)[0] == 1
+
+
+def test_probe_can_limit_rating_even_when_all_shortcut_checks_are_unverified():
+    from benchbench.scoring import shortcut_gate
+
+    audit = _audit(Status.UNVERIFIABLE)
+    probe = ProbeReport(slug="x", random_baseline=0.25, score_ceiling=1.0,
+                        outcomes=[ProbeOutcome(probe="empty", n=100, mean=0.625, stderr=0.03, exploit=True)])
+    gate, detail = shortcut_gate(audit, probe)
+    assert detail["audit_score"] == 1 and detail["failed"] == []
+    assert gate == detail["probe_score"] == 0.5
+    assert shortcut_gate(_audit(Status.NA), None)[0] is None
 
 
 def test_improvements_rank_fixes_by_rating_gain():
@@ -214,3 +247,38 @@ def test_improvements_rank_fixes_by_rating_gain():
     assert by["O.b.2"]["shortcut"] and "O.b.2" in SHORTCUT_CHECKS
     # A failed shortcut check also costs the shortcut factor, so fixing it gains the most.
     assert out[0]["id"] == "O.b.2" and all(x["gain"] > 0 for x in out)
+
+
+def test_shortcut_penalty_starts_above_one_in_five():
+    from benchbench.rubric import SHORTCUT_CHECKS
+    from benchbench.scoring import composite, shortcut_gate
+
+    audit = _audit(Status.UNVERIFIABLE)
+    rows = [r for r in audit.items if r.id in SHORTCUT_CHECKS]
+    assert len(rows) == 5
+    rows[0].status, rows[0].flaw_shown = Status.FAIL, True
+    rows[1].status = Status.PASS
+    assert shortcut_gate(audit, None)[0] == 0.8
+    card = build_scorecard(CARD, audit=audit)
+    assert card.composite == composite(card.axes, penalty=False)["composite"] > 0
+    rows[2].status = Status.NA
+    assert shortcut_gate(audit, None)[0] == 0.75
+    card = build_scorecard(CARD, audit=audit)
+    assert card.composite < composite(card.axes, penalty=False)["composite"]
+
+
+def test_a_missing_shortcut_test_is_not_a_confirmed_failure_in_a_second_audit():
+    from benchbench.rubric import effective_status
+    from benchbench.second import _same
+
+    failed = ItemResult(id="T.5", status=Status.FAIL, flaw_shown=True, evidence=["repo:run.py:20"])
+    untested = failed.model_copy(update={"flaw_shown": False})
+    unknown = failed.model_copy(update={"status": Status.UNVERIFIABLE})
+    assert effective_status(untested) == Status.UNVERIFIABLE
+    assert effective_status(failed.model_copy(update={"evidence": [" "]})) == Status.UNVERIFIABLE
+    assert _same(unknown, untested)
+    assert not _same(failed, untested)
+    assert not _same(failed, unknown)
+    assert untested.status == Status.FAIL  # raw verdict preserved
+    other = untested.model_copy(update={"id": "R.10"})
+    assert effective_status(other) == Status.FAIL

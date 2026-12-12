@@ -85,6 +85,8 @@ def elo_separation(elos: list[float], k: int = 5) -> dict | None:
         "score": float(max(0.0, min(1.0, (p - 0.5) / 0.25))),
         "method": "arena",
         "win_rate_vs_5th": p,
+        "leader_elo": top[0],
+        "fifth_elo": top[k - 1],
         "n_models": len(elos),
     }
 

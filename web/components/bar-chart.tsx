@@ -13,6 +13,7 @@ export type Bar = {
   value: number | null;
   group?: string;
   categoryLabel?: string;
+  maker?: string;
   private?: boolean;
   note?: string;
   href?: string; // where clicking the bar goes; defaults to the benchmark page
@@ -181,7 +182,7 @@ function SearchBox({
     const scored = bars
       .map((b) => {
         const n = norm(b.name);
-        const c = norm(b.categoryLabel ?? "");
+        const c = norm([b.categoryLabel, b.maker].join(" "));
         const rank = !k ? 2 : n.startsWith(k) ? 0 : n.includes(k) ? 1 : c.includes(k) ? 2 : -1;
         return { b, rank };
       })

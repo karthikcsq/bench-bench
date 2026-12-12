@@ -91,7 +91,7 @@ class ItemResult(BaseModel):
     status: Status
     evidence: list[str] = Field(default_factory=list)
     note: str = ""
-    # Shortcut checks only: False when a fail means "never tested" rather than "the shortcut works".
+    # Shortcut checks only. False marks a missing test. True marks evidence of a flaw.
     flaw_shown: bool | None = None
 
 

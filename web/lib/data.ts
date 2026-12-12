@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Benchmark, Leaderboard } from "./types";
+import type { Benchmark, Leaderboard, ModelScore } from "./types";
 
 // LEADERBOARD_PATH overrides the default location (useful for testing).
 const REAL = process.env.LEADERBOARD_PATH ?? path.join(process.cwd(), "..", "results", "leaderboard.json");
@@ -19,4 +19,48 @@ export function loadLeaderboard(): { data: Leaderboard; sample: boolean } {
 
 export function getBenchmark(slug: string): Benchmark | undefined {
   return loadLeaderboard().data.benchmarks.find((b) => b.slug === slug);
+}
+
+// Keep individual audits and metric evidence out of the interactive index payload.
+export function tableRows(benchmarks: Benchmark[]) {
+  return benchmarks.map(({ slug, name, group, category, composite, axes }) => ({
+    slug,
+    name,
+    group,
+    category,
+    composite,
+    axes: axes.map(({ axis, score }) => ({ axis, score })),
+  }));
+}
+
+// Keep the model-level inputs alongside the individual metrics, off the home page.
+export function modelScores(b: Benchmark): ModelScore[] {
+  if (!/^[a-z0-9-]+$/.test(b.slug)) return [];
+  if (!fs.existsSync(REAL)) return loadLeaderboard().data.sample_scores?.[b.slug] ?? [];
+  const file = path.join(path.dirname(REAL), b.slug, "metrics.json");
+  if (!fs.existsSync(file)) return [];
+  const rows = JSON.parse(fs.readFileSync(file, "utf8")).model_scores;
+  return Array.isArray(rows) && rows.length === b.data?.n_scores ? rows : [];
+}
+
+export function scoreDownload(b: Benchmark): string | null {
+  if (!fs.existsSync(REAL) || !b.data?.sources.includes("collected") || !/^[a-z0-9-]+$/.test(b.slug)) return null;
+  const file = path.join(process.cwd(), "..", "research", "scores", `${b.slug}.csv`);
+  return fs.existsSync(file) ? `data:text/csv;charset=utf-8;base64,${fs.readFileSync(file, "base64")}` : null;
+}
+
+type ReviewVerdict = {
+  id: string;
+  status: "pass" | "fail" | "na" | "unverifiable";
+  note: string;
+  evidence: string[];
+  flaw_shown?: boolean | null;
+};
+export type ShortcutReview = { codex: ReviewVerdict[]; settled: ReviewVerdict[] };
+
+// These are historical review records. They predate some source corrections.
+export function shortcutReview(b: Benchmark): ShortcutReview | null {
+  if (!fs.existsSync(REAL) || !/^[a-z0-9-]+$/.test(b.slug)) return null;
+  const file = path.join(process.cwd(), "..", "review", "shortcut", `${b.slug}.json`);
+  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as ShortcutReview) : null;
 }

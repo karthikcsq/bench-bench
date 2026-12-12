@@ -15,7 +15,7 @@ import subprocess
 from .audit import clone_repo
 from .audit_cc import READING_RULES, WORK_ROOT, _claude, check_citations, check_paper_citations, paper_text
 from .models import AuditResult, ItemResult, Status
-from .rubric import RESULTS_DIR, ROOT, SHORTCUT_CHECKS, applicable_items, load_card
+from .rubric import RESULTS_DIR, ROOT, SHORTCUT_CHECKS, applicable_items, effective_status, load_card
 
 OUT = ROOT / "review" / "shortcut"
 
@@ -108,8 +108,8 @@ def codex_audit(slug: str) -> AuditResult:
 
 
 def _same(a: ItemResult, b: ItemResult) -> bool:
-    credit = lambda r: "pass" if r.status == Status.PASS else ("na" if r.status == Status.NA else "no")  # noqa: E731
-    return credit(a) == credit(b)
+    # A failure can reduce the rating twice, while a missing test cannot.
+    return effective_status(a) == effective_status(b)
 
 
 def run(slug: str, log=print) -> dict:

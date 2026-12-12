@@ -16,7 +16,7 @@ import statistics
 
 from . import store
 from .models import AuditResult, ItemResult, Status
-from .rubric import RESULTS_DIR, ROOT, applicable_items, checklist, load_card, load_cards
+from .rubric import RESULTS_DIR, ROOT, applicable_items, checklist, effective_status, load_card, load_cards
 from .scoring import _spearman, build_scorecard, cohort_medians, composite
 
 SEED = 7
@@ -239,7 +239,7 @@ def material(audits: dict) -> dict:
     rows = []
     for slug, (card, a) in audits.items():
         decided = [r for r in a.items if r.status != Status.NA]
-        share = sum(r.status == Status.UNVERIFIABLE for r in decided) / len(decided) if decided else 0
+        share = sum(effective_status(r) == Status.UNVERIFIABLE for r in decided) / len(decided) if decided else 0
         rows.append((share, slug))
     rows.sort(reverse=True)
     return {"threshold": threshold, "median_unshown": statistics.median(s for s, _ in rows),
@@ -443,7 +443,7 @@ def completion(audits) -> dict:
     runs = [json.loads(x) for x in RUN_LOG.read_text().splitlines() if x.strip()] if RUN_LOG.exists() else []
     audit_runs = [r for r in runs if r.get("task") == "audit.json" and r.get("slug") != "bench-bench"]
     attempts = [a for a in (store.load_attempt(s) for s in audits) if a]
-    decided = [sum(r.status.value != "unverifiable" for r in a.items) / len(a.items) for s, (_, a) in audits.items() if a.items and s != "bench-bench"]
+    decided = [sum(effective_status(r) != Status.UNVERIFIABLE for r in a.items) / len(a.items) for s, (_, a) in audits.items() if a.items and s != "bench-bench"]
     return {"audit_sessions": len(audit_runs), "sessions_ok": sum(r["ok"] for r in audit_runs),
             "attempts_recorded": len(attempts), "attempts_ok": sum(a["ok"] for a in attempts),
             "partial_mean_decided": sum(decided) / len(decided) if decided else None,
