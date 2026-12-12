@@ -2,6 +2,16 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.7.1 (2026-12-12)
+
+No Rating changed.
+
+- Every benchmark page lists suggested improvements: each check it fails, does not show or passes only on its own documents, with the change that would pass it and the Rating points that one change would add. Each checklist item now carries that change (`fix`).
+- A second round of five held-out benchmarks, harder than the first, written by Codex with a script demonstrating each planted flaw. The auditor caught 26 of 27 flaws with no false alarms; held-out results are reported by round.
+- The held-out commitment hashes only the benchmark files, so auditor outputs written later no longer change it; the four published hashes are unchanged.
+- Audits run on the pinned Claude Code release when the native installer still holds it after a self-update.
+- Wayback snapshots that failed earlier are retried.
+
 ## 0.7.0 (2026-12-11)
 
 - A shortcut check that is not shown now counts as not passing in the shortcut factor, as it already did on every axis. Before, a benchmark that withheld its grader escaped the factor while one with a public, flawed grader was halved. Ratings fell 1.7 points on average and 26 at most. Found by Bench-Bench's own self-audit.

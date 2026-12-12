@@ -45,4 +45,4 @@ Each audit attempt's outcome is written to `results/<slug>/attempt.json`. An att
 
 ## Held-out benchmarks
 
-The planted-flaw benchmarks that test the auditor (`benchbench/heldout.py`) are private so no auditor can train on or search for them. `research/heldout-commitment.json` publishes a SHA-256 of each one, keys included, so they can be revealed later and checked against what was used. Their answer keys were reviewed by Codex; the results are in `results/instrument.json` (`heldout_keys`).
+The planted-flaw benchmarks that test the auditor (`benchbench/heldout.py`) are private so no auditor can train on or search for them. `research/heldout-commitment.json` publishes a SHA-256 of each one, keys included, so they can be revealed later and checked against what was used. The hash covers every file of a set except auditor outputs (`audit*.json`) and key reviews, which are written into the folder later; a committed set keeps its label, and new sets get the next labels with the round they were added in. Their answer keys were reviewed by Codex; the results are in `results/instrument.json` (`heldout_keys`, and `heldout` and `heldout_items` broken down by round).

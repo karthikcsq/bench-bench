@@ -658,10 +658,10 @@ export default function MethodPage() {
           {data.instrument.heldout && (
             <p>
               A private set of {data.instrument.heldout.benchmarks} small benchmarks, written for this test and never
-              published, has known flaws planted in it, plus a clean control. The auditor caught{" "}
+              published, has known flaws planted in them alongside protections that work. The auditor caught{" "}
               {data.instrument.heldout.caught} of {data.instrument.heldout.planted} planted flaws and raised{" "}
               {data.instrument.heldout.control_false_alarms} false alarms on {data.instrument.heldout.control_checks}{" "}
-              checks of the control. A hash of each set is published in research/heldout-commitment.json so it can be
+              working protections. A hash of each set is published in research/heldout-commitment.json so it can be
               revealed and checked later.
               {data.instrument.heldout_keys && (
                 <>
@@ -671,14 +671,33 @@ export default function MethodPage() {
                   {data.instrument.heldout_keys.wrong} wrong; the disputed ones are left out of the counts above.
                 </>
               )}
-              {data.instrument.heldout_items && (
-                <>
-                  {" "}
-                  Audited by {data.instrument.heldout_items.models.length} auditor models, {data.instrument.heldout_items.all_right}{" "}
-                  of the {data.instrument.heldout_items.tasks} key entries were answered correctly by all of them and{" "}
-                  {data.instrument.heldout_items.all_wrong.length} by none, so the set is too easy to tell auditors apart.
-                </>
-              )}
+              {(() => {
+                const r1 = data.instrument.heldout?.by_round?.["1"];
+                const r2 = data.instrument.heldout?.by_round?.["2"];
+                const acc = data.instrument.heldout_items?.accuracy_by_round?.["2"];
+                if (!r1 || !r2) return null;
+                const pctOf = (x: number | null | undefined) => (x === null || x === undefined ? "–" : `${Math.round(x * 100)}%`);
+                return (
+                  <>
+                    {" "}
+                    The first {r1.benchmarks} sets were too easy: every auditor model got every entry right. A second
+                    round of {r2.benchmarks} sets was written by Codex from a private brief asking for flaws that only
+                    show when code is followed across files, claims in the paper that the code contradicts, and decoys
+                    that look wrong but are handled elsewhere. Each claimed flaw comes with a script that demonstrates it.
+                    On these the auditor caught {r2.caught} of {r2.planted} planted flaws with{" "}
+                    {r2.control_false_alarms} false alarms on {r2.control_checks} working protections.
+                    {acc && (
+                      <>
+                        {" "}
+                        Opus got {pctOf(acc.opus)} of the second round&apos;s entries right and Sonnet{" "}
+                        {pctOf(acc.sonnet)}. Codex got {pctOf(acc.codex)}, but it also wrote these sets. The few misses
+                        are real: one auditor did not trace a fixed release seed that puts the correct option at B on
+                        half the items. Even the harder sets separate auditors only slightly.
+                      </>
+                    )}
+                  </>
+                );
+              })()}
             </p>
           )}
           {data.instrument.auditor_power && Object.keys(data.instrument.auditor_power).length > 0 && (

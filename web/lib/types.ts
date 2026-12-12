@@ -122,9 +122,15 @@ export type Leaderboard = {
     replay?: { benchmarks: number; same_status?: number; mean_rating_gap?: number | null; rows: { slug: string; same_status: number; rating_gap?: number }[] } | null;
     trivial_validation?: Record<string, { accepted: number; of: number }>;
     exploits?: { patterns: Record<string, { benchmarks: number; slugs: string[] }>; unsupported_passes: number; sampled_passes: number };
-    heldout?: { benchmarks: number; planted: number; caught: number; control_checks: number; control_false_alarms: number; disputed_keys_excluded?: number } | null;
+    heldout?: {
+      benchmarks: number; planted: number; caught: number; control_checks: number; control_false_alarms: number; disputed_keys_excluded?: number;
+      by_round?: Record<string, { benchmarks: number; planted: number; caught: number; control_checks: number; control_false_alarms: number }>;
+    } | null;
     heldout_keys?: { entries: number; reviewer: string; correct: number; ambiguous: number; wrong: number } | null;
-    heldout_items?: { tasks: number; models: string[]; accuracy: Record<string, number>; all_right: number; all_wrong: string[]; split: string[] } | null;
+    heldout_items?: {
+      tasks: number; models: string[]; accuracy: Record<string, number>; all_right: number; all_wrong: string[]; split: string[];
+      accuracy_by_round?: Record<string, Record<string, number | null>>;
+    } | null;
     auditor_power?: Record<string, { tasks: number; detectable_gap: number | null }>;
     na_check?: { benchmarks: number; checked: number; unsupported: number; rate: number | null } | null;
     completion?: { audit_sessions: number; sessions_ok: number; attempts_recorded: number; attempts_ok: number; partial_mean_decided: number | null; partial_min_decided: number | null } | null;

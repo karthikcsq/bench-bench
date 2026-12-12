@@ -484,7 +484,7 @@ def _log_run(slug: str, out_file: str, model: str, result: dict) -> None:
 
 def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log, cwd: Path,
             out_file: str = "audit.json") -> dict:
-    exe = shutil.which("claude")
+    exe = claude_exe()
     if not exe:
         raise RuntimeError("Claude Code (`claude`) is not on PATH. Install it or use --via api.")
     import os
@@ -574,8 +574,16 @@ def _claude(prompt: str, slug: str, model: str | None, budget: float | None, log
     return result
 
 
+def claude_exe() -> str | None:
+    """The Claude Code binary audits run on: the pinned release when the native installer still holds it (it keeps
+    earlier versions after self-updating), otherwise whatever `claude` is on PATH, which the version check then
+    vets."""
+    pinned = Path.home() / ".local" / "share" / "claude" / "versions" / CLAUDE_CODE_VERSION
+    return str(pinned) if pinned.is_file() else shutil.which("claude")
+
+
 def _claude_version() -> str | None:
-    exe = shutil.which("claude")
+    exe = claude_exe()
     if not exe:
         return None
     out = subprocess.run([exe, "--version"], capture_output=True, text=True).stdout.strip()
