@@ -6,16 +6,13 @@ import { Icon } from "./reader-icon";
 export type Panel = {
   id: string;
   label: string;
-  value?: string;
-  score?: number | null;
-  style?: "penalty" | "primary" | "tune" | "data";
   divider?: boolean;
   content: ReactNode;
 };
 
-type Props = { panels: Panel[]; initial: string; color?: string; method?: boolean };
+type Props = { panels: Panel[]; initial: string };
 
-export function ScoreExplorer({ panels, initial, color, method }: Props) {
+export function ScoreExplorer({ panels, initial }: Props) {
   const [locationState, setLocationState] = useState({ id: initial, targetId: "", clicked: false });
   const active = locationState.id;
   const [expanded, setExpanded] = useState(false);
@@ -70,15 +67,13 @@ export function ScoreExplorer({ panels, initial, color, method }: Props) {
     };
   }, [initial]);
 
-  const hot = method
-    ? ["rating", "shortcuts", "discriminative_power", "novelty"]
-    : ["shortcuts", "discriminative_power", "novelty"];
+  const hot = ["rating", "shortcuts", "discriminative_power", "novelty"];
+  const quick = !expanded && hot.includes(active);
   return (
-    <div className={`reader card${method ? " method" : ""}`}>
-      {method && <h1>How ratings work</h1>}
+    <div className="reader card method">
+      <h1>How ratings work</h1>
       <div className="reader-grid">
-        <nav className="reader-index" aria-label={method ? "Method topics" : "Score breakdown"}>
-          {!method && <h2>Score breakdown</h2>}
+        <nav className="reader-index" data-quick={quick} aria-label="Method topics">
           <button
             className="topic-button"
             type="button"
@@ -86,8 +81,8 @@ export function ScoreExplorer({ panels, initial, color, method }: Props) {
             aria-controls="reader-items"
             onClick={() => setExpanded(!expanded)}
           >
-            <span>{expanded ? (method ? "All topics" : "Score breakdown") : current.label}</span>
-            {!expanded && <span className="num">{current.value}</span>}
+            <span>{quick ? "All" : expanded ? "All topics" : current.label}</span>
+            {quick && <span className="sr-only"> topics</span>}
             <Icon name="down" />
           </button>
           <div className="reader-quick" hidden={expanded}>
@@ -105,18 +100,9 @@ export function ScoreExplorer({ panels, initial, color, method }: Props) {
                 key={p.id}
                 href={`#${p.id}`}
                 aria-current={active === p.id ? "location" : undefined}
-                data-style={p.style}
                 data-divider={p.divider || undefined}
               >
-                {(p.style === "tune" || p.style === "data") && <Icon name={p.style} size={20} />}
                 <span>{p.label}</span>
-                {p.score !== undefined && (
-                  <span aria-hidden="true" className="score-track">
-                    {p.score != null && <span style={{ backgroundColor: color, width: `${100 * p.score}%` }} />}
-                  </span>
-                )}
-                {p.value !== undefined && <span className="num">{p.value}</span>}
-                {p.value === undefined && !method && <Icon name="right" size={15} />}
               </a>
             ))}
           </div>

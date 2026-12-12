@@ -121,7 +121,7 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
       {axis.key === "task_validity" && (
         <Fold title="How does answer access differ from training data exposure?">
           <p>
-            Tasks checks whether an agent can get the answer during a run. <a href="#contamination">Leak-proof</a> checks
+            Tasks checks whether an agent can get the answer during a run. <a href="#contamination">Leak protection</a> checks
             whether a model may have learned it before the run.
           </p>
         </Fold>
@@ -265,17 +265,17 @@ export function Novelty({ data }: { data: Leaderboard }) {
     <>
       <h2>Do the results tell us anything new?</h2>
       <p className="lede">
-        Strong models tend to do well on many tests. We ask whether the same models still beat expectations on both tests
-        after accounting for general strength.
+        We estimate each model’s score from its other results. Novelty falls when one test reliably predicts how far
+        models beat or miss their estimates on another.
       </p>
       <Example>
-        On FrontierCode and FrontierSWE, the correlation drops from 0.913 to 0.449 after adjustment. With 15 shared models,
-        the lower bound is zero. FrontierCode keeps all 100 points.
+        A model expected to score 60% gets 70%. That’s a gap of 10 points. If the same models keep beating expectations
+        on both tests, the second test may tell us less than we thought.
       </Example>
       <NoveltyCalculator />
       <Fold title="When can 100 be misleading?">
         <p>
-          A perfect score means we found no overlap strong enough to deduct points. The sample may be small. Earlier
+          Novelty starts at 100. It can stay there when the sample is too small to tell if two tests overlap. Earlier
           benchmarks can also drop out because they have little room left. Check the comparison count before treating 100 as
           evidence of a new skill.
         </p>
@@ -324,7 +324,7 @@ export function Novelty({ data }: { data: Leaderboard }) {
           different graders.
         </p>
       </MethodGroup>
-      <NextLink href="/b/frontiercode/#novelty">See the 15 shared models</NextLink>
+      <NextLink href="/b/frontiercode/#novelty">Compare FrontierCode’s model results</NextLink>
     </>
   );
 }
@@ -339,7 +339,7 @@ export function Reliability({ data }: { data: Leaderboard }) {
     <>
       <h2>Would the ranking hold up on a rerun?</h2>
       <p className="lede">
-        Reliable compares the gaps between models with the uncertainty in their scores. A small gap is hard to interpret when
+        Reliability compares the gaps between models with the uncertainty in their scores. A small gap is hard to interpret when
         repeated runs could reverse it.
       </p>
       <Example>

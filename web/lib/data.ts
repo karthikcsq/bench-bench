@@ -6,6 +6,21 @@ import type { Benchmark, Leaderboard, ModelScore } from "./types";
 const REAL = process.env.LEADERBOARD_PATH ?? path.join(process.cwd(), "..", "results", "leaderboard.json");
 const SAMPLE = path.join(process.cwd(), "fixtures", "sample.json");
 
+// One display order across the ratings table, benchmark reports and Method.
+// The input supplies weights, scores and compact column labels.
+const reportLabels: Record<string, string> = {
+  novelty: "Novelty",
+  construct_validity: "Claim",
+  usefulness: "Adoption",
+  discriminative_power: "Headroom",
+  reporting: "Reproducibility",
+  reliability: "Reliability",
+  contamination: "Leak protection",
+  outcome_validity: "Grading",
+  task_validity: "Tasks",
+};
+const reportOrder = new Map(Object.keys(reportLabels).map((key, i) => [key, i]));
+
 let cache: { data: Leaderboard; sample: boolean } | null = null;
 
 export function loadLeaderboard(): { data: Leaderboard; sample: boolean } {
@@ -13,7 +28,11 @@ export function loadLeaderboard(): { data: Leaderboard; sample: boolean } {
   if (cache && process.env.NODE_ENV === "production") return cache;
   const sample = !fs.existsSync(REAL);
   const raw = fs.readFileSync(sample ? SAMPLE : REAL, "utf8");
-  cache = { data: JSON.parse(raw) as Leaderboard, sample };
+  const data = JSON.parse(raw) as Leaderboard;
+  data.axes = data.axes
+    .map((a) => ({ ...a, label: reportLabels[a.key] ?? a.label }))
+    .sort((a, b) => (reportOrder.get(a.key) ?? Infinity) - (reportOrder.get(b.key) ?? Infinity));
+  cache = { data, sample };
   return cache;
 }
 

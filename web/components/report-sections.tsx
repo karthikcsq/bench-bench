@@ -1,3 +1,4 @@
+import { Contributions } from "./contributions";
 import { checkNames, shortcuts } from "@/lib/checks";
 import { scoreDownload } from "@/lib/data";
 import { breakdown, corr, percent, points } from "@/lib/explain";
@@ -8,18 +9,18 @@ import { Icon } from "./reader-icon";
 type Props = { b: Benchmark; data: Leaderboard };
 
 export function WeightedAverage({ b, data }: Props) {
-  const { rows, base, factor, totalW } = breakdown(b, data);
+  const scores = breakdown(b, data);
+  const { rows, base, factor, totalW } = scores;
   const ranked = rows.filter((r) => r.used != null && !r.imputed).sort((a, z) => z.contribution - a.contribution);
   const weak = [...ranked].sort((a, z) => (1 - z.used!) * z.weight - (1 - a.used!) * a.weight)[0];
   const best = ranked[0];
   return (
     <>
-      <h2>Weighted average</h2>
       {best && weak && (
         <p className="lede">
           <a href={`#${best.key}`}>{best.label}</a> contributes {points(best.contribution)} points.{" "}
-          <a href={`#${weak.key}`}>{weak.label}</a> has the most room to improve, with{" "}
-          {points(((1 - weak.used!) * weak.weight) / totalW)} points available before the shortcut adjustment.
+          <a href={`#${weak.key}`}>{weak.label}</a> could add up to{" "}
+          {points(((1 - weak.used!) * weak.weight) / totalW)} more before the shortcut penalty.
         </p>
       )}
       {b.composite != null && (
@@ -27,45 +28,16 @@ export function WeightedAverage({ b, data }: Props) {
           labels={["Weighted average", "Shortcut factor", "Rating"]}
           values={[
             points(base),
-            <a key="penalty" href="#shortcuts">
+            <a key="penalty" href="#factor">
               {Number(factor.toFixed(4))}
             </a>,
             points(b.composite, 0),
           ]}
         />
       )}
-      <table className="reading-table">
-        <thead>
-          <tr>
-            <th>Measure</th>
-            <th>Score</th>
-            <th>Weight</th>
-            <th>Points</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.key}>
-              <td>
-                <a href={`#${r.key}`}>{r.label}</a>
-                {r.imputed && " (median)"}
-              </td>
-              <td>{r.used != null ? points(r.used) : "–"}</td>
-              <td>{r.weight}</td>
-              <td>{points(r.contribution, 2)}</td>
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th colSpan={2}>Weighted average</th>
-            <th>{totalW}</th>
-            <th>{points(base, 2)}</th>
-          </tr>
-        </tfoot>
-      </table>
+      <Contributions {...scores} />
       <p className="note">
-        Each row contributes its score × weight ÷ {totalW}. We keep full precision until we round the rating.
+        Points = score × weight ÷ {totalW}. Each bar shows how many available points the benchmark earned.
       </p>
       <div className="folds">
         <Fold
@@ -108,7 +80,6 @@ export function Changes({ b, data }: Props) {
   const cuts = shortcuts(b);
   return (
     <>
-      <h2>Suggested changes</h2>
       <p className="lede">
         Each estimate shows how much the rating would rise if that check alone earned full credit. Changes can overlap, so
         the gains don’t add up.
@@ -160,7 +131,6 @@ export function Sources({ b, models }: { b: Benchmark; models: ModelScore[] }) {
   const review = b.decisions?.find((x) => x.context === "review");
   return (
     <>
-      <h2>Sources &amp; data</h2>
       <Stats
         entries={[
           ["Results as of", b.data?.as_of ?? "No date"],

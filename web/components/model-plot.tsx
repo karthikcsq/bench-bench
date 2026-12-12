@@ -191,7 +191,7 @@ export function ModelPlot(props: Plot) {
               cy={`${y(p.y)}%`}
               r="3.5"
               fill={props.color}
-              fillOpacity={curve ? 0.65 : 0.88}
+              fillOpacity={curve ? 0.86 : 0.95}
               stroke="white"
               strokeWidth=".75"
             />
@@ -240,13 +240,13 @@ export function ModelPlot(props: Plot) {
       <p className="plot-legend">
         {curve ? (
           <>
-            The diamond marks the fitted score of {percent(fitted(props.frontier))} at the median{" "}
-            <a href="/method/#model-strength">strength</a> of the five strongest models.
+            The diamond marks the expected score ({percent(fitted(props.frontier))}) for a model at the median{" "}
+            <a href="/method/#model-strength">strength</a> of the top five.
           </>
         ) : adjusted ? (
           <>
-            Above zero, a model beat expectations on {props.name}. Right of zero, it beat expectations on {props.peer}.
-            Differences are in <a href="/method/#model-strength">log odds</a>.
+            A dot above and right of zero means the model beat expectations on both tests. Axes show differences in{" "}
+            <a href="/method/#model-strength">log odds</a>.
           </>
         ) : (
           <>

@@ -1,28 +1,30 @@
+import { Contributions } from "@/components/contributions";
 import type { Leaderboard } from "@/lib/types";
 import { breakdown, corr, percent, points } from "@/lib/explain";
-import { checkNames, shortcutExamples, shortcuts } from "@/lib/checks";
-import { Equation, Example, Fold, NextLink, Stats } from "@/components/reader-parts";
+import { shortcutExamples, shortcutQuestions, shortcuts } from "@/lib/checks";
+import { Equation, Example, Fold, NextLink } from "@/components/reader-parts";
 import { ShortcutCalculator } from "@/components/method-calculators";
 
 export function Rating({ data }: { data: Leaderboard }) {
   const b = data.benchmarks.find((x) => x.slug === "frontiercode") ?? data.benchmarks[0];
-  const { rows, base, factor, totalW } = breakdown(b, data);
+  const scores = breakdown(b, data);
+  const { rows, base, factor, totalW } = scores;
   const example = rows.find((r) => r.weight === 0.5 && r.used != null);
   const gaps = data.benchmarks.flatMap((x) => x.axes.filter((a) => a.score == null).map((a) => ({ b: x, axis: a.axis })));
   return (
     <>
       <h2>What does a rating measure?</h2>
       <p className="lede">
-        The rating estimates how much you can learn from a benchmark’s results. A model can score well on a poorly designed
-        test.
+        How much can you learn about a model from this benchmark? We rate the benchmark on nine measures.
       </p>
       <Example>
-        <a href={`/b/${b.slug}/`}>{b.name}</a> earns {points(base)} points across nine measures.{" "}
+        <a href={`/b/${b.slug}/`}>{b.name}</a> starts at {points(base)} points.{" "}
         {factor === 1 ? (
           "It has no shortcut penalty."
         ) : (
           <>
-            The <a href="#shortcuts">shortcut penalty</a> costs {points(base * (1 - factor))} points.
+            The <a href={`/method/?benchmark=${b.slug}#shortcuts`}>shortcut penalty</a> costs {points(base * (1 - factor))}{" "}
+            points.
           </>
         )}
       </Example>
@@ -30,49 +32,17 @@ export function Rating({ data }: { data: Leaderboard }) {
         labels={["Weighted average", "Shortcut factor", "Rating"]}
         values={[
           points(base),
-          <a key="factor" href="#shortcuts">
+          <a key="factor" href={`/method/?benchmark=${b.slug}#shortcuts`}>
             {Number(factor.toFixed(4))}
           </a>,
           b.composite == null ? "–" : points(b.composite, 0),
         ]}
       />
-      <table className="reading-table">
-        <thead>
-          <tr>
-            <th>Measure</th>
-            <th className="hidden sm:table-cell text-left">What earns points</th>
-            <th>Weight</th>
-            <th>Score</th>
-            <th>Points</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.key}>
-              <td>
-                <a href={`#${r.key}`}>{r.label}</a>
-              </td>
-              <td className="hidden sm:table-cell text-left">{data.axes.find((a) => a.key === r.key)?.short}</td>
-              <td>{r.weight}</td>
-              <td>{r.used != null ? points(r.used) : "–"}</td>
-              <td>{points(r.contribution, 2)}</td>
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th>Average</th>
-            <td className="hidden sm:table-cell" />
-            <th>{totalW}</th>
-            <td />
-            <th>{points(base, 2)}</th>
-          </tr>
-        </tfoot>
-      </table>
+      <Contributions {...scores} />
       {example && (
         <p className="note">
           {example.label} contributes {points(example.used!)} × {example.weight} ÷ {totalW} ≈{" "}
-          {points(example.contribution, 2)} points. We use unrounded numbers to calculate the rating.
+          {points(example.contribution, 2)} points. Each bar shows the points earned out of the points available.
         </p>
       )}
       <div className="folds">
@@ -137,8 +107,8 @@ export function Rating({ data }: { data: Leaderboard }) {
           </table>
           <p>
             We divide total credit by the number of scored, applicable checks. Half credit applies to implementation claims
-            in Grading, Tasks, Reproducible and Leak-proof. Reporting error bars earns full credit when the paper contains
-            them.
+            in Grading, Tasks, Reproducibility and Leak protection. Reporting error bars earns full credit when the paper
+            contains them.
           </p>
           <NextLink href="#audit-quality">How auditors decide</NextLink>
         </Fold>
@@ -177,87 +147,102 @@ export function Rating({ data }: { data: Leaderboard }) {
 export function Shortcuts({ data }: { data: Leaderboard }) {
   const ids = data.shortcut_checks ?? Object.keys(shortcutExamples);
   const threshold = data.gate_threshold ?? 0.8;
-  const documented = data.benchmarks.filter((b) => shortcuts(b).failed.length > 0);
-  const penalized = data.benchmarks.filter((b) => b.gate != null && b.gate < threshold);
-  const unknownOnly = data.benchmarks.filter((b) => {
+  const examples = data.benchmarks.flatMap((b) => {
     const s = shortcuts(b);
-    return !s.failed.length && s.not_shown.length + s.untested.length > 0;
+    if (!s.checked || b.composite == null) return [];
+    return [
+      {
+        slug: b.slug,
+        name: b.name,
+        base: breakdown(b, data).base,
+        total: s.checked,
+        failed: s.failed.length,
+        unknown: s.untested.length + s.not_shown.length,
+        probe: s.probe_score,
+      },
+    ];
   });
+  const halved = data.benchmarks.find((b) => b.slug === "swe-bench-verified" && b.gate === 0);
   return (
     <>
       <h2>When does a shortcut lower the rating?</h2>
       <p className="lede">
-        A shortcut lets a model earn credit without doing the work. The extra penalty starts when more than{" "}
-        {percent(1 - threshold)} of applicable checks have documented failures. A grader test can also trigger it.
+        If more than {percent(1 - threshold)} of applicable checks fail, the rating can fall by up to half.
       </p>
-      <Example>A grader that accepts “A, B, C or D” can give full credit to a model that never picks an answer.</Example>
-      <ShortcutCalculator threshold={threshold} max={ids.length} />
-      <div className="folds">
-        <Fold id="shortcut-checks" title="Which checks count?">
+      <Example>If the grader accepts “A, B, C or D,” a model can pass without choosing an answer.</Example>
+      <ShortcutCalculator threshold={threshold} max={ids.length} examples={examples}>
+        <Fold id="shortcut-checks" title="What did the audit check?">
           <p>
-            One check covers access to answers during the task. The others cover ways to get past the grader. A test that
-            never uses multiple choice skips checks specific to answer options.
+            A shortcut lets a model earn credit without solving the task. The auditor looks for evidence in the paper, code
+            or published examples. A failure needs a citation showing how the shortcut works.
+          </p>
+          <div className="audit-example">
+            <strong>Could the model see the answer?</strong>
+            <dl>
+              <div>
+                <dt>Passed</dt>
+                <dd>
+                  <a href="/b/mmlu-pro/#shortcut-T.5">MMLU-Pro</a> keeps the answer key out of the prompt. The auditor
+                  checked both evaluation scripts to see when they read the key.
+                </dd>
+              </div>
+              <div>
+                <dt>Failed</dt>
+                <dd>
+                  <a href="/b/frontiercode/#shortcut-T.5">FrontierCode</a> lets agents look up the original fix online.
+                  Cognition’s rules describe a review for copying after the run. That review still leaves the fix within
+                  reach.
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <p>
+            Only applicable checks count. For example, a benchmark with no answer choices skips checks specific to multiple
+            choice.
           </p>
           {ids.map((id) => (
-            <Fold key={id} title={checkNames[id]} id={`example-${id}`}>
+            <Fold key={id} title={shortcutQuestions[id]} id={`example-${id}`}>
               <p>{shortcutExamples[id]}</p>
               <NextLink href={`#rule-${id}`}>Read the standard · {id}</NextLink>
             </Fold>
           ))}
         </Fold>
         <Fold id="missing-evidence" title="What if the evidence is missing?">
-          <p>
-            Unverified checks stay in the denominator. They earn zero credit in Grading or Tasks. Only a cited failure that
-            shows a flaw goes in the numerator. A missing test does not count as a flaw.
-          </p>
+          <p>Unverified checks earn zero in Grading or Tasks. They stay in the total, but add no shortcut penalty.</p>
           <Example>
-            One documented failure and two unverified checks give a failure rate of 1 in 3. If an audit verifies the other
-            two protections, the multiplier stays the same and the weighted average rises.
+            <a href="/b/frontiercode/#shortcut-O.c.2">FrontierCode</a> doesn’t publish the judge prompt or a test with blank
+            answers. The audit marks that check unverified.
           </Example>
           <p>
-            A private grader can conceal real problems. We show each unknown so you can judge how much confidence to place in
-            a result.
+            One failure and two unverified checks leave 2 of 3 without a failure. Verifying the two protections would improve
+            the weighted average and leave the penalty factor unchanged.
           </p>
-          <Stats
-            entries={[
-              ["With a known failure", documented.length],
-              ["Penalized", penalized.length],
-              ["Unknowns but no known failure", unknownOnly.length],
-            ]}
-          />
         </Fold>
-        <Fold id="grader-tests" title="Can a grader test change the rating?">
+        <Fold id="grader-tests" title="When do grader tests matter?">
           <p>
-            We run a simple answer, such as a refusal, through a real grader without calling a model. We call this a probe.
-            It must beat random guessing by more than five percentage points and more than twice its standard error. The
-            error estimates how much the mean varies across samples.
+            When we can run the grader, we try simple answers such as an empty reply. Each test is called a probe. A high
+            score can expose a shortcut the reviewer missed.
           </p>
           <Example>
-            With four options, chance is 25%. Always choosing B and scoring 28% earns no penalty. A score of 40% with an
-            error of 2 points clears both thresholds.
+            On a four-choice test, guessing scores 25%. Always choosing B scores 40%, with a standard error of 2 points. That
+            15-point advantage clears both thresholds.
           </Example>
+          <p>
+            The highest-scoring probe must beat chance by over 5 percentage points and over twice its standard error. The
+            error estimates how much the score could vary on another sample.
+          </p>
           <p className="formula">Limit = 1 − (40% − 25%) ÷ (100% − 25%) = 80%</p>
           <p>
-            The highest-scoring probe sets the limit if it clears both thresholds. We take the lower of this limit and the
-            checklist score for Grading. We separately cap the share without a documented failure at the same limit. At
-            exactly 80% the extra penalty is still zero.
+            This limit caps Grading and the share used for the penalty. At exactly {percent(threshold)}, the factor is still
+            1.
           </p>
           <NextLink href="/b/mmlu-pro/#probes">See MMLU-Pro’s grader tests</NextLink>
         </Fold>
-        <Fold title="Why 20%? Why stop at half?">
-          <p>
-            These are editorial choices. One failure in five stays within the allowance. One in two cuts the weighted average
-            by 18.75%. Even if every check fails, half the weighted average remains so differences on other measures still
-            count.
-          </p>
-          <p className="formula">Factor = 0.5 + 0.5 × min(1, share without a failure ÷ 0.8)</p>
-          <p>
-            If neither an applicable check nor a probe is available, the factor is 1. A factor of 1 can mean we lack
-            evidence.
-          </p>
-        </Fold>
+      </ShortcutCalculator>
+      <div className="source-links">
+        <NextLink href="/b/frontiercode/#shortcuts">See FrontierCode 2.0</NextLink>
+        {halved && <NextLink href={`/b/${halved.slug}/#shortcuts`}>Why {halved.name} was halved</NextLink>}
       </div>
-      <NextLink href="/b/frontiercode/#shortcuts">See FrontierCode 2.0</NextLink>
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { groupColor } from "@/lib/categories";
 import type { Group } from "@/lib/types";
 import { CatIcon } from "./cat-icon";
@@ -21,9 +21,10 @@ export type Bar = {
 export type Metric = { key: string; label: string; title: string; bars: Bar[] };
 
 const H = 330;
-const MAX_SHOWN = 40; // widest window the slider and zoom allow, so bars never overflow the card
+const MAX_SHOWN = 40;
+const COMPACT_COUNT = 8;
+const COLUMN_STEP = 36; // At least 28 px for a score plus an 8 px gap.
 const LABEL_H = 172; // fixed label area; long names are cut with an ellipsis
-const LABEL_CHARS = 26;
 const TICKS = [25, 50, 75, 100];
 
 export function ChartCard({
@@ -46,24 +47,44 @@ export function ChartCard({
   );
   const n = ranked.length;
 
-  // Visible window of ranks [lo, hi], zero-based and inclusive. Defaults to the top 30.
+  // A narrow chart needs room for the full benchmark name and a readable score.
+  const frame = useRef<HTMLDivElement>(null);
+  const [chartWidth, setChartWidth] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const measure = () => setChartWidth(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const compact = chartWidth != null && chartWidth < 600;
+  const maxShown = compact ? COMPACT_COUNT : Math.min(MAX_SHOWN, Math.floor(((chartWidth ?? 1200) - 36 + 8) / COLUMN_STEP));
+
+  // Visible window of ranks [lo, hi], zero-based and inclusive.
   const [range, setRange] = useState<[number, number]>([0, Math.min(29, n - 1)]);
   const [selected, setSelected] = useState<string | null>(null);
   // Reset the window when the view changes, centering on the selected benchmark if it's in view.
   useEffect(() => {
-    const width = Math.min(30, n);
+    const width = Math.min(30, maxShown, n);
     const i = selected ? ranked.findIndex((b) => b.slug === selected) : -1;
     if (i < 0) {
       setRange([0, Math.max(0, width - 1)]);
       return;
     }
+    if (compact) {
+      const start = Math.floor(i / COMPACT_COUNT) * COMPACT_COUNT;
+      setRange([start, Math.min(n - 1, start + COMPACT_COUNT - 1)]);
+      return;
+    }
     setRange(([a, b]) => {
-      const w = Math.max(1, Math.min(b - a + 1, MAX_SHOWN, n));
+      const w = Math.max(1, Math.min(b - a + 1, maxShown, n));
       const start = Math.max(0, Math.min(n - w, i - Math.floor(w / 2)));
       return [start, start + w - 1];
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m.key, group, n, selected]);
+  }, [m.key, group, n, selected, maxShown, compact]);
 
   const select = (slug: string) => {
     const bar = m.bars.find((b) => b.slug === slug);
@@ -76,20 +97,20 @@ export function ChartCard({
   const set = (a: number, b: number, keep: "lo" | "hi" = "lo") => {
     a = Math.max(0, Math.min(a, n - 1));
     b = Math.max(a, Math.min(b, n - 1));
-    if (b - a + 1 > MAX_SHOWN) {
-      if (keep === "lo") b = a + MAX_SHOWN - 1;
-      else a = b - MAX_SHOWN + 1;
+    if (b - a + 1 > maxShown) {
+      if (keep === "lo") b = a + maxShown - 1;
+      else a = b - maxShown + 1;
     }
     setRange([a, b]);
   };
   const lo = Math.max(0, Math.min(range[0], n - 1));
-  const hi = Math.max(lo, Math.min(range[1], n - 1));
+  const hi = Math.max(lo, Math.min(range[1], n - 1, lo + maxShown - 1));
   const shown = ranked.slice(lo, hi + 1);
 
   return (
-    <div className="card px-5 pb-4 pt-6 sm:px-8 sm:pt-7">
+    <div className="card chart-card px-4 pb-4 pt-4 sm:px-8 sm:pt-6">
       <div className="flex flex-wrap items-start justify-between gap-5">
-        <h2 className="font-serif text-[26px] leading-tight sm:text-[30px]">{m.title}</h2>
+        <h2 className="max-sm:sr-only font-serif text-[26px] leading-tight sm:text-[30px]">{m.title}</h2>
         <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
         <SearchBox
           bars={m.bars}
@@ -116,9 +137,10 @@ export function ChartCard({
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2 text-[13px]">
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px] sm:mt-5 sm:text-[14px]">
         {groups.length > 0 && (
         <button
+          aria-pressed={group === null}
           onClick={() => setGroup(null)}
           className={`rounded-full px-3 py-1 transition-colors ${group === null ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"}`}
         >
@@ -128,6 +150,7 @@ export function ChartCard({
         {groups.map((g) => (
           <button
             key={g.key}
+            aria-pressed={group === g.key}
             onClick={() => setGroup(group === g.key ? null : g.key)}
             className={`inline-flex items-center gap-2 rounded-full px-3 py-1 transition-colors ${
               group === g.key ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"
@@ -150,12 +173,52 @@ export function ChartCard({
         )}
       </div>
 
-      <Columns bars={shown} total={n} onZoom={(a, b) => set(a, b)} lo={lo} hi={hi} selected={selected} />
-      {n > 1 && <RangeSlider n={n} lo={lo} hi={hi} onChange={set} />}
+      <div ref={frame} className="chart-viewport" data-measuring={chartWidth == null}>
+        {!n && <p className="my-8 text-center text-muted">No scores for this selection.</p>}
+        {n > 0 && (compact || chartWidth == null) && (
+          <CompactRanking bars={shown.slice(0, COMPACT_COUNT)} selected={selected} lo={lo} total={n} onPage={start => set(start, start + COMPACT_COUNT - 1)} />
+        )}
+        {n > 0 && !compact && (
+          <div className="chart-columns">
+            <Columns bars={shown} total={n} maxShown={maxShown} onZoom={(a, b) => set(a, b)} lo={lo} hi={hi} selected={selected} />
+            {n > 1 && <RangeSlider n={n} lo={lo} hi={hi} onChange={set} />}
+          </div>
+        )}
+      </div>
 
     </div>
   );
 }
+
+function CompactRanking({bars, selected, lo, total, onPage}: {
+  bars: Bar[]; selected: string | null; lo: number; total: number; onPage: (start: number) => void;
+}) {
+  return (
+    <div className="compact-ranking">
+      <ol start={lo + 1}>
+        {bars.map((b, i) => (
+          <li key={b.slug}>
+            <Link href={b.href ?? `/b/${b.slug}/`} aria-current={b.slug === selected ? "true" : undefined}>
+              <span className="num text-muted">{lo + i + 1}</span>
+              <span className="font-medium">{b.name}{b.private && <span className="sr-only"> · private test set</span>}</span>
+              <span aria-hidden className="rank-bar">
+                <span className={b.private ? "checker" : ""} style={{width: `${(b.value ?? 0) * 100}%`, backgroundColor: groupColor(b.group)}} />
+              </span>
+              <strong className="num">{Math.round((b.value ?? 0) * 100)}</strong>
+            </Link>
+            {b.slug === selected && b.note && <p>{b.note}</p>}
+          </li>
+        ))}
+      </ol>
+      {total > COMPACT_COUNT && <div className="rank-pages">
+        <button disabled={!lo} onClick={() => onPage(Math.max(0, lo - COMPACT_COUNT))}>Previous</button>
+        <span className="num" aria-live="polite">{lo + 1}–{lo + bars.length} of {total}</span>
+        <button disabled={lo + bars.length >= total} onClick={() => onPage(lo + bars.length)}>Next</button>
+      </div>}
+    </div>
+  );
+}
+
 
 function SearchBox({
   bars,
@@ -389,6 +452,7 @@ function RangeSlider({
 function Columns({
   bars,
   total,
+  maxShown,
   lo,
   hi,
   onZoom,
@@ -396,6 +460,7 @@ function Columns({
 }: {
   bars: Bar[];
   total: number;
+  maxShown: number;
   selected?: string | null;
   lo: number;
   hi: number;
@@ -406,22 +471,22 @@ function Columns({
   const sorted = bars;
   const y = (v: number) => Math.max(0, Math.min(1, v)) * H;
   const plot = useRef<HTMLDivElement>(null);
-  const view = useRef({ lo, hi, total, onZoom });
-  view.current = { lo, hi, total, onZoom };
+  const view = useRef({ lo, hi, total, maxShown, onZoom });
+  view.current = { lo, hi, total, maxShown, onZoom };
 
   // Zoom around the cursor with a pinch or Ctrl/Cmd + wheel; pan with a sideways swipe.
   useEffect(() => {
     const el = plot.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      const { lo, hi, total, onZoom } = view.current;
+      const { lo, hi, total, maxShown, onZoom } = view.current;
       const count = hi - lo + 1;
       const rect = el.getBoundingClientRect();
       const f = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const factor = Math.exp(e.deltaY * 0.01);
-        const next = Math.max(3, Math.min(total, MAX_SHOWN, Math.round(count * factor)));
+        const next = Math.min(total, maxShown, Math.max(3, Math.round(count * factor)));
         if (next === count) return;
         const anchor = lo + f * count;
         const nlo = Math.max(0, Math.min(total - next, Math.round(anchor - f * next)));
@@ -438,7 +503,6 @@ function Columns({
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
-  const short = (name: string) => (name.length > LABEL_CHARS ? name.slice(0, LABEL_CHARS - 1).trimEnd() + "…" : name);
   const dense = sorted.length > 30;
 
   return (
@@ -447,7 +511,7 @@ function Columns({
         <div className="pointer-events-none absolute inset-x-0 top-8" style={{ height: H }}>
           {TICKS.map((t) => (
             <div key={t} className="absolute left-9 right-0 border-t border-dashed border-line-2" style={{ bottom: y(t / 100) }}>
-              <span className="num absolute -top-2.5 right-full mr-2.5 text-[11px] text-faint">{t}</span>
+              <span className="num absolute -top-2.5 right-full mr-2.5 text-[13px] text-muted">{t}</span>
             </div>
           ))}
         </div>
@@ -478,18 +542,19 @@ function Columns({
                   <span
                     className={`bar-depth relative flex w-full justify-center rounded-t-[6px] transition-[transform,filter] duration-150 ${
                       b.private ? "checker" : ""
-                    } ${active ? "-translate-y-0.5 brightness-110" : ""}`}
+                    } ${active ? "-translate-y-0.5" : ""}`}
                     style={{
                       height: h,
                       backgroundColor: groupColor(b.group),
-                      opacity: dim ? 0.28 : 1,
-                      outline: isSel ? "2px solid var(--fg)" : undefined,
+                      filter: dim ? "saturate(0.45)" : undefined,
+                      outline: active ? "2px solid var(--fg)" : undefined,
                       outlineOffset: 3,
                       transition: "opacity 200ms, transform 150ms, filter 150ms",
                     }}
                   >
                     {inside && (
-                      <span className={`num mt-2 font-semibold text-white ${dense ? "text-[11px]" : "text-[14px]"}`}>
+                      <span className={`bar-score num font-semibold text-white ${dense || v >= 0.995 ? "text-[12px]" : "text-[14px]"}`}
+                        style={{backgroundColor: `color-mix(in srgb, ${groupColor(b.group)} 77%, black)`}}>
                         {Math.round(v * 100)}
                       </span>
                     )}
@@ -497,7 +562,7 @@ function Columns({
                   {active && (
                     <span
                       className={`card pointer-events-none absolute top-0 z-20 w-64 px-4 py-3 text-left text-[13px] ${
-                        i >= sorted.length - 4 ? "right-[calc(100%+10px)]" : "left-[calc(100%+10px)]"
+                        i >= sorted.length / 2 ? "right-[calc(100%+10px)]" : "left-[calc(100%+10px)]"
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -519,17 +584,19 @@ function Columns({
         </div>
 
         <div className="ml-9 flex gap-[8px]">
-          {sorted.map((b) => (
+          {sorted.map((b, i) => (
             <div key={b.slug} className="relative flex min-w-0 flex-1 justify-center pt-2.5" style={{ height: LABEL_H }}>
               <CatIcon group={b.group} size={18} />
               <Link
                 href={b.href ?? `/b/${b.slug}/`}
                 title={b.name}
-                className={`absolute right-1/2 top-10 origin-top-right -rotate-45 whitespace-nowrap text-[13px] hover:text-fg ${
+                // The first label has less space to extend left of its column.
+                style={{maxWidth: Math.min(166, Math.floor((68 + i * COLUMN_STEP) * Math.SQRT2))}}
+                className={`absolute right-1/2 top-10 origin-top-right -rotate-45 truncate text-[13px] hover:text-fg ${
                   hover === b.slug || selected === b.slug ? "font-semibold text-fg" : selected ? "text-faint" : "text-fg-2"
                 }`}
               >
-                {short(b.name)}
+                {b.name}
               </Link>
             </div>
           ))}

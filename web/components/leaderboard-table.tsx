@@ -50,7 +50,7 @@ export function LeaderboardTable({
     setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "name" ? "asc" : "desc" }));
 
   const head = (k: string, label: string, title?: string, cls = "text-center") => (
-    <th key={k} scope="col" title={title} className={`whitespace-nowrap px-3 py-3.5 text-[12.5px] font-semibold ${cls}`}>
+    <th key={k} scope="col" aria-sort={sort.key === k ? (sort.dir === "asc" ? "ascending" : "descending") : undefined} title={title} className={`whitespace-nowrap px-3 py-3.5 text-[12.5px] font-semibold ${cls}`}>
       <button onClick={() => toggle(k)} className="inline-flex items-center gap-1 text-fg hover:text-fg-2">
         {label}
         <span className={`text-[10px] ${sort.key === k ? "text-fg" : "text-faint"}`}>
@@ -65,6 +65,7 @@ export function LeaderboardTable({
     {groups.length > 0 && (
     <div className="mb-3 flex flex-wrap gap-2 text-[13px]">
       <button
+        aria-pressed={group === null}
         onClick={() => setGroup(null)}
         className={`rounded-full px-3 py-1 ${group === null ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"}`}
       >
@@ -73,6 +74,7 @@ export function LeaderboardTable({
       {groups.map((g) => (
         <button
           key={g.key}
+          aria-pressed={group === g.key}
           onClick={() => setGroup(group === g.key ? null : g.key)}
           className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${
             group === g.key ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"
@@ -84,7 +86,7 @@ export function LeaderboardTable({
       ))}
     </div>
     )}
-    <div className="card overflow-x-auto">
+    <div className="card score-table overflow-x-auto">
       <table className="num w-full min-w-[900px] text-[14px]">
         <thead className="border-b border-line bg-[#fafafa]">
           <tr>

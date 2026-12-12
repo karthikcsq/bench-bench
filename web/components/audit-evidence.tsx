@@ -3,18 +3,24 @@ import { shortcutReview, type ShortcutReview } from "@/lib/data";
 import { evidenceHref } from "@/lib/format";
 import { breakdown, corr, count, percent, points } from "@/lib/explain";
 import { appliesTo, checkNames, outcome, outcomes, shortcutExamples, shortcuts } from "@/lib/checks";
-import { Equation, Fold, Linkified, NextLink, Stats } from "./reader-parts";
+import { Fold, Linkified, NextLink, Stats } from "./reader-parts";
+import { PenaltyMath } from "./shortcut-math";
 import { Icon } from "./reader-icon";
 
 function Cite({ e, b }: { e: string; b: Benchmark }) {
-  const href = e.startsWith("paper:") ? b.paper_url : evidenceHref(e, b.repo_url, b.repo_commit);
+  const href = /^paper(?:\.txt)?:/.test(e) ? b.paper_url : evidenceHref(e, b.repo_url, b.repo_commit);
   let title = e;
   if (e.startsWith("repo:")) title = e.slice(5).split("/").pop() ?? e;
   if (e.startsWith("paper:")) title = "Paper · " + e.slice(6).trim();
+  if (e.startsWith("paper.txt:")) title = "Paper · extracted lines " + e.slice(10);
   if (URL.canParse(e) && /^https?:/.test(e)) {
     const url = new URL(e);
     const section = url.hash.slice(1).replaceAll("-", " ");
-    title = url.hostname.replace(/^www\./, "") + (section && section.length < 35 ? ` · ${section}` : "");
+    const page = url.pathname.split("/").filter(Boolean).pop();
+    const detail = section || (url.pathname.includes("/issues/") ? `Issue #${page}` : page);
+    const host = url.hostname.replace(/^www\./, "");
+    title = host + (detail && detail.length < 35 ? ` · ${detail}` : "");
+    if (section && /^[a-z ]{3,32}$/.test(section)) title = section[0].toUpperCase() + section.slice(1);
   }
   return href ? (
     <a href={href} title={e}>
@@ -62,103 +68,83 @@ function ReviewNote({ b, f, review }: { b: Benchmark; f: Finding; review: Shortc
   );
 }
 
+const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+
 function Check({
   f,
   b,
   data,
   shortcut,
-  expanded,
   review,
-}: Props & { f: Finding; shortcut?: boolean; expanded?: boolean; review?: ShortcutReview | null }) {
-  const cuts = shortcuts(b);
+}: Props & { f: Finding; shortcut?: boolean; review?: ShortcutReview | null }) {
   const scored = data.checklist?.find((i) => i.id === f.id)?.scored !== false && f.status !== "na";
-  const state = outcome(f, cuts, scored);
-  const { color, label } = outcomes[state];
-  const fix = b.improvements?.find((x) => x.id === f.id);
+  const state = outcome(f, shortcuts(b), scored);
   const axis = data.axes.find((a) => a.key === f.axis)?.label;
-  const isShortcut = data.shortcut_checks?.includes(f.id);
+  const isShortcut = (data.shortcut_checks ?? Object.keys(shortcutExamples)).includes(f.id);
+  const fix = b.improvements?.find((x) => x.id === f.id);
+  const { color, label } = outcomes[state];
   const id = `${shortcut ? "shortcut" : "check"}-${f.id}`;
+  // A short finding can stand as its own heading. Keep the full note intact for
+  // longer or technical findings, with the check name above it for orientation.
+  const note = f.note || f.text;
+  const first = shortcut && state === "fail" && f.note ? sentences.segment(f.note).containing(0)?.segment.trim() : null;
+  const headline = first && first.length <= 100 && !first.includes("://") ? first : null;
+  const body = headline ? note.slice(headline.length).trim() : note;
+  const Heading = shortcut ? "h3" : "h4";
   return (
-    <details id={id} className="check-row" open={expanded}>
-      <summary>
-        <span style={{ color }}>
-          <Icon name={state} size={21} />
-        </span>
-        <span>{checkNames[f.id] ?? f.id}</span>
-        <span style={{ color }}>{label}</span>
-        <Icon name="down" size={16} />
-      </summary>
-      <div className="evidence">
-        {shortcut ? (
-          <>
-            <p>
-              <Linkified text={f.note || f.text} />
-            </p>
-            <p className="check-effect">
-              {state === "fail"
-                ? "Counts toward the failure rate."
-                : state === "unknown"
-                  ? "No extra penalty."
-                  : state === "half"
-                    ? "The authors describe this protection."
-                    : "No failure counted."}{" "}
-              <a href={`#check-${f.id}`}>
-                {state === "pass" ? "Full" : state === "half" ? "Half" : "Zero"} credit in {axis}
-              </a>
-            </p>
-          </>
-        ) : (
-          <>
-            <p>{f.text}</p>
-            {f.note && (
-              <p>
-                <strong>Evidence</strong> <Linkified text={f.note} />
-              </p>
-            )}
-            {!scored && <p>This check has no effect on the rating.</p>}
-            {scored && state === "half" && <p>Only the authors’ description supports this claim. It earns half a point.</p>}
-            {scored && state === "unknown" && (
-              <p>
-                {cuts.untested.includes(f.id) ? "The audit recorded a missing test. " : ""}The available evidence earns zero
-                credit.{isShortcut && " It adds no shortcut penalty."}
-              </p>
-            )}
-            {isShortcut && scored && <a href={`#shortcut-${f.id}`}>See how this affects Shortcuts</a>}
-            {fix && (
-              <p>
-                <a href={`#change-${f.id}`}>Suggested change{fix.gain != null && ` (+${points(fix.gain)} rating points)`}</a>
-              </p>
-            )}
-          </>
+    <article className="audit-entry" id={id} tabIndex={-1} data-outcome={state}>
+      <span style={{ color }} aria-hidden>
+        <Icon name={state} size={20} />
+      </span>
+      <div>
+        <div className="check-title">
+          <Heading>{headline ?? checkNames[f.id] ?? f.id}</Heading>
+          {shortcut && <span style={{ color }}>{label}</span>}
+        </div>
+        {body && (
+          <p>
+            <Linkified text={body} />
+          </p>
         )}
-        {shortcut && (
-          <details className="review-source">
-            <summary>
-              What counts as a failure?
-              <Icon name="down" size={14} />
-            </summary>
-            <p>
-              <strong>To pass</strong> · {f.text}
-            </p>
-            <p>
-              <strong>Example of a failure</strong> · {shortcutExamples[f.id]}
-            </p>
-            {state === "unknown" && (
-              <p>We lack evidence that this happened here. This check stays in the total and adds no failure.</p>
-            )}
-          </details>
-        )}
-        {shortcut && review && <ReviewNote b={b} f={f} review={review} />}
         <div className="citations">
           {f.evidence.map((e, i) => (
             <Cite key={i} e={e} b={b} />
           ))}
-          <a href={`/method/#rule-${f.id}`} title="Read the full check and its source">
-            Rule {f.id}
-          </a>
+          {shortcut ? (
+            <>
+              <details className="review-source">
+                <summary>
+                  Rule {f.id} <Icon name="down" size={14} />
+                </summary>
+                <p>{f.text}</p>
+                <p>
+                  <strong>Example of a failure</strong> · {shortcutExamples[f.id]}
+                </p>
+                {state === "unknown" && (
+                  <p>This check stays in the total. Without a documented failure, it adds no shortcut penalty.</p>
+                )}
+                <div className="source-links">
+                  <a href={`#check-${f.id}`}>
+                    {state === "pass" ? "Full" : state === "half" ? "Half" : "Zero"} credit in {axis}
+                  </a>
+                  <a href="#factor">Rating impact</a>
+                  <a href={`/method/#rule-${f.id}`}>Full rule</a>
+                </div>
+              </details>
+              {review && <ReviewNote b={b} f={f} review={review} />}
+            </>
+          ) : (
+            <>
+              <a className="rule-link" href={`/method/#rule-${f.id}`}>
+                Rule {f.id}
+              </a>
+              {isShortcut && scored && <a href={`#shortcut-${f.id}`}>Shortcut evidence</a>}
+              {fix && <a href={`#change-${f.id}`}>Suggested fix{fix.gain != null && ` (+${points(fix.gain)} pts)`}</a>}
+            </>
+          )}
         </div>
       </div>
-    </details>
+    </article>
   );
 }
 
@@ -191,19 +177,18 @@ function Probes({ b }: { b: Benchmark }) {
     <Fold
       id="probes"
       title={`${count(rows.length, "grader test")} · ${worst ? "shortcut detected" : "no shortcut detected"}`}
-      open={!!worst}
     >
       <p>
         We ran deliberately unhelpful answers through this benchmark’s grader. To flag a shortcut, a score must beat chance (
         {percent(chance)}) by more than five percentage points and more than twice its standard error.
       </p>
-      <table className="reading-table">
+      <table className="reading-table grader-results">
         <thead>
           <tr>
-            <th>Answer</th>
-            <th>Trials</th>
-            <th>Score</th>
-            <th>Error</th>
+            <th scope="col">Answer</th>
+            <th scope="col">Trials</th>
+            <th scope="col">Score</th>
+            <th scope="col">Error</th>
           </tr>
         </thead>
         <tbody>
@@ -234,116 +219,136 @@ function Probes({ b }: { b: Benchmark }) {
   );
 }
 
+function auditSources(checks: Finding[]) {
+  const sources = new Set<string>();
+  for (const e of checks.flatMap((f) => f.evidence)) {
+    if (e.startsWith("repo:")) sources.add("repository files");
+    if (/^paper(?:\.txt)?:/.test(e)) sources.add("the paper");
+    if (/^https?:/.test(e) && URL.canParse(e)) sources.add(new URL(e).hostname.replace(/^www\./, ""));
+  }
+  if (!sources.size) return "No source cited for these checks.";
+  return `The auditor checked ${new Intl.ListFormat("en").format([...sources])}.`;
+}
+
 export function ShortcutPanel({ b, data }: Props) {
   const cuts = shortcuts(b);
-  const { base, factor, composite } = breakdown(b, data);
   const review = shortcutReview(b);
+  const strongest = b.probes.filter((p) => p.exploit).sort((a, z) => z.mean - a.mean)[0];
   const ids = data.shortcut_checks ?? Object.keys(shortcutExamples);
   const checks = b.findings.filter((f) => ids.includes(f.id) && f.status !== "na");
-  checks.sort((a, z) => outcomes[outcome(a, cuts)].order - outcomes[outcome(z, cuts)].order);
+  const failed = checks.filter((f) => outcome(f, cuts) === "fail");
+  const unknown = checks.filter((f) => outcome(f, cuts) === "unknown");
+  const passed = checks.filter((f) => f.status === "pass");
   const excluded = data.checklist?.filter((i) => ids.includes(i.id) && !checks.some((f) => f.id === i.id)) ?? [];
+  const entries = (items: Finding[]) =>
+    items.map((f) => <Check key={f.id} f={f} b={b} data={data} shortcut review={review} />);
+  return (
+    <>
+      <h2>Shortcut checks</h2>
+      {entries(failed)}
+      {strongest && b.probe_meta && (
+        <article className="audit-entry">
+          <span className="text-fail" aria-hidden>
+            <Icon name="fail" size={20} />
+          </span>
+          <div>
+            <div className="check-title">
+              <h3>Grader accepted a shortcut</h3>
+            </div>
+            <p>{strongest.description}</p>
+            <p>
+              It earned <strong>{percent(strongest.mean)}</strong> across {count(strongest.n, "trial")}. The baseline was{" "}
+              {percent(b.probe_meta.random_baseline)}.
+            </p>
+            <a className="action-link text-sm" href="#probes">
+              Grader test results <Icon name="right" size={14} />
+            </a>
+          </div>
+        </article>
+      )}
+      <div className="shortcut-groups">
+        {unknown.length > 0 && (
+          <Fold
+            title={
+              <>
+                {count(unknown.length, "unverified check")} <span>No extra penalty</span>
+              </>
+            }
+          >
+            {entries(unknown)}
+          </Fold>
+        )}
+        {passed.length > 0 && <Fold title={count(passed.length, "passed check")}>{entries(passed)}</Fold>}
+        <Probes b={b} />
+        <Fold title="Audit details">
+          <p>
+            {auditSources(checks)}{" "}
+            {b.probes.length ? (
+              <a href="#probes">See {count(b.probes.length, "grader test")}</a>
+            ) : (
+              "Bench-Bench didn’t test the grader directly."
+            )}
+          </p>
+          <Excluded b={b} data={data} items={excluded} shortcut />
+          <div className="source-links">
+            <NextLink href={`https://github.com/karthikcsq/bench-bench/blob/main/results/${b.slug}/audit.json`} external>
+              Audit record
+            </NextLink>
+            <NextLink href="/method/#shortcut-checks">All shortcut checks</NextLink>
+            <NextLink href="#factor">Rating impact</NextLink>
+          </div>
+        </Fold>
+      </div>
+    </>
+  );
+}
+
+export function ShortcutCalculation({ b, data }: Props) {
+  const cuts = shortcuts(b);
+  const { base, factor } = breakdown(b, data);
+  const failures = cuts.failed.length;
   const unknown = cuts.untested.length + cuts.not_shown.length;
   const threshold = data.gate_threshold ?? 0.8;
   const probeBinds = cuts.probe_score != null && cuts.probe_score < (cuts.audit_score ?? 1);
-  const lost = base - composite;
   return (
-    <>
-      <h2>
-        {b.composite == null
-          ? "Shortcut checks"
+    <Fold
+      id="factor"
+      title={
+        factor === 0.5
+          ? "Why the shortcut penalty halved the rating"
           : factor === 1
-            ? "Why there’s no shortcut penalty"
-            : factor === 0.5
-              ? "Why the rating was halved"
-              : `Why the rating dropped ${points(lost)} ${points(lost) === "1" ? "point" : "points"}`}
-      </h2>
-      <p className="lede">A shortcut lets a model earn credit without solving the task.</p>
-      {b.composite != null && (
-        <Equation
-          labels={["Weighted average", "Shortcut factor", "Rating"]}
-          values={[
-            <a key="mean" href="#rating-breakdown">
-              {points(base)}
-            </a>,
-            <a key="factor" href="#factor">
-              {Number(factor.toFixed(4))}
-            </a>,
-            points(b.composite, 0),
-          ]}
-        />
+            ? "No shortcut penalty"
+            : `Shortcut penalty · −${points(base * (1 - factor))} points`
+      }
+    >
+      {cuts.audit_score != null && (
+        <p>
+          {cuts.checked - failures} of {count(cuts.checked, "applicable check")} had no documented failure
+          {unknown > 0 && `, including ${unknown} we couldn’t verify`}. That gives{" "}
+          <strong>
+            {cuts.checked - failures} ÷ {cuts.checked} ≈ {percent(cuts.audit_score)}
+          </strong>
+          .
+        </p>
       )}
-      <div className="section-heading">
-        <h3>
-          {cuts.checked === 1
-            ? cuts.failed.length
-              ? "The only applicable check failed"
-              : "No documented failure"
-            : cuts.checked
-              ? `${cuts.failed.length} of ${cuts.checked} checks failed`
-              : "No applicable checks"}
-        </h3>
-        {cuts.checked > 0 && (
-          <p>
-            The failure rate is {percent(cuts.failed.length / cuts.checked)}. The penalty starts above{" "}
-            {percent(1 - threshold)}.
-          </p>
-        )}
-        {probeBinds && (
-          <p>
-            A <a href="#probes">grader test</a> sets the multiplier here.
-          </p>
-        )}
-      </div>
-      <div className="check-list">
-        {checks.map((f, i) => (
-          <Check key={f.id} f={f} b={b} data={data} shortcut expanded={i === 0} review={review} />
-        ))}
-      </div>
-      {unknown > 0 && (
-        <p className="note">Unverified checks earn zero credit in Grading or Tasks. They add no shortcut penalty.</p>
+      {cuts.probe_score != null && (
+        <p>
+          The <a href="#probes">grader tests</a> set a limit of {percent(cuts.probe_score)}.{" "}
+          {probeBinds ? "We use this lower value." : "The audit already gives a value at or below that limit."}
+        </p>
       )}
-      <div className="folds">
-        <Fold id="factor" title={`How we got the factor of ${Number(factor.toFixed(4))}`}>
-          {cuts.checked > 0 && (
-            <p>
-              Of {cuts.checked} applicable checks, {cuts.passed.length} passed and {cuts.failed.length} failed.{" "}
-              {unknown > 0 && `We couldn’t verify ${unknown}. `}Only a documented failure increases the failure rate.
-            </p>
-          )}
-          {cuts.audit_score != null && (
-            <p className="formula">
-              1 − {cuts.failed.length} ÷ {cuts.checked} = {percent(cuts.audit_score)}
-            </p>
-          )}
-          {cuts.probe_score != null && (
-            <p>
-              The grader tests set a limit of {percent(cuts.probe_score)}.{" "}
-              {probeBinds
-                ? "This is the lower value, so it determines the factor."
-                : "The audit already gives a value at or below that limit."}
-            </p>
-          )}
-          {b.gate == null ? (
-            <p>Neither source provides a result. The factor stays at 1.</p>
-          ) : factor === 1 ? (
-            <p>
-              {percent(b.gate)} meets the {percent(threshold)} threshold, so the factor stays at 1.
-            </p>
-          ) : (
-            <p className="formula">
-              0.5 + 0.5 × ({percent(b.gate)} ÷ {percent(threshold)}) ≈ {Number(factor.toFixed(4))}
-            </p>
-          )}
-          <p>
-            We use unrounded numbers and round the final rating to the nearest point. The factor can cut the weighted average
-            by at most half.
-          </p>
-        </Fold>
-        <Probes b={b} />
-        <Excluded items={excluded} b={b} data={data} shortcut />
+      {b.gate == null ? (
+        <p>No applicable result. The weighted average stands.</p>
+      ) : (
+        <PenaltyMath base={base} share={b.gate} threshold={threshold} />
+      )}
+      <div className="source-links">
+        {b.composite != null && cuts.checked > 0 && (
+          <NextLink href={`/method/?benchmark=${b.slug}#shortcuts`}>Try these numbers</NextLink>
+        )}
+        <NextLink href="/method/#shortcuts">Scoring rules</NextLink>
       </div>
-      <NextLink href="/method/#shortcuts">Try the shortcut calculator</NextLink>
-    </>
+    </Fold>
   );
 }
 
@@ -355,41 +360,40 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
   const scored = rows.filter((f) => !rules.some((i) => i.id === f.id && i.scored === false));
   const tracked = rows.filter((f) => !scored.includes(f));
   const excluded = rules.filter((i) => !rows.some((f) => f.id === i.id));
-  const sorted = scored.sort((a, z) => outcomes[outcome(a, cuts)].order - outcomes[outcome(z, cuts)].order);
   const groups = (["pass", "half", "fail", "unknown"] as const).map((key) => ({
     key,
-    count: sorted.filter((f) => outcome(f, cuts) === key).length,
+    items: scored.filter((f) => outcome(f, cuts) === key),
     ...outcomes[key],
   }));
-  const credit = groups[0].count + groups[1].count * 0.5;
+  const credit = groups[0].items.length + groups[1].items.length * 0.5;
+  const populated = groups.filter((g) => g.items.length);
   const total = scored.length;
   return (
     <>
-      {total > 0 && (
-        <>
-          <div className="credit-track" aria-hidden="true">
-            {groups
-              .filter((g) => g.count)
-              .map((g) => (
-                <span key={g.key} style={{ flex: g.count, backgroundColor: g.color }} />
+      <div className="audit-groups">
+        {[...populated]
+          .sort((a, z) => a.order - z.order)
+          .map((g) => (
+            <section key={g.key} id={`${axis.axis}-${g.key}`}>
+              <h3 style={{ color: g.color }}>
+                {g.label} · {g.items.length}
+              </h3>
+              {g.items.map((f) => (
+                <Check key={f.id} f={f} data={data} b={b} />
               ))}
-          </div>
-          <div className="credit-key">
-            {groups.map((g) => (
-              <span key={g.key}>
-                <i style={{ backgroundColor: g.color }} />
-                <strong>{g.count}</strong>
-                {g.key === "pass" ? "Full credit" : g.label}
-              </span>
-            ))}
-          </div>
-          <Fold title={`How ${credit} of ${total} credits become ${points(axis.score!, 0)} points`}>
+            </section>
+          ))}
+      </div>
+      <div className="folds">
+        {total > 0 && axis.score != null && (
+          <Fold title={`How ${count(total, "check")} gave ${points(axis.score!, 0)} points`}>
             <p>
               Each applicable check is worth one point. A claim backed only by the authors’ description can earn half credit.
               A failure or a missing result earns zero.
             </p>
             <p className="formula">
-              ({groups[0].count} + {groups[1].count} × ½) ÷ {total} × 100 ≈ {points(credit / total)}
+              ({groups[0].items.length} + {groups[1].items.length} × ½) ÷ {total} × 100 = {credit} ÷ {total} × 100 ≈{" "}
+              {points(credit / total)}
             </p>
             {d.probe_score != null && (
               <p>
@@ -426,16 +430,7 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
                 </p>
               ))}
           </Fold>
-        </>
-      )}
-      {sorted.length > 0 && (
-        <div className="check-list">
-          {sorted.map((f) => (
-            <Check key={f.id} f={f} b={b} data={data} />
-          ))}
-        </div>
-      )}
-      <div className="folds">
+        )}
         {tracked.length > 0 && (
           <Fold title={count(tracked.length, "unscored check")}>
             {tracked.map((f) => (

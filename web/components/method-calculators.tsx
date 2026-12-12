@@ -1,9 +1,11 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { corr, gateFactor, percent, points } from "@/lib/explain";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { corr, percent, points } from "@/lib/explain";
+import { comparisonLimit } from "@/lib/novelty";
 import { Icon } from "./reader-icon";
-import { Equation, Fold, Meter, Stats } from "./reader-parts";
+import { PenaltyMath, RatingEquation, ShortcutScale } from "./shortcut-math";
+import { Fold, Meter, Stats } from "./reader-parts";
 
 function Calculator({ title, children, reset }: { title: string; children: ReactNode; reset: () => void }) {
   return (
@@ -25,6 +27,7 @@ function Slider({
   help,
   min,
   max,
+  step = 1,
   value,
   display,
   change,
@@ -33,6 +36,7 @@ function Slider({
   help: string;
   min: number;
   max: number;
+  step?: number;
   value: number;
   display: string;
   change: (v: number) => void;
@@ -52,6 +56,7 @@ function Slider({
         aria-valuetext={display}
         min={min}
         max={max}
+        step={step}
         value={value}
         style={{ background: `linear-gradient(to right, var(--link) ${(100 * (value - min)) / (max - min)}%, #dfe4ec 0)` }}
         onChange={(e) => change(e.currentTarget.valueAsNumber)}
@@ -65,6 +70,8 @@ function Counter({
   help,
   value,
   min = 0,
+  display,
+  children,
   max,
   change,
 }: {
@@ -72,6 +79,8 @@ function Counter({
   help: string;
   value: number;
   min?: number;
+  display?: string;
+  children?: ReactNode;
   max: number;
   change: (v: number) => void;
 }) {
@@ -81,8 +90,8 @@ function Counter({
         {name}
         <small>{help}</small>
       </span>
-      <output aria-label={name}>{value}</output>
-      <div className="flex gap-2">
+      <output aria-label={name}>{display ?? value}</output>
+      <div className="stepper">
         <button
           type="button"
           aria-label={`Decrease ${name.toLowerCase()}`}
@@ -99,113 +108,144 @@ function Counter({
         >
           +
         </button>
+        {children}
       </div>
     </div>
   );
 }
 
-export function ShortcutCalculator({ threshold, max }: { threshold: number; max: number }) {
-  const [base, setBase] = useState(60);
-  const [total, setTotal] = useState(4);
-  const [failed, setFailed] = useState(2);
-  const [unknown, setUnknown] = useState(1);
-  const rate = failed / total;
-  const factor = gateFactor((total - failed) / total, threshold);
-  const reset = () => {
-    setBase(60);
-    setTotal(4);
-    setFailed(2);
-    setUnknown(1);
+type ExampleInputs = {
+  slug?: string;
+  name?: string;
+  base: number;
+  total: number;
+  unknown: number;
+  failed: number;
+  probe?: number;
+};
+
+const demo: ExampleInputs = { base: 0.6, total: 4, unknown: 0, failed: 2 };
+
+export function ShortcutCalculator({
+  threshold,
+  max,
+  examples,
+  children,
+}: {
+  threshold: number;
+  max: number;
+  examples: ExampleInputs[];
+  children: ReactNode;
+}) {
+  const [original, setOriginal] = useState(demo);
+  const [values, setValues] = useState(demo);
+  const [editing, setEditing] = useState(false);
+  // A link from a report uses that benchmark's current inputs. Never accept scores from the URL.
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("benchmark");
+    const example = examples.find((b) => b.slug === slug) ?? demo;
+    setOriginal(example);
+    setValues(example);
+  }, [examples]);
+
+  const { base, failed, total, unknown, probe, name, slug } = values;
+  const without = total - failed;
+  const share = Math.min(without / total, probe ?? 1);
+  const controlsId = useId();
+  const adjust = (update: Partial<ExampleInputs>) => {
+    const next = { ...values, ...update };
+    next.failed = Math.min(next.total, next.failed);
+    next.unknown = Math.min(next.total - next.failed, next.unknown);
+    setValues(next);
   };
-  const limit = 1 - threshold;
   return (
-    <Calculator title="Shortcut penalty" reset={reset}>
-      <Slider
-        name="Weighted average"
-        help="Before the extra penalty"
-        value={base}
-        min={0}
-        max={100}
-        display={`${base} / 100`}
-        change={setBase}
-      />
-      <Counter
-        name="Applicable checks"
-        help="Leave out checks that don’t fit"
-        value={total}
-        min={1}
-        max={max}
-        change={(v) => {
-          setTotal(v);
-          setFailed(Math.min(failed, v));
-          setUnknown(Math.max(0, Math.min(unknown, v - failed)));
+    <>
+      <Calculator
+        title={name ? `Example · ${name}` : "Worked example · Shortcut penalty"}
+        reset={() => {
+          setValues(original);
+          setEditing(false);
         }}
-      />
-      <Counter
-        name="Documented failures"
-        help="Evidence shows a flaw"
-        value={failed}
-        max={total}
-        change={(v) => {
-          setFailed(v);
-          setUnknown(Math.min(unknown, total - v));
-        }}
-      />
-      <Counter
-        name="Unverified checks"
-        help="Missing evidence adds no penalty"
-        value={unknown}
-        max={total - failed}
-        change={setUnknown}
-      />
-      <div className="calc-result" aria-live="polite" data-penalty={factor < 1 && base > 0}>
-        <div className="failure-heading">
-          <strong>{percent(rate)} failed</strong>
-          <span>
-            {total - failed - unknown} passed · {unknown} unverified
-          </span>
-        </div>
-        <div className="failure-scale" aria-hidden="true">
-          <span className="limit" style={{ left: percent(limit) }}>
-            <span>Penalty above {percent(limit)}</span>
-          </span>
-          <span className="failure-dot" style={{ left: percent(rate) }} />
-          {[0, 0.2, 0.4, 0.6, 0.8, 1].map((x) => (
-            <span key={x} className="tick" style={{ left: percent(x) }}>
-              {percent(x)}
-            </span>
-          ))}
-        </div>
-        <p>
-          {factor === 1
-            ? `At or below ${percent(limit)}, there’s no extra penalty.`
-            : `At ${percent(rate)}, the rating loses ${points((base * (1 - factor)) / 100)} ${points((base * (1 - factor)) / 100) === "1" ? "point" : "points"}.`}
-        </p>
-        <Equation
-          labels={["Weighted average", "Shortcut factor", "Rating"]}
-          values={[
-            base,
-            Number(factor.toFixed(4)),
-            <output key="result" aria-label="Rating">
-              {Math.round(base * factor)}
-            </output>,
-          ]}
+      >
+        <Slider
+          name="Weighted average"
+          help="Rating before the penalty"
+          value={base * 100}
+          step={0.1}
+          min={0}
+          max={100}
+          display={`${points(base)} / 100`}
+          change={(v) => adjust({ base: v / 100 })}
         />
+        <Counter
+          name="Checks without a failure"
+          help="Passed or unverified"
+          value={without}
+          max={total}
+          display={`${without} of ${total}`}
+          change={(v) => adjust({ failed: total - v })}
+        >
+          <button
+            className="edit-checks"
+            type="button"
+            aria-controls={controlsId}
+            aria-expanded={editing}
+            onClick={() => setEditing(!editing)}
+          >
+            Edit counts <Icon name="down" size={14} />
+          </button>
+        </Counter>
+        <div id={controlsId} hidden={!editing} className="extra-counts">
+          <Counter
+            name="Applicable checks"
+            help="Excludes checks that don’t apply"
+            value={total}
+            min={1}
+            max={max}
+            change={(v) => adjust({ total: v })}
+          />
+          <Counter
+            name="Unverified checks"
+            help="These add no extra penalty"
+            value={unknown}
+            max={without}
+            change={(v) => adjust({ unknown: v })}
+          />
+          <p>
+            {without - unknown} passed · {unknown} unverified · {failed} failed
+          </p>
+        </div>
+        <div className="calc-result" aria-live="polite" aria-atomic="true">
+          {probe != null && probe < 1 && (
+            <p>
+              A <a href={`/b/${slug}/#probes`}>grader test</a> caps the share at {percent(probe)}.
+            </p>
+          )}
+          <ShortcutScale share={share} threshold={threshold} label={share < without / total ? "Grader limit" : undefined} />
+          <RatingEquation base={base} share={share} threshold={threshold} />
+        </div>
+      </Calculator>
+      <div className="folds">
+        {children}
+        <Fold id="shortcut-formula" title="Why can the rating fall by half?">
+          <PenaltyMath base={base} share={share} threshold={threshold} />
+          <p>
+            If all checks fail, {points(base)} falls to {points(base / 2, 2)} before rounding. With no applicable checks or
+            grader tests, the full average stands.
+          </p>
+          <button
+            className="text-link"
+            type="button"
+            onClick={() => {
+              adjust({ failed: total });
+              document.getElementById("shortcuts")?.querySelector(".calc-result")?.scrollIntoView({ block: "center" });
+            }}
+          >
+            {total === 1 ? "Try a failed check" : `Try all ${total} checks failing`}
+          </button>
+        </Fold>
       </div>
-      <Fold title="Show the calculation">
-        <p>
-          We hold the weighted average fixed to isolate the penalty. In a real audit, an unverified check also earns zero
-          credit toward Grading or Tasks.
-        </p>
-        <p className="formula">
-          Share without a documented failure = 1 − {failed} ÷ {total} = {percent(1 - rate)}
-        </p>
-        <p className="formula">
-          Factor = 0.5 + 0.5 × min(1, {percent(1 - rate)} ÷ {percent(threshold)}) ≈ {Number(factor.toFixed(4))}
-        </p>
-        <p>“min” takes the smaller value. This example assumes no separate grader test sets a lower limit.</p>
-      </Fold>
-    </Calculator>
+    </>
   );
 }
 
@@ -214,8 +254,8 @@ export function NoveltyCalculator() {
   const [adjusted, setAdjusted] = useState(45);
   const r = adjusted / 100;
   const eligible = n >= 10;
-  const margin = eligible ? 1.645 / Math.sqrt(n - 4) : 0;
-  const bound = eligible && r > 0 ? Math.max(0, Math.tanh(Math.atanh(Math.min(0.999999, r)) - margin)) : 0;
+  const { margin, cutoff, lower } = eligible ? comparisonLimit(r, n) : { margin: 0, cutoff: 0, lower: 0 };
+  const bound = Math.max(0, lower);
   const score = 1 - bound ** 2;
   return (
     <Calculator
@@ -226,8 +266,8 @@ export function NoveltyCalculator() {
       }}
     >
       <Slider
-        name="Adjusted correlation"
-        help="After accounting for model strength"
+        name="Correlation between gaps"
+        help="How closely the two sets of results move together"
         min={-100}
         max={100}
         value={adjusted}
@@ -248,7 +288,7 @@ export function NoveltyCalculator() {
           <>
             <Stats
               entries={[
-                ["Lower bound", corr(bound)],
+                ["Threshold", corr(cutoff)],
                 ["Points lost", points(1 - score, 2)],
                 [
                   "Novelty",
@@ -262,8 +302,8 @@ export function NoveltyCalculator() {
               {r <= 0
                 ? "Only positive overlap can cost points."
                 : !bound
-                  ? "Zero overlap is still plausible with this many shared models."
-                  : "With this many models, some overlap remains even at the lower bound."}
+                  ? "The match could be due to chance. A deduction starts above the threshold."
+                  : "The match clears the threshold. We deduct only the overlap that remains after allowing for chance."}
             </p>
           </>
         ) : (
@@ -284,6 +324,9 @@ export function NoveltyCalculator() {
           </p>
           <p className="formula">
             Margin = 1.645 ÷ √({n} − 4) ≈ {corr(margin)}
+          </p>
+          <p className="formula">
+            Threshold = tanh({corr(margin)}) ≈ {corr(cutoff)}
           </p>
           <p className="formula">
             Lower bound = max(0, tanh(atanh({r === 1 ? "0.999999" : r.toFixed(2)}) − {corr(margin)})) ≈ {corr(bound)}

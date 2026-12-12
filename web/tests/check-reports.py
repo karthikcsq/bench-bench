@@ -12,6 +12,12 @@ OUT = WEB / "out"
 BOARD = Path(os.environ.get("LEADERBOARD_PATH", WEB.parent / "results" / "leaderboard.json"))
 
 
+REPORT_ORDER = [
+    "novelty", "construct_validity", "usefulness", "discriminative_power",
+    "reporting", "reliability", "contamination", "outcome_validity", "task_validity",
+]
+
+
 class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
@@ -20,6 +26,11 @@ class Page(HTMLParser):
         self.links = set()
         self.downloads = {}
         self.plots = set()
+        self.categories = []
+        self.shortcut_outcomes = {}
+        self.novelty_decisions = []
+        self.model_examples = 0
+        self.example_select = False
         self.question = False
         self.feed(path.read_text())
         self.close()
@@ -31,13 +42,50 @@ class Page(HTMLParser):
             self.ids.add(anchor)
         if tag == "p" and a.get("class") == "question":
             self.question = True
+        if tag == "details" and a.get("class") == "category-report":
+            assert "open" not in a, (self.path, "category open by default", anchor)
+            self.categories.append(anchor)
+        if tag == "article" and anchor and anchor.startswith("shortcut-"):
+            self.shortcut_outcomes[anchor.removeprefix("shortcut-")] = a["data-outcome"]
+        if "data-decision" in a:
+            self.novelty_decisions.append(a["data-decision"])
         if tag == "select":
             self.plots.add(a.get("aria-label"))
+            self.example_select = a.get("aria-label") == "Model example"
+        if tag == "option" and self.example_select:
+            self.model_examples += 1
         if tag == "a" and (href := a.get("href")):
             if href.startswith("data:text/csv;"):
                 self.downloads[a["download"]] = base64.b64decode(href.split(",", 1)[1], validate=True)
             else:
                 self.links.add(href)
+
+    def handle_endtag(self, tag):
+        if tag == "select":
+            self.example_select = False
+
+
+def check_novelty(page, axis):
+    d = axis["detail"]
+    near = d.get("nearest")
+    examples = 0
+    if axis["score"] is None:
+        decision = "missing"
+    elif d.get("method") == "catalog":
+        decision = "design" if near else "no-design"
+    elif near:
+        decision = "overlap" if near["r_low"] > 0 else "uncertain"
+        examples = near["n"]
+        assert {"novelty-models", "novelty-calculation"} <= page.ids, page.path
+        assert "Inspect a shared model" in page.plots, page.path
+    elif not d["considered"]:
+        decision = "no-pairs"
+    elif all(c["r"] is None for c in d["comparisons"]):
+        decision = "no-estimate"
+    else:
+        decision = "no-positive"
+    assert page.novelty_decisions == [decision], (page.path, decision, page.novelty_decisions)
+    assert page.model_examples == examples, (page.path, "shared models", page.model_examples, examples)
 
 
 def main():
@@ -48,6 +96,8 @@ def main():
     home, method = pages["/"], pages["/method/"]
     axes = {a["key"] for a in data["axes"]}
     shortcuts = set(data["shortcut_checks"])
+    assert set(REPORT_ORDER) == axes
+    assert {"shortcut-formula", "shortcut-checks", "missing-evidence", "grader-tests"} <= method.ids
     assert {f"example-{key}" for key in shortcuts} <= method.ids
     assert {f"rule-{item['id']}" for item in data["checklist"]} <= method.ids
     for route, page in pages.items():
@@ -65,6 +115,8 @@ def main():
         route = f"/b/{slug}/"
         page = pages[route]
         reports += 1
+        assert page.categories == REPORT_ORDER, (slug, page.categories)
+        assert {"factor", "shortcuts", "scores", "sources"} <= page.ids, slug
         assert page.question and "description" in page.ids, slug
         for key in axes | {"rating-breakdown"}:
             assert key in page.ids and route + "#" + key in home.links, (slug, key)
@@ -78,9 +130,12 @@ def main():
             assert "model-scores" in page.ids, slug
         if b["data"]["methods"]["headroom"] == "curve":
             assert "Inspect a Headroom result" in page.plots, slug
-        novelty = next(a["detail"] for a in b["axes"] if a["axis"] == "novelty")
-        if novelty.get("method") != "catalog" and novelty.get("nearest"):
-            assert "Inspect a shared model" in page.plots, slug
+        check_novelty(page, next(a for a in b["axes"] if a["axis"] == "novelty"))
+        cuts = next(a["detail"]["shortcuts"] for a in b["axes"] if a["axis"] == "outcome_validity")
+        failed = {k for k, v in page.shortcut_outcomes.items() if v == "fail"}
+        unknown = {k for k, v in page.shortcut_outcomes.items() if v == "unknown"}
+        assert failed == set(cuts["failed"]), (slug, "failed shortcuts", failed)
+        assert unknown == set(cuts["not_shown"] + cuts["untested"]), (slug, "unverified shortcuts", unknown)
         if not sample and "collected" in b["data"]["sources"]:
             file = slug + ".csv"
             assert page.downloads[file] == (WEB.parent / "research" / "scores" / file).read_bytes(), slug

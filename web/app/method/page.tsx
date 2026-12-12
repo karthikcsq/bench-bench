@@ -87,5 +87,5 @@ export default function MethodPage() {
     },
     { id: "sources", label: "Sources", content: <Sources data={data} /> },
   ];
-  return <ScoreExplorer panels={panels} initial="rating" method />;
+  return <ScoreExplorer panels={panels} initial="rating" />;
 }

@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --page: #eff1f5;
+  --page: #eceff4;
   --card: #ffffff;
   --fg: #09090b;
-  --fg-2: #3f3f46;
-  --fg-muted: #6b6b74;
-  --fg-faint: #a1a1aa;
-  --line: #e4e4e7;
-  --line-2: #d4d4d8;
-  --hover: #f7f7f8;
-  /* Category colors, validated all-pairs for color-vision deficiency and 3:1 contrast on white. */
-  --build: #195de0;
-  --act: #ef6a1f;
-  --understand: #0e9f74;
+  --fg-2: #292e3b;
+  --fg-muted: #485264;
+  --fg-faint: #566174;
+  --line: #d4d9e2;
+  --line-2: #bdc5d2;
+  --hover: #f2f4f8;
+  /* Stable category hues. Text on the chart uses a solid contrast layer. */
+  --build: #1053df;
+  --act: #e9600c;
+  --understand: #008961;
   --safety: #3f3f46;
-  --fail: #c8321f;
-  --pass: #0b7a4b;
-  --warn: #b25a00;
+  --fail: #b52214;
+  --pass: #00673e;
+  --warn: #914600;
 }
 
 @theme inline {
@@ -58,6 +58,24 @@ body {
   overflow-x: hidden;
 }
 
+.site-main { width: min(92.5%, 1376px); }
+.site-header { width: min(91%, 1356px); }
+.site-header > a { background-color: #050506; font-weight: 720; }
+.site-header .chip { padding: 5px 7px; border-radius: 15px; }
+.site-header .chip a { padding-block: .32em; }
+.site-header .chip a:not([aria-current]) { color: var(--fg); }
+.site-main h1 { font-weight: 720; }
+.site-main h2 { font-weight: 660; }
+:is(a, button, input, select, summary):focus-visible { outline: 3px solid #164dd8; outline-offset: 3px; }
+:where(button,select) { cursor:pointer; }
+@media (max-width: 760px) {
+  .site-main,.site-header { width:calc(100% - 24px); }
+  .site-header .chip { padding:3px; border-radius:10px; }
+  .site-header .chip a { padding-block:7px; }
+}
+@media (max-width: 639px) {
+  .site-header > a { min-width:36px; min-height:36px; }
+}
 .num {
   font-variant-numeric: tabular-nums;
 }
@@ -65,8 +83,8 @@ body {
 /* A raised card: soft border, light top edge, and stacked shadows (contact, near, ambient). */
 .card {
   background: var(--card);
-  border: 1px solid rgba(9, 9, 11, 0.07);
-  border-radius: 16px;
+  border: 1px solid #ced4de;
+  border-radius: clamp(14px,1.5vw,21px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 1px 1px rgba(9, 9, 11, 0.04),
@@ -94,7 +112,7 @@ body {
 /* Small raised controls: pills, buttons, selects. */
 .chip {
   background: var(--card);
-  border: 1px solid rgba(9, 9, 11, 0.09);
+  border: 1px solid #c2cad5;
   box-shadow:
     0 1px 1px rgba(9, 9, 11, 0.04),
     0 2px 6px -2px rgba(9, 9, 11, 0.08);
@@ -156,4 +174,56 @@ body {
 }
 .dual-range input[type="range"]::-moz-range-track {
   background: transparent;
+}
+
+/* Keep score text on a solid color, including on the patterned private sets. */
+.bar-score {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  height:29px;
+  border-radius:6px 6px 0 0;
+}
+/* The static page also has a readable chart while the app loads. */
+.chart-viewport { container-type:inline-size; }
+@container (width < 600px) {
+  [data-measuring=true] > .chart-columns { display:none; }
+}
+@container (width >= 600px) {
+  [data-measuring=true] > .compact-ranking { display:none; }
+}
+.score-table :is(th,td):first-child { position:sticky; left:0; z-index:1; background:#fff; box-shadow:1px 0 var(--line); }
+.score-table thead th:first-child { background:#fafafa; }
+.score-table tbody tr:hover td:first-child { background:var(--hover); }
+@media (max-width:760px) {
+  .score-table :is(th,td):first-child { padding-inline:11px 7px; }
+  .score-table td:first-child a { white-space:normal; overflow-wrap:anywhere; width:clamp(110px,36vw,176px); }
+  .score-table td:first-child svg { display:none; }
+  .score-table th { padding-inline:7px; }
+}
+.compact-ranking { margin-top:16px; font-size:14px; }
+.compact-ranking li { border-top:1px solid var(--line); }
+.compact-ranking li > a {
+  display:grid;
+  align-items:center;
+  grid-template-columns:1.45rem minmax(0,1.45fr) minmax(0,1fr) 1.9rem;
+  gap:8px;
+  padding:9px 1px;
+  min-height:44px;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.compact-ranking li > a:is(:hover,[aria-current]) { background:var(--hover); color:var(--link); }
+.compact-ranking li > a strong { text-align:right; }
+.compact-ranking li > p { margin:0 0 12px 2rem; font-size:13px; color:var(--fg-2); }
+.rank-bar, .rank-bar > span { display:block; height:12px; border-radius:3px; }
+.rank-bar { background:#e1e5eb; }
+.rank-pages { border-top:1px solid var(--line); padding-top:14px; display:flex; align-items:center; justify-content:space-between; }
+.rank-pages button { font-size:14px; font-weight:560; min-width:72px; border:1px solid var(--line-2); border-radius:8px; padding:9px 10px; }
+.rank-pages button:disabled { color:var(--fg-muted); background:var(--hover); cursor:default; }
+@media (max-width:374px) {
+  .compact-ranking li > a { gap:6px; font-size:13px; grid-template-columns:1.2rem minmax(0,1.6fr) minmax(0,1fr) 1.6rem; }
+  .rank-pages button { font-size:13px; min-width:58px; padding:8px; }
+  .rank-pages { font-size:13px; }
 }

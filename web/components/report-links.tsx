@@ -1,0 +1,48 @@
+"use client";
+
+import { useEffect } from "react";
+
+// Keep direct links from the leaderboard, Method and Findings working even when
+// their target is a collapsed report or an item inside several disclosures.
+export function ReportLinks() {
+  useEffect(() => {
+    function reveal(hash: string, focus = false, initial = false) {
+      const target = document.getElementById(hash.slice(1));
+      if (!target?.closest(".benchmark-report")) return;
+      for (let d = target.closest("details"); d; d = d.parentElement?.closest("details") ?? null) {
+        d.open = true;
+      }
+      // The browser may have already followed a fragment or restored the scroll
+      // position before hydration. Don’t move a visible link under the pointer.
+      const top = target.getBoundingClientRect().top;
+      if (!initial || target instanceof HTMLDetailsElement || top < 0 || top >= window.innerHeight - 48) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      if (focus) {
+        const el = target instanceof HTMLDetailsElement ? target.querySelector("summary") : target;
+        el?.focus({ preventScroll: true });
+      }
+    }
+    function restore() {
+      if (location.hash) reveal(location.hash);
+    }
+    function click(e: MouseEvent) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const a = e.target instanceof Element && e.target.closest("a");
+      if (!a || !a.hash || a.origin !== location.origin || a.pathname !== location.pathname || a.search !== location.search)
+        return;
+      if (!document.getElementById(a.hash.slice(1))?.closest(".benchmark-report")) return;
+      e.preventDefault();
+      if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+      reveal(a.hash, true);
+    }
+    if (location.hash) reveal(location.hash, false, true);
+    window.addEventListener("hashchange", restore);
+    document.addEventListener("click", click);
+    return () => {
+      window.removeEventListener("hashchange", restore);
+      document.removeEventListener("click", click);
+    };
+  }, []);
+  return null;
+}

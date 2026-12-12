@@ -92,6 +92,18 @@ export const checkNames: Record<string, string> = {
   "U.10": "Maintenance in the past year",
 };
 
+export const shortcutQuestions: Record<string, string> = {
+  "T.5": "Are answers out of reach during the task?",
+  "O.b.1": "Does the grader reject answers that negate the right answer?",
+  "O.b.2": "Does the grader prevent credit for listing every option?",
+  "O.b.3": "Does repeating one answer stay within 5 points of chance?",
+  "O.c.2": "Does the judge reject blank or irrelevant replies?",
+  "O.e.3": "Must the solution use the test inputs to pass?",
+  "O.g.3": "Must the agent make a meaningful change to pass?",
+  "O.i.1": "Does a higher score require better work?",
+  "O.x.1": "Do tasks rule out passing with a blank or constant answer?",
+};
+
 export const shortcutExamples: Record<string, string> = {
   "T.5":
     "An agent can open the reference patch while it works. Checking its transcript later can catch copying, but the answer was still within reach.",
@@ -150,7 +162,7 @@ export function shortcuts(b: Benchmark): Shortcuts {
 }
 
 export function outcome(f: Finding, cuts: Shortcuts, scored = true) {
-  if (f.status === "unverifiable" || cuts.untested.includes(f.id)) return "unknown";
+  if (f.status === "unverifiable" || cuts.untested.includes(f.id) || cuts.not_shown.includes(f.id)) return "unknown";
   if (f.status === "pass" && f.documented_only && scored) return "half";
   return f.status;
 }
@@ -158,7 +170,7 @@ export function outcome(f: Finding, cuts: Shortcuts, scored = true) {
 export const outcomes = {
   fail: { label: "Failed", color: "var(--fail)", order: 0 },
   unknown: { label: "Unverified", color: "var(--warn)", order: 1 },
-  half: { label: "Half credit", color: "#77501b", order: 2 },
+  half: { label: "Half credit", color: "#5e4796", order: 2 },
   pass: { label: "Passed", color: "var(--pass)", order: 3 },
   na: { label: "Excluded", color: "var(--fg-muted)", order: 4 },
 };
