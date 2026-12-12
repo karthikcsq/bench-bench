@@ -10,7 +10,7 @@ No Rating changed.
 - A second round of five held-out benchmarks, harder than the first, written by Codex with a script demonstrating each planted flaw. The auditor caught 26 of 27 flaws with no false alarms; held-out results are reported by round.
 - The held-out commitment hashes only the benchmark files, so auditor outputs written later no longer change it; the four published hashes are unchanged.
 - Audits run on the pinned Claude Code release when the native installer still holds it after a self-update.
-- Wayback snapshots that failed earlier are retried.
+- Wayback snapshots that failed earlier are retried, and a refused save no longer waits through retries. 1,070 of 1,172 cited or fetched pages now have a snapshot. The other 102 had none, and the archive refuses anonymous saves.
 
 ## 0.7.0 (2026-12-11)
 

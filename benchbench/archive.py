@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -42,13 +43,18 @@ def save(url: str) -> str | None:
         try:
             _, final = _get(f"https://web.archive.org/save/{url}", timeout=180)
             return final if "/web/" in final else None
+        except urllib.error.HTTPError:
+            return None  # refused (anonymous Save Page Now often answers 520); waiting does not help
         except Exception:
             continue
     return None
 
 
-def run(log=print) -> dict:
+def run(log=print, retry: bool = True) -> dict:
+    """Pin every URL not yet pinned. With retry, URLs whose earlier attempt failed (null) are tried again."""
     done = json.loads(PATH.read_text()) if PATH.exists() else {}
+    if retry:
+        done = {u: v for u, v in done.items() if v is not None}
     todo: dict[str, str] = {}
     for f in sorted(RESULTS_DIR.glob("*/audit.json")):
         a = AuditResult.model_validate_json(f.read_text())
@@ -61,11 +67,11 @@ def run(log=print) -> dict:
                 todo.setdefault(u, t[:10].replace("-", ""))
     log(f"{len(todo)} URLs to pin")
     for i, (u, stamp) in enumerate(sorted(todo.items())):
-        snap = available(u, stamp) or save(u)
+        snap = available(u, stamp) or save(u) or available(u, "")
         done[u] = snap
         time.sleep(4)  # stay under the archive's rate limit
+        PATH.write_text(json.dumps(dict(sorted(done.items())), indent=0) + "\n")
         if i % 20 == 0:
-            PATH.write_text(json.dumps(dict(sorted(done.items())), indent=0) + "\n")
             log(f"{i + 1}/{len(todo)}")
     PATH.write_text(json.dumps(dict(sorted(done.items())), indent=0) + "\n")
     return {"urls": len(done), "pinned": sum(v is not None for v in done.values())}
