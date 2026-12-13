@@ -20,6 +20,20 @@ export function CheckExplorer({
   category?: { key: string; label: string };
 }) {
   const menu = useRef<HTMLElement>(null);
+  const [more, setMore] = useState(false);
+  useLayoutEffect(() => {
+    const list = menu.current;
+    if (!list) return;
+    const update = () => setMore(list.scrollTop + list.clientHeight < list.scrollHeight - 1);
+    const observer = new ResizeObserver(update);
+    observer.observe(list);
+    list.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => {
+      observer.disconnect();
+      list.removeEventListener("scroll", update);
+    };
+  }, []);
   const [active, setActive] = useState(initial);
   const prefix = category ? "rule" : summary ? "shortcut" : "example";
   // A native fragment can open a disclosure before React attaches its toggle listener.
@@ -38,20 +52,40 @@ export function CheckExplorer({
         ) : (
           <strong>Select a check</strong>
         )}
-        <nav ref={menu} aria-label={`${category?.label ?? "Shortcut"} checks`}>
-          {entries.map(({ id, state }) => (
-            <a key={id} href={`#${prefix}-${id}`} aria-current={active === id ? "location" : undefined}>
-              {state && (
-                <span style={{ color: outcomes[state].color }}>
-                  <Icon name={state} size={23} />
-                  <span className="sr-only">{outcomes[state].label}: </span>
-                </span>
-              )}
-              {checkNames[id]}
-              <Icon name="right" size={18} />
-            </a>
-          ))}
-        </nav>
+        <div className="check-list">
+          <nav ref={menu} aria-label={`${category?.label ?? "Shortcut"} checks`}>
+            {entries.map(({ id, state }) => (
+              <a key={id} href={`#${prefix}-${id}`} aria-current={active === id ? "location" : undefined}>
+                {state && (
+                  <span style={{ color: outcomes[state].color }}>
+                    <Icon name={state} size={23} />
+                    <span className="sr-only">{outcomes[state].label}: </span>
+                  </span>
+                )}
+                {checkNames[id]}
+                <Icon name="right" size={18} />
+              </a>
+            ))}
+          </nav>
+          {more && (
+            <div className="more-checks">
+              <button
+                type="button"
+                aria-label="Show more checks"
+                onClick={() => {
+                  const list = menu.current;
+                  if (list)
+                    list.scrollBy({
+                      top: Math.max(44, list.clientHeight - 60),
+                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+                    });
+                }}
+              >
+                <Icon name="down" size={18} />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
       <div className="check-panes">
         {entries.map(({ id, content }) => (

@@ -76,7 +76,7 @@ export function NoveltyGraphs({ examples }: { examples: GraphExample[] }) {
         Each dot is one model. The second graph shows how far it scored above or below expectations on each test, in{" "}
         <a href="#model-strength">log odds</a>.
       </p>
-      <div className="novelty-result num" aria-live="polite">
+      <div className="method-result num" aria-live="polite">
         <div>
           <span>Shared models</span>
           <strong>n = {rows.length}</strong>

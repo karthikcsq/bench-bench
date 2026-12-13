@@ -31,7 +31,7 @@ export function ScoreExplorer({ panels, initial }: Props) {
     const link = list?.querySelector<HTMLAnchorElement>(`a[href="#${CSS.escape(target.id)}"]`);
     if (list && link && list.scrollHeight > list.clientHeight) {
       const offset = link.getBoundingClientRect().top - list.getBoundingClientRect().top;
-      if (offset < 0 || offset + link.offsetHeight > list.clientHeight) {
+      if (offset < 0 || offset + link.offsetHeight > list.clientHeight - 44) {
         list.scrollTop += offset - (list.clientHeight - link.offsetHeight) / 2;
       }
     }

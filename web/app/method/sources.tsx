@@ -87,13 +87,17 @@ export function Coverage({ data }: { data: Leaderboard }) {
           </tr>
         </tbody>
       </table>
-      <Fold title="How does the number of benchmarks affect coverage?">
-        <p>
-          Each qualifying benchmark adds one third of the depth score, up to three. Missing Headroom counts as zero. An area
-          with no listed benchmarks gets zero coverage. The score depends on what passed our{" "}
-          <a href="#selection">inclusion rules</a>.
-        </p>
-      </Fold>
+      <section className="derivation" id="coverage-method" tabIndex={-1}>
+        <h3>How we calculate coverage</h3>
+        <div><h4>Measure depth</h4><div>
+          <p>Count benchmarks with Headroom of at least {ROOMY * 100} points. Call that count n. We award equal increments up to {ENOUGH} qualifying tests, so adding more saturated tests cannot raise depth.</p>
+          <p className="math">Depth = 100 × min(1, n / {ENOUGH})</p>
+        </div></div>
+        <div><h4>Combine the measures</h4><div>
+          <p className="math">Coverage = (max Headroom + max Rating + Depth) / 3</p>
+          <p>The best rating and most room can come from different tests. The result describes the field as a whole. It can overstate what any single test offers. A missing maximum counts as zero, as does an empty area. The result depends on our <a href="#selection">inclusion rules</a>.</p>
+        </div></div>
+      </section>
       <Fold title="Where do the area descriptions come from?">
         <p>
           On December 10, 2026, agents reviewed published evaluations, model releases and research papers across{" "}
@@ -214,24 +218,22 @@ export function Sources({ data }: { data: Leaderboard }) {
           Collected scores and source links
         </NextLink>
       </Fold>
-      <Fold id="model-strength" title="What is model strength?">
-        <p>
-          Model strength summarizes how well a model performs on other benchmarks. We leave out the benchmark we’re rating
-          and fit one strength per model. Zero is average. A value of 1 is one standard deviation above average.
-        </p>
-        <p>
-          Each benchmark gets its own intercept and slope. We alternate between fitting those lines and updating the model
-          strengths using the available scores. The model can have missing scores on other tests.
-        </p>
-        <p className="formula">Predicted log odds = intercept + slope × strength</p>
-        <p>
-          Log odds are ln(p ÷ (1 − p)). We limit p to 0.01 through 0.99 before taking the log. A score of 50% has log odds of
-          0. Higher scores have positive log odds.
-        </p>
-        <NextLink href={`${repo}/blob/main/benchbench/metrics.py`} external>
-          Calculation code
-        </NextLink>
-      </Fold>
+      <section className="derivation" id="model-strength" tabIndex={-1}>
+        <h3>How we estimate model strength</h3>
+        <div><h4>Prepare the scores</h4><div>
+          <p>Leave out the benchmark being rated. For each other benchmark j with at least eight observations, use the available fractional scores pᵢⱼ. Clip them to [0.01, 0.99] before taking log odds. Missing scores stay missing.</p>
+          <p className="math">xᵢⱼ = ln(pᵢⱼ / (1 − pᵢⱼ))</p>
+          <p>For example, 50% gives zero log odds. A score of 75% gives ln(3) ≈ 1.10.</p>
+        </div></div>
+        <div><h4>Fit one shared factor</h4><div>
+          <p>Each model i gets one strength θᵢ. Each benchmark gets its own intercept μⱼ and slope aⱼ. Start with each model’s average deviation from the mean log odds of the tests it took.</p>
+          <p className="math">Predicted xᵢⱼ = μⱼ + aⱼ θᵢ</p>
+          <p>Hold strengths fixed and fit each line by minimizing the sum of squared errors plus 0.1 × (μⱼ² + aⱼ²). This penalty limits extreme coefficients. Hold the lines fixed and update each strength using only observed scores.</p>
+          <p className="math">θᵢ = Σⱼ aⱼ(xᵢⱼ − μⱼ) / (0.1 + Σⱼ aⱼ²)</p>
+          <p>After each update, center strengths at zero and scale to unit standard deviation when possible. Repeat for 200 iterations. A strength of 1 means one standard deviation above the average in this fit. A single factor can miss specialized abilities.</p>
+          <NextLink href={`${repo}/blob/main/benchbench/metrics.py`} external>Calculation code</NextLink>
+        </div></div>
+      </section>
       <Fold title="How do you handle different scoring scales?">
         <p>
           We convert percentages to fractions. For error or harm rates, we subtract the rate from 1 so a larger score means

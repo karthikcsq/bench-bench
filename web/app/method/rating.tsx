@@ -48,6 +48,56 @@ export function Rating({ data }: { data: Leaderboard }) {
           {points(example.contribution, 2)} points. Each bar shows the points earned out of the points available.
         </p>
       )}
+      <section className="derivation" id="rating-method" tabIndex={-1}>
+        <h3>How we calculate the rating</h3>
+        <div>
+          <h4>Weight each measure</h4>
+          <div>
+            <p>
+              Let sᵢ be a score out of 100 and wᵢ its weight. Reproducibility and Leak protection each have weight ½.
+              The other seven measures each have weight 1. The weights sum to {totalW}.
+            </p>
+            <p className="math">W = Σ(wᵢ × sᵢ) / Σwᵢ</p>
+            <p>
+              We require Grading and Tasks before publishing a rating. We fill other missing measures with the median of
+              measured scores for that category. An individual check with missing evidence still earns zero.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Apply the penalty</h4>
+          <div>
+            <p className="math">
+              Rating = W × <a href="#shortcut-formula">shortcut factor</a>
+            </p>
+            <p>
+              The factor ranges from ½ to 1. We apply it once to the weighted average, then round for display. The table
+              uses unrounded values throughout.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Estimate uncertainty</h4>
+          <div>
+            <p>
+              Within each measure, we group checks by their first evidence source. We draw the same number of groups
+              with replacement and recompute the rating 400 times. The central 95% of valid ratings gives an initial
+              range if at least 360 draws succeed.
+            </p>
+            <p className="math">σ² = mean((a − b)² / 2)</p>
+            <p>
+              Here a and b are ratings from repeat audits of the same benchmark. If these pairs exist, we estimate the
+              variance of one audit and widen each side separately. For an initial distance d from the original rating
+              to an endpoint, the new distance is
+            </p>
+            <p className="math">d′ = √(d² + (1.96σ)²)</p>
+            <p>
+              We keep endpoints within 0–100. This assumes independent sources of variation and holds model scores and
+              grader tests fixed. Shared mistakes in the rubric can persist across all draws.
+            </p>
+          </div>
+        </div>
+      </section>
       <div className="folds">
         <Fold title="How did you choose the weights?">
           <p>
@@ -131,18 +181,6 @@ export function Rating({ data }: { data: Leaderboard }) {
               uses the median of {points(data.medians?.[axis] ?? 0)}.
             </p>
           ))}
-        </Fold>
-        <Fold title="What does the range beside a rating mean?">
-          <p>
-            Some checks depend on the same evidence. A single misread file can change several verdicts together. We
-            simulate 400 audits by drawing groups of checks that share their first source, with replacement, within each
-            measure. We also add the variation observed in repeat audits.
-          </p>
-          <p>
-            We show the middle 95% when at least 360 simulations produce a rating. The model results and grader tests
-            stay fixed. Shared errors in the rubric can affect every simulation.
-          </p>
-          {data.repeat_runs && <NextLink href="#repeat-runs">Repeat audit results</NextLink>}
         </Fold>
       </div>
       <NextLink href={`/b/${b.slug}/#rating-breakdown`}>Explore {b.name}</NextLink>
@@ -234,26 +272,7 @@ export function Shortcuts({ data }: { data: Leaderboard }) {
         <div>
           <h2>Shortcut penalty</h2>
           <p>Only confirmed failures count. Checks that don’t apply are excluded.</p>
-          <Fold id="shortcut-formula" title="Scoring details">
-            <p>
-              Divide confirmed failures by applicable checks. The rating stays unchanged through{" "}
-              {percent(1 - threshold)} failures. Above that, the penalty increases linearly to 50% so other qualities
-              still count.
-            </p>
-            <p>
-              We keep half the weighted score plus half multiplied by the share without confirmed failures divided by{" "}
-              {percent(threshold)}, capped at 1.
-            </p>
-            <p id="missing-evidence">
-              Unverified checks earn no checklist credit. They stay in the denominator and add no extra penalty.
-            </p>
-            <p id="grader-tests">
-              When we can run the grader, we also test simple responses. A probe must beat chance by more than 5
-              percentage points and twice its standard error. Its excess over chance, divided by the possible
-              improvement above chance, sets a minimum failure share. We use the larger of that share and the audit
-              failure share.
-            </p>
-          </Fold>
+          <NextLink href="#shortcut-formula">Equations and assumptions</NextLink>
         </div>
         <figure
           className="penalty-chart num"
@@ -281,9 +300,56 @@ export function Shortcuts({ data }: { data: Leaderboard }) {
               </span>
             ))}
           </div>
-          <figcaption>Share of applicable checks failed</figcaption>
+          <figcaption>Effective failure share</figcaption>
         </figure>
       </div>
+      <section className="derivation" id="shortcut-formula" tabIndex={-1}>
+        <h3>How failures reduce the rating</h3>
+        <div id="missing-evidence" tabIndex={-1}>
+          <h4>Audit failures</h4>
+          <div>
+            <p className="math">A = confirmed failures / applicable checks</p>
+            <p>
+              Unverified checks earn no checklist credit. They stay in the denominator here, so missing evidence alone
+              cannot trigger a second deduction.
+            </p>
+          </div>
+        </div>
+        <div id="grader-tests" tabIndex={-1}>
+          <h4>Grader tests</h4>
+          <div>
+            <p>
+              When we can run the grader, we take the highest mean score s among simple strategies. It must beat chance
+              b by more than both five percentage points and twice its standard error. Scores here are fractions.
+            </p>
+            <p className="math">s &gt; b + max(0.05, 2 × SE)</p>
+            <p>
+              If it clears that threshold, divide the excess by the possible improvement up to the ceiling c. Otherwise
+              P is zero.
+            </p>
+            <p className="math">P = min(1, (s − b) / (c − b))</p>
+            <p>
+              The Grading score is capped at 100 × (1 − P). A strategy that scores at the ceiling leaves no credit for
+              the grader.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Set the multiplier</h4>
+          <div>
+            <p>
+              Use the larger available failure share, F = max(A, P). If neither is available, the factor is 1. The first{" "}
+              {percent(1 - threshold)} of failures carry no additional penalty. Above that, the penalty grows linearly.
+            </p>
+            <p className="math">Factor = ½ + ½ × min(1, (1 − F) / {threshold})</p>
+            <p>
+              The fixed half preserves credit for the other measures even when every check fails. For example, a 50%
+              failure share turns a weighted average of 60 into{" "}
+              {(60 * (0.5 + 0.5 * Math.min(1, 0.5 / threshold))).toFixed(2)} points.
+            </p>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

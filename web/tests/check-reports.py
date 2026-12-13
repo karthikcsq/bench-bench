@@ -112,7 +112,11 @@ def main():
     axes = {a["key"] for a in data["axes"]}
     shortcuts = set(data["shortcut_checks"])
     assert len(method.pickers) == len(shortcuts) and sum(method.pickers) == 1
-    assert "novelty-method" in method.ids
+    assert {"novelty-method", "headroom-method", "reliability-method", "rating-method",
+            "signal-noise", "detectable-gains", "score-simulation", "model-strength",
+            "release-drift", "audit-method"} <= method.ids
+    if data.get("categories"):
+        assert "coverage-method" in method.ids
     for axis in {item["axis"] for item in data["checklist"]}:
         assert len(method.rules[axis]) == sum(item["axis"] == axis for item in data["checklist"])
         assert sum(method.rules[axis]) == 1, axis

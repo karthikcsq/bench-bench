@@ -86,6 +86,18 @@ export function AuditQuality({ data, children }: { data: Leaderboard; children: 
         )}
         <p className="note">These comparisons use different samples. Two reviewers can agree and still be wrong.</p>
       </div>
+      <section className="derivation" id="audit-method" tabIndex={-1}>
+        <h3>How we compare audits</h3>
+        <div><h4>Measure agreement</h4><div>
+          <p className="math">Agreement = matching verdicts / compared verdicts</p>
+          <p>Checks from one benchmark often share evidence. For the clustered ranges, we draw whole benchmarks with replacement 2,000 times. Each draw keeps all the checks from each selected benchmark. We recompute agreement and report the middle 95% of those estimates.</p>
+        </div></div>
+        <div><h4>Estimate detectable differences</h4><div>
+          <p>For n tasks and a reference accuracy p, we approximate the smallest difference in accuracy that a two-sided 5% test would detect with 80% power.</p>
+          <p className="math">Gap ≈ 2.8 × √(2p(1 − p) / n)</p>
+          <p>For held-out keys we assume p = 0.90. With 100 independent tasks that gives about 11.9 percentage points. For human comparisons and shortcut audits we substitute the observed agreement rate. Correlated judgments can change the actual precision.</p>
+        </div></div>
+      </section>
       <Fold title="How does a benchmark get audited?" id="audit-process">
         <p>
           The auditor reads the paper and available code, then records an outcome for each relevant check. A pass or failure

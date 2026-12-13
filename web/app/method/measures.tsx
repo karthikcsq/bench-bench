@@ -8,7 +8,7 @@ import { definitions } from "@/lib/definitions";
 import { axisOf, percent, points } from "@/lib/explain";
 import type { Axis, Benchmark, Leaderboard } from "@/lib/types";
 import { checkNames, shortcutExamples, shortcuts } from "@/lib/checks";
-import { Example, Fold, Meter, NextLink, Stats } from "@/components/reader-parts";
+import { Fold, Meter, NextLink, Stats } from "@/components/reader-parts";
 import { HeadroomCalculator, NoveltyCalculator } from "@/components/method-calculators";
 
 const guidance: Record<string, { example: string; slug: string }> = {
@@ -142,6 +142,7 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
             Verified passes earn 1 point. A documented practice without direct verification can earn ½. Failed and
             unverified checks earn 0. We average the credits across applicable scored checks and multiply by 100.
           </p>
+          <p className="math">100 × (full + ½ × partial) / applicable</p>
           <NextLink href="#check-scoring">Evidence requirements</NextLink>
         </div>
         {a && d && total > 0 && (
@@ -210,18 +211,39 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
         </Fold>
       )}
       {axis.key === "contamination" && (
-        <Fold title="Before and after release">
-          <p>
-            Using the fitted score for each model’s strength, we calculate how far each result is above or below
-            expectations on a log-odds scale. We compare the average for models available when the benchmark came out
-            with those released more than 182 days later.
-          </p>
-          <p className="formula">Release-date score = 100 × (1 − increase in average log odds)</p>
-          <p>
-            We keep the score between 0 and 100 and average it with the checklist. Without a fitted curve or ten models
-            per group, only the checklist counts. A jump can also reflect real progress on this skill.
-          </p>
-        </Fold>
+        <section className="derivation" id="release-drift" tabIndex={-1}>
+          <h3>How we measure a change after release</h3>
+          <div>
+            <h4>Compare similar models</h4>
+            <div>
+              <p>
+                Use the <a href="#headroom-method">log-odds fit</a> to calculate how far each model scores above its
+                prediction. This comparison needs a fit but does not require the positive slope used for Headroom.
+              </p>
+              <p className="math">eᵢ = ln(pᵢ / (1 − pᵢ)) − (α + βθᵢ)</p>
+              <p>
+                Compare models released by the benchmark’s release date with those released more than 182 days later.
+                Exclude the intervening period and models without dates from the group averages.
+              </p>
+            </div>
+          </div>
+          <div>
+            <h4>Adjust the checklist score</h4>
+            <div>
+              <p className="math">Δ = mean(e after) − mean(e before)</p>
+              <p className="math">Release score = 100 × (1 − clip(Δ, 0, 1))</p>
+              <p>
+                With at least ten models per group, average the release score with the checklist score. For example, an
+                increase of 0.2 log odds gives 80 release points. A checklist score of 60 then becomes 70. Without both
+                groups we use the checklist alone.
+              </p>
+              <p>
+                A positive shift can reflect training exposure or genuine progress on a skill the strength estimate
+                misses. This comparison cannot distinguish the two.
+              </p>
+            </div>
+          </div>
+        </section>
       )}
     </>
   );
@@ -266,15 +288,21 @@ export function Headroom({ data }: { data: Leaderboard }) {
 
   return (
     <>
-      <h2>Headroom</h2>
-      <p className="lede">{definitions.discriminative_power}</p>
+      <div className="method-title">
+        <h2>Headroom</h2>
+        <p>{definitions.discriminative_power}</p>
+      </div>
+      <p>
+        The strongest models may never have taken this test. We estimate where they would land and how long the
+        remaining room might last. <a href="#headroom-method">Equations and assumptions</a>
+      </p>
       {b && axis?.score != null && d?.frontier_strength != null && d.months_to_90 != null && rows.length > 0 ? (
         <>
           <ModelPlot
             kind="headroom"
             name={b.name}
             rows={rows}
-            color="#164ed9"
+            color="var(--link)"
             frontier={d.frontier_strength}
             difficulty={d.difficulty}
             low={d.random_baseline ?? 0}
@@ -282,13 +310,31 @@ export function Headroom({ data }: { data: Leaderboard }) {
             slope={d.slope}
             showRoom
           />
-          <div className="decision-line">
-            <a href={`/b/${b.slug}/#discriminative_power`}>
+          <div className="method-result num">
+            <div>
+              <span>Expected share</span>
+              <strong>{percent(d.expected_frontier)}</strong>
+            </div>
+            <div>
+              <span>Room left</span>
+              <strong>{points(d.room)} / 100</strong>
+            </div>
+            <div>
+              <span>Time to 90%</span>
+              <strong>{d.months_to_90.toFixed(1)} months</strong>
+            </div>
+            <div>
+              <span>Headroom</span>
               <strong>
-                {b.name} · Headroom {points(axis.score, 0)}/100
+                ({points(d.room)} + {points(Math.min(1, d.months_to_90 / 24))}) ÷ 2 ≈{" "}
+                <a href={`/b/${b.slug}/#discriminative_power`}>{points(axis.score)}</a>
               </strong>
-            </a>
-            <span>At the current pace, leaders would reach 90% in {Number(d.months_to_90.toFixed(1))} months.</span>
+            </div>
+            <p>
+              For {b.name}, the fitted curve reaches halfway at strength {d.difficulty.toFixed(2)}. The current frontier
+              is {d.frontier_strength.toFixed(2)}.
+              {d.months_to_90 >= 24 && " The projection exceeds two years, so the time component earns all 100 points."}
+            </p>
           </div>
           <Fold title="Try the scoring calculator">
             <HeadroomCalculator expected={d.expected_frontier * 100} forecast={d.months_to_90} />
@@ -297,43 +343,133 @@ export function Headroom({ data }: { data: Leaderboard }) {
       ) : (
         <HeadroomCalculator />
       )}
-      <MethodGroup data={data} kind="headroom" method="curve" title="Expected scores">
-        <p>
-          The strongest models may never have taken this test. A difficulty curve estimates how they would score using
-          their results elsewhere. It needs at least ten models on the same <a href="#model-strength">strength scale</a>{" "}
-          and a slope above 0.05.
-        </p>
-        <p className="formula">Expected share = 1 ÷ (1 + exp(−slope × (strength − difficulty)))</p>
-        <p>
-          Difficulty is the strength at which the curve reaches half the usable range. Slope controls how quickly it
-          rises. We read the curve at the median strength of the five strongest models.
-        </p>
-        <p>
-          We extend the last 18 months of record strength gains to estimate when the curve will reach 90%. A missing
-          upward trend leaves the time estimate out. A test already at 90% gets zero for that component.
-        </p>
+      <section className="derivation" id="headroom-method" tabIndex={-1}>
+        <h3>How we calculate headroom</h3>
+        <div>
+          <h4>Set the scale</h4>
+          <div>
+            <p>
+              Let b be the score for random guessing and c the maximum score. A model scoring sᵢ covers a fraction pᵢ of
+              that range. We require c &gt; b and clip the fraction to [0.01, 0.99] to keep log odds finite.
+            </p>
+            <p className="math">pᵢ = clip((sᵢ − b) / (c − b), 0.01, 0.99)</p>
+            <p>
+              For example, 70% on a test with four equally likely choices covers (70 − 25) / (100 − 25) = 60% of the
+              range above chance.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Fit the difficulty curve</h4>
+          <div>
+            <p>
+              Match at least ten results to <a href="#model-strength">model strengths</a> θᵢ estimated from other tests.
+              We fit a line to the log odds by ordinary least squares, giving each matched observation equal weight.
+            </p>
+            <p className="math">ln(pᵢ / (1 − pᵢ)) = α + βθᵢ + εᵢ</p>
+            <p>
+              The intercept α is the predicted log odds at average strength. The slope β measures how quickly log odds
+              rise with strength. εᵢ is the prediction error. We require variation in strength and β &gt; 0.05.
+            </p>
+            <p className="math">d = −α / β</p>
+            <p className="math">p̂(θ) = 1 / (1 + exp(−β(θ − d)))</p>
+            <p>
+              At difficulty d, the expected share is ½. The graph converts that share back to score units with b + (c −
+              b)p̂(θ).
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Estimate room left</h4>
+          <div>
+            <p>
+              F is the median strength of the five strongest models on the full scale. Using the median limits the
+              influence of an unusually strong leader. We evaluate the curve at F, even if those models have no reported
+              score here.
+            </p>
+            <p className="math">R = 1 − p̂(F)</p>
+            {d?.slope && d.frontier_strength != null && (
+              <p>
+                For {b?.name}, β = {d.slope.toFixed(3)}, F = {d.frontier_strength.toFixed(3)} and d ={" "}
+                {d.difficulty.toFixed(3)}. Substituting gives R ≈ {percent(d.room)}.
+              </p>
+            )}
+          </div>
+        </div>
+        <div>
+          <h4>Project time to 90%</h4>
+          <div>
+            <p>
+              At each dated model release, take the highest strength reached so far. Fit a straight line to those
+              records over the last 548 days, including releases that set no new record. Its slope g is the gain per
+              30.44 days.
+            </p>
+            <p className="math">θ₉₀ = d + ln(9) / β</p>
+            <p className="math">Months = max(0, (θ₉₀ − F) / g)</p>
+            <p>
+              At 90%, the odds are nine to one. Solving the curve for that point avoids projecting all the way to a
+              ceiling the curve only approaches. We need three or more observations spanning distinct dates and g &gt;
+              0.0001.
+            </p>
+            {d && d.monthly_gain > 0 && (
+              <p>
+                For {b?.name}, the projected target is {(d.difficulty + Math.log(9) / d.slope).toFixed(3)}. At{" "}
+                {d.monthly_gain.toFixed(3)} strength units per month, that takes about {d.months_to_90.toFixed(1)}{" "}
+                months.
+              </p>
+            )}
+          </div>
+        </div>
+        <div>
+          <h4>Combine room and time</h4>
+          <div>
+            <p className="math">T = min(1, Months / 24)</p>
+            <p className="math">Headroom = 100 × (R + T) / 2</p>
+            <p>
+              We give equal weight to remaining room and projected time, with full time credit at two years. If the
+              trend cannot be estimated, Headroom is 100 × R. The projection assumes progress continues at the same
+              pace. Extrapolation is especially uncertain when F lies beyond the observed models.
+            </p>
+          </div>
+        </div>
+      </section>
+      <MethodGroup data={data} kind="headroom" method="curve" title="Benchmarks with a fitted curve">
+        <NextLink href="https://github.com/karthikcsq/bench-bench/blob/main/benchbench/metrics.py" external>
+          Scoring code
+        </NextLink>
       </MethodGroup>
       <MethodGroup data={data} kind="headroom" method="observed" title="Observed scores">
         <p>
-          With at least ten scores, we take the room above the best result. Where possible we average it with the time
-          to the ceiling at recent record pace and the share of top-ten neighbors we can tell apart.
+          If the curve is unavailable but at least ten scores exist, we measure room above the best result. Where
+          possible we average it with the time to the ceiling at recent record pace and the share of top-ten neighbors
+          we can tell apart.
         </p>
         <p>
           To count as separated, a gap must exceed 1.96 times the combined standard error. We need at least four top-ten
-          results with errors. Time uses the full ceiling in this fallback.
+          results with errors. We fit the same 548-day trend to running best scores instead of strength. With a positive
+          monthly slope above 0.0001, time runs to the full ceiling.
         </p>
+        <p className="formula">Room = clip((ceiling − best) / (ceiling − chance), 0, 1)</p>
+        <p className="formula">Time = clip((ceiling − best) / (24 × monthly gain), 0, 1)</p>
+        <p className="formula">Headroom = 100 × mean(room, separated share, time)</p>
+        <p>We omit unavailable terms. The combined error for two scores is √(SE₁² + SE₂²).</p>
       </MethodGroup>
       <MethodGroup data={data} kind="headroom" method="best score" title="Small samples">
         <p>
-          We use only the fraction above the best observed score. Missing strong models can make this estimate too high.
+          Headroom = 100 × clip((ceiling − best) / (ceiling − chance), 0, 1). Missing strong models can make this
+          estimate too high.
         </p>
       </MethodGroup>
       <MethodGroup data={data} kind="headroom" method="arena" title="Elo ratings">
         <p>
           We estimate how often the leader would beat fifth place using the Elo gap. A 50% chance earns zero. A 75%
           chance or higher earns 100. Halfway between them, a 62.5% chance earns 50. This measures separation among
-          leaders.
+          leaders. Elo has no fixed ceiling.
         </p>
+        <p className="formula">
+          P = 1 / (1 + 10<sup>(Elo₅ − Elo₁) / 400</sup>)
+        </p>
+        <p className="formula">Headroom = 100 × clip((P − 0.5) / 0.25, 0, 1)</p>
       </MethodGroup>
     </>
   );
@@ -516,104 +652,196 @@ export function Reliability({ data }: { data: Leaderboard }) {
   const d = a?.detail;
   const rows = (data.benchmarks ?? []).filter((x) => x.data?.methods.reliable === "data");
   const estimated = rows.filter((x) => axisOf(x, "reliability")?.detail.stderr_source === "estimated from item count");
+  const stability = d?.rank_stability == null ? null : Math.max(0, d.rank_stability);
+  const parts = [d?.snr_score, d?.power, stability].filter((x): x is number => x != null);
   return (
     <>
-      <h2>Reliability</h2>
-      <p className="lede">{definitions.reliability}</p>
-      <Example>
-        With a typical standard error of 2 points, two independent scores need a gap of roughly 8 points for a reliable
-        comparison at our chosen power.
-      </Example>
-      {a?.score != null && d && (
+      <div className="method-title">
+        <h2>Reliability</h2>
+        <p>{definitions.reliability}</p>
+      </div>
+      {a?.score != null && d && parts.length > 0 && (
         <div className="worked-example">
           <h3>
             <a href={`/b/${b.slug}/#reliability`}>{b.name}</a>
           </h3>
-          {d.snr_score != null && <Meter label="Signal vs. noise" value={d.snr_score} text={points(d.snr_score)} />}
-          {d.power != null && <Meter label="Detecting record gains" value={d.power} text={points(d.power)} />}
-          {d.rank_stability != null && (
+          {d.snr_score != null && (
             <Meter
-              label="Rank stability"
-              value={Math.max(0, d.rank_stability)}
-              text={points(Math.max(0, d.rank_stability))}
+              label={<a href="#signal-noise">Signal vs. noise</a>}
+              value={d.snr_score}
+              text={points(d.snr_score)}
             />
           )}
-          <p className="formula">Mean of the available components ≈ {points(a.score, 0)}</p>
+          {d.power != null && (
+            <Meter
+              label={<a href="#detectable-gains">Detecting record gains</a>}
+              value={d.power}
+              text={points(d.power)}
+            />
+          )}
+          {stability != null && (
+            <Meter label={<a href="#score-simulation">Rank stability</a>} value={stability} text={points(stability)} />
+          )}
+          <p className="formula">
+            Reliability = ({parts.map((x) => points(x)).join(" + ")}) ÷ {parts.length} ≈ {points(a.score)} / 100
+          </p>
         </div>
       )}
-      <Fold title="Signal and noise">
-        <p>
-          The signal is the standard deviation of recent model scores. The noise is their median standard error. We use
-          the past year, or up to ten of the most recent models if fewer than five qualify.
-        </p>
-        <p className="formula">Points = 100 × log(signal ÷ noise) ÷ log(20)</p>
-        <p>A ratio of 1 or less earns zero. A ratio of 20 or higher earns 100.</p>
-      </Fold>
-      <Fold title="Detectable gains">
-        <p>
-          We estimate the minimum detectable gap at 80% power for a two-sided 5% test. This means a true gap of that
-          size would usually produce a statistically significant result.
-        </p>
-        <p className="formula">Detectable gap ≈ 2.8 × √2 × median standard error</p>
-        <p>
-          We divide the median increase between consecutive records over the last 18 months by this gap, up to full
-          credit. Fewer than two new records leave this component out.
-        </p>
-      </Fold>
-      <Fold title="How we simulated scores" id="score-simulation">
-        <p>
-          <strong>We didn’t rerun the models.</strong> We used published scores to estimate how often uncertainty alone
-          could change the ranking.
-        </p>
-        <p>
-          We take up to ten top scores with error estimates. For each score, we draw two independent values from a
-          normal distribution centered on the published score, with its standard error as the spread. That gives us two
-          rankings. We repeat this 1,000 times.
-        </p>
-        {d?.rank_stability != null && (
-          <Example>
-            {d.stderr_source === "estimated from item count" && b.data?.n_items != null && (
-              <>
-                For {b.name}, we estimated each score’s uncertainty from {b.data.n_items} tasks. This leaves out
-                variation in model behavior between runs.{" "}
-              </>
+      <section className="derivation" id="reliability-method" tabIndex={-1}>
+        <h3>How we calculate reliability</h3>
+        <div id="signal-noise" tabIndex={-1}>
+          <h4>Signal vs. noise</h4>
+          <div>
+            <p>
+              The signal is the standard deviation of recent model scores. The noise is their median standard error, E.
+              We use models released in the past year, or up to ten of the most recent models if fewer than five
+              qualify.
+            </p>
+            <p className="math">S = 100 × clip(ln(signal / E) / ln(20), 0, 1)</p>
+            <p>
+              A ratio of 1 or less earns zero. At 20 or higher it earns 100. The logarithm gives the same increase in
+              points for each doubling between those limits.
+            </p>
+            {d?.snr != null && (
+              <p>
+                For {b.name}, the spread across {d.recent_models} models is {d.snr.toFixed(2)} times the typical error.
+                That earns <strong>{points(d.snr_score)} points</strong>.
+              </p>
             )}
-            In {percent((1 + d.rank_stability) / 2)} of the pairwise comparisons for {b.name}, the same model ranked
-            higher in both simulated rankings.
-          </Example>
-        )}
-        <p>
-          To score rank stability, we give each model pair +1 for the same order, −1 for a reversal and zero for a tie.
-          We average those values (Kendall’s τ), replace negative averages with zero and multiply by 100.
-        </p>
-      </Fold>
-      <Fold title="Error estimates">
-        <p>
-          A standard error estimates how much a score might move on another sample. We use published values when at
-          least five models have them. Otherwise we can approximate them from the question count.
-        </p>
-        <p className="formula">Estimated error = √(score × (1 − score) ÷ items)</p>
-        <p>
-          This assumes independent pass/fail items. Weighted scores and repeated tasks can have different uncertainty.
-        </p>
+          </div>
+        </div>
+        <div id="detectable-gains" tabIndex={-1}>
+          <h4>Detecting record gains</h4>
+          <div>
+            <p>
+              When a model sets a new record, is its lead big enough to distinguish from measurement noise? We compare a
+              typical record gain G with the smallest gap D we expect to detect 80% of the time.
+            </p>
+            {d?.frontier_gap != null && d.mdd > 0 && (
+              <div className="method-result num">
+                <div>
+                  <span>{b.name} · Typical gain</span>
+                  <strong>{points(d.frontier_gap)} score points</strong>
+                </div>
+                <div>
+                  <span>Detectable gap</span>
+                  <strong>{points(d.mdd)} score points</strong>
+                </div>
+                <p>
+                  A typical gain is {percent(d.power)} of the gap needed for full credit
+                  {d.frontier_gap >= d.mdd ? " or more" : ""}. This earns <strong>{points(d.power)} points</strong>.
+                </p>
+              </div>
+            )}
+            <p>
+              Order results by release date and track the best score so far. G is the median size of record increases in
+              the last 548 days. We omit this component if there are fewer than two increases.
+            </p>
+            <p className="math">D = (1.96 + 0.84) × √2 × E</p>
+            <p className="math">P = 100 × min(1, G / D)</p>
+            <p>
+              Two independent scores with the same error E have a difference with error √2 × E. The normal approximation
+              uses 1.96 for a two-sided 5% test and 0.84 for 80% power. The points measure how large a typical gain is
+              relative to D. They do not give the probability that a particular result is real.
+            </p>
+          </div>
+        </div>
+        <div id="score-simulation" tabIndex={-1}>
+          <h4>Rank stability</h4>
+          <div>
+            <p>
+              Would the same model in each pair still come out ahead if the scores varied within their uncertainty? We
+              simulate scores from published results. We did not rerun models.
+            </p>
+            {d?.rank_stability != null && (
+              <div className="method-result num">
+                <div>
+                  <span>{b.name} · Same order</span>
+                  <strong>{percent((1 + d.rank_stability) / 2)}</strong>
+                </div>
+                <div>
+                  <span>Reversed order</span>
+                  <strong>{percent((1 - d.rank_stability) / 2)}</strong>
+                </div>
+                <div>
+                  <span>Rank stability</span>
+                  <strong>{points(stability!)} / 100</strong>
+                </div>
+                <p>We subtract the share of reversals from the share of agreements. An even split earns zero.</p>
+              </div>
+            )}
+            <p>
+              Take the ten highest scores with error estimates, or all if fewer qualify. For each model i, draw two
+              independent scores from a normal distribution centered on its observed score sᵢ with standard deviation
+              SEᵢ.
+            </p>
+            <p className="math">Aᵢ, Bᵢ ∼ Normal(sᵢ, SEᵢ²)</p>
+            <p>
+              Compare every pair of models in rankings A and B. Count +1 for the same order, −1 for a reversal and 0 for
+              a tie. The average is Kendall’s τ<sub>a</sub>.
+            </p>
+            <p className="math">τ = (agreements − reversals) / total pairs</p>
+            <p className="math">K = 100 × max(0, mean(τ))</p>
+            <p>
+              We average 1,000 pairs of simulated rankings using random seed 0. The simulation assumes independent
+              errors and keeps the same leaders throughout. Shared tasks can make errors correlated.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Estimate uncertainty</h4>
+          <div>
+            <p>
+              We use published positive standard errors when at least five models have them. Otherwise, with a known
+              item count N, we estimate each error from its fractional score p.
+            </p>
+            <p className="math">SE = √(max(p(1 − p), 0.0001) / N)</p>
+            <p>
+              This assumes independent pass/fail items. It can understate uncertainty from repeated runs or related
+              tasks.
+              {d?.stderr_source === "estimated from item count" &&
+                b.data?.n_items != null &&
+                ` For ${b.name}, we used ${b.data.n_items} items.`}
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Combine the scores</h4>
+          <div>
+            <p className="math">Reliability = mean(S, P, K)</p>
+            <p>
+              We weight available components equally. A test can separate the field overall while still struggling to
+              rank closely matched leaders.
+            </p>
+          </div>
+        </div>
+      </section>
+      <Fold title="Sources of error estimates">
         <Fold title="Published errors">
           <Names bs={rows.filter((b) => !estimated.includes(b))} anchor="#reliability" />
         </Fold>
         <Fold title="Estimated errors">
           <Names bs={estimated} anchor="#reliability" />
         </Fold>
+        <NextLink href="https://github.com/karthikcsq/bench-bench/blob/main/benchbench/metrics.py" external>
+          Scoring and simulation code
+        </NextLink>
       </Fold>
       <MethodGroup data={data} kind="reliable" method="item count" title="Too few model scores">
         <p>
           We estimate the smallest detectable gap at the observed best score using the item count. A typical record gain
-          on other benchmarks divided by this gap gives the score, capped at 100.
+          on other benchmarks divided by this gap gives the score, capped at 100. We limit the best fraction p to [0.05,
+          0.95] and use the upper median of available record gains, or 0.02 when none exist.
         </p>
+        <p className="formula">D = 2.8 × √(2p(1 − p) / N)</p>
+        <p className="formula">Reliability = 100 × min(1, reference gain / D)</p>
       </MethodGroup>
       <MethodGroup data={data} kind="reliable" method="scatter" title="No published errors or item count">
         <p>
-          The spread around the difficulty curve estimates noise. Differences between models also contribute to that
-          spread, so this method can understate reliability. When no estimate is possible we{" "}
-          <a href="#rating">use the median in the rating</a>.
+          We assign every matched model the same error, the standard deviation of observed scores minus fitted scores on
+          the <a href="#headroom-method">difficulty curve</a>, using n − 2 degrees of freedom. We then repeat the
+          calculations above. Differences between models also contribute to that spread, so this method can understate
+          reliability. When no estimate is possible we <a href="#rating">use the median in the rating</a>.
         </p>
       </MethodGroup>
       <MethodGroup data={data} kind="reliable" method="arena" title="Elo ratings">
