@@ -109,83 +109,100 @@ export function ChartCard({
 
   return (
     <div className="card chart-card px-4 pb-4 pt-4 sm:px-8 sm:pt-6">
-      <div className="flex flex-wrap items-start justify-between gap-5">
-        <h2 className="max-sm:sr-only font-serif text-[26px] leading-tight sm:text-[30px]">{m.title}</h2>
-        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-        <SearchBox
-          bars={m.bars}
-          selected={selected}
-          onSelect={select}
-          onClear={() => setSelected(null)}
-          placeholder={searchLabel}
-        />
-        <label className="relative w-full sm:w-64">
-          <span className="sr-only">Metric</span>
-          <select
-            value={m.key}
-            onChange={(e) => setKey(e.target.value)}
-            className="chip w-full appearance-none rounded-xl px-4 py-2.5 pr-10 text-[15px] font-medium outline-none hover:bg-[#fafafa] focus:border-fg"
-          >
-            {metrics.map((x) => (
-              <option key={x.key} value={x.key}>
-                {x.label}
-              </option>
-            ))}
-          </select>
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-fg-2">▾</span>
-        </label>
+      <div className="chart-toolbar">
+        <div className="chart-tools flex flex-wrap items-start justify-between gap-5">
+          <h2 className="max-sm:sr-only font-serif text-[26px] leading-tight sm:text-[30px]">{m.title}</h2>
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+            <SearchBox
+              bars={m.bars}
+              selected={selected}
+              onSelect={select}
+              onClear={() => setSelected(null)}
+              placeholder={searchLabel}
+            />
+            <label className="relative w-full sm:w-64">
+              <span className="sr-only">Metric</span>
+              <select
+                value={m.key}
+                onChange={(e) => setKey(e.target.value)}
+                className="chip w-full appearance-none rounded-xl px-4 py-2.5 pr-10 text-[15px] font-medium outline-none hover:bg-[#fafafa] focus:border-fg"
+              >
+                {metrics.map((x) => (
+                  <option key={x.key} value={x.key}>
+                    {x.label}
+                  </option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-fg-2">
+                ▾
+              </span>
+            </label>
+          </div>
         </div>
-      </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px] sm:mt-5 sm:text-[14px]">
-        {groups.length > 0 && (
-        <button
-          aria-pressed={group === null}
-          onClick={() => setGroup(null)}
-          className={`rounded-full px-3 py-1 transition-colors ${group === null ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"}`}
-        >
-          All
-        </button>
-        )}
-        {groups.map((g) => (
-          <button
-            key={g.key}
-            aria-pressed={group === g.key}
-            onClick={() => setGroup(group === g.key ? null : g.key)}
-            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 transition-colors ${
-              group === g.key ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"
-            }`}
-          >
-            <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: groupColor(g.key) }} />
-            {g.label}
-          </button>
-        ))}
-        {m.bars.some((b) => b.private) && (
-          <span className="ml-2 inline-flex items-center gap-2 text-fg-2">
-            <span className="checker h-3 w-3 rounded-[3px] bg-[#9a9aa3]" />
-            Private test set
-          </span>
-        )}
-        {selectedMissing && (
-          <span className="text-fg-2 sm:ml-auto">
-            {selectedBar?.name} has no {m.label} score.
-          </span>
-        )}
+        <div className="chart-filters mt-4 flex flex-wrap items-center gap-2 text-[13px] sm:mt-5 sm:text-[14px]">
+          {groups.length > 0 && (
+            <button
+              aria-pressed={group === null}
+              onClick={() => setGroup(null)}
+              className={`rounded-full px-3 py-1 transition-colors ${group === null ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"}`}
+            >
+              All
+            </button>
+          )}
+          {groups.map((g) => (
+            <button
+              key={g.key}
+              aria-pressed={group === g.key}
+              onClick={() => setGroup(group === g.key ? null : g.key)}
+              className={`inline-flex items-center gap-2 rounded-full px-3 py-1 transition-colors ${
+                group === g.key ? "bg-fg text-white" : "chip text-fg-2 hover:bg-[#fafafa]"
+              }`}
+            >
+              <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: groupColor(g.key) }} />
+              {g.label}
+            </button>
+          ))}
+          {m.bars.some((b) => b.private) && (
+            <span className="ml-2 inline-flex items-center gap-2 text-fg-2">
+              <span className="checker h-3 w-3 rounded-[3px] bg-[#9a9aa3]" />
+              Private test set
+            </span>
+          )}
+          {selectedMissing && (
+            <span className="text-fg-2 sm:ml-auto">
+              {selectedBar?.name} has no {m.label} score.
+            </span>
+          )}
+        </div>
       </div>
 
       <div ref={frame} className="chart-viewport" data-measuring={chartWidth == null}>
         {!n && <p className="my-8 text-center text-muted">No scores for this selection.</p>}
         {n > 0 && (compact || chartWidth == null) && (
-          <CompactRanking bars={shown.slice(0, COMPACT_COUNT)} selected={selected} lo={lo} total={n} onPage={start => set(start, start + COMPACT_COUNT - 1)} />
+          <CompactRanking
+            bars={shown.slice(0, COMPACT_COUNT)}
+            selected={selected}
+            lo={lo}
+            total={n}
+            onPage={(start) => set(start, start + COMPACT_COUNT - 1)}
+          />
         )}
         {n > 0 && !compact && (
           <div className="chart-columns">
-            <Columns bars={shown} total={n} maxShown={maxShown} onZoom={(a, b) => set(a, b)} lo={lo} hi={hi} selected={selected} />
+            <Columns
+              bars={shown}
+              total={n}
+              maxShown={maxShown}
+              onZoom={(a, b) => set(a, b)}
+              lo={lo}
+              hi={hi}
+              selected={selected}
+            />
             {n > 1 && <RangeSlider n={n} lo={lo} hi={hi} onChange={set} />}
           </div>
         )}
       </div>
-
     </div>
   );
 }

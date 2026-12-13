@@ -24,10 +24,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${GeistSans.variable} ${GeistMono.variable} ${serif.variable}`}>
       <body className="font-sans text-[15px] leading-[1.6]">
-        <header className="site-header mx-auto flex h-16 sm:h-20 items-center justify-between gap-2">
+        <header className="site-header mx-auto flex items-center justify-between gap-2">
           <Link href="/" className="brand">
             <span aria-hidden className="brand-mark"><i /><i /><i /><i /></span>
-            Bench-Bench
+            <span>Bench-Bench</span>
           </Link>
           <nav aria-label="Site">
             <Nav />
