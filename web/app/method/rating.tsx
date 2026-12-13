@@ -1,3 +1,4 @@
+import { definitions } from "@/lib/definitions";
 import { Contributions } from "@/components/contributions";
 import type { Leaderboard } from "@/lib/types";
 import { breakdown, corr, percent, points } from "@/lib/explain";
@@ -85,7 +86,10 @@ export function Rating({ data }: { data: Leaderboard }) {
             </thead>
             <tbody>
               <tr>
-                <td>Code or data shows the safeguard works. For a reporting check, the report itself can be sufficient.</td>
+                <td>
+                  Code or data shows the safeguard works. Reports can establish published safeguards, held-out tasks and
+                  release history.
+                </td>
                 <td>1</td>
               </tr>
               <tr>
@@ -166,15 +170,13 @@ export function Shortcuts({ data }: { data: Leaderboard }) {
   return (
     <>
       <h2>When does a shortcut lower the rating?</h2>
-      <p className="lede">
-        If more than {percent(1 - threshold)} of applicable checks fail, the rating can fall by up to half.
-      </p>
+      <p className="lede">{definitions.shortcuts}</p>
       <Example>If the grader accepts “A, B, C or D,” a model can pass without choosing an answer.</Example>
       <ShortcutCalculator threshold={threshold} max={ids.length} examples={examples}>
         <Fold id="shortcut-checks" title="What did the audit check?">
           <p>
-            A shortcut lets a model earn credit without solving the task. The auditor looks for evidence in the paper, code
-            or published examples. A failure needs a citation showing how the shortcut works.
+            The auditor looks for evidence in the paper, code or published examples. A failure needs a citation showing how
+            the shortcut works.
           </p>
           <div className="audit-example">
             <strong>Could the model see the answer?</strong>

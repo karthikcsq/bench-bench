@@ -1,40 +1,35 @@
-import { AXIS_DOCS, axisOf, count, points } from "@/lib/explain";
+import { definitions } from "@/lib/definitions";
+import { AXIS_DOCS, axisOf, points } from "@/lib/explain";
 import type { Axis, Benchmark, Leaderboard } from "@/lib/types";
 import { appliesTo, checkNames, shortcutExamples, shortcuts } from "@/lib/checks";
 import { Example, Fold, Meter, NextLink, Stats } from "@/components/reader-parts";
 import { HeadroomCalculator, NoveltyCalculator } from "@/components/method-calculators";
 
-const guidance: Record<string, { example: string; lead: string; slug: string }> = {
+const guidance: Record<string, { example: string; slug: string }> = {
   outcome_validity: {
-    lead: "A grader has to recognize valid solutions and reject wrong ones. Different grading methods make different mistakes.",
     example: "A test checks that a file exists. An empty file would pass even though the user asked for a report.",
     slug: "frontiercode",
   },
   task_validity: {
-    lead: "A model can miss a question because the task is broken. It can also pass because it found the answer in its workspace.",
     example:
       "A correct query returns no rows because the database wasn’t restored between tasks. The model gets a failure for someone else’s mistake.",
     slug: "swe-bench-verified",
   },
   construct_validity: {
-    lead: "A claim is the interpretation the benchmark’s authors give their results. The tasks need to distinguish that skill from easier ways to do well.",
     example:
       "If a model can pick the right answer without seeing the passage, a high score tells you less about reading comprehension.",
     slug: "gpqa-diamond",
   },
   reporting: {
-    lead: "A reader needs enough information to repeat the evaluation and interpret a change in score.",
     example:
       "Two labs test the same model, but one allows ten attempts. Without the attempt limit, readers can’t tell what caused the difference.",
     slug: "mmlu-pro",
   },
   usefulness: {
-    lead: "Adoption measures documented use. A popular benchmark can still be a poor choice for a particular decision.",
     example: "A release report from a model developer counts separately from a score published by an independent evaluator.",
     slug: "hle",
   },
   contamination: {
-    lead: "When training material contains a test’s answers, recall can look like a new skill. We check the safeguards and look for unusual changes after publication.",
     example:
       "A private test set can keep answers out of training. A public test can reduce the risk by adding questions written after a model’s training cutoff.",
     slug: "livecodebench",
@@ -65,7 +60,7 @@ export function Names({ bs, anchor = "" }: { bs: Benchmark[]; anchor?: string })
 }
 
 export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }) {
-  const { example, lead, slug } = guidance[axis.key];
+  const { example, slug } = guidance[axis.key];
   const rules = (data.checklist ?? []).filter((i) => i.axis === axis.key);
   const sample = data.benchmarks.find((b) => b.slug === slug) ?? data.benchmarks[0];
   const a = axisOf(sample, axis.key);
@@ -77,7 +72,7 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
   return (
     <>
       <h2>{AXIS_DOCS[axis.key].what}</h2>
-      <p className="lede">{lead}</p>
+      <p className="lede">{definitions[axis.key]}</p>
       <Example>{example}</Example>
       {a && d && total > 0 && (
         <>
@@ -109,8 +104,24 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
           </div>
         </>
       )}
+      {axis.key === "usefulness" && (
+        <Fold title="Citations">
+          <p>
+            We count papers citing a benchmark paper or announcement. Our automatic lookup uses arXiv records in OpenAlex. An
+            unavailable count is unverified and earns no credit. Release posts and independent evaluations count separately.
+          </p>
+        </Fold>
+      )}
+      {axis.key === "contamination" && (
+        <Fold title="Scoring">
+          <p>
+            Published safeguards, a private test set and new tasks each earn full credit when documented. Testing for
+            training overlap requires results from evaluated models.
+          </p>
+        </Fold>
+      )}
       {axis.key === "outcome_validity" && (
-        <Fold title="When does the grader affect the rating twice?">
+        <Fold title="Grading and shortcut penalties">
           <p>
             Grading uses the lower of the audit score and the <a href="#grader-tests">grader test limit</a>. A failure that
             lets a model get credit without doing the task can also lower the <a href="#shortcuts">shortcut factor</a>. An
@@ -119,15 +130,15 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
         </Fold>
       )}
       {axis.key === "task_validity" && (
-        <Fold title="How does answer access differ from training data exposure?">
+        <Fold title="Answer access during a test">
           <p>
-            Tasks checks whether an agent can get the answer during a run. <a href="#contamination">Leak protection</a> checks
-            whether a model may have learned it before the run.
+            Tasks checks whether an agent can get the answer during a run. <a href="#contamination">Leak protection</a>{" "}
+            checks whether a model may have learned it before the run.
           </p>
         </Fold>
       )}
       {axis.key === "contamination" && (
-        <Fold title="How do you compare models before and after release?">
+        <Fold title="Before and after release">
           <p>
             Using the fitted score for each model’s strength, we calculate how far each result is above or below expectations
             on a log-odds scale. We compare the average for models available when the benchmark came out with those released
@@ -199,7 +210,7 @@ function MethodGroup({
     <Fold title={title} id={id}>
       {children}
       {bs.length > 0 && (
-        <Fold title={count(bs.length, "benchmark")}>
+        <Fold title="Benchmarks">
           <Names bs={bs} anchor={`#${key}`} />
         </Fold>
       )}
@@ -211,16 +222,13 @@ export function Headroom({ data }: { data: Leaderboard }) {
   return (
     <>
       <h2>How much better can models still get?</h2>
-      <p className="lede">
-        Headroom gives equal weight to the gap above leading models and the time it may take to reach 90% of the usable
-        range.
-      </p>
+      <p className="lede">{definitions.discriminative_power}</p>
       <Example>
         If guessing scores 25% and a perfect result is 100%, a score of 85% leaves 15 of the 75 usable points. That’s 20% of
         the range.
       </Example>
       <HeadroomCalculator />
-      <MethodGroup data={data} kind="headroom" method="curve" title="Why fit a curve instead of using the record score?">
+      <MethodGroup data={data} kind="headroom" method="curve" title="Expected scores">
         <p>
           The strongest models may never have taken this test. A difficulty curve estimates how they would score using their
           results elsewhere. It needs at least ten models on the same <a href="#model-strength">strength scale</a> and a
@@ -236,7 +244,7 @@ export function Headroom({ data }: { data: Leaderboard }) {
           trend leaves the time estimate out. A test already at 90% gets zero for that component.
         </p>
       </MethodGroup>
-      <MethodGroup data={data} kind="headroom" method="observed" title="What if the model results don’t fit a curve?">
+      <MethodGroup data={data} kind="headroom" method="observed" title="Observed scores">
         <p>
           With at least ten scores, we take the room above the best result. Where possible we average it with the time to the
           ceiling at recent record pace and the share of top-ten neighbors we can tell apart.
@@ -246,10 +254,10 @@ export function Headroom({ data }: { data: Leaderboard }) {
           results with errors. Time uses the full ceiling in this fallback.
         </p>
       </MethodGroup>
-      <MethodGroup data={data} kind="headroom" method="best score" title="What if there are fewer than ten results?">
+      <MethodGroup data={data} kind="headroom" method="best score" title="Small samples">
         <p>We use only the fraction above the best observed score. Missing strong models can make this estimate too high.</p>
       </MethodGroup>
-      <MethodGroup data={data} kind="headroom" method="arena" title="How do you handle Elo ratings with no ceiling?">
+      <MethodGroup data={data} kind="headroom" method="arena" title="Elo ratings">
         <p>
           We estimate how often the leader would beat fifth place using the Elo gap. A 50% chance earns zero. A 75% chance or
           higher earns 100. Halfway between them, a 62.5% chance earns 50. This measures separation among leaders.
@@ -264,16 +272,13 @@ export function Novelty({ data }: { data: Leaderboard }) {
   return (
     <>
       <h2>Do the results tell us anything new?</h2>
-      <p className="lede">
-        We estimate each model’s score from its other results. Novelty falls when one test reliably predicts how far
-        models beat or miss their estimates on another.
-      </p>
+      <p className="lede">{definitions.novelty}</p>
       <Example>
-        A model expected to score 60% gets 70%. That’s a gap of 10 points. If the same models keep beating expectations
-        on both tests, the second test may tell us less than we thought.
+        A model expected to score 60% gets 70%. That’s a gap of 10 points. If the same models keep beating expectations on
+        both tests, the second test may tell us less than we thought.
       </Example>
       <NoveltyCalculator />
-      <Fold title="When can 100 be misleading?">
+      <Fold title="When 100 is the default">
         <p>
           Novelty starts at 100. It can stay there when the sample is too small to tell if two tests overlap. Earlier
           benchmarks can also drop out because they have little room left. Check the comparison count before treating 100 as
@@ -284,7 +289,7 @@ export function Novelty({ data }: { data: Leaderboard }) {
           design note on each report explains what changed in the tasks.
         </p>
       </Fold>
-      <MethodGroup data={data} kind="novelty" method="data" title="Which comparisons qualify?">
+      <MethodGroup data={data} kind="novelty" method="data" title="Eligible comparisons">
         <p>
           Each pair needs at least ten common model versions on the <a href="#model-strength">strength scale</a>. We skip a
           peer if its best result leaves less than 10% of its usable range, or if both dates are known and it came out on or
@@ -308,7 +313,7 @@ export function Novelty({ data }: { data: Leaderboard }) {
         kind="novelty"
         method="catalog"
         id="design-comparison"
-        title="What if there aren’t enough shared models?"
+        title="Benchmarks with few shared models"
       >
         <p>
           When we cannot compare results, we look for earlier benchmarks in the same area with Headroom of at least 10. If
@@ -338,10 +343,7 @@ export function Reliability({ data }: { data: Leaderboard }) {
   return (
     <>
       <h2>Would the ranking hold up on a rerun?</h2>
-      <p className="lede">
-        Reliability compares the gaps between models with the uncertainty in their scores. A small gap is hard to interpret when
-        repeated runs could reverse it.
-      </p>
+      <p className="lede">{definitions.reliability}</p>
       <Example>
         With a typical standard error of 2 points, two independent scores need a gap of roughly 8 points for a reliable
         comparison at our chosen power.
@@ -363,7 +365,7 @@ export function Reliability({ data }: { data: Leaderboard }) {
           <p className="formula">Mean of the available components ≈ {points(a.score, 0)}</p>
         </div>
       )}
-      <Fold title="How big is the signal compared with the noise?">
+      <Fold title="Signal and noise">
         <p>
           The signal is the standard deviation of recent model scores. The noise is their median standard error. We use the
           past year, or up to ten of the most recent models if fewer than five qualify.
@@ -371,7 +373,7 @@ export function Reliability({ data }: { data: Leaderboard }) {
         <p className="formula">Points = 100 × log(signal ÷ noise) ÷ log(20)</p>
         <p>A ratio of 1 or less earns zero. A ratio of 20 or higher earns 100.</p>
       </Fold>
-      <Fold title="Can a typical improvement be detected?">
+      <Fold title="Detectable gains">
         <p>
           We estimate the minimum detectable gap at 80% power for a two-sided 5% test. This means a true gap of that size
           would usually produce a statistically significant result.
@@ -382,7 +384,7 @@ export function Reliability({ data }: { data: Leaderboard }) {
           Fewer than two new records leave this component out.
         </p>
       </Fold>
-      <Fold title="How do you simulate a rerun?">
+      <Fold title="Simulated reruns">
         <p>
           We take the ten highest scores with error estimates, or all if there are fewer. We simulate 1,000 pairs of reruns
           by adding independent normal noise using each model’s error estimate.
@@ -392,17 +394,17 @@ export function Reliability({ data }: { data: Leaderboard }) {
           average those values (Kendall’s τ), keeping a minimum of zero, and multiply by 100.
         </p>
       </Fold>
-      <Fold title="Where do the error estimates come from?">
+      <Fold title="Error estimates">
         <p>
           A standard error estimates how much a score might move on another sample. We use published values when at least
           five models have them. Otherwise we can approximate them from the question count.
         </p>
         <p className="formula">Estimated error = √(score × (1 − score) ÷ items)</p>
         <p>This assumes independent pass/fail items. Weighted scores and repeated tasks can have different uncertainty.</p>
-        <Fold title={`Published errors (${rows.length - estimated.length})`}>
+        <Fold title="Published errors">
           <Names bs={rows.filter((b) => !estimated.includes(b))} anchor="#reliability" />
         </Fold>
-        <Fold title={`Estimated errors (${estimated.length})`}>
+        <Fold title="Estimated errors">
           <Names bs={estimated} anchor="#reliability" />
         </Fold>
       </Fold>

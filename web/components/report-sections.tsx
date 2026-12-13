@@ -1,3 +1,4 @@
+import { taskDesign } from "@/lib/task-design";
 import { Contributions } from "./contributions";
 import { checkNames, shortcuts } from "@/lib/checks";
 import { scoreDownload } from "@/lib/data";
@@ -19,8 +20,8 @@ export function WeightedAverage({ b, data }: Props) {
       {best && weak && (
         <p className="lede">
           <a href={`#${best.key}`}>{best.label}</a> contributes {points(best.contribution)} points.{" "}
-          <a href={`#${weak.key}`}>{weak.label}</a> could add up to{" "}
-          {points(((1 - weak.used!) * weak.weight) / totalW)} more before the shortcut penalty.
+          <a href={`#${weak.key}`}>{weak.label}</a> could add up to {points(((1 - weak.used!) * weak.weight) / totalW)} more
+          before the shortcut penalty.
         </p>
       )}
       {b.composite != null && (
@@ -124,6 +125,7 @@ export function Changes({ b, data }: Props) {
 
 export function Sources({ b, models }: { b: Benchmark; models: ModelScore[] }) {
   const csv = scoreDownload(b);
+  const design = taskDesign(b);
   const arena = b.data?.methods.headroom === "arena";
   const archive = `https://github.com/karthikcsq/bench-bench/blob/main/results/${b.slug}`;
   const decisions = (b.decisions ?? []).filter((x) => !["Headroom", "Reliable", "Novelty"].includes(x.topic) && !x.context);
@@ -180,6 +182,12 @@ export function Sources({ b, models }: { b: Benchmark; models: ModelScore[] }) {
         {b.description && (
           <Fold id="description" title={quoted ? "In the authors’ words" : "What the benchmark measures"} open>
             {quoted ? <blockquote>“{b.description}”</blockquote> : <p>{b.description}</p>}
+            {design.description && <p>{design.description}</p>}
+            {b.decisions
+              ?.filter((x) => x.context === "novelty")
+              .map((x) => (
+                <p key={x.text}>{x.text}</p>
+              ))}
             {quoted && (
               <NextLink external href={b.description_source!}>
                 Original description
@@ -188,7 +196,7 @@ export function Sources({ b, models }: { b: Benchmark; models: ModelScore[] }) {
           </Fold>
         )}
         {models.length > 0 && (
-          <Fold id="model-scores" title={`Model results (${models.length})`}>
+          <Fold id="model-scores" title="Model results">
             <p>
               Higher scores are better. The identifier under each name is the Epoch match. Reasoning effort can differ
               between runs. Models without a strength estimate stay out of the fitted curve and score comparisons.

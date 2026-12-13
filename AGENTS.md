@@ -48,3 +48,15 @@ Usefulness items (U.*) may use web search. Prefer primary sources such as model 
 ## Writing
 
 Site and docs copy is short and plain. No em dashes, no "it's not X, it's Y", no punchy fragments, no filler words.
+
+## Benchmark reports and Method
+
+- Use the shared template for every benchmark. Keep the same category names and order on Ratings, reports and Method.
+- Keep the header to the benchmark name, source link, audit status, rating and rank. Put supporting metadata in Sources.
+- Start with collapsed categories. Give Shortcuts its own row. Opening a category closes its sibling. Direct links must reveal the target.
+- Define each category once in `web/lib/definitions.ts`. Show that sentence inside the open report and on Method. Keep closed rows free of descriptions.
+- Lead with the evidence. Show the failed check and the specific problem first. Separate missing evidence from failure. Say what earned partial credit.
+- Show the primary graph on expansion. Give the graph and its data one shared selection. Label quantities with units. Omit counts unless they affect interpretation.
+- Call the calculation disclosure “Scoring”. Keep formulas there. Link to sources and Method for detail. Remove redundant headings and intermediate disclosures.
+- Use spacing and contrast to separate sections. Reserve rules for data that needs alignment. Keep one clear active state. Allow vertical space on narrow screens.
+- Check mobile and desktop layouts, deep links and keyboard controls. Run the report checks in `web/README.md`.

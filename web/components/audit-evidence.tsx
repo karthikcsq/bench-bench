@@ -93,7 +93,11 @@ function Check({
   const Heading = shortcut ? "h3" : "h4";
   const evidence = (
     <>
-      {" "}
+      {state === "half" && (
+        <p>
+          <strong>Half credit.</strong> The authors describe the practice. The audit found no supporting code or data.
+        </p>
+      )}
       {body && (
         <p>
           <Linkified text={body} />
@@ -179,7 +183,7 @@ function Check({
 function Excluded({ items, b, data, shortcut }: Props & { items: ChecklistItem[]; shortcut?: boolean }) {
   if (!items.length) return null;
   return (
-    <Fold title={`${count(items.length, "excluded check")}`}>
+    <Fold title="Excluded checks">
       {items.map((i) => {
         const f = b.findings.find((x) => x.id === i.id);
         return f && !shortcut ? (
@@ -272,7 +276,6 @@ export function ShortcutPanel({ b, data }: Props) {
     items.map((f) => <Check key={f.id} f={f} b={b} data={data} shortcut review={review} />);
   return (
     <>
-      <h2>Shortcut checks</h2>
       {entries(failed)}
       {strongest && b.probe_meta && (
         <article className="audit-entry">
@@ -299,14 +302,14 @@ export function ShortcutPanel({ b, data }: Props) {
           <Fold
             title={
               <>
-                {count(unknown.length, "unverified check")} <span>No extra penalty</span>
+                Unverified <span>No extra penalty</span>
               </>
             }
           >
             {entries(unknown)}
           </Fold>
         )}
-        {passed.length > 0 && <Fold title={count(passed.length, "passed check")}>{entries(passed)}</Fold>}
+        {passed.length > 0 && <Fold title="Passed checks">{entries(passed)}</Fold>}
         <Probes b={b} />
         <Fold title="Audit details">
           <p>
@@ -403,9 +406,7 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
           .sort((a, z) => a.order - z.order)
           .map((g) => (
             <section key={g.key} id={`${axis.axis}-${g.key}`}>
-              <h3 style={{ color: g.color }}>
-                {g.label} · {g.items.length}
-              </h3>
+              <h3 style={{ color: g.color }}>{g.label}</h3>
               {g.items.map((f) => (
                 <Check key={f.id} f={f} data={data} b={b} />
               ))}
@@ -414,7 +415,7 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
       </div>
       <div className="folds">
         {total > 0 && axis.score != null && (
-          <Fold title={`How ${count(total, "check")} gave ${points(axis.score!, 0)} points`}>
+          <Fold title="Scoring">
             <p>
               Each applicable check is worth one point. A claim backed only by the authors’ description can earn half credit.
               A failure or a missing result earns zero.
@@ -460,7 +461,7 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
           </Fold>
         )}
         {tracked.length > 0 && (
-          <Fold title={count(tracked.length, "unscored check")}>
+          <Fold title="Unscored checks">
             {tracked.map((f) => (
               <Check key={f.id} f={f} b={b} data={data} />
             ))}

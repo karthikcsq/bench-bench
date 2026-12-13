@@ -27,6 +27,7 @@ class Page(HTMLParser):
         self.downloads = {}
         self.plots = set()
         self.categories = []
+        self.definitions = 0
         self.shortcut_outcomes = {}
         self.novelty_decisions = []
         self.model_examples = 0
@@ -40,9 +41,17 @@ class Page(HTMLParser):
         if anchor := a.get("id"):
             assert anchor not in self.ids, (self.path, "duplicate id", anchor)
             self.ids.add(anchor)
+        if anchor in ("novelty-models", "headroom-models"):
+            assert tag != "details", (self.path, "hidden plot", anchor)
+        if tag == "p" and a.get("class") == "measure-definition":
+            self.definitions += 1
         if tag == "p" and a.get("class") == "question":
             self.question = True
-        if tag == "details" and a.get("class") == "category-report":
+        if tag == "details" and "category-report" in a.get("class", "").split():
+            assert a.get("name") == "report"
+            if anchor == "shortcuts":
+                assert "open" not in a
+                return
             assert "open" not in a, (self.path, "category open by default", anchor)
             self.categories.append(anchor)
         if tag == "article" and anchor and anchor.startswith("shortcut-"):
@@ -51,7 +60,7 @@ class Page(HTMLParser):
             self.novelty_decisions.append(a["data-decision"])
         if tag == "select":
             self.plots.add(a.get("aria-label"))
-            self.example_select = a.get("aria-label") == "Model example"
+            self.example_select = a.get("aria-label") == "Inspect a shared model"
         if tag == "option" and self.example_select:
             self.model_examples += 1
         if tag == "a" and (href := a.get("href")):
@@ -115,6 +124,7 @@ def main():
         route = f"/b/{slug}/"
         page = pages[route]
         reports += 1
+        assert page.definitions == len(REPORT_ORDER) + 1, slug
         assert page.categories == REPORT_ORDER, (slug, page.categories)
         assert {"factor", "shortcuts", "scores", "sources"} <= page.ids, slug
         assert page.question and "description" in page.ids, slug

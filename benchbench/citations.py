@@ -2,7 +2,7 @@
 
 The auditors kept hitting Semantic Scholar rate limits, so U.7 was often left unsettled. OpenAlex
 is open and needs no key. For an arXiv paper we read the arXiv DOI's record and any published
-version with the same title, and keep the larger count. A benchmark with no indexed paper fails.
+version with the same title, and keep the larger count. A missing count is unverified.
 """
 
 from __future__ import annotations
@@ -56,8 +56,8 @@ def item_for(rec: dict) -> ItemResult:
     n = rec.get("count")
     if n is None:
         return ItemResult(
-            id="U.7", status=Status.FAIL, evidence=["https://openalex.org"],
-            note="No paper for it is indexed by OpenAlex, so it has no citation count.",
+            id="U.7", status=Status.UNVERIFIABLE, evidence=[rec.get("source") or rec.get("paper_url") or "https://openalex.org"],
+            note="We couldn’t verify how many papers cite the benchmark or its announcement.",
         )
     ok = n >= THRESHOLD
     return ItemResult(

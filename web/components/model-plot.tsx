@@ -1,8 +1,25 @@
 "use client";
 
 import { useState, type PointerEvent } from "react";
-import { corr, percent } from "@/lib/explain";
+import { expectedScore } from "@/lib/novelty";
+import { corr, percent, points } from "@/lib/explain";
 import type { ModelScore } from "@/lib/types";
+
+function ResultRow({ name, score, residual }: { name: string; score: number; residual: number }) {
+  const expected = expectedScore(score, residual);
+  const delta = score - expected;
+  const digits = Math.abs(delta) < 0.001 ? 2 : 1;
+  return (
+    <tr>
+      <th scope="row">{name}</th>
+      <td>{points(expected, digits)}%</td>
+      <td>{points(score, digits)}%</td>
+      <td>
+        <strong>{Math.abs(delta) < 0.00005 ? "≈ 0" : (delta > 0 ? "+" : "−") + points(Math.abs(delta), digits)}</strong>
+      </td>
+    </tr>
+  );
+}
 
 type Plot = {
   name: string;
@@ -102,11 +119,11 @@ export function ModelPlot(props: Plot) {
           <div className="plot-key">
             <span>
               <b style={{ background: props.color }} />
-              {rows.length} models
+              Model score
             </span>
             <span>
               <i style={{ background: props.color }} />
-              Fitted score
+              Expected score
             </span>
             <span>
               <em />
@@ -211,48 +228,61 @@ export function ModelPlot(props: Plot) {
         </span>
         <span className="plot-horizontal">{curve ? "Model strength" : props.peer}</span>
       </div>
-      <div className="plot-readout" aria-live="polite">
-        {curve ? (
-          <>
-            <span>
-              Observed <strong>{percent(row.score)}</strong>
-            </span>
-            <span>
-              Fitted <strong>{percent(fitted(point.x))}</strong>
-            </span>
-            <span>
-              Strength <strong>{corr(point.x)}</strong>
-            </span>
-          </>
-        ) : (
-          <>
-            <span>
-              {props.name} <strong>{percent(row.score)}</strong>
-              {adjusted && ` (${point.y >= 0 ? "+" : ""}${corr(point.y)})`}
-            </span>
-            <span>
-              {props.peer} <strong>{percent(row.peer!)}</strong>
-              {adjusted && ` (${point.x >= 0 ? "+" : ""}${corr(point.x)})`}
-            </span>
-          </>
-        )}
-      </div>
+      {!curve && adjusted ? (
+        <div className="model-example">
+          <table className="reading-table" aria-live="polite" aria-label={`Actual and expected scores for ${row.model}`}>
+            <thead>
+              <tr>
+                <th scope="col">Benchmark</th>
+                <th scope="col">Expected</th>
+                <th scope="col">Actual</th>
+                <th scope="col">Gap (pts)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ResultRow name={props.name} score={row.score} residual={row.residual!} />
+              <ResultRow name={props.peer} score={row.peer!} residual={row.peer_residual!} />
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="plot-readout" aria-live="polite">
+          {curve ? (
+            <>
+              <span>
+                Observed <strong>{percent(row.score)}</strong>
+              </span>
+              <span>
+                Fitted <strong>{percent(fitted(point.x))}</strong>
+              </span>
+              <span>
+                Strength <strong>{corr(point.x)}</strong>
+              </span>
+            </>
+          ) : (
+            <>
+              <span>
+                {props.name} <strong>{percent(row.score)}</strong>
+              </span>
+              <span>
+                {props.peer} <strong>{percent(row.peer!)}</strong>
+              </span>
+            </>
+          )}
+        </div>
+      )}
       <p className="plot-legend">
         {curve ? (
           <>
-            The diamond marks the expected score ({percent(fitted(props.frontier))}) for a model at the median{" "}
-            <a href="/method/#model-strength">strength</a> of the top five.
+            The diamond shows the expected score at the median <a href="/method/#model-strength">strength</a> of the top
+            five.
           </>
         ) : adjusted ? (
           <>
-            A dot above and right of zero means the model beat expectations on both tests. Axes show differences in{" "}
-            <a href="/method/#model-strength">log odds</a>.
+            Upper right means the model beat both estimates. Chart axes use <a href="/method/#model-strength">log odds</a>.
           </>
         ) : (
-          <>
-            Each dot pairs the same model’s two scores. The axes use a <a href="/method/#model-strength">log-odds scale</a>,
-            which spreads out scores near 0% and 100%.
-          </>
+          <>Each dot shows one model on both tests.</>
         )}
       </p>
     </figure>

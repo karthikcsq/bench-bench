@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getBenchmark, loadLeaderboard, modelScores } from "@/lib/data";
-import { categoryOf } from "@/lib/categories";
+import { definitions } from "@/lib/definitions";
 import { axisOf, explainAxis, points } from "@/lib/explain";
 import { questions } from "@/lib/questions";
 import { AuditPanel, ShortcutPanel, ShortcutCalculation } from "@/components/audit-evidence";
@@ -32,6 +32,12 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
   if (!b) notFound();
   const { data } = loadLeaderboard();
   const models = modelScores(b);
+  const source =
+    b.paper_url ??
+    b.repo_url ??
+    (b.description_source?.startsWith("https://")
+      ? b.description_source
+      : b.data?.source_urls?.find((url) => url !== "https://epoch.ai/benchmarks"));
   const review = b.decisions?.find((x) => x.context === "review");
   const ranked = data.benchmarks.filter((x) => x.composite !== null);
   const rank = 1 + ranked.filter((x) => x.composite! > b.composite!).length;
@@ -45,17 +51,11 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             All ratings
           </a>
           <h1>{b.name}</h1>
-          <div className="byline">
-            {b.vetting?.made_by && <span>{b.vetting.made_by}</span>}
-            {b.category && <a href={`/coverage/${b.category}/`}>{categoryOf(data, b.category)?.label}</a>}
-            <span>
-              {b.access === "open"
-                ? "Open test set"
-                : b.access === "partial"
-                  ? "Partly private test set"
-                  : "Private test set"}
-            </span>
-          </div>
+          {source && (
+            <NextLink href={source} external>
+              Benchmark source
+            </NextLink>
+          )}
           {review && (
             <details className="review-note">
               <summary>
@@ -77,30 +77,29 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
           {b.composite != null && (
             <div>
               Rank {rank} of {ranked.length}
-              {b.composite_ci && (
-                <>
-                  {" "}
-                  ·{" "}
-                  <a href="#rating-range">
-                    Range {score(b.composite_ci[0])}–{score(b.composite_ci[1])}
-                  </a>
-                </>
-              )}
             </div>
           )}
         </div>
       </div>
       <div className="reader-body">
-        <section id="shortcuts" tabIndex={-1}>
-          <ShortcutPanel b={b} data={data} />
-        </section>
         <section id="scores" aria-labelledby="scores-title">
           <h2 id="scores-title">Scores</h2>
+          <details name="report" id="shortcuts" className="category-report shortcut-report" suppressHydrationWarning>
+            <summary>
+              <span>Shortcuts</span>
+              <Icon name="right" size={19} />
+            </summary>
+            <div className="category-content">
+              <p className="measure-definition">{definitions.shortcuts}</p>
+              <ShortcutPanel b={b} data={data} />
+              <NextLink href="/method/#shortcuts">Scoring rules</NextLink>
+            </div>
+          </details>
           {data.axes.map(({ key, label }) => {
             const axis = axisOf(b, key);
             const value = axis?.score ?? null;
             return (
-              <details key={key} id={key} className="category-report" suppressHydrationWarning>
+              <details name="report" key={key} id={key} className="category-report" suppressHydrationWarning>
                 <summary>
                   <span>{label}</span>
                   <span className="category-score num">
@@ -110,6 +109,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                   <Icon name="right" size={19} />
                 </summary>
                 <div className="category-content">
+                  <p className="measure-definition">{definitions[key]}</p>
                   {axis && value === null && key !== "novelty" && <p>{explainAxis(b, key)}</p>}
                   {axis &&
                     (measured.has(key) ? (

@@ -36,12 +36,22 @@ export function ReportLinks() {
       if (location.hash !== a.hash) history.pushState(null, "", a.hash);
       reveal(a.hash, true);
     }
+    // Closing a taller report above the clicked row can move it out of view.
+    function trackSection(event: Event) {
+      const section = event.target;
+      if (!(section instanceof HTMLDetailsElement) || !section.open || section.name !== "report") return;
+      if (section.contains(document.getElementById(location.hash.slice(1)))) return;
+      history.replaceState(null, "", "#" + section.id);
+      if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start" });
+    }
     if (location.hash) reveal(location.hash, false, true);
+    document.addEventListener("toggle", trackSection, true);
     window.addEventListener("hashchange", restore);
     document.addEventListener("click", click);
     return () => {
       window.removeEventListener("hashchange", restore);
       document.removeEventListener("click", click);
+      document.removeEventListener("toggle", trackSection, true);
     };
   }, []);
   return null;

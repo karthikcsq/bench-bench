@@ -16,6 +16,6 @@ The server renders every report from the same data. `lib/data.ts` sets the measu
 
 `AuditPanel` groups audit notes by verdict and shows the cited evidence. `ShortcutPanel` shows documented failures first. The current verdict comes from the scorecard. Historical second opinions are labeled separately. Short check names live in `lib/checks.ts`.
 
-`NoveltyReport` shows the task change from the vetting record, the comparison used for scoring and the reason for the deduction or default score. `lib/novelty.ts` selects the explanation from the saved metrics. A model example requires the complete set of paired results. Its expected scores come from the pair’s fitted log odds. The count of models above or below both estimates describes the examples and never enters the rating. Headroom uses a separate fitted curve.
+`NoveltyReport` uses the saved comparison in `lib/novelty.ts`. The chart and score table share one model picker. Headroom uses a separate fitted curve. Editorial notes about the tasks belong with the benchmark description in Sources.
 
 For a new benchmark, supply the card and audit through the usual scoring process. Add the task comparison to the vetting record and its editorial question to `lib/questions.ts`. Use `lib/task-design.ts` for a reader-facing edit of the comparison when the research notes use shorthand. Keep citations and original descriptions accessible in the report. Run the static export checks against both the current leaderboard and the sample by setting `LEADERBOARD_PATH` to a nonexistent path for the sample build and checks.

@@ -47,24 +47,26 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
             ["Win probability", percent(d.win_rate_vs_5th)],
           ]}
         />
-        <div className="measure-evidence">
-          <dl>
-            <Step label="Elo ratings">
-              These {d.n_models} entries have no fixed maximum. A close race at the top leaves little ability to separate the
-              leaders.
-            </Step>
-            <Step label="First vs. fifth">
-              {d.leader_elo != null && (
-                <>
-                  First place has {d.leader_elo} Elo and fifth has {d.fifth_elo}.{" "}
-                </>
-              )}
-              Their rating gap implies a {percent(d.win_rate_vs_5th)} win probability for the leader. A coin flip earns zero
-              points. A win probability of 75% or above earns 100.
-            </Step>
-          </dl>
-          <Result score={axis.score}>100 × ({percent(d.win_rate_vs_5th)} − 50%) ÷ 25%, capped at 100 points</Result>
-        </div>
+        <Fold title="Scoring">
+          <div className="measure-evidence">
+            <dl>
+              <Step label="Elo ratings">
+                These {d.n_models} entries have no fixed maximum. A close race at the top leaves little ability to separate
+                the leaders.
+              </Step>
+              <Step label="First vs. fifth">
+                {d.leader_elo != null && (
+                  <>
+                    First place has {d.leader_elo} Elo and fifth has {d.fifth_elo}.{" "}
+                  </>
+                )}
+                Their rating gap implies a {percent(d.win_rate_vs_5th)} win probability for the leader. A coin flip earns
+                zero points. A win probability of 75% or above earns 100.
+              </Step>
+            </dl>
+            <Result score={axis.score}>100 × ({percent(d.win_rate_vs_5th)} − 50%) ÷ 25%, capped at 100 points</Result>
+          </div>
+        </Fold>
       </>
     );
   if (d.best == null) return null;
@@ -79,6 +81,21 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
   const expected = low + (high - low) * d.expected_frontier;
   return (
     <>
+      {curve && d.frontier_strength != null && models.length > 0 && (
+        <div id="headroom-models">
+          <ModelPlot
+            kind="headroom"
+            name={b.name}
+            rows={models.filter((m) => m.strength != null)}
+            color={groupColor(b.group)}
+            frontier={d.frontier_strength}
+            difficulty={d.difficulty}
+            low={low}
+            high={high}
+            slope={d.slope}
+          />
+        </div>
+      )}
       {curve ? (
         <Stats
           entries={[
@@ -110,7 +127,7 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
           <i style={{ width: percent(Math.min(1, Math.max(0, 1 - room))) }} />
         </div>
       )}
-      <Fold title="Headroom calculation">
+      <Fold title="Scoring">
         <div className="measure-evidence">
           <dl>
             <Step label="Best observed">
@@ -191,36 +208,6 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
           {parts.length > 0 && <Average parts={parts} score={axis.score} />}
         </div>
       </Fold>
-      {curve && d.frontier_strength != null && models.length > 0 && (
-        <Fold title={`Model results and fitted curve · ${d.n_models} models`} id="headroom-models">
-          <ModelPlot
-            kind="headroom"
-            name={b.name}
-            rows={models.filter((m) => m.strength != null)}
-            color={groupColor(b.group)}
-            frontier={d.frontier_strength}
-            difficulty={d.difficulty}
-            low={low}
-            high={high}
-            slope={d.slope}
-          />
-        </Fold>
-      )}
-      {curve && d.frontier_strength != null && (
-        <Fold title={`Curve inputs · ${d.n_models} of ${total} models matched`}>
-          <p className="mt-2">
-            Frontier strength is {corr(d.frontier_strength)}. Difficulty is {corr(d.difficulty)}, the strength needed for
-            half the range. The fitted share is 1 ÷ (1 + exp(−{corr(d.slope)} × (strength − difficulty))).
-            {d.monthly_gain != null && (
-              <>
-                {" "}
-                The 90% threshold is at strength {corr(d.difficulty + Math.log(9) / d.slope)}. The estimated monthly gain is{" "}
-                {corr(d.monthly_gain)} strength units.
-              </>
-            )}
-          </p>
-        </Fold>
-      )}
     </>
   );
 }
@@ -228,7 +215,7 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
 function Reliability({ b, axis }: { b: Benchmark; axis: AxisScore }) {
   const d = axis.detail;
   if (axis.score == null || d.mdd == null) return null;
-  const gap = (x: number) => (d.method === "arena" ? `${x.toFixed(1)} Elo` : `${points(x)} score points`);
+  const gap = (x: number) => (d.method === "arena" ? `${x.toFixed(1)} Elo` : `${points(x)} pts`);
   if (d.method === "item count")
     return (
       <>
@@ -239,21 +226,23 @@ function Reliability({ b, axis }: { b: Benchmark; axis: AxisScore }) {
             ["Detectable gap", gap(d.mdd)],
           ]}
         />
-        <div className="measure-evidence">
-          <dl>
-            <Step label="Item count">
-              Without enough per-model errors, we estimate noise at the best observed result using {d.n_items} items. This
-              leaves out variation between runs.
-            </Step>
-            <Step label="Detectable gap">
-              The estimated minimum gap is {gap(d.mdd)}. Successive records on other benchmarks typically improve by{" "}
-              {gap(d.reference_step)}. A gap this test can detect in one such step earns full credit.
-            </Step>
-          </dl>
-          <Result score={axis.score}>
-            100 × {points(d.reference_step, 2)} ÷ {points(d.mdd, 2)}, capped at 100 points
-          </Result>
-        </div>
+        <Fold title="Scoring">
+          <div className="measure-evidence">
+            <dl>
+              <Step label="Item count">
+                Without enough per-model errors, we estimate noise at the best observed result using {d.n_items} items. This
+                leaves out variation between runs.
+              </Step>
+              <Step label="Detectable gap">
+                The estimated minimum gap is {gap(d.mdd)}. Successive records on other benchmarks typically improve by{" "}
+                {gap(d.reference_step)}. A gap this test can detect in one such step earns full credit.
+              </Step>
+            </dl>
+            <Result score={axis.score}>
+              100 × {points(d.reference_step, 2)} ÷ {points(d.mdd, 2)}, capped at 100 points
+            </Result>
+          </div>
+        </Fold>
       </>
     );
   const estimates = d.stderr_source === "estimated from item count";
@@ -269,7 +258,7 @@ function Reliability({ b, axis }: { b: Benchmark; axis: AxisScore }) {
           ["Rerun agreement", d.rank_stability == null ? "N/A" : percent((1 + d.rank_stability) / 2)],
         ]}
       />
-      <Fold title="Reliability calculation">
+      <Fold title="Scoring">
         <div className="measure-evidence">
           <dl>
             <Step label="Recent scores">
@@ -376,7 +365,7 @@ export function ScoreReasons({
       {key === "reliability" && <Reliability b={b} axis={axis} />}
       <div className="source-links mb-0">
         <NextLink href={`/method/#${key}`}>Scoring rules</NextLink>
-        {models.length > 0 && <NextLink href="#model-scores">{models.length} results</NextLink>}
+        {models.length > 0 && <NextLink href="#model-scores">Model results</NextLink>}
         <NextLink href="#sources">Data and settings</NextLink>
         {key === "novelty" && (
           <NextLink href="https://epoch.ai/benchmarks" external>

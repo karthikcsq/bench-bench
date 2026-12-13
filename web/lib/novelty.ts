@@ -31,14 +31,6 @@ export function expectedScore(actual: number, residual: number) {
   return 1 / (1 + Math.exp(residual - Math.log(p / (1 - p))));
 }
 
-// This count describes the percentages in the example. The score uses the
-// correlation of the actual residuals, including their size, on the fitted scale.
-export function sameDirection(rows: MatchedModel[]) {
-  return rows.filter(
-    (m) => (m.score - expectedScore(m.score, m.residual)) * (m.peer - expectedScore(m.peer, m.peer_residual)) > 0,
-  ).length;
-}
-
 type Outcome = {
   kind: "missing" | "no-design" | "design" | "no-pairs" | "no-estimate" | "no-positive" | "uncertain" | "overlap";
   label: string;

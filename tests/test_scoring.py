@@ -123,6 +123,9 @@ def test_documented_only_pass_earns_half_credit():
     assert documented_only("T.7", "task_validity", ["paper:Section 3"])
     assert not documented_only("T.7", "task_validity", ["paper:Section 3", "repo:data/review.csv:1-9"])
     assert not documented_only("R.10", "reporting", ["paper:Table 2"])  # the paper's own error bars are the evidence
+    for key in ("K.1", "K.2", "K.3"):
+        assert not documented_only(key, "contamination", ["https://example.org/release"])
+    assert documented_only("K.7", "contamination", ["paper:Section 1"])
     assert not documented_only("C.2", "construct_validity", ["paper:Section 1"])
     items = [ItemResult(id=i.id, status=Status.PASS, evidence=["paper:Section 1"]) for i in applicable_items(CARD)]
     sc = build_scorecard(CARD, audit=AuditResult(slug="x", model="m", items=items))
@@ -282,3 +285,14 @@ def test_a_missing_shortcut_test_is_not_a_confirmed_failure_in_a_second_audit():
     assert untested.status == Status.FAIL  # raw verdict preserved
     other = untested.model_copy(update={"id": "R.10"})
     assert effective_status(other) == Status.FAIL
+
+
+def test_citation_count_missing_is_distinct_from_below_threshold():
+    from benchbench.citations import item_for
+    from benchbench.models import Status
+
+    url = "https://example.org/announcement"
+    missing = item_for({"paper_url": url, "count": None})
+    assert missing.status == Status.UNVERIFIABLE and missing.evidence == [url]
+    for n, status in ((0, Status.FAIL), (99, Status.FAIL), (100, Status.PASS)):
+        assert item_for({"count": n, "checked": "2026-12-13", "source": url}).status == status
