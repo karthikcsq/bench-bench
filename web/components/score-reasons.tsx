@@ -255,9 +255,15 @@ function Reliability({ b, axis }: { b: Benchmark; axis: AxisScore }) {
         entries={[
           ["Typical record gain", d.frontier_gap == null ? "N/A" : gap(d.frontier_gap)],
           ["Detectable gap", gap(d.mdd)],
-          ["Rerun agreement", d.rank_stability == null ? "N/A" : percent((1 + d.rank_stability) / 2)],
+          ["Estimated agreement", d.rank_stability == null ? "N/A" : percent((1 + d.rank_stability) / 2)],
         ]}
       />
+      {d.rank_stability != null && (
+        <p className="note mb-4">
+          We varied the published scores to estimate how often models keep their order. We didn’t rerun the models.{" "}
+          <a href="/method/#score-simulation">How we simulated scores</a>
+        </p>
+      )}
       <Fold title="Scoring">
         <div className="measure-evidence">
           <dl>
@@ -285,9 +291,10 @@ function Reliability({ b, axis }: { b: Benchmark; axis: AxisScore }) {
               The benchmark needs a gap of about <strong>{gap(d.mdd)}</strong> to tell two models apart reliably.
             </Step>
             {d.rank_stability != null && (
-              <Step label="Simulated reruns">
-                We simulated two runs of the top {Math.min(d.n_models, 10)} models 1,000 times. The runs agreed on which
-                model in a pair scored higher about <strong>{percent((1 + d.rank_stability) / 2)}</strong> of the time.
+              <Step label="Simulated scores">
+                We generated two rankings of the top {Math.min(d.n_models, 10)} models 1,000 times, varying each score
+                according to its estimated uncertainty. Across all model pairs, the same model ranked higher in both rankings{" "}
+                <strong>{percent((1 + d.rank_stability) / 2)}</strong> of the time.
               </Step>
             )}
           </dl>
@@ -329,8 +336,8 @@ function Reliability({ b, axis }: { b: Benchmark; axis: AxisScore }) {
           </Step>
           {d.rank_stability != null && (
             <Step label="Rank stability">
-              Agreement earns +1 for a model pair and a reversal earns −1. The average across pairs and reruns (Kendall’s τ)
-              is {corr(d.rank_stability)}. Negative values earn zero. This earns{" "}
+              Agreement earns +1 for a model pair and a reversal earns −1. The average across pairs and simulations
+              (Kendall’s τ) is {corr(d.rank_stability)}. Negative values earn zero. This earns{" "}
               <strong>{points(Math.max(0, d.rank_stability))} points</strong>.
             </Step>
           )}

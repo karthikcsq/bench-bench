@@ -24,7 +24,7 @@ export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
   },
   reliability: {
     what: "Are its scores precise enough to rank today's models?",
-    how: "Compares the gaps between recent models with the error bar on each score, and simulates reruns to see whether the ranking holds.",
+    how: "Compares the gaps between recent models with the error bar on each score, and varies published scores to estimate how often the ranking holds.",
   },
   novelty: {
     what: "Does it tell you something earlier benchmarks don't?",

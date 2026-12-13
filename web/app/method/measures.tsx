@@ -1,5 +1,5 @@
 import { definitions } from "@/lib/definitions";
-import { AXIS_DOCS, axisOf, points } from "@/lib/explain";
+import { AXIS_DOCS, axisOf, percent, points } from "@/lib/explain";
 import type { Axis, Benchmark, Leaderboard } from "@/lib/types";
 import { appliesTo, checkNames, shortcutExamples, shortcuts } from "@/lib/checks";
 import { Example, Fold, Meter, NextLink, Stats } from "@/components/reader-parts";
@@ -384,14 +384,31 @@ export function Reliability({ data }: { data: Leaderboard }) {
           Fewer than two new records leave this component out.
         </p>
       </Fold>
-      <Fold title="Simulated reruns">
+      <Fold title="How we simulated scores" id="score-simulation">
         <p>
-          We take the ten highest scores with error estimates, or all if there are fewer. We simulate 1,000 pairs of reruns
-          by adding independent normal noise using each model’s error estimate.
+          <strong>We didn’t rerun the models.</strong> We used published scores to estimate how often uncertainty alone could
+          change the ranking.
         </p>
         <p>
-          For each pair we compare every pair of models. An unchanged order gets +1 and a reversal gets −1. Ties get zero. We
-          average those values (Kendall’s τ), keeping a minimum of zero, and multiply by 100.
+          We take up to ten top scores with error estimates. For each score, we draw two independent values from a normal
+          distribution centered on the published score, with its standard error as the spread. That gives us two rankings. We
+          repeat this 1,000 times.
+        </p>
+        {d?.rank_stability != null && (
+          <Example>
+            {d.stderr_source === "estimated from item count" && b.data?.n_items != null && (
+              <>
+                For {b.name}, we estimated each score’s uncertainty from {b.data.n_items} tasks. This leaves out variation in
+                model behavior between runs.{" "}
+              </>
+            )}
+            In {percent((1 + d.rank_stability) / 2)} of the pairwise comparisons for {b.name}, the same model ranked higher
+            in both simulated rankings.
+          </Example>
+        )}
+        <p>
+          To score rank stability, we give each model pair +1 for the same order, −1 for a reversal and zero for a tie. We
+          average those values (Kendall’s τ), replace negative averages with zero and multiply by 100.
         </p>
       </Fold>
       <Fold title="Error estimates">
