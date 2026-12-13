@@ -13,14 +13,14 @@ export default function Home() {
 
   return (
     <>
-      <section className="ratings-title flex flex-wrap items-end justify-between gap-2 pb-5 pt-4 sm:gap-4 sm:pb-6 sm:pt-7">
+      <section className="chart-title flex flex-wrap items-end justify-between gap-2 pb-5 pt-4 sm:gap-4 sm:pb-6 sm:pt-7">
         <h1 className="font-serif leading-[1.1]">AI Benchmark Ratings</h1>
         <p className="text-[13px] text-muted">
           Updated {DATE.format(new Date(data.generated_at))}
         </p>
       </section>
 
-      <div id="ratings" className="scroll-mt-6">
+      <div id="ratings" className="chart-overview scroll-mt-6">
         <ChartCard metrics={metrics} groups={groups(data)} />
       </div>
 

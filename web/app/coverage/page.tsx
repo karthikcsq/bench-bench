@@ -77,7 +77,7 @@ export default function CoveragePage() {
 
   return (
     <>
-      <section className="flex flex-wrap items-end justify-between gap-2 pb-5 pt-4 sm:gap-4 sm:pb-6 sm:pt-7">
+      <section className="chart-title flex flex-wrap items-end justify-between gap-2 pb-5 pt-4 sm:gap-4 sm:pb-6 sm:pt-7">
         <h1 className="font-serif text-[clamp(1.7rem,8.5vw,40px)] leading-[1.1] tracking-[-.035em] sm:text-[48px]">Coverage</h1>
         <p className="text-[14px] text-muted">
           <Link href="/method/" className="text-fg underline underline-offset-4">
@@ -86,7 +86,7 @@ export default function CoveragePage() {
         </p>
       </section>
 
-      <div id="coverage" className="scroll-mt-6">
+      <div id="coverage" className="chart-overview scroll-mt-6">
         <ChartCard metrics={metrics} groups={gs} searchLabel="Find an area" />
       </div>
 
