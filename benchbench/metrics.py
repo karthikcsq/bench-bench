@@ -589,3 +589,41 @@ def reliability_from_scatter(
     if out:
         out.update(method="scatter", stderr_source="scatter around the difficulty curve (upper bound on noise)")
     return out
+
+
+def adoption_evidence(data: EpochData, target: str, scores: list[Score], peers: set[str],
+                      theta: dict[str, float], today: date) -> dict:
+    """Current model representation, independent of the target's performance.
+
+    Compare public names (any effort setting) but rank the best-supported
+    version per name. Never treat model launch as a date of evaluation.
+    """
+    def name(key):
+        return data.model_names.get(key, key)
+
+    dated = {s.model for s in scores if s.model in theta and s.model in data.model_dates
+             and data.model_dates[s.model] <= today}
+    newest = max(dated, key=lambda k: (data.model_dates[k], k), default=None)
+    age = (today - data.model_dates[newest]).days if newest else None
+    supported = bool(dated) and 2 * len(dated) >= len(scores)
+    seen = {name(k) for k in dated}
+    relevant = {name(k) for k in peers}
+    sources = [v for b, v in data.matrix.items() if b != target and len(v) >= MIN_OVERLAP]
+    versions = {}
+    for key in sorted(theta):
+        released = data.model_dates.get(key)
+        if name(key) not in relevant or not released or not 0 <= (today - released).days <= 182:
+            continue
+        n = sum(key in vals for vals in sources)
+        if n >= 3 and n > versions.get(name(key), (0,))[0]:
+            versions[name(key)] = (n, key)
+    top = sorted(versions, key=lambda m: (-theta[versions[m][1]], m))[:5]
+    hits = len(seen.intersection(top))
+    return {
+        "as_of": today.isoformat(), "matched": len(dated), "total": len(scores),
+        "newest": name(newest) if newest else None,
+        "released": data.model_dates[newest].isoformat() if newest else None, "age_days": age,
+        "recency": min(1.0, max(0.0, (180 - age) / 90)) if supported else None,
+        "frontier": [{"name": m, "tested": m in seen} for m in top],
+        "coverage": hits / len(top) if supported and len(top) >= 3 else None,
+    }

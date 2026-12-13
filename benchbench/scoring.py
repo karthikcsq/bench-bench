@@ -65,6 +65,7 @@ def build_scorecard(
     novelty: dict | None = None,
     reliability: dict | None = None,
     drift: dict | None = None,
+    adoption: dict | None = None,
 ) -> Scorecard:
     axes: list[AxisScore] = []
 
@@ -91,6 +92,19 @@ def build_scorecard(
             score = reliability["score"] if reliability else None
             ver = "measured" if reliability else "unverifiable"
             detail = {k: v for k, v in (reliability or {}).items() if k != "score"}
+        elif axis == "usefulness" and adoption is not None:
+            # The six-month publication check remains one checklist item.
+            # Only supported measurements enter the denominator.
+            additions = [(adoption["recency"], 1), (adoption["coverage"], 2)]
+            weight = sum(w for value, w in additions if value is not None)
+            credit = sum(value * w for value, w in additions if value is not None)
+            score = a_score
+            if a_score is not None and weight:
+                n = a_detail["pass"] + a_detail["fail"] + a_detail["unverifiable"]
+                score = (a_score * n + credit) / (n + weight)
+            ver = "unverifiable" if score is None else "mixed" if weight else "audited"
+            detail = {**a_detail, "audit_score": a_score, "adoption": adoption,
+                      "model_weight": weight, "model_credit": credit}
         elif axis == "contamination":
             d_score = drift["score"] if drift else None
             parts = [x for x in (a_score, d_score) if x is not None]

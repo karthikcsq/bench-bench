@@ -311,3 +311,16 @@ def test_published_findings_and_direct_artifacts():
     probes = "https://github.com/karthikcsq/bench-bench/blob/main/results/video-mme/probes.json"
     assert not documented_only("O.b.2", "outcome_validity", [probes])
     assert documented_only("O.b.2", "outcome_validity", ["paper:Table 2"])
+
+
+def test_model_evidence_changes_only_adoption_and_omits_missing_terms():
+    audit = _audit(Status.PASS)
+    base = build_scorecard(CARD, audit=audit)
+    n = base.axis("usefulness").detail["pass"]
+    for age, coverage, expected in [(None, None, 1), (0.5, None, (n + 0.5) / (n + 1)),
+                                    (1, 0.25, (n + 1.5) / (n + 3))]:
+        sc = build_scorecard(CARD, audit=audit, adoption={"recency": age, "coverage": coverage})
+        assert sc.axis("usefulness").score == expected
+        for key in AXES.keys() - {"usefulness"}:
+            assert sc.axis(key) == base.axis(key)
+        assert sc.gate == base.gate

@@ -28,7 +28,15 @@ type Plot = {
   rows: ModelScore[];
   color: string;
 } & (
-  | { kind: "headroom"; slope: number; difficulty: number; frontier: number; low: number; high: number; showRoom?: boolean }
+  | {
+      kind: "headroom";
+      slope: number;
+      difficulty: number;
+      frontier: number;
+      low: number;
+      high: number;
+      showRoom?: boolean;
+    }
   | { kind: "novelty"; peer: string; linked?: LinkedView }
 );
 
@@ -76,6 +84,9 @@ export function ModelPlot(props: Plot) {
         ? { x: row.peer_residual!, y: row.residual! }
         : { x: logit(row.peer!), y: logit(row.score) },
   );
+  const minStrength = Math.min(...pts.map((p) => p.x));
+  const maxStrength = Math.max(...pts.map((p) => p.x));
+  const gap = curve ? Math.max(0, minStrength - props.frontier, props.frontier - maxStrength) : 0;
   const [left, right] = extent([...pts.map((p) => p.x), ...(curve ? [props.frontier] : [])], !curve && adjusted);
   const [bottom, top] = curve
     ? [0, Math.max(1, props.high, ...pts.map((p) => p.y))]
@@ -150,18 +161,31 @@ export function ModelPlot(props: Plot) {
       {curve && (
         <>
           <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute h-full w-full">
-            <polyline
-              points={Array.from({ length: 101 }, (_, i) => `${i},${y(fitted(left + ((right - left) * i) / 100))}`).join(
-                " ",
-              )}
-              fill="none"
-              stroke={props.color}
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-            />
+            {[
+              [left, minStrength],
+              [minStrength, maxStrength],
+              [maxStrength, right],
+            ].map(([start, end], part) => (
+              <polyline
+                key={part}
+                data-fit={part === 1 ? "observed" : "extrapolated"}
+                points={Array.from({ length: 101 }, (_, i) => {
+                  const v = start + ((end - start) * i) / 100;
+                  return `${x(v)},${y(fitted(v))}`;
+                }).join(" ")}
+                fill="none"
+                stroke={props.color}
+                strokeWidth="2"
+                strokeDasharray={part === 1 ? undefined : "5 4"}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
           </svg>
           <div className="origin-x" style={{ left: `${x(props.frontier)}%`, borderStyle: "dashed" }} />
-          <span className="frontier-mark" style={{ left: `${x(props.frontier)}%`, top: `${y(fitted(props.frontier))}%` }} />
+          <span
+            className="frontier-mark"
+            style={{ left: `${x(props.frontier)}%`, top: `${y(fitted(props.frontier))}%` }}
+          />
         </>
       )}
       <svg
@@ -225,7 +249,11 @@ export function ModelPlot(props: Plot) {
             </span>
             <span>
               <i style={{ background: props.color }} />
-              Expected score
+              Fitted score
+            </span>
+            <span>
+              <i style={{ borderTop: `2px dashed ${props.color}` }} />
+              Extrapolation
             </span>
             <span>
               <em />
@@ -235,7 +263,12 @@ export function ModelPlot(props: Plot) {
         ) : (
           <div className="switch-group" aria-label="Score adjustment" role="group">
             {[false, true].map((value) => (
-              <button key={String(value)} type="button" aria-pressed={value === adjusted} onClick={() => setAdjusted(value)}>
+              <button
+                key={String(value)}
+                type="button"
+                aria-pressed={value === adjusted}
+                onClick={() => setAdjusted(value)}
+              >
                 {value ? "Adjusted for strength" : "Raw scores"}
               </button>
             ))}
@@ -258,7 +291,11 @@ export function ModelPlot(props: Plot) {
       {frame}
       {!curve && adjusted ? (
         <div className="model-example">
-          <table className="reading-table" aria-live="polite" aria-label={`Actual and expected scores for ${row.model}`}>
+          <table
+            className="reading-table"
+            aria-live="polite"
+            aria-label={`Actual and expected scores for ${row.model}`}
+          >
             <thead>
               <tr>
                 <th scope="col">Benchmark</th>
@@ -304,10 +341,26 @@ export function ModelPlot(props: Plot) {
           <>
             The diamond marks the expected score ({percent(fitted(props.frontier))}) at the median{" "}
             <a href="/method/#model-strength">strength</a> of the top five.
+            <span className="extrapolation">
+              {gap > 0 ? (
+                <>
+                  <strong>Lower confidence.</strong> The frontier ({props.frontier.toFixed(2)}) falls{" "}
+                  {gap < 0.005 ? "less than 0.005" : gap.toFixed(2)} strength units outside the measured range (
+                  {minStrength.toFixed(2)} to {maxStrength.toFixed(2)}).
+                </>
+              ) : (
+                <>
+                  The frontier falls within the measured strength range ({minStrength.toFixed(2)} to{" "}
+                  {maxStrength.toFixed(2)}).
+                </>
+              )}{" "}
+              <a href="/method/#headroom-method">How to read the curve</a>
+            </span>
           </>
         ) : adjusted ? (
           <>
-            Upper right means the model beat both estimates. Chart axes use <a href="/method/#model-strength">log odds</a>.
+            Upper right means the model beat both estimates. Chart axes use{" "}
+            <a href="/method/#model-strength">log odds</a>.
           </>
         ) : (
           <>Each dot shows one model on both tests.</>

@@ -61,7 +61,7 @@ def cmd_metrics(args) -> int:
     from . import collected
 
     data = epoch.load()
-    as_of = date.today()
+    as_of = getattr(args, "as_of", None) or date.today()
     every = load_cards()
     wanted = {c.slug for c in _cards(args.slugs)}
     results: dict[str, dict] = {}
@@ -140,6 +140,14 @@ def cmd_metrics(args) -> int:
         card, released, best = info[slug]["card"], info[slug]["released"], info[slug]["best"]
         if r["reliability"] is None and r["n_items"] and best is not None:
             r["reliability"] = metrics.reliability_from_items(r["n_items"], best, reference_step)
+        peer_models = {
+            s.model for k, other in info.items()
+            if k != slug and other["card"].category == card.category and other["target"] != info[slug]["target"]
+            for s in other["scores"]
+        }
+        r["adoption"] = metrics.adoption_evidence(
+            data, info[slug]["target"], info[slug]["scores"], peer_models, info[slug]["theta"], as_of,
+        )
         if r["reliability"] is None:
             sc, rb_, ceil_, tn = info[slug]["scores"], info[slug]["rb"], info[slug]["ceil"], info[slug]["target"]
             if sc:
@@ -696,6 +704,7 @@ def cmd_score(args) -> int:
                 novelty=m.get("novelty"),
                 reliability=m.get("reliability"),
                 drift=m.get("drift"),
+                adoption=m.get("adoption"),
             )
         )
     # Composites depend on cohort medians, so every scorecard is refreshed together.
@@ -710,7 +719,7 @@ def cmd_score(args) -> int:
         card = by_slug[sc.slug]
         mpath = RESULTS_DIR / card.slug / "metrics.json"
         m = json.loads(mpath.read_text()) if mpath.exists() else {}
-        metrics = {k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift")}
+        metrics = {k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift", "adoption")}
         (RESULTS_DIR / card.slug / "improvements.json").write_text(json.dumps(
             improvements(card, store.audit_or_failed(card), store.load_probes(card.slug), metrics, med), indent=1) + "\n")
         if sc.composite is not None:
@@ -757,6 +766,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("data").set_defaults(fn=cmd_data)
 
     s = sub.add_parser("metrics")
+    s.add_argument("--as-of", type=date.fromisoformat, help="Reference date for a frozen input snapshot (YYYY-MM-DD)")
     s.add_argument("slugs", nargs="*")
     s.set_defaults(fn=cmd_metrics)
 

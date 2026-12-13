@@ -137,3 +137,31 @@ def test_catalog_and_arena_expose_their_inputs():
     arena = elo_separation([1500, 1420, 1300, 1440, 1400, 1380])
     assert (arena["leader_elo"], arena["fifth_elo"]) == (1500, 1380)
     assert math.isclose(arena["score"], (arena["win_rate_vs_5th"] - 0.5) / 0.25)
+
+
+def test_adoption_uses_release_dates_and_counts_public_names_once():
+    from benchbench.metrics import adoption_evidence
+    today = date(2026, 12, 12)
+    models = ["a", "a2", "b", "c", "old", "future", "other", "thin"]
+    data = EpochData(root=None, model_names={"a": "A", "a2": "A"})
+    data.matrix = {str(j): dict.fromkeys(models + ["extra"], 0.5) for j in range(4)}
+    del data.matrix["2"]["thin"]
+    data.model_dates = {m: today - timedelta(days=135) for m in models}
+    data.model_dates["old"] = today - timedelta(days=183)
+    data.model_dates["future"] = today + timedelta(days=1)
+    theta = dict(zip(models, (1, 2, 3, 4, 5, 6, 7, 8)))
+    rows = [Score("a2", 0.2, today), Score("ext:unknown", 0.4, today)]
+    result = adoption_evidence(data, "3", rows, set(models) - {"other"}, theta, today)
+    assert result["matched"] == 1
+    assert result["recency"] == 0.5
+    assert result["coverage"] == 1 / 3
+    assert result["frontier"] == [
+        {"name": "c", "tested": False}, {"name": "b", "tested": False}, {"name": "A", "tested": True},
+    ]
+    rows.append(Score("ext:another", 0.9, today))
+    sparse = adoption_evidence(data, "3", rows, set(models), theta, today)
+    assert sparse["coverage"] is sparse["recency"] is None
+    assert adoption_evidence(data, "3", rows[:1], {"b", "c"}, theta, today)["coverage"] is None
+    for age, expected in ((0, 1), (90, 1), (180, 0), (181, 0)):
+        data.model_dates["a2"] = today - timedelta(days=age)
+        assert adoption_evidence(data, "3", rows[:1], set(), theta, today)["recency"] == expected

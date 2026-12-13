@@ -15,10 +15,18 @@ Questions, corrections and disputed verdicts go in [GitHub issues](https://githu
 | Headroom | Is there room above today's best models? | Public scores |
 | Reliable | Are scores precise enough to rank today's models? | Public scores |
 | Novelty | Does it tell you something other benchmarks don't? | Public scores |
-| Adoption | Do labs and evaluators use it? | Audit with web search, OpenAlex citations |
+| Adoption | Do labs and evaluators use it? | Audit, citations, model release dates and frontier coverage |
 | Leak-proof | Are its answers unlikely to be in training data? | Audit (half weight) |
 
 We score the applicable checks on each audited measure. A pass earns one point. Some implementation claims earn half a point when only the authors’ documentation supports them. Failed and unverified checks earn zero. Excluded and unscored checks stay out of the denominator. The [87 checks](benchbench/checklist.yaml) draw on the [Agentic Benchmark Checklist](https://arxiv.org/abs/2507.02825), [BetterBench](https://arxiv.org/abs/2411.12990) and [Measuring What Matters](https://arxiv.org/abs/2511.04703).
+
+## Adoption and model coverage
+
+The audit checks for results published within six months. Separately, the newest dated model matched to our strength scale earns one point through 90 days after its release, declining linearly to zero at 180 days. The share of eligible frontier models with matched results earns up to two points. Add those credits and weights to the Adoption checklist before averaging. Missing measurements contribute neither points nor weight.
+
+For each target we consider recent models seen on another test in its category. We rank by strength estimated without the target, with at least three other tests per version and release within 182 days of the snapshot. We take the most widely measured eligible version per public name and up to five leading names. Any matched setting counts. Coverage needs at least three eligible names. Both measures need dated matches for at least half of the score rows and at least one match. Unmatched names and private runs can leave gaps. A model release date cannot tell us when an evaluation ran.
+
+Headroom uses the global strength frontier. Dashed segments mark extrapolation outside the observed strength range. A lower-confidence warning leaves Headroom points unchanged.
 
 ## Shortcut penalty
 
@@ -32,7 +40,7 @@ factor = 0.5 + 0.5 × min(1, share / 0.8)
 rating = weighted average × factor
 ```
 
-Without applicable checks or a probe, the factor stays at 1. [FrontierCode 2.0](results/frontiercode/scorecard.json) has one documented failure and two unverified checks. Its factor is 0.9167. A weighted average of 50.21 gives a rating of 46.
+Without applicable checks or a probe, the factor stays at 1. [FrontierCode 2.0](results/frontiercode/scorecard.json) has one documented failure and two unverified checks. Its factor is 0.9167. A weighted average of 53.47 gives a rating of 49.
 
 Select a score in the table to inspect its calculation. Headroom shows the fitted curve or the measure used when a curve is unavailable. Novelty shows which models overlap, how the scores change after adjusting for strength, and why a comparison costs points. The [Method page](web/app/method/page.tsx) includes interactive examples.
 

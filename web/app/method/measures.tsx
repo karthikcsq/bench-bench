@@ -1,3 +1,4 @@
+import { AdoptionMath, ModelCoverage } from "@/components/adoption";
 import { purposes, scopeOf } from "./criteria";
 import { CheckExplorer } from "@/components/check-explorer";
 import { ModelPlot } from "@/components/model-plot";
@@ -135,6 +136,64 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
         <p>{definitions[axis.key]}</p>
       </div>
       {entries.length > 0 && <CheckExplorer entries={entries} initial={entries[0].id} category={axis} />}
+      {axis.key === "usefulness" && (
+        <section id="adoption-method" className="derivation" tabIndex={-1}>
+          <h3>Which models have results?</h3>
+          <div>
+            <h4>Evaluation recency</h4>
+            <div>
+              <p>
+                <a href="#rule-U.6">Recent publication</a> earns one checklist point for results published in the six
+                months before the audit. A new result can still be for an old model. We separately measure the age of
+                the newest matched model at the score snapshot. Its release date is not the evaluation date.
+              </p>
+              <p className="math">R = clip((180 − age in days) / 90, 0, 1)</p>
+              <p>
+                We give full credit through 90 days and reduce it linearly to zero at 180 days. These windows allow time
+                to publish results.
+              </p>
+            </div>
+          </div>
+          <div>
+            <h4>Frontier coverage</h4>
+            <div>
+              <p>
+                Start with models released in the previous 182 days with a result on another benchmark in the same area.
+                Rank them by <a href="#model-strength">strength</a> estimated without the target. Use up to five
+                leaders. This group can differ from Headroom’s global frontier.
+              </p>
+              <p>
+                Each model needs a version with results on at least three other tests in the strength fit. We rank its
+                best-documented eligible version, breaking ties by version key. Any matched effort setting counts once
+                per public model name.
+              </p>
+              <p className="math">C = leaders with results / eligible leaders</p>
+              <p>
+                We omit C if fewer than three qualify. We omit both measures if fewer than half of results match dated
+                models in the strength fit, or none match. An absent result means we could not match one in our
+                snapshot. Private runs and naming differences can leave gaps.
+              </p>
+            </div>
+          </div>
+          <div>
+            <h4>Adoption score</h4>
+            <div>
+              <p className="math">100 × (checklist credit + R + 2C) / (scored checks + 3)</p>
+              <p>
+                Omit missing terms and their weights. We give coverage twice the weight of recency because a single new
+                model may tell us little about the leaders. These weights are judgment calls. The overall weight of
+                Adoption stays unchanged.
+              </p>
+              {d?.adoption && (
+                <>
+                  <h4>Example · {sample.name}</h4>
+                  <ModelCoverage b={sample} example />
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
       <div className="audit-scoring">
         <div>
           <h3>Scoring</h3>
@@ -142,7 +201,7 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
             Verified passes earn 1 point. A documented practice without direct verification can earn ½. Failed and
             unverified checks earn 0. We average the credits across applicable scored checks and multiply by 100.
           </p>
-          <p className="math">100 × (full + ½ × partial) / applicable</p>
+          <p className="math">Checklist = 100 × (full + ½ × partial) / applicable</p>
           <NextLink href="#check-scoring">Evidence requirements</NextLink>
         </div>
         {a && d && total > 0 && (
@@ -160,6 +219,7 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
             <p className="formula">
               ({full} + {half} × ½) ÷ {total} × 100 ≈ {points(audit)} points
             </p>
+            {axis.key === "usefulness" && <AdoptionMath axis={a} credit={full + half / 2} total={total} />}
             {d.probe_score != null && (
               <p>
                 The <a href="#grader-tests">grader tests</a> cap this at {points(d.probe_score)}.
@@ -345,6 +405,20 @@ export function Headroom({ data }: { data: Leaderboard }) {
       )}
       <section className="derivation" id="headroom-method" tabIndex={-1}>
         <h3>How we calculate headroom</h3>
+        <div>
+          <h4>Read the curve</h4>
+          <div>
+            <p>
+              The horizontal axis is strength, not time. A logistic curve gets steeper up to its midpoint and flattens
+              afterward. That shape alone cannot tell us whether models are improving faster over time.
+            </p>
+            <p>
+              The solid line spans the weakest to strongest matched model. Dashes show predictions beyond those
+              observations. We flag lower confidence whenever the frontier lies outside that range. This is a warning
+              about extrapolation, not a statistical interval or a second rating penalty.
+            </p>
+          </div>
+        </div>
         <div>
           <h4>Set the scale</h4>
           <div>

@@ -120,6 +120,7 @@ def main():
     for axis in {item["axis"] for item in data["checklist"]}:
         assert len(method.rules[axis]) == sum(item["axis"] == axis for item in data["checklist"])
         assert sum(method.rules[axis]) == 1, axis
+    assert "adoption-method" in method.ids
     assert set(REPORT_ORDER) == axes
     assert {"shortcut-formula", "shortcut-checks", "missing-evidence", "grader-tests"} <= method.ids
     assert {f"example-{key}" for key in shortcuts} <= method.ids
@@ -143,6 +144,7 @@ def main():
         assert page.definitions == len(REPORT_ORDER) + 1, slug
         assert page.categories == REPORT_ORDER, (slug, page.categories)
         assert {"factor", "shortcuts", "scores", "sources"} <= page.ids, slug
+        assert "model-coverage" in page.ids, slug
         assert page.question and "description" in page.ids, slug
         for key in axes | {"rating-breakdown"}:
             assert key in page.ids and route + "#" + key in home.links, (slug, key)

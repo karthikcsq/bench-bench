@@ -2,6 +2,11 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.9.0 (2026-12-13)
+
+- Added [model recency and frontier coverage](README.md#adoption-and-model-coverage) to Adoption. The same December 12 score snapshot supports recency for 72 of 90 benchmarks and coverage for 58. Ratings changed by 0.76 points on average in absolute terms. Nine of the ten leaders stayed in the top ten. All other measures and audit verdicts are unchanged.
+- Report pages distinguish release dates from publication evidence and flag Headroom extrapolation. Reproduce the comparison using the frozen inputs with `benchbench metrics --as-of 2026-12-12`. This reference date sets the calculation windows. It does not retrieve historical inputs.
+
 ## 0.8.0 (2026-12-12)
 
 - Unverified shortcut checks and missing tests still earn zero ordinary credit. The extra multiplier now counts only documented failures and measured grader weaknesses. With the same 90 audits and model results, 34 ratings rose and none fell. The mean increase was 3.69 points. The number of penalties fell from 70 to 52.

@@ -1,3 +1,4 @@
+import { AdoptionMath, ModelCoverage } from "./adoption";
 import { CheckExplorer } from "./check-explorer";
 import type { AxisScore, Benchmark, ChecklistItem, Finding, Leaderboard } from "@/lib/types";
 import { shortcutReview, type ShortcutReview } from "@/lib/data";
@@ -440,6 +441,7 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
   const total = scored.length;
   return (
     <>
+      {axis.axis === "usefulness" && <ModelCoverage b={b} />}
       <div className="audit-groups">
         {[...populated]
           .sort((a, z) => a.order - z.order)
@@ -463,6 +465,7 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
               ({groups[0].items.length} + {groups[1].items.length} × ½) ÷ {total} × 100 = {credit} ÷ {total} × 100 ≈{" "}
               {points(credit / total)}
             </p>
+            {axis.axis === "usefulness" && <AdoptionMath axis={axis} credit={credit} total={total} />}
             {d.probe_score != null && (
               <p>
                 Grading takes the lower of the checklist score ({points(d.audit_score)}) and the{" "}

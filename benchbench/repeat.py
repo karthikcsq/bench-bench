@@ -43,7 +43,7 @@ def _rating(slug: str, audit: AuditResult, impute: dict) -> float | None:
     m_path = ROOT / "results" / slug / "metrics.json"
     m = json.loads(m_path.read_text()) if m_path.exists() else {}
     sc = build_scorecard(load_card(slug), audit=audit, probes=store.load_probes(slug),
-                         **{k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift")})
+                         **{k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift", "adoption")})
     return composite(sc.axes, impute)["composite"]
 
 

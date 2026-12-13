@@ -25,7 +25,7 @@ SEED = 7
 def _metrics(slug: str) -> dict:
     p = RESULTS_DIR / slug / "metrics.json"
     m = json.loads(p.read_text()) if p.exists() else {}
-    return {k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift")}
+    return {k: m.get(k) for k in ("discrimination", "novelty", "reliability", "drift", "adoption")}
 
 
 def _rating(card, audit, impute) -> float | None:

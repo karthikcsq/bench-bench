@@ -1,3 +1,4 @@
+import { ModelCoverage } from "@/components/adoption";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getBenchmark, loadLeaderboard, modelScores } from "@/lib/data";
@@ -88,6 +89,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
           )}
         </div>
       </div>
+      <ModelCoverage b={b} compact />
       <div className="reader-body">
         <section id="scores" aria-labelledby="scores-title">
           <nav className="report-topics" aria-label="Benchmark categories">

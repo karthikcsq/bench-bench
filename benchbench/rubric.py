@@ -43,7 +43,7 @@ AXES: dict[str, dict] = {
     "discriminative_power": {"measured_by": ["data"], "weight": 1.0},
     "reliability": {"measured_by": ["data"], "weight": 1.0},
     "novelty": {"measured_by": ["data"], "weight": 1.0},
-    "usefulness": {"measured_by": ["audit"], "weight": 1.0},
+    "usefulness": {"measured_by": ["audit", "data"], "weight": 1.0},
     "contamination": {"measured_by": ["audit"], "weight": 0.5},
 }
 

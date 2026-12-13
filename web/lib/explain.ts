@@ -32,7 +32,7 @@ export const AXIS_DOCS: Record<string, { what: string; how: string }> = {
   },
   usefulness: {
     what: "Do labs and evaluators use it?",
-    how: "The checks look for it in recent model cards and independent trackers, count models with public scores and citations, and ask whether it is still run and maintained.",
+    how: "We combine evidence of use and maintenance with the age of the newest matched model and coverage of leading models in the same area.",
   },
   contamination: {
     what: "Will its answers stay out of training data?",
@@ -147,6 +147,6 @@ export function explainAxis(b: Benchmark, key: string): string {
     d.fail && `${d.fail} failed`,
     d.unverifiable && `${d.unverifiable} unverified`,
   ].filter(Boolean);
-  const extra = d.drift ? " · Includes change after release" : d.probe_score != null ? " · Includes grader tests" : "";
+  const extra = d.model_weight ? " · Includes model results" : d.drift ? " · Includes change after release" : d.probe_score != null ? " · Includes grader tests" : "";
   return `${count(total, "scored check")} · ${summary.join(" · ")}${extra}`;
 }

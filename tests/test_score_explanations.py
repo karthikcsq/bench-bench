@@ -142,3 +142,26 @@ def test_published_ratings_follow_only_the_documented_shortcut_failures():
         ]
         average = sum(w * score for w, score in weighted) / sum(w for w, _ in weighted)
         assert b["composite"] == pytest.approx(average * factor), slug
+
+
+def test_published_adoption_matches_model_evidence():
+    board = json.loads((rubric.RESULTS_DIR / "leaderboard.json").read_text())
+    for b in board["benchmarks"]:
+        slug = b["slug"]
+        axis = next(a for a in b["axes"] if a["axis"] == "usefulness")
+        d = axis["detail"]
+        e = d["adoption"]
+        m = json.loads((rubric.RESULTS_DIR / slug / "metrics.json").read_text())
+        assert e == m["adoption"] and e["as_of"] == m["as_of"]
+        assert len({x["name"] for x in e["frontier"]}) == len(e["frontier"]) <= 5
+        n = d["pass"] + d["fail"] + d["unverifiable"]
+        credit = d["pass"] - 0.5 * d["documented_only"]
+        if e["recency"] is not None:
+            assert e["matched"] * 2 >= e["total"]
+            credit += max(0, min(1, (180 - e["age_days"]) / 90))
+            n += 1
+        if e["coverage"] is not None:
+            assert len(e["frontier"]) >= 3
+            credit += 2 * mean(x["tested"] for x in e["frontier"])
+            n += 2
+        assert axis["score"] == pytest.approx(credit / n), slug
