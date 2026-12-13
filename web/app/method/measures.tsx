@@ -563,7 +563,7 @@ export function Headroom({ data }: { data: Leaderboard }) {
 
 export function Novelty({ data }: { data: Leaderboard }) {
   // Show one weak match and one strong match, using the same observations as the reports.
-  const examples = ["livecodebench", "tau-bench", "mmlu-pro"]
+  const examples = ["livecodebench", "tau2-bench", "mmlu-pro"]
     .flatMap((slug) => {
       const b = data.benchmarks.find((item) => item.slug === slug);
       if (!b) return [];
@@ -608,7 +608,8 @@ export function Novelty({ data }: { data: Leaderboard }) {
               shared versions with a strength estimate. We use all matches, across subject areas.
             </p>
             <p>
-              When both dates are known, B must predate A. We skip B if its best score leaves less than 10% of the range
+              We compare first releases. A new version keeps the original benchmark’s date, and versions of the same
+              benchmark never compete with each other. When both dates are known, B must predate A. We skip B if its best score leaves less than 10% of the range
               from chance to the ceiling. An older test that models have exhausted is a weak substitute. Missing dates
               or an unknown range do not by themselves exclude a pair.
             </p>
@@ -716,7 +717,7 @@ export function Novelty({ data }: { data: Leaderboard }) {
         </p>
         <p>
           The catalog compares benchmarks in the same area with a Headroom score of at least 10. If the test has a known
-          release date, only peers with an earlier known date qualify.
+          first release date, only peers with an earlier known first release qualify.
         </p>
         <p>
           We divide the number of shared grading methods by the number of distinct methods across the pair. We add 0.25

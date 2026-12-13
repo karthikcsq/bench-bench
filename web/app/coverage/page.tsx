@@ -1,7 +1,7 @@
 import { Unrated } from "@/components/unrated";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { loadLeaderboard } from "@/lib/data";
+import { currentLeaderboard } from "@/lib/data";
 import { STATUS_LABEL, groups } from "@/lib/categories";
 import { areaStats, coverageScore } from "@/lib/coverage";
 import { axisOf } from "@/lib/explain";
@@ -11,7 +11,7 @@ import { AreaTable, type AreaRow } from "@/components/area-table";
 export const metadata: Metadata = { title: "Coverage · Bench-Bench" };
 
 export default function CoveragePage() {
-  const { data, sample } = loadLeaderboard();
+  const { data, sample } = currentLeaderboard();
   const cats = data.categories ?? [];
   const gs = groups(data);
   const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);

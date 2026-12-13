@@ -7,6 +7,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .releases import BY_CARD, successors
 from .models import AuditResult, BenchmarkCard, ProbeReport, Scorecard
 from .rubric import AXES, RESULTS_DIR, SHORTCUT_CHECKS, categories, checklist
 from .scoring import GATE_THRESHOLD, cohort_medians
@@ -73,8 +74,10 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
     items = {i.id: i for i in checklist()}
     rows = []
     scorecards = [sc for sc in (load_scorecard(c.slug, root) for c in cards) if sc is not None]
+    by_slug = {sc.slug: sc for sc in scorecards}
+    archived = successors(by_slug)
     for card in cards:
-        sc = load_scorecard(card.slug, root)
+        sc = by_slug.get(card.slug)
         if sc is None:
             continue
         audit = load_audit(card.slug, root)
@@ -82,6 +85,8 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
         rows.append(
             {
                 "slug": card.slug,
+                **({"superseded_by": archived[card.slug]} if card.slug in archived else {}),
+                **({"first_source": BY_CARD[card.slug].source} if card.slug in BY_CARD else {}),
                 "name": card.name,
                 "description": card.description,
                 "description_source": card.description_source,

@@ -146,8 +146,14 @@ def main():
         assert {"factor", "shortcuts", "scores", "sources"} <= page.ids, slug
         assert "model-coverage" in page.ids, slug
         assert page.question and "description" in page.ids, slug
+        latest = b.get("superseded_by")
+        if latest:
+            assert f"/b/{latest}/" in page.links and route in pages[f"/b/{latest}/"].links
         for key in axes | {"rating-breakdown"}:
-            assert key in page.ids and route + "#" + key in home.links, (slug, key)
+            assert key in page.ids
+            assert (route + "#" + key in home.links) == (not latest), (slug, key)
+            if latest:
+                assert route + "#" + key not in pages[f"/coverage/{b['category']}/"].links
         assert {"/method/#" + axis for axis in axes} <= page.links, slug
         for f in b["findings"]:
             checks += 1

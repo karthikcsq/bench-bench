@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadLeaderboard, tableRows } from "@/lib/data";
+import { currentLeaderboard, tableRows } from "@/lib/data";
 import { groups } from "@/lib/categories";
 import { chartMetrics } from "@/lib/chart-data";
 import { areaStats, coverageScore } from "@/lib/coverage";
@@ -13,18 +13,18 @@ import { Status } from "@/components/status";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return (loadLeaderboard().data.categories ?? []).map((c) => ({ key: c.key }));
+  return (currentLeaderboard().data.categories ?? []).map((c) => ({ key: c.key }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ key: string }> }): Promise<Metadata> {
   const { key } = await params;
-  const c = loadLeaderboard().data.categories?.find((x) => x.key === key);
+  const c = currentLeaderboard().data.categories?.find((x) => x.key === key);
   return { title: c ? `${c.label} · Coverage · Bench-Bench` : "Bench-Bench" };
 }
 
 export default async function AreaPage({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
-  const { data } = loadLeaderboard();
+  const { data } = currentLeaderboard();
   const c = data.categories?.find((x) => x.key === key);
   if (!c) notFound();
   const st = areaStats(data, c);

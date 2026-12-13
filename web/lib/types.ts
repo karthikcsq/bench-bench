@@ -55,6 +55,8 @@ export type Probe = {
 };
 
 export type Benchmark = {
+  superseded_by?: string;
+  first_source?: string;
   slug: string;
   name: string;
   description?: string;

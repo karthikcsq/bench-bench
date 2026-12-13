@@ -24,7 +24,7 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-from . import epoch, metrics, probes, store
+from . import epoch, metrics, probes, releases, store
 from .models import BenchmarkCard, ProbeReport
 from .rubric import RESULTS_DIR, ROOT, SHORTCUT_CHECKS, load_card, load_cards
 from .scoring import build_scorecard
@@ -114,7 +114,8 @@ def cmd_metrics(args) -> int:
                 or metrics.discriminative_power(scores, rb, ceil, today=as_of)
                 or metrics.headroom_best_score(scores, rb, ceil)
             )
-        nov = metrics.novelty(data, target_name, scores, released, theta=theta)
+        first = releases.priority(card.slug, released)
+        nov = metrics.novelty(data, target_name, scores, first, theta=theta, series=releases.BY_CARD.get(card.slug))
         evidence = metrics.model_evidence(data, scores, theta, nov, epoch_keys)
         if disc and not arena:
             disc["matched"] = sum(row["strength"] is not None for row in evidence)
@@ -136,6 +137,7 @@ def cmd_metrics(args) -> int:
         }
         info[card.slug] = {
             "card": card,
+            "first": first,
             "released": released,
             "best": max((s.value for s in scores), default=None),
             "scores": scores,
@@ -156,6 +158,7 @@ def cmd_metrics(args) -> int:
             info[slug]["released"], label,
         )
 
+    archived = releases.successors(results)
     # Pass 2: fallbacks that lean on what pass 1 measured elsewhere.
     steps = [r["reliability"]["frontier_gap"] for r in results.values() if r["reliability"] and r["reliability"].get("frontier_gap")]
     reference_step = float(sorted(steps)[len(steps) // 2]) if steps else 0.02
@@ -179,16 +182,18 @@ def cmd_metrics(args) -> int:
                     data, tn, sc, rb_, ceil_, theta=info[slug]["theta"], today=as_of,
                 )
         if r["novelty"] is None:
+            first = info[slug]["first"]
             earlier = [
                 info[k]["card"]
                 for k in results
-                if k != slug
+                if k != slug and k not in archived
+                and (slug not in releases.BY_CARD or k not in releases.BY_CARD[slug].cards)
                 and info[k]["card"].category == card.category
                 and (room.get(k) or 0) >= metrics.SATURATED_HEADROOM
-                and (released is None or (info[k]["released"] is not None and info[k]["released"] < released))
+                and (first is None or (info[k]["first"] is not None and info[k]["first"] < first))
             ]
             r["novelty"] = metrics.novelty_from_catalog(card, earlier)
-            r["novelty"]["released"] = released.isoformat() if released else None
+            r["novelty"]["released"] = first.isoformat() if first else None
             shared = {s.model for s in info[slug]["scores"] if s.model in info[slug]["theta"]}
             r["novelty"]["max_shared"] = max(
                 (len(shared.intersection(values)) for name, values in data.matrix.items()

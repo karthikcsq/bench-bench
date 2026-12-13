@@ -40,7 +40,8 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       ? b.description_source
       : b.data?.source_urls?.find((url) => url !== "https://epoch.ai/benchmarks"));
   const review = b.decisions?.find((x) => x.context === "review");
-  const ranked = data.benchmarks.filter((x) => x.composite !== null);
+  const ranked = data.benchmarks.filter((x) => !x.superseded_by && x.composite !== null);
+  const versions = data.benchmarks.filter((x) => x.slug === b.superseded_by || x.superseded_by === slug);
   const rank = 1 + ranked.filter((x) => x.composite! > b.composite!).length;
   return (
     <article className="benchmark-report reader">
@@ -64,8 +65,11 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             )}
           </h1>
           {questions[slug] && <p>{questions[slug]}</p>}
-          {slug === "terminal-bench" && <a className="mr-4 inline-block text-sm underline underline-offset-4" href="/b/terminal-bench-4-1/">View Terminal-Bench 4.1 →</a>}
-          {slug === "terminal-bench-4-1" && <a className="mr-4 inline-block text-sm underline underline-offset-4" href="/b/terminal-bench/">View Terminal-Bench 2.0 →</a>}
+          {versions.map((version) => (
+            <a key={version.slug} className="mr-4 inline-block text-sm underline underline-offset-4" href={`/b/${version.slug}/`}>
+              {b.superseded_by ? "Latest rating" : "Earlier rating"} · {version.name} →
+            </a>
+          ))}
           {review && (
             <details className="review-note">
               <summary>
@@ -85,9 +89,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             </strong>
           </a>
           {b.composite != null && (
-            <div>
-              Rank {rank} of {ranked.length}
-            </div>
+            <div>{b.superseded_by ? "Archived version" : `Rank ${rank} of ${ranked.length}`}</div>
           )}
         </div>
       </div>

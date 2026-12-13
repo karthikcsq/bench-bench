@@ -2,6 +2,11 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.11.0 (2026-12-13)
+
+- Novelty compares first release dates on both sides. A benchmark cannot lose points to its own earlier version. The audited version still supplies the model scores.
+- Comparison views use the latest rated release in each series. Reports link back to prior releases. Coverage lists 47 more candidates with links to their sources.
+
 ## 0.10.0 (2026-12-13)
 
 - Headroom now fits the logistic curve by minimizing squared errors in score units. The frontier remains the median strength of the five strongest versions. On the December 12 snapshot, holding out the strongest fifth per benchmark reduced mean absolute error from 9.11 to 8.48 points of the usable range across 68 benchmarks including Terminal-Bench 4.1. The direct fit did better on 39.

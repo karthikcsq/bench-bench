@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { loadLeaderboard } from "@/lib/data";
+import { currentLeaderboard } from "@/lib/data";
 import { checkStats, withShortcut, type CheckStat } from "@/lib/findings";
 import { checkNames, shortcuts } from "@/lib/checks";
 import { breakdown, percent, points } from "@/lib/explain";
@@ -144,7 +144,7 @@ function ShortcutSummary({ data }: { data: Leaderboard }) {
 }
 
 export default function FindingsPage() {
-  const { data } = loadLeaderboard();
+  const { data } = currentLeaderboard();
   const stats = checkStats(data).filter((s) => s.n > 0);
   const byId = Object.fromEntries(stats.map((s) => [s.id, s]));
   const q = data.checklist_quality;

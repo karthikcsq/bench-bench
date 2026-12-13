@@ -78,3 +78,42 @@ def test_historical_estimates_do_not_enter_reported_scores():
             assert row["model"] not in {m["model"] for m in actual}
             assert row["strength"] < min(m["strength"] for m in actual if m["strength"] is not None)
             assert 0 <= row["score"] <= row["previous"]
+
+
+def test_novelty_uses_first_dates_for_target_and_peer():
+    from datetime import date
+
+    from benchbench.epoch import EpochData, Score
+    from benchbench.metrics import novelty
+    from benchbench.releases import BY_CARD
+
+    theta = {str(i): i / 10 for i in range(15)}
+    values = {key: .15 + .2 * (int(key) % 3) for key in theta}
+    matrix = {k: values for k in ("OSWorld", "OSWorld 2.0", "Terminal Bench", "unrelated")}
+    data = EpochData(root=None, matrix=matrix, meta={
+        "OSWorld 2.0": {"release_date": "2026-06-26"},
+        "unrelated": {"release_date": "2025-07-01"},
+    })
+    result = novelty(data, "Terminal-Bench 4.1", [Score(k, v) for k, v in values.items()],
+                     date(2026, 11, 9), theta=theta, series=BY_CARD["terminal-bench-4-1"])
+    assert result["released"] == "2025-05-19"
+    assert result["later"] == ["unrelated"]
+    assert [(r["name"], r["released"]) for r in result["comparisons"]] == [("OSWorld 2.0", "2024-04-11")]
+
+
+def test_archives_remain_accessible_and_never_compare_to_their_own_series():
+    import json
+
+    from benchbench.releases import BY_CARD, successors
+
+    assert successors({"terminal-bench"}) == {}
+    board = json.loads((rubric.RESULTS_DIR / "leaderboard.json").read_text())
+    rows = {r["slug"]: r for r in board["benchmarks"]}
+    assert {slug: b["superseded_by"] for slug, b in rows.items() if "superseded_by" in b} == successors(rows)
+    for slug, series in BY_CARD.items():
+        row = rows[slug]
+        n = next(a["detail"] for a in row["axes"] if a["axis"] == "novelty")
+        assert n["released"] == series.first
+        assert not set(series.epoch).intersection(c["name"] for c in n.get("comparisons", []))
+        assert not set(n.get("candidates", [])).intersection(rows[k]["name"] for k in series.cards)
+    assert rows["terminal-bench-4-1"]["released"] == "2026-11-09"

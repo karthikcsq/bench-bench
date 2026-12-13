@@ -6,6 +6,8 @@ Questions, corrections and disputed verdicts go in [GitHub issues](https://githu
 
 The Coverage page lists selected unrated benchmarks from recent model reports. The displayed percentages are lab results. Only audited benchmarks enter Ratings. Both `benchbench data` and `benchbench watch` check the official Terminal-Bench tags and flag active Epoch score files without a matching card. The list can include earlier exclusions. Review each release against [the selection rules](research/selection.md) before adding it.
 
+[Release history](benchbench/releases.py) groups successive versions. Rankings show the latest rated version. Earlier reports remain available through version links. Novelty compares the first public release dates of both benchmarks and excludes a benchmark’s own series. We use the original publication or public code when no launch announcement is available. For benchmarks without a recorded series, the existing date rules apply. The audit, leak checks and model results remain specific to each release.
+
 ## Rubric
 
 | Part | Question | Measured by |

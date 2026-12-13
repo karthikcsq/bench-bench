@@ -11,6 +11,7 @@ from datetime import date, timedelta
 
 import numpy as np
 
+from .releases import BY_EPOCH, Series
 from .epoch import EpochData, Score, _date
 
 MIN_MODELS = 10
@@ -185,7 +186,7 @@ def _headroom_of(data: EpochData, name: str, vals: dict[str, float]) -> float | 
 
 def novelty(
     data: EpochData, target_name: str, target: list[Score], released: date | None = None,
-    *, theta: dict[str, float] | None = None,
+    *, theta: dict[str, float] | None = None, series: Series | None = None,
 ) -> dict | None:
     """Does this benchmark tell you something that earlier, still-useful benchmarks don't?
 
@@ -208,16 +209,21 @@ def novelty(
     y = _logit(np.array([tvals[m] for m in shared])) if shared else np.array([])
     r2_general = _r2(y, np.array([theta[m] for m in shared])) if len(shared) >= MIN_MODELS else None
 
+    series = series or BY_EPOCH.get(target_name)
+    if series:
+        released = date.fromisoformat(series.first)
+    latest = {peer: name for peer in set(BY_EPOCH.values()) for name in peer.epoch if data.matrix.get(name)}
     comparisons, saturated, later = [], [], []
     insufficient = {}
     for b, vals in data.matrix.items():
-        if b == target_name:
+        peer = BY_EPOCH.get(b)
+        if b == target_name or (peer and (peer == series or latest.get(peer) != b)):
             continue
         common = [m for m in tvals if m in vals and m in theta]
         if len(common) < PRIOR_MIN_OVERLAP:
             insufficient[b] = len(common)
             continue
-        b_released = _date((data.meta.get(b) or {}).get("release_date"))
+        b_released = date.fromisoformat(peer.first) if peer else _date((data.meta.get(b) or {}).get("release_date"))
         if released and b_released and b_released >= released:
             later.append(b)
             continue

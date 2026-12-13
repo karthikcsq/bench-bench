@@ -36,6 +36,12 @@ export function loadLeaderboard(): { data: Leaderboard; sample: boolean } {
   return cache;
 }
 
+// Preserve every audit for static routes. Comparisons use one release per series.
+export function currentLeaderboard() {
+  const { data, sample } = loadLeaderboard();
+  return { sample, data: { ...data, benchmarks: data.benchmarks.filter((b) => !b.superseded_by) } };
+}
+
 export function getBenchmark(slug: string): Benchmark | undefined {
   return loadLeaderboard().data.benchmarks.find((b) => b.slug === slug);
 }

@@ -8,6 +8,13 @@ import { ModelPlot } from "./model-plot";
 
 type Props = { b: Benchmark; data: Leaderboard; axis: AxisScore; models: ModelScore[] };
 
+function Cutoff({ b, first }: { b: Benchmark; first?: string }) {
+  if (!first) return <>No release date was available.</>;
+  return <>Novelty cutoff · {b.first_source
+    ? <a className="underline" href={b.first_source}>first release {first} ↗</a>
+    : first}.</>;
+}
+
 function Peer({ data, name }: { data: Leaderboard; name: string }) {
   const id = name.toLowerCase();
   const peer = data.benchmarks.find((x) => x.name.toLowerCase() === id || x.slug === id);
@@ -68,8 +75,7 @@ function DesignComparison({ b, data, axis }: Omit<Props, "models">) {
         <p>{noveltyOutcome(axis).reason}</p>
         <p>
           We look for benchmarks in {categoryOf(data, b.category)?.label ?? "the same area"} with a Headroom score of at
-          least 10.{" "}
-          {d.released ? `The cutoff was ${d.released}.` : "No release date was available, so later releases can qualify."}
+          least 10.
         </p>
         {d.candidates?.length > 0 && (
           <p>
@@ -241,8 +247,7 @@ function ModelComparison({ b, data, axis, models }: Props) {
         <Fold title="Other benchmarks">
           <p>
             Each pair needs 10 shared model versions with strength estimates.{" "}
-            {d.released ? `The release cutoff was ${d.released}.` : "There was no release cutoff for this benchmark."} We
-            skip tests with less than 10% of the usable scoring range left. Tests with missing dates can qualify.
+            We skip tests with less than 10% of the usable scoring range left. Tests with missing dates can qualify.
           </p>
           {rows.length > 0 && (
             <>
@@ -323,6 +328,7 @@ export function NoveltyReport(props: Props) {
   const { axis, b, data } = props;
   return (
     <div className="novelty-report">
+      <p className="text-sm text-muted"><Cutoff b={b} first={axis.detail.released} /></p>
       {axis.score == null ? (
         <ScoreDecision axis={axis} />
       ) : axis.detail.method === "catalog" ? (

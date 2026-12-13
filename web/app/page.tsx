@@ -1,4 +1,4 @@
-import { loadLeaderboard, tableRows } from "@/lib/data";
+import { currentLeaderboard, tableRows } from "@/lib/data";
 import { ChartCard } from "@/components/bar-chart";
 import { chartMetrics } from "@/lib/chart-data";
 import { groups } from "@/lib/categories";
@@ -7,7 +7,7 @@ import { LeaderboardTable } from "@/components/leaderboard-table";
 const DATE = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 export default function Home() {
-  const { data, sample } = loadLeaderboard();
+  const { data, sample } = currentLeaderboard();
   const bs = data.benchmarks;
   const metrics = chartMetrics(data, bs);
 

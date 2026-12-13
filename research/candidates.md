@@ -12,6 +12,8 @@ Adoption evidence marked (r) comes from memory of 2025 and early 2026 model card
 
 Terminal-Bench 4.1 now has its own [audit](../results/terminal-bench-4-1/audit.json). The December 10 exclusions below reflect the evidence at that date. Reopen FrontierSWE v2 after [Anthropic’s results](https://www.anthropic.com/claude-fable-and-mythos-5-2) and CursorBench 4.1 after [Google’s report](https://deepmind.google/models/model-cards/gemini-4-neon/). The [unrated list](../web/components/unrated.tsx) also includes results from [OpenAI](https://openai.com/index/introducing-gpt-6-3-astra/). Prioritize Terminal-Bench-Science 0.1, which all three labs report. Check the exact version and harness before pooling scores.
 
+The expanded [Coverage list](../web/components/unrated.tsx) adds 47 candidates from [Vals AI](https://www.vals.ai/benchmarks), [Artificial Analysis](https://artificialanalysis.ai/methodology/intelligence-benchmarking), [Epoch AI](https://epoch.ai/benchmarks) and OpenAI. These are omissions from our catalog, not necessarily new releases. Each entry links to its evaluation or paper. Model results already listed on Coverage are kept separately. A leaderboard update date does not establish when the benchmark first appeared.
+
 ## Ranked candidates
 
 | # | Benchmark | Category / kind | Why it matters | Adoption evidence | Epoch models | Repo | Paper | Access |

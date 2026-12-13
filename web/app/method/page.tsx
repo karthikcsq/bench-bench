@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { loadLeaderboard } from "@/lib/data";
+import { currentLeaderboard } from "@/lib/data";
 import { ScoreExplorer, type Panel } from "@/components/score-explorer";
 import { Fold } from "@/components/reader-parts";
 import { Rating, Shortcuts } from "./rating";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function MethodPage() {
-  const { data } = loadLeaderboard();
+  const { data } = currentLeaderboard();
   const panels: Panel[] = [
     { id: "rating", label: "Rating", content: <Rating data={data} /> },
     { id: "shortcuts", label: "Shortcuts", content: <Shortcuts data={data} /> },
