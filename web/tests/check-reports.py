@@ -28,6 +28,7 @@ class Page(HTMLParser):
         self.plots = set()
         self.categories = []
         self.pickers = []
+        self.rules = {}
         self.definitions = 0
         self.shortcut_outcomes = {}
         self.novelty_decisions = []
@@ -48,6 +49,8 @@ class Page(HTMLParser):
             self.definitions += 1
         if tag == "p" and a.get("class") == "question":
             self.question = True
+        if tag == "details" and a.get("name", "").startswith("rules-"):
+            self.rules.setdefault(a["name"][6:], []).append("open" in a)
         if tag == "details" and a.get("name") == "check-picker":
             self.pickers.append("open" in a)
         if tag == "details" and "category-report" in a.get("class", "").split():
@@ -109,6 +112,10 @@ def main():
     axes = {a["key"] for a in data["axes"]}
     shortcuts = set(data["shortcut_checks"])
     assert len(method.pickers) == len(shortcuts) and sum(method.pickers) == 1
+    assert "novelty-method" in method.ids
+    for axis in {item["axis"] for item in data["checklist"]}:
+        assert len(method.rules[axis]) == sum(item["axis"] == axis for item in data["checklist"])
+        assert sum(method.rules[axis]) == 1, axis
     assert set(REPORT_ORDER) == axes
     assert {"shortcut-formula", "shortcut-checks", "missing-evidence", "grader-tests"} <= method.ids
     assert {f"example-{key}" for key in shortcuts} <= method.ids

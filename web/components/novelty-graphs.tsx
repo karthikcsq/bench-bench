@@ -14,6 +14,7 @@ type GraphExample = {
   rows: MatchedModel[];
   raw: number;
   adjusted: number;
+  lower: number;
   score: number;
 };
 
@@ -21,7 +22,7 @@ export function NoveltyGraphs({ examples }: { examples: GraphExample[] }) {
   const [example, setExample] = useState(0);
   const [index, select] = useState(0);
   const current = examples[example];
-  const { name, peer, rows, raw, adjusted, score, slug } = current;
+  const { name, peer, rows, raw, adjusted, lower, score, slug } = current;
   return (
     <div className="novelty-graphs">
       <div className="plot-controls">
@@ -75,15 +76,30 @@ export function NoveltyGraphs({ examples }: { examples: GraphExample[] }) {
         Each dot is one model. The second graph shows how far it scored above or below expectations on each test, in{" "}
         <a href="#model-strength">log odds</a>.
       </p>
-      <div className="decision-line" aria-live="polite">
-        <a href={`/b/${slug}/#novelty`}>
-          <strong>Novelty {points(score, 0)}/100</strong>
-        </a>
-        <span>
-          {score === 1
-            ? `After adjustment, ${peer} doesn’t reliably predict who beats expectations on ${name}.`
-            : `Models that beat expectations on ${peer} tend to beat them on ${name} too.`}
-        </span>
+      <div className="novelty-result num" aria-live="polite">
+        <div>
+          <span>Shared models</span>
+          <strong>n = {rows.length}</strong>
+        </div>
+        <div>
+          <span>Adjusted correlation</span>
+          <strong>r = {adjusted.toFixed(3)}</strong>
+        </div>
+        <div>
+          <span>95% lower bound</span>
+          <strong>L = {lower.toFixed(3)}</strong>
+        </div>
+        <div>
+          <span>Novelty</span>
+          <strong>
+            100 × (1 − {lower.toFixed(3)}²) ≈ <a href={`/b/${slug}/#novelty`}>{points(score, 1)}</a>
+          </strong>
+        </div>
+        <p>
+          {lower === 0
+            ? `With ${rows.length} models, the lower bound reaches zero. No comparison supports a deduction for ${name}.`
+            : `${peer} gives the largest lower bound. Its square costs ${points(1 - score, 1)} points on ${name}.`}
+        </p>
       </div>
       <Fold title="Try the scoring calculator">
         <NoveltyCalculator key={slug} models={rows.length} correlation={adjusted} />

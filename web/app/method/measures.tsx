@@ -1,3 +1,5 @@
+import { purposes, scopeOf } from "./criteria";
+import { CheckExplorer } from "@/components/check-explorer";
 import { ModelPlot } from "@/components/model-plot";
 import { modelScores } from "@/lib/data";
 import { pairedModels, type Comparison } from "@/lib/novelty";
@@ -5,7 +7,7 @@ import { NoveltyGraphs } from "@/components/novelty-graphs";
 import { definitions } from "@/lib/definitions";
 import { axisOf, percent, points } from "@/lib/explain";
 import type { Axis, Benchmark, Leaderboard } from "@/lib/types";
-import { appliesTo, checkNames, shortcutExamples, shortcuts } from "@/lib/checks";
+import { checkNames, shortcutExamples, shortcuts } from "@/lib/checks";
 import { Example, Fold, Meter, NextLink, Stats } from "@/components/reader-parts";
 import { HeadroomCalculator, NoveltyCalculator } from "@/components/method-calculators";
 
@@ -30,7 +32,8 @@ const guidance: Record<string, { example: string; slug: string }> = {
     slug: "mmlu-pro",
   },
   usefulness: {
-    example: "A release report from a model developer counts separately from a score published by an independent evaluator.",
+    example:
+      "A release report from a model developer counts separately from a score published by an independent evaluator.",
     slug: "hle",
   },
   contamination: {
@@ -73,13 +76,75 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
   const half = d?.documented_only ?? 0;
   const full = (d?.pass ?? 0) - half;
   const audit = (full + 0.5 * half) / total;
+  const entries = rules.map((rule) => {
+    const matches = data.benchmarks.filter((b) => b.findings.some((f) => f.id === rule.id && f.status !== "na"));
+    const failed = matches.find(
+      (b) =>
+        b.findings.some((f) => f.id === rule.id && f.status === "fail") && !shortcuts(b).untested.includes(rule.id),
+    );
+    const passed = matches.find((b) => b.findings.some((f) => f.id === rule.id && f.status === "pass"));
+    return {
+      id: rule.id,
+      content: (
+        <section id={`rule-${rule.id}`} tabIndex={-1}>
+          <h2>{checkNames[rule.id]}</h2>
+          <dl className="criterion">
+            <div>
+              <dt>Purpose</dt>
+              <dd>{purposes[rule.id]}</dd>
+            </div>
+            <div>
+              <dt>Applies to</dt>
+              <dd>{scopeOf(rule.id, rule.applies_to)}</dd>
+            </div>
+            <div>
+              <dt>Pass criterion</dt>
+              <dd>{rule.text}</dd>
+            </div>
+            {shortcutExamples[rule.id] && (
+              <div>
+                <dt>Example</dt>
+                <dd>{shortcutExamples[rule.id]}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Source</dt>
+              <dd>
+                <a href="#sources">{standardSource(rule.source)}</a> · {rule.id}
+                {rule.scored === false && (
+                  <>
+                    {" "}
+                    · <a href="#checklist-quality">Unscored</a>
+                  </>
+                )}
+              </dd>
+            </div>
+          </dl>
+          <div className="source-links">
+            {passed && <NextLink href={`/b/${passed.slug}/#check-${rule.id}`}>Pass · {passed.name}</NextLink>}
+            {failed && <NextLink href={`/b/${failed.slug}/#check-${rule.id}`}>Failure · {failed.name}</NextLink>}
+          </div>
+        </section>
+      ),
+    };
+  });
   return (
     <>
-      <h2>{axis.label}</h2>
-      <p className="lede">{definitions[axis.key]}</p>
-      <Example>{example}</Example>
-      {a && d && total > 0 && (
-        <>
+      <div className="method-title">
+        <h2>{axis.label}</h2>
+        <p>{definitions[axis.key]}</p>
+      </div>
+      {entries.length > 0 && <CheckExplorer entries={entries} initial={entries[0].id} category={axis} />}
+      <div className="audit-scoring">
+        <div>
+          <h3>Scoring</h3>
+          <p>
+            Verified passes earn 1 point. A documented practice without direct verification can earn ½. Failed and
+            unverified checks earn 0. We average the credits across applicable scored checks and multiply by 100.
+          </p>
+          <NextLink href="#check-scoring">Evidence requirements</NextLink>
+        </div>
+        {a && d && total > 0 && (
           <div className="worked-example">
             <h3>
               <a href={`/b/${sample.slug}/#${axis.key}`}>{sample.name}</a>
@@ -104,15 +169,18 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
                 Average this with {points(d.drift.score)} for the release-date comparison to get {points(a.score!, 0)}.
               </p>
             )}
-            <NextLink href="#check-scoring">What counts as evidence?</NextLink>
           </div>
-        </>
-      )}
+        )}
+      </div>
+      <Fold title="Example">
+        <p>{example}</p>
+      </Fold>
       {axis.key === "usefulness" && (
         <Fold title="Citations">
           <p>
-            We count papers citing a benchmark paper or announcement. Our automatic lookup uses arXiv records in OpenAlex. An
-            unavailable count is unverified and earns no credit. Release posts and independent evaluations count separately.
+            We count papers citing a benchmark paper or announcement. Our automatic lookup uses arXiv records in
+            OpenAlex. An unavailable count is unverified and earns no credit. Release posts and independent evaluations
+            count separately.
           </p>
         </Fold>
       )}
@@ -127,9 +195,9 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
       {axis.key === "outcome_validity" && (
         <Fold title="Grading and shortcut penalties">
           <p>
-            Grading uses the lower of the audit score and the <a href="#grader-tests">grader test limit</a>. A failure that
-            lets a model get credit without doing the task can also lower the <a href="#shortcuts">shortcut factor</a>. An
-            unverified check only affects the ordinary score.
+            Grading uses the lower of the audit score and the <a href="#grader-tests">grader test limit</a>. A failure
+            that lets a model get credit without doing the task can also lower the{" "}
+            <a href="#shortcuts">shortcut factor</a>. An unverified check only affects the ordinary score.
           </p>
         </Fold>
       )}
@@ -144,51 +212,17 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
       {axis.key === "contamination" && (
         <Fold title="Before and after release">
           <p>
-            Using the fitted score for each model’s strength, we calculate how far each result is above or below expectations
-            on a log-odds scale. We compare the average for models available when the benchmark came out with those released
-            more than 182 days later.
+            Using the fitted score for each model’s strength, we calculate how far each result is above or below
+            expectations on a log-odds scale. We compare the average for models available when the benchmark came out
+            with those released more than 182 days later.
           </p>
           <p className="formula">Release-date score = 100 × (1 − increase in average log odds)</p>
           <p>
-            We keep the score between 0 and 100 and average it with the checklist. Without a fitted curve or ten models per
-            group, only the checklist counts. A jump can also reflect real progress on this skill.
+            We keep the score between 0 and 100 and average it with the checklist. Without a fitted curve or ten models
+            per group, only the checklist counts. A jump can also reflect real progress on this skill.
           </p>
         </Fold>
       )}
-      <h3 className="mt-6 mb-3">What we check</h3>
-      {rules.map((i) => {
-        const matches = data.benchmarks.filter((b) => b.findings.some((f) => f.id === i.id && f.status !== "na"));
-        const failed = matches.find(
-          (b) => b.findings.some((f) => f.id === i.id && f.status === "fail") && !shortcuts(b).untested.includes(i.id),
-        );
-        const passed = matches.find((b) => b.findings.some((f) => f.id === i.id && f.status === "pass"));
-        return (
-          <Fold
-            key={i.id}
-            id={`rule-${i.id}`}
-            title={
-              <span>
-                {checkNames[i.id]}
-                {i.scored === false && <small className="ml-2 text-muted">Unscored</small>}
-              </span>
-            }
-          >
-            <p>{i.text}</p>
-            {shortcutExamples[i.id] && <Example>{shortcutExamples[i.id]}</Example>}
-            <p>
-              {appliesTo(i.applies_to)}{" "}
-              {i.scored === false && <a href="#checklist-quality">Why exclude it from the rating?</a>}
-            </p>
-            <p>
-              {i.id} · <a href="#sources">{standardSource(i.source)}</a>
-            </p>
-            <div className="source-links">
-              {passed && <NextLink href={`/b/${passed.slug}/#check-${i.id}`}>Pass · {passed.name}</NextLink>}
-              {failed && <NextLink href={`/b/${failed.slug}/#check-${i.id}`}>Failure · {failed.name}</NextLink>}
-            </div>
-          </Fold>
-        );
-      })}
     </>
   );
 }
@@ -265,24 +299,24 @@ export function Headroom({ data }: { data: Leaderboard }) {
       )}
       <MethodGroup data={data} kind="headroom" method="curve" title="Expected scores">
         <p>
-          The strongest models may never have taken this test. A difficulty curve estimates how they would score using their
-          results elsewhere. It needs at least ten models on the same <a href="#model-strength">strength scale</a> and a
-          slope above 0.05.
+          The strongest models may never have taken this test. A difficulty curve estimates how they would score using
+          their results elsewhere. It needs at least ten models on the same <a href="#model-strength">strength scale</a>{" "}
+          and a slope above 0.05.
         </p>
         <p className="formula">Expected share = 1 ÷ (1 + exp(−slope × (strength − difficulty)))</p>
         <p>
-          Difficulty is the strength at which the curve reaches half the usable range. Slope controls how quickly it rises.
-          We read the curve at the median strength of the five strongest models.
+          Difficulty is the strength at which the curve reaches half the usable range. Slope controls how quickly it
+          rises. We read the curve at the median strength of the five strongest models.
         </p>
         <p>
-          We extend the last 18 months of record strength gains to estimate when the curve will reach 90%. A missing upward
-          trend leaves the time estimate out. A test already at 90% gets zero for that component.
+          We extend the last 18 months of record strength gains to estimate when the curve will reach 90%. A missing
+          upward trend leaves the time estimate out. A test already at 90% gets zero for that component.
         </p>
       </MethodGroup>
       <MethodGroup data={data} kind="headroom" method="observed" title="Observed scores">
         <p>
-          With at least ten scores, we take the room above the best result. Where possible we average it with the time to the
-          ceiling at recent record pace and the share of top-ten neighbors we can tell apart.
+          With at least ten scores, we take the room above the best result. Where possible we average it with the time
+          to the ceiling at recent record pace and the share of top-ten neighbors we can tell apart.
         </p>
         <p>
           To count as separated, a gap must exceed 1.96 times the combined standard error. We need at least four top-ten
@@ -290,12 +324,15 @@ export function Headroom({ data }: { data: Leaderboard }) {
         </p>
       </MethodGroup>
       <MethodGroup data={data} kind="headroom" method="best score" title="Small samples">
-        <p>We use only the fraction above the best observed score. Missing strong models can make this estimate too high.</p>
+        <p>
+          We use only the fraction above the best observed score. Missing strong models can make this estimate too high.
+        </p>
       </MethodGroup>
       <MethodGroup data={data} kind="headroom" method="arena" title="Elo ratings">
         <p>
-          We estimate how often the leader would beat fifth place using the Elo gap. A 50% chance earns zero. A 75% chance or
-          higher earns 100. Halfway between them, a 62.5% chance earns 50. This measures separation among leaders.
+          We estimate how often the leader would beat fifth place using the Elo gap. A 50% chance earns zero. A 75%
+          chance or higher earns 100. Halfway between them, a 62.5% chance earns 50. This measures separation among
+          leaders.
         </p>
       </MethodGroup>
     </>
@@ -313,60 +350,160 @@ export function Novelty({ data }: { data: Leaderboard }) {
       if (axis?.score == null || near?.r == null || near.r_raw == null) return [];
       const rows = pairedModels(modelScores(b));
       if (!rows.length || rows.length !== near.n) return [];
-      return [{ slug, name: b.name, peer: near.name, raw: near.r_raw, adjusted: near.r, score: axis.score, rows }];
+      return [
+        {
+          slug,
+          name: b.name,
+          peer: near.name,
+          raw: near.r_raw,
+          adjusted: near.r,
+          lower: near.r_low,
+          score: axis.score,
+          rows,
+        },
+      ];
     })
     .slice(0, 2);
   return (
     <>
-      <h2>Novelty</h2>
-      <p className="lede">{definitions.novelty}</p>
+      <div className="method-title">
+        <h2>Novelty</h2>
+        <p>{definitions.novelty}</p>
+      </div>
+      <p className="novelty-intro">
+        Strong models tend to score well on many tests. To isolate what two tests share, we ask whether the same models
+        beat expectations on both after accounting for overall strength.{" "}
+        <a href="#novelty-method">Equations and assumptions</a>
+      </p>
       {examples.length > 0 ? <NoveltyGraphs examples={examples} /> : <NoveltyCalculator />}
-      <Fold title="When 100 is the default">
+      <section className="derivation" id="novelty-method" tabIndex={-1}>
+        <h3>How we calculate novelty</h3>
+        <div>
+          <h4>Choose comparisons</h4>
+          <div>
+            <p>
+              For each candidate benchmark B, match model versions to the benchmark being rated, A. We need at least 10
+              shared versions with a strength estimate. We use all matches, across subject areas.
+            </p>
+            <p>
+              When both dates are known, B must predate A. We skip B if its best score leaves less than 10% of the range
+              from chance to the ceiling. An older test that models have exhausted is a weak substitute. Missing dates
+              or an unknown range do not by themselves exclude a pair.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Estimate expected scores</h4>
+          <div>
+            <p>
+              For each model i, convert its fractional score p to log odds y. We clip p to [0.01, 0.99] so perfect
+              scores and zeros stay finite. For each test j in the pair, fit a separate line by ordinary least squares
+              on the same n models.
+            </p>
+            <p className="math">
+              y<sub>ij</sub> = ln(p<sub>ij</sub> / (1 − p<sub>ij</sub>))
+            </p>
+            <p className="math">
+              e<sub>ij</sub> = y<sub>ij</sub> − (α<sub>j</sub> + β<sub>j</sub> θ<sub>i</sub>)
+            </p>
+            <p>
+              θ is <a href="#model-strength">model strength</a> estimated without A. B can contribute to θ. The
+              intercept α and slope β set the expected score. A positive residual e means the model exceeded it.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Measure shared variation</h4>
+          <div>
+            <p>
+              The first plot labels scores as percentages and computes Pearson correlation on log odds. The second uses
+              the residuals. This gives the partial correlation controlling for strength.
+            </p>
+            <p className="math">
+              r<sub>B</sub> = corr(e<sub>A</sub>, e<sub>B</sub>)
+            </p>
+            <p>
+              Positive r means the same models tend to exceed expectations on both tests. Negative correlation indicates
+              a tradeoff. We only penalize positive agreement. Constant strength or constant residuals leave the
+              correlation undefined.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Account for sample size</h4>
+          <div>
+            <p>
+              A high correlation from a few models can be unstable. For positive r we use Fisher’s transformation to
+              estimate a one-sided 95% lower bound, floored at zero.
+            </p>
+            <p className="math">
+              z = atanh(min(r<sub>B</sub>, 0.999999))
+            </p>
+            <p className="math">
+              L<sub>B</sub> = max(0, tanh(z − 1.645 / √(n − 4)))
+            </p>
+            <p>
+              The cap keeps z finite. The standard error uses n − 4 because we control for one variable. We subtract
+              1.645 standard errors and transform back to correlation units. Nonpositive or undefined correlations
+              contribute zero.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h4>Score the strongest match</h4>
+          <div>
+            <p className="math">
+              L = max<sub>B</sub> L<sub>B</sub>
+            </p>
+            <p className="math">Novelty = 100 × (1 − L²)</p>
+            <p>
+              In a linear regression of one set of residuals on the other, r² is the fraction of variation explained. We
+              use L² as a conservative estimate. Taking the largest bound avoids counting similar peers repeatedly. The
+              higher r breaks ties.
+            </p>
+            <p>
+              <strong>100 means no deduction.</strong> A small sample can produce a zero bound even when overlap exists.
+              The interval is approximate for each pair. Related model versions may violate independence, and comparing
+              many peers increases the chance of a false match. We make no multiple-comparison adjustment.
+            </p>
+          </div>
+        </div>
+      </section>
+      <MethodGroup data={data} kind="novelty" method="data" title="Score data and implementation">
         <p>
-          Novelty starts at 100. It can stay there when the sample is too small to tell if two tests overlap. Earlier
-          benchmarks can also drop out because they have little room left. Check the comparison count before treating 100 as
-          evidence of a new skill.
+          Strength comes from a one-factor fit to observed log odds on other benchmarks with at least eight scores. We
+          initialize each model with its mean score after centering each test. We alternate between updating test
+          coefficients and model strengths for 200 iterations with a ridge penalty of 0.1, standardizing strengths after
+          each iteration.
         </p>
-        <p>We use all matched models in the snapshot. The pattern among only the newest models could differ.</p>
-      </Fold>
-      <MethodGroup data={data} kind="novelty" method="data" title="Eligible comparisons">
-        <p>
-          Each pair needs at least ten common model versions on the <a href="#model-strength">strength scale</a>. We skip a
-          peer if its best result leaves less than 10% of its usable range, or if both dates are known and it came out on or
-          after the benchmark we’re rating.
-        </p>
-        <p>
-          For each pair, we fit a line predicting each test’s log odds from model strength. The difference between a model’s
-          result and the line is its residual. We calculate the Pearson correlation between the two sets of residuals.
-        </p>
-        <p>
-          A correlation of 1 means both sets move together perfectly. Zero means no linear relationship. A negative value
-          means models that beat expectations on one tend to fall short on the other. Only a positive value can cost points.
-        </p>
-        <p>
-          We take the largest lower bound and subtract its square from 1. A tie goes to the higher adjusted correlation. If
-          all otherwise comparable peers drop out, there is no deduction.
-        </p>
+        <NextLink href="https://github.com/karthikcsq/bench-bench/blob/main/benchbench/metrics.py" external>
+          Scoring code
+        </NextLink>
       </MethodGroup>
       <MethodGroup
         data={data}
         kind="novelty"
         method="catalog"
         id="design-comparison"
-        title="Benchmarks with few shared models"
+        title="Fallback when score comparisons are insufficient"
       >
         <p>
-          When we cannot compare results, we look for earlier benchmarks in the same area with Headroom of at least 10. If
-          the test has a known release date, only peers with an earlier known date qualify.
+          We use the catalog when A has fewer than ten scores, or when no positive match exists and no pair with at
+          least ten shared models was excluded by release date or saturation. If either filter removed a pair and no
+          positive match remains, the data method gives 100 instead.
         </p>
         <p>
-          We divide the number of shared grading methods by the number of distinct methods across the pair. We add 0.25 if
-          both use agents or both use static tasks, then cap the sum at 1.
+          The catalog compares benchmarks in the same area with a Headroom score of at least 10. If the test has a known
+          release date, only peers with an earlier known date qualify.
+        </p>
+        <p>
+          We divide the number of shared grading methods by the number of distinct methods across the pair. We add 0.25
+          if both use agents or both use static tasks, then cap the sum at 1.
         </p>
         <p className="formula">Novelty = 100 − 60 × largest similarity</p>
         <p>
-          If no peer qualifies, the deduction is zero. This estimate can miss two tests that measure the same skill with
-          different graders.
+          We cap the deduction at 60 points because task design is indirect evidence. If no peer qualifies, the
+          deduction is zero. This estimate can miss two tests that measure the same skill with different graders.
         </p>
       </MethodGroup>
     </>
@@ -406,57 +543,59 @@ export function Reliability({ data }: { data: Leaderboard }) {
       )}
       <Fold title="Signal and noise">
         <p>
-          The signal is the standard deviation of recent model scores. The noise is their median standard error. We use the
-          past year, or up to ten of the most recent models if fewer than five qualify.
+          The signal is the standard deviation of recent model scores. The noise is their median standard error. We use
+          the past year, or up to ten of the most recent models if fewer than five qualify.
         </p>
         <p className="formula">Points = 100 × log(signal ÷ noise) ÷ log(20)</p>
         <p>A ratio of 1 or less earns zero. A ratio of 20 or higher earns 100.</p>
       </Fold>
       <Fold title="Detectable gains">
         <p>
-          We estimate the minimum detectable gap at 80% power for a two-sided 5% test. This means a true gap of that size
-          would usually produce a statistically significant result.
+          We estimate the minimum detectable gap at 80% power for a two-sided 5% test. This means a true gap of that
+          size would usually produce a statistically significant result.
         </p>
         <p className="formula">Detectable gap ≈ 2.8 × √2 × median standard error</p>
         <p>
-          We divide the median increase between consecutive records over the last 18 months by this gap, up to full credit.
-          Fewer than two new records leave this component out.
+          We divide the median increase between consecutive records over the last 18 months by this gap, up to full
+          credit. Fewer than two new records leave this component out.
         </p>
       </Fold>
       <Fold title="How we simulated scores" id="score-simulation">
         <p>
-          <strong>We didn’t rerun the models.</strong> We used published scores to estimate how often uncertainty alone could
-          change the ranking.
+          <strong>We didn’t rerun the models.</strong> We used published scores to estimate how often uncertainty alone
+          could change the ranking.
         </p>
         <p>
-          We take up to ten top scores with error estimates. For each score, we draw two independent values from a normal
-          distribution centered on the published score, with its standard error as the spread. That gives us two rankings. We
-          repeat this 1,000 times.
+          We take up to ten top scores with error estimates. For each score, we draw two independent values from a
+          normal distribution centered on the published score, with its standard error as the spread. That gives us two
+          rankings. We repeat this 1,000 times.
         </p>
         {d?.rank_stability != null && (
           <Example>
             {d.stderr_source === "estimated from item count" && b.data?.n_items != null && (
               <>
-                For {b.name}, we estimated each score’s uncertainty from {b.data.n_items} tasks. This leaves out variation in
-                model behavior between runs.{" "}
+                For {b.name}, we estimated each score’s uncertainty from {b.data.n_items} tasks. This leaves out
+                variation in model behavior between runs.{" "}
               </>
             )}
-            In {percent((1 + d.rank_stability) / 2)} of the pairwise comparisons for {b.name}, the same model ranked higher
-            in both simulated rankings.
+            In {percent((1 + d.rank_stability) / 2)} of the pairwise comparisons for {b.name}, the same model ranked
+            higher in both simulated rankings.
           </Example>
         )}
         <p>
-          To score rank stability, we give each model pair +1 for the same order, −1 for a reversal and zero for a tie. We
-          average those values (Kendall’s τ), replace negative averages with zero and multiply by 100.
+          To score rank stability, we give each model pair +1 for the same order, −1 for a reversal and zero for a tie.
+          We average those values (Kendall’s τ), replace negative averages with zero and multiply by 100.
         </p>
       </Fold>
       <Fold title="Error estimates">
         <p>
-          A standard error estimates how much a score might move on another sample. We use published values when at least
-          five models have them. Otherwise we can approximate them from the question count.
+          A standard error estimates how much a score might move on another sample. We use published values when at
+          least five models have them. Otherwise we can approximate them from the question count.
         </p>
         <p className="formula">Estimated error = √(score × (1 − score) ÷ items)</p>
-        <p>This assumes independent pass/fail items. Weighted scores and repeated tasks can have different uncertainty.</p>
+        <p>
+          This assumes independent pass/fail items. Weighted scores and repeated tasks can have different uncertainty.
+        </p>
         <Fold title="Published errors">
           <Names bs={rows.filter((b) => !estimated.includes(b))} anchor="#reliability" />
         </Fold>
@@ -466,21 +605,21 @@ export function Reliability({ data }: { data: Leaderboard }) {
       </Fold>
       <MethodGroup data={data} kind="reliable" method="item count" title="Too few model scores">
         <p>
-          We estimate the smallest detectable gap at the observed best score using the item count. A typical record gain on
-          other benchmarks divided by this gap gives the score, capped at 100.
+          We estimate the smallest detectable gap at the observed best score using the item count. A typical record gain
+          on other benchmarks divided by this gap gives the score, capped at 100.
         </p>
       </MethodGroup>
       <MethodGroup data={data} kind="reliable" method="scatter" title="No published errors or item count">
         <p>
-          The spread around the difficulty curve estimates noise. Differences between models also contribute to that spread,
-          so this method can understate reliability. When no estimate is possible we{" "}
+          The spread around the difficulty curve estimates noise. Differences between models also contribute to that
+          spread, so this method can understate reliability. When no estimate is possible we{" "}
           <a href="#rating">use the median in the rating</a>.
         </p>
       </MethodGroup>
       <MethodGroup data={data} kind="reliable" method="arena" title="Elo ratings">
         <p>
-          We use Elo points and their published error estimates directly. The ratios stay comparable because numerator and
-          denominator have the same units.
+          We use Elo points and their published error estimates directly. The ratios stay comparable because numerator
+          and denominator have the same units.
         </p>
       </MethodGroup>
       <NextLink href={`/b/${b.slug}/#reliability`}>See the {b.name} calculation</NextLink>

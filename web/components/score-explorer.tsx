@@ -26,6 +26,15 @@ export function ScoreExplorer({ panels, initial }: Props) {
     if (!target || !shell) return;
     for (let d = target.closest("details"); d; d = d.parentElement?.closest("details") ?? null) d.open = true;
     const picker = target.closest(".check-explorer");
+    // A direct link may have opened a check while its method was still hidden.
+    const list = picker?.querySelector<HTMLElement>(".check-menu nav");
+    const link = list?.querySelector<HTMLAnchorElement>(`a[href="#${CSS.escape(target.id)}"]`);
+    if (list && link && list.scrollHeight > list.clientHeight) {
+      const offset = link.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (offset < 0 || offset + link.offsetHeight > list.clientHeight) {
+        list.scrollTop += offset - (list.clientHeight - link.offsetHeight) / 2;
+      }
+    }
     if (picker && window.innerWidth >= 800 && picker.getBoundingClientRect().top >= 0) return;
     const nested = target.id !== locationState.id;
     if (nested || shell.getBoundingClientRect().top < -16) {

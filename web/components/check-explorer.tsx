@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./reader-icon";
 import { outcomes, checkNames } from "@/lib/checks";
 
@@ -8,11 +8,27 @@ type Entry = { id: string; state?: keyof typeof outcomes; content: ReactNode };
 
 // The existing fragment handlers open ancestor disclosures, including links
 // directly into evidence. Keep all panels in the static export.
-export function CheckExplorer({ entries, initial, summary }: { entries: Entry[]; initial: string; summary?: string }) {
+export function CheckExplorer({
+  entries,
+  initial,
+  summary,
+  category,
+}: {
+  entries: Entry[];
+  initial: string;
+  summary?: string;
+  category?: { key: string; label: string };
+}) {
+  const menu = useRef<HTMLElement>(null);
   const [active, setActive] = useState(initial);
-  const prefix = summary ? "shortcut" : "example";
+  const prefix = category ? "rule" : summary ? "shortcut" : "example";
+  // A native fragment can open a disclosure before React attaches its toggle listener.
+  useLayoutEffect(() => {
+    const open = menu.current?.closest(".check-explorer")?.querySelector<HTMLElement>(".check-detail[open]");
+    if (open?.dataset.check) setActive(open.dataset.check);
+  }, []);
   return (
-    <div className="check-explorer band" id={summary ? undefined : "shortcut-checks"} tabIndex={-1}>
+    <div className="check-explorer band" id={prefix === "example" ? "shortcut-checks" : undefined} tabIndex={-1}>
       <div className="check-menu">
         {summary ? (
           <>
@@ -22,7 +38,7 @@ export function CheckExplorer({ entries, initial, summary }: { entries: Entry[];
         ) : (
           <strong>Select a check</strong>
         )}
-        <nav aria-label="Shortcut checks">
+        <nav ref={menu} aria-label={`${category?.label ?? "Shortcut"} checks`}>
           {entries.map(({ id, state }) => (
             <a key={id} href={`#${prefix}-${id}`} aria-current={active === id ? "location" : undefined}>
               {state && (
@@ -41,12 +57,14 @@ export function CheckExplorer({ entries, initial, summary }: { entries: Entry[];
         {entries.map(({ id, content }) => (
           <details
             key={id}
-            name="check-picker"
+            name={category ? `rules-${category.key}` : "check-picker"}
             className="check-detail"
+            data-check={id}
             open={id === initial}
             suppressHydrationWarning
             onToggle={(e) => {
-              if (e.currentTarget.open) setActive(id);
+              if (!e.currentTarget.open) return;
+              setActive(id);
             }}
           >
             <summary>{checkNames[id]}</summary>

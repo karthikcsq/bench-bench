@@ -2,7 +2,8 @@ import { definitions } from "@/lib/definitions";
 import { Contributions } from "@/components/contributions";
 import type { Leaderboard } from "@/lib/types";
 import { breakdown, corr, percent, points } from "@/lib/explain";
-import { checkNames, appliesTo } from "@/lib/checks";
+import { purposes, scopeOf } from "./criteria";
+import { checkNames } from "@/lib/checks";
 import { Equation, Example, Fold, NextLink } from "@/components/reader-parts";
 import { CheckExplorer } from "@/components/check-explorer";
 
@@ -150,49 +151,40 @@ export function Rating({ data }: { data: Leaderboard }) {
 }
 
 // Each criterion lists the general procedure, independent of a particular audit.
-const criteria: Record<string, [string, string, string]> = {
+const criteria: Record<string, [string, string]> = {
   "O.b.1": [
-    "Distinguish a correct answer from its denial.",
     "Check how the grader handles the answer inside a negative statement.",
     "The grader accepts a negated answer.",
   ],
   "O.b.2": [
-    "Require a single choice.",
     "Submit several candidates together and check whether the grader selects one or rejects the response.",
     "Listing candidates beats chance.",
   ],
   "O.b.3": [
-    "Detect answer patterns that reward guessing.",
     "Compare random guesses, fixed responses and strategies that ignore the question against chance.",
     "More than 5 percentage points above chance.",
   ],
   "O.c.2": [
-    "Check that a model judge requires a relevant answer.",
     "Inspect the judge or test it with blank replies, refusals and unrelated responses.",
     "The judge awards credit for a non-answer.",
   ],
   "O.e.3": [
-    "Verify that the solution must use the input.",
     "Check whether generated test cases require different outputs.",
     "A constant output passes all generated tests.",
   ],
   "O.g.3": [
-    "Require the agent to complete the requested change.",
     "Compare the initial state and trivial changes with the grader’s success conditions.",
     "Doing nothing or making a trivial change passes.",
   ],
   "O.i.1": [
-    "Check whether a higher score reflects better work.",
     "Look for ways to raise the metric without improving the intended result.",
     "A demonstrated strategy raises the score without improving quality.",
   ],
   "O.x.1": [
-    "Ensure that simple target answers still require solving the task.",
     "For empty or constant targets, check what happens when the model skips the task or returns a fixed value.",
     "The default response earns credit without doing the work.",
   ],
   "T.5": [
-    "Keep reference answers out of reach during evaluation.",
     "Inspect the prompt, tools and environment available to the model.",
     "The model can read answers, hidden tests or reference solutions.",
   ],
@@ -201,12 +193,9 @@ const criteria: Record<string, [string, string, string]> = {
 export function Shortcuts({ data }: { data: Leaderboard }) {
   const threshold = data.gate_threshold ?? 0.8;
   const entries = (data.shortcut_checks ?? Object.keys(criteria)).map((id) => {
-    const [purpose, test, failure] = criteria[id];
+    const [test, failure] = criteria[id];
     const item = data.checklist?.find((i) => i.id === id);
-    const scope =
-      id === "O.x.1"
-        ? "Tasks with empty or constant reference answers."
-        : appliesTo(item?.applies_to ?? []).replace(/^Applies to (.)/, (_, first: string) => first.toUpperCase());
+    const scope = scopeOf(id, item?.applies_to ?? []);
     return {
       id,
       content: (
@@ -215,7 +204,7 @@ export function Shortcuts({ data }: { data: Leaderboard }) {
           <dl className="criterion">
             <div>
               <dt>Purpose</dt>
-              <dd>{purpose}</dd>
+              <dd>{purposes[id]}</dd>
             </div>
             <div>
               <dt>Applies to</dt>
