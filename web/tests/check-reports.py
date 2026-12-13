@@ -108,6 +108,7 @@ def main():
     assert set(REPORT_ORDER) == axes
     assert {"shortcut-formula", "shortcut-checks", "missing-evidence", "grader-tests"} <= method.ids
     assert {f"example-{key}" for key in shortcuts} <= method.ids
+    assert {"Highlight a model on both graphs", "Inspect a Headroom result"} <= method.plots
     assert {f"rule-{item['id']}" for item in data["checklist"]} <= method.ids
     for route, page in pages.items():
         for href in page.links:

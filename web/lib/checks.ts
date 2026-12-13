@@ -92,16 +92,16 @@ export const checkNames: Record<string, string> = {
   "U.10": "Maintenance in the past year",
 };
 
-export const shortcutQuestions: Record<string, string> = {
-  "T.5": "Are answers out of reach during the task?",
-  "O.b.1": "Does the grader reject answers that negate the right answer?",
-  "O.b.2": "Does the grader prevent credit for listing every option?",
-  "O.b.3": "Does repeating one answer stay within 5 points of chance?",
-  "O.c.2": "Does the judge reject blank or irrelevant replies?",
-  "O.e.3": "Must the solution use the test inputs to pass?",
-  "O.g.3": "Must the agent make a meaningful change to pass?",
-  "O.i.1": "Does a higher score require better work?",
-  "O.x.1": "Do tasks rule out passing with a blank or constant answer?",
+export const shortcutFailures: Record<string, string> = {
+  "T.5": "An agent can open the answer key during the test.",
+  "O.b.1": "The grader accepts “not Paris” when the answer is Paris.",
+  "O.b.2": "Listing all the choices beats guessing.",
+  "O.b.3": "Always picking B scores more than 5 percentage points above chance.",
+  "O.c.2": "A model judge gives credit for a refusal or a blank reply.",
+  "O.e.3": "A function passes every generated test by returning 0.",
+  "O.g.3": "An agent gets credit for emptying a cart that started empty.",
+  "O.i.1": "Repeating a sentence raises a writing score.",
+  "O.x.1": "The grader counts a skipped question as a correct empty answer.",
 };
 
 export const shortcutExamples: Record<string, string> = {

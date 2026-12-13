@@ -21,13 +21,15 @@ function ResultRow({ name, score, residual }: { name: string; score: number; res
   );
 }
 
+type LinkedView = { adjusted: boolean; correlation: number; index: number; select: (index: number) => void };
+
 type Plot = {
   name: string;
   rows: ModelScore[];
   color: string;
 } & (
-  | { kind: "headroom"; slope: number; difficulty: number; frontier: number; low: number; high: number }
-  | { kind: "novelty"; peer: string }
+  | { kind: "headroom"; slope: number; difficulty: number; frontier: number; low: number; high: number; showRoom?: boolean }
+  | { kind: "novelty"; peer: string; linked?: LinkedView }
 );
 
 function logit(score: number) {
@@ -58,8 +60,12 @@ function ticks(low: number, high: number, raw = false) {
 
 /** Plot the observations used by the scorer. The dropdown also works for overlapping dots. */
 export function ModelPlot(props: Plot) {
-  const [index, setIndex] = useState(0);
-  const [adjusted, setAdjusted] = useState(true);
+  const [localIndex, setLocalIndex] = useState(0);
+  const [localAdjusted, setAdjusted] = useState(true);
+  const linked = props.kind === "novelty" ? props.linked : undefined;
+  const index = linked?.index ?? localIndex;
+  const adjusted = linked?.adjusted ?? localAdjusted;
+  const setIndex = linked?.select ?? setLocalIndex;
   const curve = props.kind === "headroom";
   const rows = props.rows;
   if (!rows.length) return null;
@@ -112,6 +118,102 @@ export function ModelPlot(props: Plot) {
   const tickLabel = (v: number) => (curve || adjusted ? tick(v) : percent(1 / (1 + Math.exp(-v))));
   const xpos = x(point.x);
   const ypos = y(point.y);
+  const frame = (
+    <div className="plot-frame">
+      {curve && props.showRoom && (
+        <div
+          className="room-overlay"
+          style={{ top: `${y(props.high)}%`, height: `${y(fitted(props.frontier)) - y(props.high)}%` }}
+        >
+          <span>{percent((props.high - fitted(props.frontier)) / (props.high - props.low))} room left</span>
+        </div>
+      )}
+      <span className="plot-vertical" title={props.name}>
+        {props.name}
+      </span>
+      {ticks(bottom, top, !curve && !adjusted).map((v) => (
+        <div key={v} className="grid-row" style={{ top: `${y(v)}%` }}>
+          <span>{curve ? percent(v) : tickLabel(v)}</span>
+        </div>
+      ))}
+      {ticks(left, right, !curve && !adjusted).map((v) => (
+        <div key={v} className="grid-col" style={{ left: `${x(v)}%` }}>
+          <span>{tickLabel(v)}</span>
+        </div>
+      ))}
+      {!curve && adjusted && (
+        <>
+          <div className="origin-x" style={{ left: `${x(0)}%` }} />
+          <div className="origin-y" style={{ top: `${y(0)}%` }} />
+        </>
+      )}
+      {curve && (
+        <>
+          <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute h-full w-full">
+            <polyline
+              points={Array.from({ length: 101 }, (_, i) => `${i},${y(fitted(left + ((right - left) * i) / 100))}`).join(
+                " ",
+              )}
+              fill="none"
+              stroke={props.color}
+              strokeWidth="2"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <div className="origin-x" style={{ left: `${x(props.frontier)}%`, borderStyle: "dashed" }} />
+          <span className="frontier-mark" style={{ left: `${x(props.frontier)}%`, top: `${y(fitted(props.frontier))}%` }} />
+        </>
+      )}
+      <svg
+        aria-hidden
+        className="absolute h-full w-full cursor-crosshair overflow-visible"
+        onPointerDown={pick}
+        onPointerMove={(e) => {
+          if (e.pointerType === "mouse") pick(e);
+        }}
+      >
+        {pts.map((p, i) => (
+          <circle
+            key={i}
+            cx={`${x(p.x)}%`}
+            cy={`${y(p.y)}%`}
+            r="3.5"
+            fill={props.color}
+            fillOpacity={curve ? 0.86 : 0.95}
+            stroke="white"
+            strokeWidth=".75"
+          />
+        ))}
+        <circle cx={`${xpos}%`} cy={`${ypos}%`} r="7" fill="white" stroke={props.color} strokeWidth="1.3" />
+        <circle cx={`${xpos}%`} cy={`${ypos}%`} r="4.6" fill={props.color} />
+      </svg>
+      {!linked && !(curve && props.showRoom) && (
+        <span
+          className="plot-tip"
+          style={{
+            left: `${xpos}%`,
+            top: `${ypos}%`,
+            transform: `translate(-${xpos}%, ${ypos < 15 ? "12px" : "calc(-100% - 12px)"})`,
+          }}
+        >
+          {row.model}
+        </span>
+      )}
+      <span className="plot-horizontal">{curve ? "Model strength" : props.peer}</span>
+    </div>
+  );
+  if (linked)
+    return (
+      <figure className="plot num">
+        <figcaption>
+          <strong>{adjusted ? "After adjusting for strength" : "Raw scores"}</strong>
+          <span>
+            Correlation <b>{linked.correlation.toFixed(2)}</b>
+          </span>
+        </figcaption>
+        {frame}
+      </figure>
+    );
   return (
     <figure className="plot num">
       <figcaption className="plot-controls">
@@ -153,81 +255,7 @@ export function ModelPlot(props: Plot) {
           ))}
         </select>
       </figcaption>
-      <div className="plot-frame">
-        <span className="plot-vertical" title={props.name}>
-          {props.name}
-        </span>
-        {ticks(bottom, top, !curve && !adjusted).map((v) => (
-          <div key={v} className="grid-row" style={{ top: `${y(v)}%` }}>
-            <span>{curve ? percent(v) : tickLabel(v)}</span>
-          </div>
-        ))}
-        {ticks(left, right, !curve && !adjusted).map((v) => (
-          <div key={v} className="grid-col" style={{ left: `${x(v)}%` }}>
-            <span>{tickLabel(v)}</span>
-          </div>
-        ))}
-        {!curve && adjusted && (
-          <>
-            <div className="origin-x" style={{ left: `${x(0)}%` }} />
-            <div className="origin-y" style={{ top: `${y(0)}%` }} />
-          </>
-        )}
-        {curve && (
-          <>
-            <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute h-full w-full">
-              <polyline
-                points={Array.from({ length: 101 }, (_, i) => `${i},${y(fitted(left + ((right - left) * i) / 100))}`).join(
-                  " ",
-                )}
-                fill="none"
-                stroke={props.color}
-                strokeWidth="2"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-            <div className="origin-x" style={{ left: `${x(props.frontier)}%`, borderStyle: "dashed" }} />
-            <span
-              className="frontier-mark"
-              style={{ left: `${x(props.frontier)}%`, top: `${y(fitted(props.frontier))}%` }}
-            />
-          </>
-        )}
-        <svg
-          aria-hidden
-          className="absolute h-full w-full cursor-crosshair overflow-visible"
-          onPointerDown={pick}
-          onPointerMove={(e) => {
-            if (e.pointerType === "mouse") pick(e);
-          }}
-        >
-          {pts.map((p, i) => (
-            <circle
-              key={i}
-              cx={`${x(p.x)}%`}
-              cy={`${y(p.y)}%`}
-              r="3.5"
-              fill={props.color}
-              fillOpacity={curve ? 0.86 : 0.95}
-              stroke="white"
-              strokeWidth=".75"
-            />
-          ))}
-          <circle cx={`${xpos}%`} cy={`${ypos}%`} r="7" fill="white" stroke={props.color} strokeWidth="1.3" />
-          <circle cx={`${xpos}%`} cy={`${ypos}%`} r="4.6" fill={props.color} />
-        </svg>
-        <span
-          className="plot-tip"
-          style={{
-            left: `${xpos}%`,
-            top: `${ypos}%`,
-            transform: `translate(-${xpos}%, ${ypos < 15 ? "12px" : "calc(-100% - 12px)"})`,
-          }}
-        >
-          {row.model}
-        </span>
-        <span className="plot-horizontal">{curve ? "Model strength" : props.peer}</span>
-      </div>
+      {frame}
       {!curve && adjusted ? (
         <div className="model-example">
           <table className="reading-table" aria-live="polite" aria-label={`Actual and expected scores for ${row.model}`}>
@@ -274,8 +302,8 @@ export function ModelPlot(props: Plot) {
       <p className="plot-legend">
         {curve ? (
           <>
-            The diamond shows the expected score at the median <a href="/method/#model-strength">strength</a> of the top
-            five.
+            The diamond marks the expected score ({percent(fitted(props.frontier))}) at the median{" "}
+            <a href="/method/#model-strength">strength</a> of the top five.
           </>
         ) : adjusted ? (
           <>

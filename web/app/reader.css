@@ -357,10 +357,18 @@
 .penalty-math .review-source summary::before { content:"+"; font-size:18px; }
 .penalty-math .review-source[open] summary::before { content:"−"; }
 .text-link { color:var(--link); font-weight:560; text-decoration:underline; text-underline-offset:3px; }
-.audit-example { padding:14px 16px; border-radius:10px; background:var(--hover); }
-.audit-example dl > div { display:grid; grid-template-columns:4.4rem 1fr; margin-top:10px; }
-.audit-example dt { color:var(--pass); font-weight:650; }
-.audit-example dl > div + div dt { color:var(--fail); }
+/* Shortcut names link directly to the audited rules. */
+.shortcut-rules { width:100%; margin-top:20px; border-collapse:collapse; text-align:left; font-size:clamp(14px,1.1vw,16px); line-height:1.4; }
+.shortcut-rules :is(th,td) { padding:10px 14px; vertical-align:top; }
+.shortcut-rules th { font-weight:620; }
+.shortcut-rules thead { background:#102654; color:white; }
+.shortcut-rules tbody th { width:34%; }
+.shortcut-rules tbody tr:nth-child(even) { background:#f2f5fa; }
+.shortcut-rules tbody tr:target { background:var(--blue-tint); }
+@media (max-width:600px) {
+  .shortcut-rules :is(th,td) { padding:9px 6px; }
+  .shortcut-rules tbody th { width:38%; }
+}
 
 @container (max-width:680px) {
   .calc-control { grid-template-columns:minmax(11rem, 1fr) 84px 1fr; gap:10px; font-size:15px; }
@@ -409,8 +417,6 @@
   .calculator { padding:12px 12px 0; }
   .fold-content { font-size:15px; }
   .fold > summary { padding-inline:0; }
-  .audit-example { padding:12px; }
-  .audit-example dl > div { display:block; }
   .stepper .edit-checks { min-width:0; }
   .calculator .calc-title button { padding-inline:8px; font-size:13px; }
   .split-labels strong { display:block; margin:0; }
@@ -463,3 +469,23 @@
  .finding > summary { gap:6px; grid-template-columns:1fr auto 1rem; font-size:14px; }
  .finding-bar { grid-row:2; grid-column:1/-1; height:7px; }
 }
+
+.novelty-graphs { container-type:inline-size; margin-top:22px; }
+.novelty-graphs .model-picker { max-width:100%; }
+.graph-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+.graph-pair figcaption { display:flex; flex-direction:column; gap:2px; font-size:15px; }
+.graph-pair figcaption span { font-size:14px; color:var(--secondary); }
+.graph-pair figcaption b { font-size:18px; color:#164ed9; }
+.graph-pair figure + figure b { color:#007365; }
+.graph-pair .plot-frame { height:clamp(165px,29cqi,245px); margin:18px 18px 48px 58px; font-size:11px; }
+.graph-pair .plot-vertical { left:-58px; font-size:12px; }
+.graph-pair .grid-row span { padding-right:5px; }
+.novelty-graphs .plot-legend { font-size:14px; line-height:1.45; }
+.novelty-graphs .decision-line { font-size:15px; }
+@container (max-width:640px) {
+  .graph-pair { grid-template-columns:minmax(0,1fr); gap:0; }
+  .graph-pair figcaption { flex-direction:row; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 8px; }
+  .graph-pair .plot-frame { height:164px; }
+}
+.room-overlay { position:absolute; inset-inline:0; background:#e4f6f0; border-bottom:2px solid #007365; pointer-events:none; }
+.room-overlay span { position:absolute; top:50%; left:6%; transform:translateY(-50%); z-index:1; color:#00594a; font-size:13px; font-weight:650; background:#e4f6f0; padding:2px 5px; }

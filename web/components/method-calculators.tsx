@@ -249,9 +249,9 @@ export function ShortcutCalculator({
   );
 }
 
-export function NoveltyCalculator() {
-  const [n, setN] = useState(15);
-  const [adjusted, setAdjusted] = useState(45);
+export function NoveltyCalculator({ models = 15, correlation = 0.45 }: { models?: number; correlation?: number }) {
+  const [n, setN] = useState(models);
+  const [adjusted, setAdjusted] = useState(correlation * 100);
   const r = adjusted / 100;
   const eligible = n >= 10;
   const { margin, cutoff, lower } = eligible ? comparisonLimit(r, n) : { margin: 0, cutoff: 0, lower: 0 };
@@ -261,8 +261,8 @@ export function NoveltyCalculator() {
     <Calculator
       title="How much overlap counts?"
       reset={() => {
-        setN(15);
-        setAdjusted(45);
+        setN(models);
+        setAdjusted(correlation * 100);
       }}
     >
       <Slider
@@ -344,9 +344,9 @@ export function NoveltyCalculator() {
   );
 }
 
-export function HeadroomCalculator() {
-  const [used, setUsed] = useState(52);
-  const [time, setTime] = useState(17);
+export function HeadroomCalculator({ expected = 52, forecast = 17 }: { expected?: number; forecast?: number }) {
+  const [used, setUsed] = useState(expected);
+  const [time, setTime] = useState(forecast);
   const room = 1 - used / 100;
   const months = used >= 90 ? 0 : time;
   const duration = Math.min(1, months / 24);
@@ -354,8 +354,8 @@ export function HeadroomCalculator() {
     <Calculator
       title="How much room is left?"
       reset={() => {
-        setUsed(52);
-        setTime(17);
+        setUsed(expected);
+        setTime(forecast);
       }}
     >
       <Slider
@@ -364,7 +364,8 @@ export function HeadroomCalculator() {
         min={0}
         max={100}
         value={used}
-        display={`${used}%`}
+        step={0.1}
+        display={percent(used / 100)}
         change={setUsed}
       />
       {used < 90 && (
@@ -372,9 +373,10 @@ export function HeadroomCalculator() {
           name="Time to 90%"
           help="If recent progress continues"
           min={1}
-          max={36}
+          max={Math.max(36, Math.ceil(forecast))}
+          step={0.1}
           value={time}
-          display={`${time} mo`}
+          display={`${Number(time.toFixed(1))} mo`}
           change={setTime}
         />
       )}
@@ -388,7 +390,7 @@ export function HeadroomCalculator() {
         <p>
           {used >= 90
             ? "The leaders have already reached 90%. The time component gets zero."
-            : `${time} ${time === 1 ? "month" : "months"} ÷ 24 months gives ${points(duration)} points for time. We cap this at 100.`}
+            : `${Number(time.toFixed(1))} ${time === 1 ? "month" : "months"} ÷ 24 months gives ${points(duration)} points for time. We cap this at 100.`}
         </p>
       </div>
     </Calculator>

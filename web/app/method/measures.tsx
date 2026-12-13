@@ -1,3 +1,7 @@
+import { ModelPlot } from "@/components/model-plot";
+import { modelScores } from "@/lib/data";
+import { pairedModels, type Comparison } from "@/lib/novelty";
+import { NoveltyGraphs } from "@/components/novelty-graphs";
 import { definitions } from "@/lib/definitions";
 import { AXIS_DOCS, axisOf, percent, points } from "@/lib/explain";
 import type { Axis, Benchmark, Leaderboard } from "@/lib/types";
@@ -219,15 +223,46 @@ function MethodGroup({
 }
 
 export function Headroom({ data }: { data: Leaderboard }) {
+  const b = ["zerobench", "hle", "frontiercode"]
+    .map((slug) => data.benchmarks.find((x) => x.slug === slug))
+    .find((item) => item && axisOf(item, "discriminative_power")?.detail.method === "curve");
+  const axis = b && axisOf(b, "discriminative_power");
+  const d = axis?.detail;
+  const rows = b ? modelScores(b).filter((row) => row.strength != null) : [];
+
   return (
     <>
       <h2>How much better can models still get?</h2>
       <p className="lede">{definitions.discriminative_power}</p>
-      <Example>
-        If guessing scores 25% and a perfect result is 100%, a score of 85% leaves 15 of the 75 usable points. That’s 20% of
-        the range.
-      </Example>
-      <HeadroomCalculator />
+      {b && axis?.score != null && d?.frontier_strength != null && d.months_to_90 != null && rows.length > 0 ? (
+        <>
+          <ModelPlot
+            kind="headroom"
+            name={b.name}
+            rows={rows}
+            color="#164ed9"
+            frontier={d.frontier_strength}
+            difficulty={d.difficulty}
+            low={d.random_baseline ?? 0}
+            high={d.ceiling ?? 1}
+            slope={d.slope}
+            showRoom
+          />
+          <div className="decision-line">
+            <a href={`/b/${b.slug}/#discriminative_power`}>
+              <strong>
+                {b.name} · Headroom {points(axis.score, 0)}/100
+              </strong>
+            </a>
+            <span>At the current pace, leaders would reach 90% in {Number(d.months_to_90.toFixed(1))} months.</span>
+          </div>
+          <Fold title="Try the scoring calculator">
+            <HeadroomCalculator expected={d.expected_frontier * 100} forecast={d.months_to_90} />
+          </Fold>
+        </>
+      ) : (
+        <HeadroomCalculator />
+      )}
       <MethodGroup data={data} kind="headroom" method="curve" title="Expected scores">
         <p>
           The strongest models may never have taken this test. A difficulty curve estimates how they would score using their
@@ -263,31 +298,36 @@ export function Headroom({ data }: { data: Leaderboard }) {
           higher earns 100. Halfway between them, a 62.5% chance earns 50. This measures separation among leaders.
         </p>
       </MethodGroup>
-      <NextLink href="/b/frontiercode/#discriminative_power">Explore FrontierCode’s fitted curve</NextLink>
     </>
   );
 }
 
 export function Novelty({ data }: { data: Leaderboard }) {
+  // Show one weak match and one strong match, using the same observations as the reports.
+  const examples = ["livecodebench", "tau-bench", "mmlu-pro"]
+    .flatMap((slug) => {
+      const b = data.benchmarks.find((item) => item.slug === slug);
+      if (!b) return [];
+      const axis = axisOf(b, "novelty");
+      const near = axis?.detail.nearest as Comparison | undefined;
+      if (axis?.score == null || near?.r == null || near.r_raw == null) return [];
+      const rows = pairedModels(modelScores(b));
+      if (!rows.length || rows.length !== near.n) return [];
+      return [{ slug, name: b.name, peer: near.name, raw: near.r_raw, adjusted: near.r, score: axis.score, rows }];
+    })
+    .slice(0, 2);
   return (
     <>
       <h2>Do the results tell us anything new?</h2>
       <p className="lede">{definitions.novelty}</p>
-      <Example>
-        A model expected to score 60% gets 70%. That’s a gap of 10 points. If the same models keep beating expectations on
-        both tests, the second test may tell us less than we thought.
-      </Example>
-      <NoveltyCalculator />
+      {examples.length > 0 ? <NoveltyGraphs examples={examples} /> : <NoveltyCalculator />}
       <Fold title="When 100 is the default">
         <p>
           Novelty starts at 100. It can stay there when the sample is too small to tell if two tests overlap. Earlier
           benchmarks can also drop out because they have little room left. Check the comparison count before treating 100 as
           evidence of a new skill.
         </p>
-        <p>
-          We use all matched models in the snapshot. The pattern among only the newest models could differ. The separate
-          design note on each report explains what changed in the tasks.
-        </p>
+        <p>We use all matched models in the snapshot. The pattern among only the newest models could differ.</p>
       </Fold>
       <MethodGroup data={data} kind="novelty" method="data" title="Eligible comparisons">
         <p>
@@ -329,7 +369,6 @@ export function Novelty({ data }: { data: Leaderboard }) {
           different graders.
         </p>
       </MethodGroup>
-      <NextLink href="/b/frontiercode/#novelty">Compare FrontierCode’s model results</NextLink>
     </>
   );
 }

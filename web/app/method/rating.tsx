@@ -2,7 +2,7 @@ import { definitions } from "@/lib/definitions";
 import { Contributions } from "@/components/contributions";
 import type { Leaderboard } from "@/lib/types";
 import { breakdown, corr, percent, points } from "@/lib/explain";
-import { shortcutExamples, shortcutQuestions, shortcuts } from "@/lib/checks";
+import { checkNames, shortcutExamples, shortcutFailures, shortcuts } from "@/lib/checks";
 import { Equation, Example, Fold, NextLink } from "@/components/reader-parts";
 import { ShortcutCalculator } from "@/components/method-calculators";
 
@@ -169,56 +169,36 @@ export function Shortcuts({ data }: { data: Leaderboard }) {
   const halved = data.benchmarks.find((b) => b.slug === "swe-bench-verified" && b.gate === 0);
   return (
     <>
-      <h2>When does a shortcut lower the rating?</h2>
+      <h2>What shortcuts do we check for?</h2>
       <p className="lede">{definitions.shortcuts}</p>
-      <Example>If the grader accepts “A, B, C or D,” a model can pass without choosing an answer.</Example>
-      <ShortcutCalculator threshold={threshold} max={ids.length} examples={examples}>
-        <Fold id="shortcut-checks" title="What did the audit check?">
-          <p>
-            The auditor looks for evidence in the paper, code or published examples. A failure needs a citation showing how
-            the shortcut works.
-          </p>
-          <div className="audit-example">
-            <strong>Could the model see the answer?</strong>
-            <dl>
-              <div>
-                <dt>Passed</dt>
-                <dd>
-                  <a href="/b/mmlu-pro/#shortcut-T.5">MMLU-Pro</a> keeps the answer key out of the prompt. The auditor
-                  checked both evaluation scripts to see when they read the key.
-                </dd>
-              </div>
-              <div>
-                <dt>Failed</dt>
-                <dd>
-                  <a href="/b/frontiercode/#shortcut-T.5">FrontierCode</a> lets agents look up the original fix online.
-                  Cognition’s rules describe a review for copying after the run. That review still leaves the fix within
-                  reach.
-                </dd>
-              </div>
-            </dl>
-          </div>
-          <p>
-            Only applicable checks count. For example, a benchmark with no answer choices skips checks specific to multiple
-            choice.
-          </p>
+      <table className="shortcut-rules" id="shortcut-checks" tabIndex={-1}>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Example of a failure</th>
+          </tr>
+        </thead>
+        <tbody>
           {ids.map((id) => (
-            <Fold key={id} title={shortcutQuestions[id]} id={`example-${id}`}>
-              <p>{shortcutExamples[id]}</p>
-              <NextLink href={`#rule-${id}`}>Read the standard · {id}</NextLink>
-            </Fold>
+            <tr key={id} id={`example-${id}`}>
+              <th scope="row">
+                <a href={`#rule-${id}`}>{checkNames[id]}</a>
+              </th>
+              <td>{shortcutFailures[id]}</td>
+            </tr>
           ))}
-        </Fold>
+        </tbody>
+      </table>
+      <p className="note">
+        We only count checks that apply to the benchmark. A failure needs evidence from the benchmark’s code, documentation
+        or a grader test.
+      </p>
+      <ShortcutCalculator threshold={threshold} max={ids.length} examples={examples}>
         <Fold id="missing-evidence" title="What if the evidence is missing?">
           <p>Unverified checks earn zero in Grading or Tasks. They stay in the total, but add no shortcut penalty.</p>
           <Example>
-            <a href="/b/frontiercode/#shortcut-O.c.2">FrontierCode</a> doesn’t publish the judge prompt or a test with blank
-            answers. The audit marks that check unverified.
+            If the judge is private and no one reports how it handles blank replies, we mark that check unverified.
           </Example>
-          <p>
-            One failure and two unverified checks leave 2 of 3 without a failure. Verifying the two protections would improve
-            the weighted average and leave the penalty factor unchanged.
-          </p>
         </Fold>
         <Fold id="grader-tests" title="When do grader tests matter?">
           <p>
@@ -241,10 +221,11 @@ export function Shortcuts({ data }: { data: Leaderboard }) {
           <NextLink href="/b/mmlu-pro/#probes">See MMLU-Pro’s grader tests</NextLink>
         </Fold>
       </ShortcutCalculator>
-      <div className="source-links">
-        <NextLink href="/b/frontiercode/#shortcuts">See FrontierCode 2.0</NextLink>
-        {halved && <NextLink href={`/b/${halved.slug}/#shortcuts`}>Why {halved.name} was halved</NextLink>}
-      </div>
+      {halved && (
+        <div className="source-links">
+          <NextLink href={`/b/${halved.slug}/#shortcuts`}>Why {halved.name} was halved</NextLink>
+        </div>
+      )}
     </>
   );
 }
