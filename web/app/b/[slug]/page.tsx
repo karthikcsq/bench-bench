@@ -137,8 +137,10 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                 </summary>
                 <div className="category-content">
                   <p className="measure-definition">
+                    <strong className="num">
+                      {value == null ? "N/A" : <>{score(value)}<small> / 100</small></>}
+                    </strong>
                     <span>{definitions[key]}</span>
-                    <strong className="num">{value == null ? "N/A" : `${score(value)} / 100`}</strong>
                   </p>
                   {axis && value === null && key !== "novelty" && <p>{explainAxis(b, key)}</p>}
                   {axis &&
