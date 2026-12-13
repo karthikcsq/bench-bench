@@ -1,12 +1,17 @@
 import type { Category, Group, Leaderboard } from "./types";
 
 /** Four broad groups carry the color; the specific category is shown as a label. */
-export const GROUP_ORDER = ["build", "act", "understand", "safety"];
+const defaultGroups: Group[] = [
+  { key: "build", label: "Engineering & design" },
+  { key: "act", label: "Agents & tools" },
+  { key: "understand", label: "Knowledge & reasoning" },
+  { key: "safety", label: "Safety & alignment" },
+];
 
 export const groupColor = (g: string | undefined) => `var(--${g ?? "understand"})`;
 
 export function groups(data: Leaderboard): Group[] {
-  return data.groups ?? GROUP_ORDER.map((k) => ({ key: k, label: k }));
+  return data.groups ?? defaultGroups;
 }
 
 export function categoryOf(data: Leaderboard, key: string | undefined): Category | undefined {

@@ -35,11 +35,14 @@ class Page(HTMLParser):
         self.model_examples = 0
         self.example_select = False
         self.question = False
+        self.has_search = False
         self.feed(path.read_text())
         self.close()
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "input" and a.get("role") == "combobox" and a.get("aria-label") == "Find a benchmark":
+            self.has_search = True
         if anchor := a.get("id"):
             assert anchor not in self.ids, (self.path, "duplicate id", anchor)
             self.ids.add(anchor)
@@ -145,6 +148,7 @@ def main():
         assert page.categories == REPORT_ORDER, (slug, page.categories)
         assert {"factor", "shortcuts", "scores", "sources"} <= page.ids, slug
         assert "model-coverage" in page.ids, slug
+        assert page.has_search, slug
         assert page.question and "description" in page.ids, slug
         latest = b.get("superseded_by")
         if latest:

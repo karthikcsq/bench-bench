@@ -3,16 +3,21 @@ import { categoryOf } from "./categories";
 import { axisOf, breakdown, explainAxis, points } from "./explain";
 import type { Benchmark, Leaderboard } from "./types";
 
-/** Chart metrics (Rating plus each rubric part) for a set of benchmarks. */
-export function chartMetrics(data: Leaderboard, bs: Benchmark[]): Metric[] {
-  const base = (b: Benchmark) => ({
+export function benchmarkOption(data: Leaderboard, b: Benchmark) {
+  return {
     slug: b.slug,
     name: b.name,
     maker: b.vetting?.made_by,
     group: b.group,
     categoryLabel: categoryOf(data, b.category)?.label,
     private: b.access !== "open",
-  });
+    value: b.composite,
+  };
+}
+
+/** Chart metrics (Rating plus each rubric part) for a set of benchmarks. */
+export function chartMetrics(data: Leaderboard, bs: Benchmark[]): Metric[] {
+  const base = (b: Benchmark) => benchmarkOption(data, b);
   return [
     {
       key: "composite",
@@ -24,7 +29,7 @@ export function chartMetrics(data: Leaderboard, bs: Benchmark[]): Metric[] {
           factor < 1
             ? `Weighted average ${points(mean)} · Shortcut penalty −${points(mean - composite)}`
             : "No extra shortcut penalty";
-        return { ...base(b), value: b.composite, note };
+        return { ...base(b), note };
       }),
     },
     ...data.axes.map((ax) => ({

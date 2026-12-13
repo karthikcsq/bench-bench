@@ -1,3 +1,5 @@
+import { ReportSearch } from "@/components/bar-chart";
+import { benchmarkOption } from "@/lib/chart-data";
 import { ModelCoverage } from "@/components/adoption";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -49,12 +51,15 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       <noscript>
         <style>{".report-topics{display:none}#scores .category-report,#scores .category-report > summary{display:grid!important}"}</style>
       </noscript>
+      <nav className="report-search" aria-label="Browse benchmarks">
+        <a className="action-link" href="/#ratings">
+          <Icon name="back" size={18} />
+          All ratings
+        </a>
+        <ReportSearch bars={ranked.map((row) => benchmarkOption(data, row))} />
+      </nav>
       <div className="report-hero">
         <div>
-          <a className="action-link" href="/#ratings">
-            <Icon name="back" size={18} />
-            All ratings
-          </a>
           <h1>
             {source ? (
               <a href={source}>

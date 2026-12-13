@@ -237,6 +237,11 @@ function CompactRanking({bars, selected, lo, total, onPage}: {
 }
 
 
+export function ReportSearch({ bars }: { bars: Bar[] }) {
+  const router = useRouter();
+  return <SearchBox bars={bars} selected={null} onSelect={(slug) => router.push(`/b/${slug}/`)} />;
+}
+
 function SearchBox({
   bars,
   selected,
@@ -247,7 +252,7 @@ function SearchBox({
   bars: Bar[];
   selected: string | null;
   onSelect: (slug: string) => void;
-  onClear: () => void;
+  onClear?: () => void;
   placeholder?: string;
 }) {
   const [q, setQ] = useState("");
@@ -286,6 +291,7 @@ function SearchBox({
 
   const choose = (b: Bar) => {
     onSelect(b.slug);
+    setCursor(0);
     setQ("");
     setOpen(false);
     input.current?.blur();
