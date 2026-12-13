@@ -105,85 +105,92 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
           )}
         </>
       )}
-      <div className="measure-evidence">
-        <dl>
-          <Step label="Best observed">
-            The highest of {count(total, "result")} was <strong>{percent(d.best)}</strong>
-            {d.best_model && (
+      {curve && room != null && (
+        <div className="room-track" aria-hidden>
+          <i style={{ width: percent(Math.min(1, Math.max(0, 1 - room))) }} />
+        </div>
+      )}
+      <Fold title="Headroom calculation">
+        <div className="measure-evidence">
+          <dl>
+            <Step label="Best observed">
+              The highest of {count(total, "result")} was <strong>{percent(d.best)}</strong>
+              {d.best_model && (
+                <>
+                  {" "}
+                  from {d.best_model}
+                  {d.tied > 1 && ` and ${count(d.tied - 1, "other")}`}
+                </>
+              )}
+              . The scale runs from a baseline of {percent(low)} to a ceiling of {percent(high)}.
+              {d.best > high &&
+                " The observed best exceeds the configured ceiling. The curve treats scores above it as saturated."}
+              {b.decisions?.find((x) => x.topic === "Scale" && x.text.startsWith("Lower")) &&
+                " Scores here are inverted so higher is better."}
+            </Step>
+            {curve ? (
               <>
-                {" "}
-                from {d.best_model}
-                {d.tied > 1 && ` and ${count(d.tied - 1, "other")}`}
+                <Step label="Expected leader">
+                  Some leading models may never have taken this test. Using {d.n_models} models with results here and
+                  elsewhere, we estimate that a typical top-five model would score <strong>{percent(expected)}</strong>.
+                </Step>
+                <Step label="Room left">
+                  {low !== 0 && <>We measure progress above the {percent(low)} baseline. </>}The estimate leaves{" "}
+                  <strong>{percent(room)}</strong> of the usable range for future models. That earns {points(room)} points.
+                </Step>
               </>
-            )}
-            . The scale runs from a baseline of {percent(low)} to a ceiling of {percent(high)}.
-            {d.best > high &&
-              " The observed best exceeds the configured ceiling. The curve treats scores above it as saturated."}
-            {b.decisions?.find((x) => x.topic === "Scale" && x.text.startsWith("Lower")) &&
-              " Scores here are inverted so higher is better."}
-          </Step>
-          {curve ? (
-            <>
-              <Step label="Expected leader">
-                Some leading models may never have taken this test. Using {d.n_models} models with results here and
-                elsewhere, we estimate that a typical top-five model would score <strong>{percent(expected)}</strong>.
-              </Step>
+            ) : (
               <Step label="Room left">
-                {low !== 0 && <>We measure progress above the {percent(low)} baseline. </>}The estimate leaves{" "}
-                <strong>{percent(room)}</strong> of the usable range for future models. That earns {points(room)} points.
+                {d.matched != null && d.matched < 10
+                  ? `Only ${d.matched} of ${total} models matched the strength scale. A curve needs at least 10. `
+                  : "The data did not support an increasing difficulty curve. "}
+                We use the observed best instead. ({points(high)} − {points(d.best)}) ÷ ({points(high)} − {points(low)})
+                leaves <strong>{percent(room)}</strong> of the range.
               </Step>
-            </>
-          ) : (
-            <Step label="Room left">
-              {d.matched != null && d.matched < 10
-                ? `Only ${d.matched} of ${total} models matched the strength scale. A curve needs at least 10. `
-                : "The data did not support an increasing difficulty curve. "}
-              We use the observed best instead. ({points(high)} − {points(d.best)}) ÷ ({points(high)} − {points(low)}) leaves{" "}
-              <strong>{percent(room)}</strong> of the range.
-            </Step>
-          )}
-          {d.resolution != null && (
-            <Step label="Separation">
-              Among top-ten results with error bars,{" "}
-              {d.pairs != null &&
-                `${Math.round(d.resolution * d.pairs)} of ${d.pairs} adjacent gaps (${percent(d.resolution)})`}
-              {d.pairs == null && percent(d.resolution)} cleared the 95% threshold of 1.96 times the combined standard error.
-              That adds a component worth {points(d.resolution)} out of 100.
-            </Step>
-          )}
-          {time != null ? (
-            <Step label="Time left">
-              {curve ? (
-                <>
-                  The target is 90% of the usable range
-                  {(low !== 0 || high !== 1) && `, or ${percent(low + 0.9 * (high - low))} on this scale`}.{" "}
-                </>
-              ) : (
-                <>The target here is the ceiling of {percent(high)}. </>
-              )}
-              {forecast === 0 ? (
-                "The estimate has already reached it. "
-              ) : (
-                <>
-                  At the pace set by {curve ? "leading models" : "record scores"} over the last 18 months, reaching it would
-                  take <strong>{months(forecast)}</strong>.{" "}
-                </>
-              )}
-              We give {points(time)} points for time, with full credit at 24 months.
-            </Step>
-          ) : (
-            d.method !== "best score" && (
-              <Step label="Time left">There is no usable upward trend in the dated results. Time gets no weight.</Step>
-            )
-          )}
-          {!curve && d.resolution == null && d.method !== "best score" && (
-            <Step label="Separation">
-              Fewer than four of the top ten results have error bars, so this component gets no weight.
-            </Step>
-          )}
-        </dl>
-        {parts.length > 0 && <Average parts={parts} score={axis.score} />}
-      </div>
+            )}
+            {d.resolution != null && (
+              <Step label="Separation">
+                Among top-ten results with error bars,{" "}
+                {d.pairs != null &&
+                  `${Math.round(d.resolution * d.pairs)} of ${d.pairs} adjacent gaps (${percent(d.resolution)})`}
+                {d.pairs == null && percent(d.resolution)} cleared the 95% threshold of 1.96 times the combined standard
+                error. That adds a component worth {points(d.resolution)} out of 100.
+              </Step>
+            )}
+            {time != null ? (
+              <Step label="Time left">
+                {curve ? (
+                  <>
+                    The target is 90% of the usable range
+                    {(low !== 0 || high !== 1) && `, or ${percent(low + 0.9 * (high - low))} on this scale`}.{" "}
+                  </>
+                ) : (
+                  <>The target here is the ceiling of {percent(high)}. </>
+                )}
+                {forecast === 0 ? (
+                  "The estimate has already reached it. "
+                ) : (
+                  <>
+                    At the pace set by {curve ? "leading models" : "record scores"} over the last 18 months, reaching it
+                    would take <strong>{months(forecast)}</strong>.{" "}
+                  </>
+                )}
+                We give {points(time)} points for time, with full credit at 24 months.
+              </Step>
+            ) : (
+              d.method !== "best score" && (
+                <Step label="Time left">There is no usable upward trend in the dated results. Time gets no weight.</Step>
+              )
+            )}
+            {!curve && d.resolution == null && d.method !== "best score" && (
+              <Step label="Separation">
+                Fewer than four of the top ten results have error bars, so this component gets no weight.
+              </Step>
+            )}
+          </dl>
+          {parts.length > 0 && <Average parts={parts} score={axis.score} />}
+        </div>
+      </Fold>
       {curve && d.frontier_strength != null && models.length > 0 && (
         <Fold title={`Model results and fitted curve · ${d.n_models} models`} id="headroom-models">
           <ModelPlot
@@ -255,40 +262,47 @@ function Reliability({ b, axis }: { b: Benchmark; axis: AxisScore }) {
   );
   return (
     <>
-      <div className="measure-evidence">
-        <dl>
-          <Step label="Recent scores">
-            {d.median_stderr != null && (
-              <>
-                For {count(d.recent_models, "recent model")}, the typical uncertainty (one standard error) is{" "}
-                <strong>{gap(d.median_stderr)}</strong>.{" "}
-              </>
-            )}
-            {d.method === "scatter"
-              ? "We estimated it from how far results fall from the fitted curve. This can overstate uncertainty."
-              : estimates
-                ? `We estimated it from ${b.data?.n_items ?? "the available"} items. It leaves out variation between runs.`
-                : "We used the published error estimates."}
-          </Step>
-          <Step label="Record gains">
-            {d.frontier_gap == null ? (
-              "Too few dated records show how large a typical improvement is. "
-            ) : (
-              <>
-                A typical new record improves by <strong>{gap(d.frontier_gap)}</strong>.{" "}
-              </>
-            )}
-            The benchmark needs a gap of about <strong>{gap(d.mdd)}</strong> to tell two models apart reliably.
-          </Step>
-          {d.rank_stability != null && (
-            <Step label="Simulated reruns">
-              We simulated two runs of the top {Math.min(d.n_models, 10)} models 1,000 times. The runs agreed on which model
-              in a pair scored higher about <strong>{percent((1 + d.rank_stability) / 2)}</strong> of the time.
-            </Step>
-          )}
-        </dl>
-      </div>
+      <Stats
+        entries={[
+          ["Typical record gain", d.frontier_gap == null ? "N/A" : gap(d.frontier_gap)],
+          ["Detectable gap", gap(d.mdd)],
+          ["Rerun agreement", d.rank_stability == null ? "N/A" : percent((1 + d.rank_stability) / 2)],
+        ]}
+      />
       <Fold title="Reliability calculation">
+        <div className="measure-evidence">
+          <dl>
+            <Step label="Recent scores">
+              {d.median_stderr != null && (
+                <>
+                  For {count(d.recent_models, "recent model")}, the typical uncertainty (one standard error) is{" "}
+                  <strong>{gap(d.median_stderr)}</strong>.{" "}
+                </>
+              )}
+              {d.method === "scatter"
+                ? "We estimated it from how far results fall from the fitted curve. This can overstate uncertainty."
+                : estimates
+                  ? `We estimated it from ${b.data?.n_items ?? "the available"} items. It leaves out variation between runs.`
+                  : "We used the published error estimates."}
+            </Step>
+            <Step label="Record gains">
+              {d.frontier_gap == null ? (
+                "Too few dated records show how large a typical improvement is. "
+              ) : (
+                <>
+                  A typical new record improves by <strong>{gap(d.frontier_gap)}</strong>.{" "}
+                </>
+              )}
+              The benchmark needs a gap of about <strong>{gap(d.mdd)}</strong> to tell two models apart reliably.
+            </Step>
+            {d.rank_stability != null && (
+              <Step label="Simulated reruns">
+                We simulated two runs of the top {Math.min(d.n_models, 10)} models 1,000 times. The runs agreed on which
+                model in a pair scored higher about <strong>{percent((1 + d.rank_stability) / 2)}</strong> of the time.
+              </Step>
+            )}
+          </dl>
+        </div>
         <div className="my-6">
           {d.snr_score != null && <Meter label="Signal vs. noise" value={d.snr_score} color={groupColor(b.group)} />}
           {d.power != null && <Meter label="Detecting record gains" value={d.power} color={groupColor(b.group)} />}
@@ -361,11 +375,12 @@ export function ScoreReasons({
       {key === "discriminative_power" && <Headroom b={b} axis={axis} models={models} />}
       {key === "reliability" && <Reliability b={b} axis={axis} />}
       <div className="source-links mb-0">
-        {models.length > 0 && <NextLink href="#model-scores">All {models.length} model results</NextLink>}
+        <NextLink href={`/method/#${key}`}>Scoring rules</NextLink>
+        {models.length > 0 && <NextLink href="#model-scores">{models.length} results</NextLink>}
         <NextLink href="#sources">Data and settings</NextLink>
         {key === "novelty" && (
           <NextLink href="https://epoch.ai/benchmarks" external>
-            Epoch comparison data
+            Epoch data
           </NextLink>
         )}
       </div>

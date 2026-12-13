@@ -117,7 +117,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                     ) : (
                       <AuditPanel b={b} data={data} axis={axis} />
                     ))}
-                  <NextLink href={`/method/#${key}`}>Scoring rules for {label}</NextLink>
+                  {(!axis || !measured.has(key)) && <NextLink href={`/method/#${key}`}>Scoring rules</NextLink>}
                 </div>
               </details>
             );

@@ -91,6 +91,66 @@ function Check({
   const headline = first && first.length <= 100 && !first.includes("://") ? first : null;
   const body = headline ? note.slice(headline.length).trim() : note;
   const Heading = shortcut ? "h3" : "h4";
+  const evidence = (
+    <>
+      {" "}
+      {body && (
+        <p>
+          <Linkified text={body} />
+        </p>
+      )}
+      <div className="citations">
+        {f.evidence.map((e, i) => (
+          <Cite key={i} e={e} b={b} />
+        ))}
+        {shortcut ? (
+          <>
+            <details className="review-source">
+              <summary>
+                Rule {f.id} <Icon name="down" size={14} />
+              </summary>
+              <p>{f.text}</p>
+              <p>
+                <strong>Example of a failure</strong> · {shortcutExamples[f.id]}
+              </p>
+              {state === "unknown" && (
+                <p>This check stays in the total. Without a documented failure, it adds no shortcut penalty.</p>
+              )}
+              <div className="source-links">
+                <a href={`#check-${f.id}`}>
+                  {state === "pass" ? "Full" : state === "half" ? "Half" : "Zero"} credit in {axis}
+                </a>
+                <a href="#factor">Rating impact</a>
+                <a href={`/method/#rule-${f.id}`}>Full rule</a>
+              </div>
+            </details>
+            {review && <ReviewNote b={b} f={f} review={review} />}
+          </>
+        ) : (
+          <>
+            <a className="rule-link" href={`/method/#rule-${f.id}`}>
+              Rule {f.id}
+            </a>
+            {isShortcut && scored && <a href={`#shortcut-${f.id}`}>Shortcut evidence</a>}
+            {fix && <a href={`#change-${f.id}`}>Suggested fix{fix.gain != null && ` (+${points(fix.gain)} pts)`}</a>}
+          </>
+        )}
+      </div>
+    </>
+  );
+  if (!shortcut && state !== "fail")
+    return (
+      <details id={id} className="ledger-item" suppressHydrationWarning>
+        <summary>
+          <span style={{ color }}>
+            <Icon name={state} size={17} />
+          </span>
+          {checkNames[f.id] ?? f.id}
+          <Icon name="down" size={16} />
+        </summary>
+        <div>{evidence}</div>
+      </details>
+    );
   return (
     <article className="audit-entry" id={id} tabIndex={-1} data-outcome={state}>
       <span style={{ color }} aria-hidden>
@@ -101,48 +161,16 @@ function Check({
           <Heading>{headline ?? checkNames[f.id] ?? f.id}</Heading>
           {shortcut && <span style={{ color }}>{label}</span>}
         </div>
-        {body && (
-          <p>
-            <Linkified text={body} />
-          </p>
+        {headline ? (
+          <details className="finding-proof" suppressHydrationWarning>
+            <summary>
+              Evidence <Icon name="down" size={14} />
+            </summary>
+            {evidence}
+          </details>
+        ) : (
+          evidence
         )}
-        <div className="citations">
-          {f.evidence.map((e, i) => (
-            <Cite key={i} e={e} b={b} />
-          ))}
-          {shortcut ? (
-            <>
-              <details className="review-source">
-                <summary>
-                  Rule {f.id} <Icon name="down" size={14} />
-                </summary>
-                <p>{f.text}</p>
-                <p>
-                  <strong>Example of a failure</strong> · {shortcutExamples[f.id]}
-                </p>
-                {state === "unknown" && (
-                  <p>This check stays in the total. Without a documented failure, it adds no shortcut penalty.</p>
-                )}
-                <div className="source-links">
-                  <a href={`#check-${f.id}`}>
-                    {state === "pass" ? "Full" : state === "half" ? "Half" : "Zero"} credit in {axis}
-                  </a>
-                  <a href="#factor">Rating impact</a>
-                  <a href={`/method/#rule-${f.id}`}>Full rule</a>
-                </div>
-              </details>
-              {review && <ReviewNote b={b} f={f} review={review} />}
-            </>
-          ) : (
-            <>
-              <a className="rule-link" href={`/method/#rule-${f.id}`}>
-                Rule {f.id}
-              </a>
-              {isShortcut && scored && <a href={`#shortcut-${f.id}`}>Shortcut evidence</a>}
-              {fix && <a href={`#change-${f.id}`}>Suggested fix{fix.gain != null && ` (+${points(fix.gain)} pts)`}</a>}
-            </>
-          )}
-        </div>
       </div>
     </article>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { categoryOf, groupColor } from "@/lib/categories";
 import { corr, count, percent, points } from "@/lib/explain";
-import { comparisonLimit, noveltyOutcome, pairedModels, sameDirection, type Comparison } from "@/lib/novelty";
+import { comparisonLimit, noveltyOutcome, pairedModels, type Comparison } from "@/lib/novelty";
 import { taskDesign } from "@/lib/task-design";
 import type { AxisScore, Benchmark, Leaderboard, ModelScore } from "@/lib/types";
 import { Fold, NextLink } from "./reader-parts";
@@ -23,7 +23,6 @@ function DesignChange({ b, data }: Pick<Props, "b" | "data">) {
   if (!description && !note?.length) return null;
   return (
     <section className="novelty-block">
-      <h3>Task design</h3>
       {previous.length > 0 && (
         <div className="comparison-name">
           Compared with{" "}
@@ -79,9 +78,8 @@ function DesignComparison({ b, data, axis }: Omit<Props, "models">) {
         <h3>Design comparison</h3>
         <p>
           {missing
-            ? `Comparing results requires 10 shared models. The most we found was ${d.max_shared}.`
+            ? `At most ${d.max_shared} shared models. A score comparison needs 10.`
             : "The available model scores didn’t give us a usable comparison."}{" "}
-          We checked for similar tasks and grading methods in the same field.
         </p>
         {peer && (
           <table className="reading-table">
@@ -106,6 +104,7 @@ function DesignComparison({ b, data, axis }: Omit<Props, "models">) {
       </section>
       <ScoreDecision axis={axis} />
       <Fold title="Comparison rules and scoring">
+        <p>{noveltyOutcome(axis).reason}</p>
         <p>
           We look for benchmarks in {categoryOf(data, b.category)?.label ?? "the same area"} with a Headroom score of at
           least 10.{" "}
@@ -144,11 +143,22 @@ function DesignComparison({ b, data, axis }: Omit<Props, "models">) {
 
 function ScoreDecision({ axis }: { axis: AxisScore }) {
   const outcome = noveltyOutcome(axis);
+  const d = axis.detail;
+  const captions = {
+    uncertain: `The overlap with ${d.nearest?.name} could be due to chance.`,
+    overlap: `Models that beat expectations on ${d.nearest?.name} tend to do so here too.`,
+    "no-positive": "No test repeated the same pattern.",
+    "no-pairs": "No test qualified. Default score of 100.",
+    "no-design": "No comparable design. Default score of 100.",
+    design: d.nearest ? `${points(d.nearest.similarity)}% design match with ${d.nearest.name}` : "",
+    "no-estimate": "Too little variation to compare.",
+    missing: "Too little evidence to score.",
+  };
   return (
-    <section className="novelty-block score-decision" data-decision={outcome.kind}>
-      <h3>{outcome.label}</h3>
-      <p>{outcome.reason}</p>
-    </section>
+    <div className="decision-line" data-decision={outcome.kind}>
+      <strong>{axis.score === 1 ? "No deduction" : outcome.label}</strong>
+      <span>{captions[outcome.kind]}</span>
+    </div>
   );
 }
 
@@ -163,38 +173,22 @@ function ModelComparison({ b, data, axis, models }: Props) {
   const hasPairs = near && shared.length > 0 && shared.length === near.n;
   return (
     <>
+      <ScoreDecision axis={axis} />
       <section className="novelty-block">
-        <h3>Model comparison</h3>
         {d.considered > 0 ? (
           <>
-            <p>
-              We estimate each model’s score from its other results. If an earlier test reliably predicts the gap between
-              that estimate and the actual score, Novelty drops.
-            </p>
             {near && (
-              <div className="comparison-stats">
-                <span>
-                  {d.considered === 1 ? "Compared with" : `Closest of ${d.considered} tests`}{" "}
-                  <strong>
-                    <Peer data={data} name={near.name} />
-                  </strong>
-                </span>
-                <span>
-                  Shared models <strong>{near.n}</strong>
-                </span>
+              <div className="match-title">
+                <div>
+                  <small>{d.considered === 1 ? "Compared with" : `Closest of ${d.considered} tests`}</small>
+                  <h3>
+                    <Peer name={near.name} data={data} />
+                  </h3>
+                </div>
+                <span>{hasPairs ? "One model per column" : count(near.n, "shared model")}</span>
               </div>
             )}
-            {hasPairs && (
-              <>
-                <NoveltyExample rows={shared} name={b.name} peer={near.name} />
-                <p className="comparison-summary">
-                  <strong>
-                    {sameDirection(shared)} of {shared.length} models
-                  </strong>{" "}
-                  scored above both estimates or below both. The size of the gaps matters too.
-                </p>
-              </>
-            )}
+            {hasPairs && <NoveltyExample rows={shared} name={b.name} peer={near.name} />}
             {!near && rows.length > 0 && (
               <dl className="comparison-tally">
                 {rows.map((x) => (
@@ -210,11 +204,7 @@ function ModelComparison({ b, data, axis, models }: Props) {
           </>
         ) : (
           <>
-            <p>
-              {excluded
-                ? `We ruled out ${count(excluded, "test")}. Each appears under the first rule that excluded it.`
-                : "There were no other tests to compare."}
-            </p>
+            <p>{excluded ? `${count(excluded, "test")} excluded` : "There were no other tests to compare."}</p>
             {excluded > 0 && (
               <dl className="comparison-tally">
                 <div>
@@ -234,147 +224,150 @@ function ModelComparison({ b, data, axis, models }: Props) {
           </>
         )}
       </section>
-      <ScoreDecision axis={axis} />
-      {hasPairs && (
-        <Fold title={`All ${near.n} shared models`} id="novelty-models">
-          <ModelPlot kind="novelty" name={b.name} rows={shared} color={groupColor(b.group)} peer={near.name} />
-        </Fold>
-      )}
-      {d.considered > 0 && (
-        <Fold title="Scoring and uncertainty" id="novelty-calculation">
-          {near && limit && (
+      <Fold title="Comparison data and scoring">
+        {hasPairs && (
+          <Fold title={`All ${near.n} shared models`} id="novelty-models">
+            <ModelPlot kind="novelty" name={b.name} rows={shared} color={groupColor(b.group)} peer={near.name} />
+          </Fold>
+        )}
+        {d.considered > 0 && (
+          <Fold title="Scoring and uncertainty" id="novelty-calculation">
+            <p>{noveltyOutcome(axis).reason}</p>
+            {near && limit && (
+              <p>
+                With {near.n} shared models, the correlation between the gaps must exceed{" "}
+                <strong>{corr(limit.cutoff)}</strong> before we deduct points. The comparison with {near.name} reached{" "}
+                <strong>{corr(near.r)}</strong>.
+              </p>
+            )}
             <p>
-              With {near.n} shared models, the correlation between the gaps must exceed <strong>{corr(limit.cutoff)}</strong>{" "}
-              before we deduct points. The comparison with {near.name} reached <strong>{corr(near.r)}</strong>.
+              A correlation of 1 means the gaps move together perfectly. At zero, there is no linear relationship between
+              them. Only a positive correlation can lower Novelty.
             </p>
-          )}
-          <p>
-            A correlation of 1 means the gaps move together perfectly. At zero, there is no linear relationship between them.
-            Only a positive correlation can lower Novelty.
-          </p>
-          <p>
-            We compare matching model versions. For each pair, we convert scores to log odds after limiting them to 1%
-            through 99%. We fit a separate line to each set of scores using overall model strength. The example opens on the
-            model that fell furthest below its estimate here on that scale. The table shows percentages, so for scores below
-            1% or above 99% the gap can change direction.
-          </p>
-          {d.r2_general != null && (
             <p>
-              Overall strength explains {percent(d.r2_general)} of the variation in {b.name} scores on the log-odds scale
-              across {count(d.matched, "model")}. This shared trend costs no points.
+              We compare matching model versions. For each pair, we convert scores to log odds after limiting them to 1%
+              through 99%. We fit a separate line to each set of scores using overall model strength. The example opens on
+              the model that fell furthest below its estimate here on that scale. The table shows percentages, so for scores
+              below 1% or above 99% the gap can change direction.
             </p>
-          )}
-          {near && limit && (
-            <>
+            {d.r2_general != null && (
               <p>
-                With {near.name}, the correlation is {corr(near.r_raw)} before removing this trend and {corr(near.r)}{" "}
-                afterward.
+                Overall strength explains {percent(d.r2_general)} of the variation in {b.name} scores on the log-odds scale
+                across {count(d.matched, "model")}. This shared trend costs no points.
               </p>
+            )}
+            {near && limit && (
+              <>
+                <p>
+                  With {near.name}, the correlation is {corr(near.r_raw)} before removing this trend and {corr(near.r)}{" "}
+                  afterward.
+                </p>
+                <p>
+                  We use a one-sided 95% confidence interval to allow for variation in which models took both tests. For this
+                  pair the lower end is {corr(limit.lower)}. We use zero if the interval includes zero.
+                </p>
+                <p>
+                  We square the largest such lower bound across eligible comparisons and deduct that fraction of 100 points.
+                  The confidence interval applies to each pair separately. Checking many pairs can increase the chance of a
+                  spurious match.
+                </p>
+                <p className="formula">
+                  100 × (1 − {corr(near.r_low)}²) ≈ {points(axis.score!, 0)}
+                </p>
+                <p>
+                  We use Fisher’s transformation. We subtract 1.645 ÷ √({near.n} − 4) from the inverse hyperbolic tangent of{" "}
+                  {corr(near.r)} and convert back with the hyperbolic tangent. Four accounts for the usual three degrees of
+                  freedom and one adjustment for strength.
+                </p>
+              </>
+            )}
+            {!near && (
               <p>
-                We use a one-sided 95% confidence interval to allow for variation in which models took both tests. For this
-                pair the lower end is {corr(limit.lower)}. We use zero if the interval includes zero.
+                None of the comparisons gave a positive correlation after adjusting for overall strength, so the deduction is
+                zero.
               </p>
-              <p>
-                We square the largest such lower bound across eligible comparisons and deduct that fraction of 100 points.
-                The confidence interval applies to each pair separately. Checking many pairs can increase the chance of a
-                spurious match.
-              </p>
-              <p className="formula">
-                100 × (1 − {corr(near.r_low)}²) ≈ {points(axis.score!, 0)}
-              </p>
-              <p>
-                We use Fisher’s transformation. We subtract 1.645 ÷ √({near.n} − 4) from the inverse hyperbolic tangent of{" "}
-                {corr(near.r)} and convert back with the hyperbolic tangent. Four accounts for the usual three degrees of
-                freedom and one adjustment for strength.
-              </p>
-            </>
-          )}
-          {!near && (
+            )}
+          </Fold>
+        )}
+        {(rows.length > 0 || d.later?.length > 0 || d.saturated?.length > 0 || small.length > 0) && (
+          <Fold title={rows.length ? `${count(rows.length, "comparison")} and exclusions` : "Excluded comparisons"}>
             <p>
-              None of the comparisons gave a positive correlation after adjusting for overall strength, so the deduction is
-              zero.
+              Each pair needs 10 shared model versions with strength estimates.{" "}
+              {d.released ? `The release cutoff was ${d.released}.` : "There was no release cutoff for this benchmark."} We
+              skip tests with less than 10% of the usable scoring range left. Tests with missing dates can qualify.
             </p>
-          )}
-        </Fold>
-      )}
-      {(rows.length > 0 || d.later?.length > 0 || d.saturated?.length > 0 || small.length > 0) && (
-        <Fold title={rows.length ? `${count(rows.length, "comparison")} and exclusions` : "Excluded comparisons"}>
-          <p>
-            Each pair needs 10 shared model versions with strength estimates.{" "}
-            {d.released ? `The release cutoff was ${d.released}.` : "There was no release cutoff for this benchmark."} We
-            skip tests with less than 10% of the usable scoring range left. Tests with missing dates can qualify.
-          </p>
-          {rows.length > 0 && (
-            <>
-              <p className="my-2 text-[13px]">
-                Correlations before and after adjusting for strength. The largest lower bound sets the deduction. Ties use
-                the higher adjusted correlation.
-              </p>
-              <ul className="num divide-y divide-line text-[13px] sm:hidden">
-                {rows.map((x) => (
-                  <li key={x.name} className="py-2">
-                    <div className="flex justify-between gap-3">
-                      <strong>
-                        <Peer data={data} name={x.name} />
-                      </strong>
-                      <span className="shrink-0">{x.n} shared</span>
-                    </div>
-                    <div className="mt-1 flex flex-wrap justify-between gap-x-3">
-                      <span>
-                        {corr(x.r_raw)} → {corr(x.r)}
-                      </span>
-                      <span>Lower bound {corr(x.r_low)}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <div className="hidden overflow-x-auto sm:block">
-                <table className="num w-full text-right text-[13px] [overflow-wrap:normal]">
-                  <thead>
-                    <tr>
-                      {["Benchmark", "Shared models", "Before", "After", "Lower bound"].map((x) => (
-                        <th key={x} scope="col" className="px-1 py-2 font-medium first:text-left">
-                          {x}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((x) => (
-                      <tr key={x.name} className="border-t border-line">
-                        <th scope="row" className="px-1 py-2 text-left font-normal">
+            {rows.length > 0 && (
+              <>
+                <p className="my-2 text-[13px]">
+                  Correlations before and after adjusting for strength. The largest lower bound sets the deduction. Ties use
+                  the higher adjusted correlation.
+                </p>
+                <ul className="num divide-y divide-line text-[13px] sm:hidden">
+                  {rows.map((x) => (
+                    <li key={x.name} className="py-2">
+                      <div className="flex justify-between gap-3">
+                        <strong>
                           <Peer data={data} name={x.name} />
-                        </th>
-                        <td className="px-1">{x.n}</td>
-                        <td className="px-1">{corr(x.r_raw)}</td>
-                        <td className="px-1">{corr(x.r)}</td>
-                        <td className="px-1">{corr(x.r_low)}</td>
+                        </strong>
+                        <span className="shrink-0">{x.n} shared</span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap justify-between gap-x-3">
+                        <span>
+                          {corr(x.r_raw)} → {corr(x.r)}
+                        </span>
+                        <span>Lower bound {corr(x.r_low)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden overflow-x-auto sm:block">
+                  <table className="num w-full text-right text-[13px] [overflow-wrap:normal]">
+                    <thead>
+                      <tr>
+                        {["Benchmark", "Shared models", "Before", "After", "Lower bound"].map((x) => (
+                          <th key={x} scope="col" className="px-1 py-2 font-medium first:text-left">
+                            {x}
+                          </th>
+                        ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-          {d.saturated?.length > 0 && (
-            <p className="mt-3">
-              <strong>Under 10% room</strong> · {d.saturated.join(", ")}
-            </p>
-          )}
-          {d.later?.length > 0 && (
-            <p className="mt-2">
-              <strong>Same date or later</strong> · {d.later.join(", ")}
-            </p>
-          )}
-          {small.length > 0 && (
-            <details className="mt-2">
-              <summary className="cursor-pointer font-medium">Fewer than 10 shared models ({small.length})</summary>
-              <p className="mt-2 text-[13px]">Epoch series with the number of shared model versions in parentheses.</p>
-              <p className="mt-1 text-[13px]">{small.map(([name, n]) => `${name} (${n})`).join(", ")}</p>
-            </details>
-          )}
-        </Fold>
-      )}
+                    </thead>
+                    <tbody>
+                      {rows.map((x) => (
+                        <tr key={x.name} className="border-t border-line">
+                          <th scope="row" className="px-1 py-2 text-left font-normal">
+                            <Peer data={data} name={x.name} />
+                          </th>
+                          <td className="px-1">{x.n}</td>
+                          <td className="px-1">{corr(x.r_raw)}</td>
+                          <td className="px-1">{corr(x.r)}</td>
+                          <td className="px-1">{corr(x.r_low)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+            {d.saturated?.length > 0 && (
+              <p className="mt-3">
+                <strong>Under 10% room</strong> · {d.saturated.join(", ")}
+              </p>
+            )}
+            {d.later?.length > 0 && (
+              <p className="mt-2">
+                <strong>Same date or later</strong> · {d.later.join(", ")}
+              </p>
+            )}
+            {small.length > 0 && (
+              <details className="mt-2">
+                <summary className="cursor-pointer font-medium">Fewer than 10 shared models ({small.length})</summary>
+                <p className="mt-2 text-[13px]">Epoch series with the number of shared model versions in parentheses.</p>
+                <p className="mt-1 text-[13px]">{small.map(([name, n]) => `${name} (${n})`).join(", ")}</p>
+              </details>
+            )}
+          </Fold>
+        )}
+      </Fold>
     </>
   );
 }
@@ -383,7 +376,6 @@ export function NoveltyReport(props: Props) {
   const { axis, b, data } = props;
   return (
     <div className="novelty-report">
-      <DesignChange b={b} data={data} />
       {axis.score == null ? (
         <ScoreDecision axis={axis} />
       ) : axis.detail.method === "catalog" ? (
@@ -391,6 +383,9 @@ export function NoveltyReport(props: Props) {
       ) : (
         <ModelComparison {...props} />
       )}
+      <Fold title="Task design">
+        <DesignChange b={b} data={data} />
+      </Fold>
     </div>
   );
 }
