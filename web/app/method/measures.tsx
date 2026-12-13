@@ -352,10 +352,6 @@ export function Headroom({ data }: { data: Leaderboard }) {
         <h2>Headroom</h2>
         <p>{definitions.discriminative_power}</p>
       </div>
-      <p>
-        The strongest models may never have taken this test. We estimate where they would land and how long the
-        remaining room might last. <a href="#headroom-method">Equations and assumptions</a>
-      </p>
       {b && axis?.score != null && d?.frontier_strength != null && d.months_to_90 != null && rows.length > 0 ? (
         <>
           <ModelPlot
@@ -414,8 +410,8 @@ export function Headroom({ data }: { data: Leaderboard }) {
             </p>
             <p>
               The solid line spans the weakest to strongest matched model. Dashes show predictions beyond those
-              observations. We flag lower confidence whenever the frontier lies outside that range. This is a warning
-              about extrapolation, not a statistical interval or a second rating penalty.
+              observations. The diamond shows where we read the fitted curve. Changing the frontier moves the
+              diamond along the curve without changing its slope.
             </p>
           </div>
         </div>
@@ -457,7 +453,7 @@ export function Headroom({ data }: { data: Leaderboard }) {
           <h4>Estimate room left</h4>
           <div>
             <p>
-              F is the median strength of the five strongest models on the full scale. Using the median limits the
+              F is the median strength of the five strongest model versions on the full scale, including settings from the same provider. Using the median limits the
               influence of an unusually strong leader. We evaluate the curve at F, even if those models have no reported
               score here.
             </p>

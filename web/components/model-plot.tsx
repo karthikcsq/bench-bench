@@ -86,7 +86,6 @@ export function ModelPlot(props: Plot) {
   );
   const minStrength = Math.min(...pts.map((p) => p.x));
   const maxStrength = Math.max(...pts.map((p) => p.x));
-  const gap = curve ? Math.max(0, minStrength - props.frontier, props.frontier - maxStrength) : 0;
   const [left, right] = extent([...pts.map((p) => p.x), ...(curve ? [props.frontier] : [])], !curve && adjusted);
   const [bottom, top] = curve
     ? [0, Math.max(1, props.high, ...pts.map((p) => p.y))]
@@ -182,10 +181,29 @@ export function ModelPlot(props: Plot) {
             ))}
           </svg>
           <div className="origin-x" style={{ left: `${x(props.frontier)}%`, borderStyle: "dashed" }} />
-          <span
-            className="frontier-mark"
+          <button
+            type="button"
+            className="frontier-target"
+            aria-label={`Expected score ${percent(fitted(props.frontier))} at strength ${props.frontier.toFixed(2)}, the median of the five strongest model versions`}
             style={{ left: `${x(props.frontier)}%`, top: `${y(fitted(props.frontier))}%` }}
-          />
+            onClick={(e) => e.currentTarget.focus({ preventScroll: true })}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") e.currentTarget.dataset.dismissed = "true";
+            }}
+            onFocus={(e) => delete e.currentTarget.dataset.dismissed}
+            onPointerEnter={(e) => delete e.currentTarget.dataset.dismissed}
+          >
+            <span className="frontier-mark" />
+            <span
+              className="frontier-tip"
+              aria-hidden="true"
+              data-side={x(props.frontier) > 55 ? "left" : "right"}
+              data-below={y(fitted(props.frontier)) < 45}
+            >
+              <strong>{percent(fitted(props.frontier))} expected score</strong>
+              Strength {props.frontier.toFixed(2)} · Median of the five strongest model versions
+            </span>
+          </button>
         </>
       )}
       <svg
@@ -336,36 +354,18 @@ export function ModelPlot(props: Plot) {
           )}
         </div>
       )}
-      <p className="plot-legend">
-        {curve ? (
-          <>
-            The diamond marks the expected score ({percent(fitted(props.frontier))}) at the median{" "}
-            <a href="/method/#model-strength">strength</a> of the top five.
-            <span className="extrapolation">
-              {gap > 0 ? (
-                <>
-                  <strong>Lower confidence.</strong> The frontier ({props.frontier.toFixed(2)}) falls{" "}
-                  {gap < 0.005 ? "less than 0.005" : gap.toFixed(2)} strength units outside the measured range (
-                  {minStrength.toFixed(2)} to {maxStrength.toFixed(2)}).
-                </>
-              ) : (
-                <>
-                  The frontier falls within the measured strength range ({minStrength.toFixed(2)} to{" "}
-                  {maxStrength.toFixed(2)}).
-                </>
-              )}{" "}
-              <a href="/method/#headroom-method">How to read the curve</a>
-            </span>
-          </>
-        ) : adjusted ? (
-          <>
-            Upper right means the model beat both estimates. Chart axes use{" "}
-            <a href="/method/#model-strength">log odds</a>.
-          </>
-        ) : (
-          <>Each dot shows one model on both tests.</>
-        )}
-      </p>
+      {!curve && (
+        <p className="plot-legend">
+          {adjusted ? (
+            <>
+              Upper right means the model beat both estimates. Chart axes use{" "}
+              <a href="/method/#model-strength">log odds</a>.
+            </>
+          ) : (
+            <>Each dot shows one model on both tests.</>
+          )}
+        </p>
+      )}
     </figure>
   );
 }

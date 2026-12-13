@@ -26,7 +26,7 @@ The audit checks for results published within six months. Separately, the newest
 
 For each target we consider recent models seen on another test in its category. We rank by strength estimated without the target, with at least three other tests per version and release within 182 days of the snapshot. We take the most widely measured eligible version per public name and up to five leading names. Any matched setting counts. Coverage needs at least three eligible names. Both measures need dated matches for at least half of the score rows and at least one match. Unmatched names and private runs can leave gaps. A model release date cannot tell us when an evaluation ran.
 
-Headroom uses the global strength frontier. Dashed segments mark extrapolation outside the observed strength range. A lower-confidence warning leaves Headroom points unchanged.
+Headroom uses the global strength frontier. Dashed segments mark extrapolation outside the observed strength range. The diamond shows the fitted score at the median strength of the five strongest model versions.
 
 ## Shortcut penalty
 
