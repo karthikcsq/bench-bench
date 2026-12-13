@@ -1,69 +1,6 @@
 import { gateFactor, percent, points } from "@/lib/explain";
-import { Equation } from "./reader-parts";
-
-// Use the same scale for the interactive example and published reports.
-// A missing test is in the denominator, but never counts as a failed check.
-export function ShortcutScale({
-  share,
-  threshold,
-  label = "Checks without a failure",
-}: {
-  share: number;
-  threshold: number;
-  label?: string;
-}) {
-  return (
-    <div
-      className="shortcut-scale num"
-      role="img"
-      aria-label={`${label} · ${percent(share)}. No extra penalty at ${percent(threshold)} or higher.`}
-    >
-      <div className="scale-line" aria-hidden="true" data-stacked={share < 0.39 || share > threshold - 0.19}>
-        <span className="scale-title">{label}</span>
-        {[0, 0.2, 0.4, 0.6, 0.8, 1].map((x) => (
-          <span key={x} className="scale-tick" style={{ left: percent(x) }}>
-            {percent(x)}
-          </span>
-        ))}
-        <span className="scale-cutoff" style={{ left: percent(threshold) }}>
-          <span>No penalty at {percent(threshold)}+</span>
-        </span>
-        <span className="scale-position" style={{ left: percent(share) }} />
-        <strong
-          className="scale-value"
-          data-edge={share < 0.05 ? "start" : share > 0.95 ? "end" : undefined}
-          style={{ left: percent(share) }}
-        >
-          {percent(share)}
-        </strong>
-      </div>
-    </div>
-  );
-}
 
 type Calculation = { base: number; share: number; threshold: number };
-
-export function RatingEquation({ base, share, threshold }: Calculation) {
-  const factor = gateFactor(share, threshold);
-  const shown = Number(factor.toFixed(4));
-  const rounded = points(base * factor, 0);
-  return (
-    <div className="rating-equation" data-penalty={factor < 1 && base > 0}>
-      <Equation
-        labels={["Weighted average", "Penalty factor", "Final rating"]}
-        values={[
-          points(base),
-          <a key="factor" href="#shortcut-formula">
-            {shown}
-          </a>,
-          <output key="result" aria-label="Rating">
-            {rounded}
-          </output>,
-        ]}
-      />
-    </div>
-  );
-}
 
 export function PenaltyMath({ base, share, threshold }: Calculation) {
   const kept = Math.min(1, share / threshold);

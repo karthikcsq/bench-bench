@@ -1,6 +1,6 @@
 // Shared by the report and the corresponding Method panel.
 export const definitions: Record<string, string> = {
-  shortcuts: "Shortcut checks look for ways to earn credit without solving the task.",
+  shortcuts: "A shortcut earns credit without solving the task.",
   novelty: "Novelty measures how much a test tells us beyond existing benchmarks.",
   construct_validity: "Claim measures how well the tasks test the skill the authors say they measure.",
   usefulness: "Adoption measures how widely people use the benchmark to evaluate models.",

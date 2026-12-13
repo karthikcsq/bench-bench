@@ -27,6 +27,7 @@ class Page(HTMLParser):
         self.downloads = {}
         self.plots = set()
         self.categories = []
+        self.pickers = []
         self.definitions = 0
         self.shortcut_outcomes = {}
         self.novelty_decisions = []
@@ -47,6 +48,8 @@ class Page(HTMLParser):
             self.definitions += 1
         if tag == "p" and a.get("class") == "question":
             self.question = True
+        if tag == "details" and a.get("name") == "check-picker":
+            self.pickers.append("open" in a)
         if tag == "details" and "category-report" in a.get("class", "").split():
             assert a.get("name") == "report"
             if anchor == "shortcuts":
@@ -105,6 +108,7 @@ def main():
     home, method = pages["/"], pages["/method/"]
     axes = {a["key"] for a in data["axes"]}
     shortcuts = set(data["shortcut_checks"])
+    assert len(method.pickers) == len(shortcuts) and sum(method.pickers) == 1
     assert set(REPORT_ORDER) == axes
     assert {"shortcut-formula", "shortcut-checks", "missing-evidence", "grader-tests"} <= method.ids
     assert {f"example-{key}" for key in shortcuts} <= method.ids
@@ -145,6 +149,9 @@ def main():
         cuts = next(a["detail"]["shortcuts"] for a in b["axes"] if a["axis"] == "outcome_validity")
         failed = {k for k, v in page.shortcut_outcomes.items() if v == "fail"}
         unknown = {k for k, v in page.shortcut_outcomes.items() if v == "unknown"}
+        assert len(page.pickers) == len(page.shortcut_outcomes), slug
+        assert sum(page.pickers) == int(bool(page.pickers)), slug
+        assert {"#" + k for k in axes | {"scores", "shortcuts"}} <= page.links, slug
         assert failed == set(cuts["failed"]), (slug, "failed shortcuts", failed)
         assert unknown == set(cuts["not_shown"] + cuts["untested"]), (slug, "unverified shortcuts", unknown)
         if not sample and "collected" in b["data"]["sources"]:

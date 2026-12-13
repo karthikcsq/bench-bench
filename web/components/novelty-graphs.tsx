@@ -66,7 +66,7 @@ export function NoveltyGraphs({ examples }: { examples: GraphExample[] }) {
             name={name}
             peer={peer}
             rows={rows}
-            color={adjust ? "#007365" : "#164ed9"}
+            color={adjust ? "var(--pass)" : "var(--link)"}
             linked={{ adjusted: adjust, correlation: adjust ? adjusted : raw, index, select }}
           />
         ))}

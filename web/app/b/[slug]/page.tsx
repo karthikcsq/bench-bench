@@ -44,18 +44,25 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
   return (
     <article className="benchmark-report reader">
       <ReportLinks />
+      <noscript>
+        <style>{".report-topics{display:none}#scores .category-report,#scores .category-report > summary{display:grid!important}"}</style>
+      </noscript>
       <div className="report-hero">
         <div>
           <a className="action-link" href="/#ratings">
             <Icon name="back" size={18} />
             All ratings
           </a>
-          <h1>{b.name}</h1>
-          {source && (
-            <NextLink href={source} external>
-              Benchmark source
-            </NextLink>
-          )}
+          <h1>
+            {source ? (
+              <a href={source}>
+                {b.name} <Icon name="external" />
+              </a>
+            ) : (
+              b.name
+            )}
+          </h1>
+          {questions[slug] && <p>{questions[slug]}</p>}
           {review && (
             <details className="review-note">
               <summary>
@@ -83,6 +90,15 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       </div>
       <div className="reader-body">
         <section id="scores" aria-labelledby="scores-title">
+          <nav className="report-topics" aria-label="Benchmark categories">
+            <a href="#scores">Scores</a>
+            <a href="#shortcuts">Shortcuts</a>
+            {data.axes.map((a) => (
+              <a key={a.key} href={`#${a.key}`}>
+                {a.label}
+              </a>
+            ))}
+          </nav>
           <h2 id="scores-title">Scores</h2>
           <details name="report" id="shortcuts" className="category-report shortcut-report" suppressHydrationWarning>
             <summary>
@@ -92,7 +108,6 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             <div className="category-content">
               <p className="measure-definition">{definitions.shortcuts}</p>
               <ShortcutPanel b={b} data={data} />
-              <NextLink href="/method/#shortcuts">Scoring rules</NextLink>
             </div>
           </details>
           {data.axes.map(({ key, label }) => {
@@ -109,7 +124,10 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                   <Icon name="right" size={19} />
                 </summary>
                 <div className="category-content">
-                  <p className="measure-definition">{definitions[key]}</p>
+                  <p className="measure-definition">
+                    <span>{definitions[key]}</span>
+                    <strong className="num">{value == null ? "N/A" : `${score(value)} / 100`}</strong>
+                  </p>
                   {axis && value === null && key !== "novelty" && <p>{explainAxis(b, key)}</p>}
                   {axis &&
                     (measured.has(key) ? (

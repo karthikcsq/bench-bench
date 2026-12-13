@@ -3,7 +3,7 @@ import { modelScores } from "@/lib/data";
 import { pairedModels, type Comparison } from "@/lib/novelty";
 import { NoveltyGraphs } from "@/components/novelty-graphs";
 import { definitions } from "@/lib/definitions";
-import { AXIS_DOCS, axisOf, percent, points } from "@/lib/explain";
+import { axisOf, percent, points } from "@/lib/explain";
 import type { Axis, Benchmark, Leaderboard } from "@/lib/types";
 import { appliesTo, checkNames, shortcutExamples, shortcuts } from "@/lib/checks";
 import { Example, Fold, Meter, NextLink, Stats } from "@/components/reader-parts";
@@ -75,7 +75,7 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
   const audit = (full + 0.5 * half) / total;
   return (
     <>
-      <h2>{AXIS_DOCS[axis.key].what}</h2>
+      <h2>{axis.label}</h2>
       <p className="lede">{definitions[axis.key]}</p>
       <Example>{example}</Example>
       {a && d && total > 0 && (
@@ -232,7 +232,7 @@ export function Headroom({ data }: { data: Leaderboard }) {
 
   return (
     <>
-      <h2>How much better can models still get?</h2>
+      <h2>Headroom</h2>
       <p className="lede">{definitions.discriminative_power}</p>
       {b && axis?.score != null && d?.frontier_strength != null && d.months_to_90 != null && rows.length > 0 ? (
         <>
@@ -318,7 +318,7 @@ export function Novelty({ data }: { data: Leaderboard }) {
     .slice(0, 2);
   return (
     <>
-      <h2>Do the results tell us anything new?</h2>
+      <h2>Novelty</h2>
       <p className="lede">{definitions.novelty}</p>
       {examples.length > 0 ? <NoveltyGraphs examples={examples} /> : <NoveltyCalculator />}
       <Fold title="When 100 is the default">
@@ -381,7 +381,7 @@ export function Reliability({ data }: { data: Leaderboard }) {
   const estimated = rows.filter((x) => axisOf(x, "reliability")?.detail.stderr_source === "estimated from item count");
   return (
     <>
-      <h2>Would the ranking hold up on a rerun?</h2>
+      <h2>Reliability</h2>
       <p className="lede">{definitions.reliability}</p>
       <Example>
         With a typical standard error of 2 points, two independent scores need a gap of roughly 8 points for a reliable

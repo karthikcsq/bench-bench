@@ -58,7 +58,7 @@ export const questions: Record<string, string> = {
   "mind2web-2": "Can an agent answer a research question with citations from the live web?",
   "mle-bench": "Can an agent build a model that earns a medal in a past Kaggle competition?",
   "mmau-pro": "Can a model reason about what it hears in an audio clip?",
-  "mmlu-pro": "Can a model choose the right answer from ten options across academic subjects?",
+  "mmlu-pro": "Multiple-choice questions across academic subjects.",
   "mmmu-pro": "Can a model use visual evidence to answer university-level questions?",
   multichallenge: "Can an assistant keep track of earlier requirements as a conversation changes?",
   multiloko: "How well does a model answer locally relevant questions in each of 31 languages?",

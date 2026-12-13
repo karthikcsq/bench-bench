@@ -1,3 +1,4 @@
+import { CheckExplorer } from "./check-explorer";
 import type { AxisScore, Benchmark, ChecklistItem, Finding, Leaderboard } from "@/lib/types";
 import { shortcutReview, type ShortcutReview } from "@/lib/data";
 import { evidenceHref } from "@/lib/format";
@@ -38,7 +39,8 @@ function ReviewNote({ b, f, review }: { b: Benchmark; f: Finding; review: Shortc
   if (!other) return null;
   const settled = review.settled.some((x) => x.id === f.id);
   const second =
-    other.status === "unverifiable" || (other.status === "fail" && (other.flaw_shown === false || !other.evidence.length))
+    other.status === "unverifiable" ||
+    (other.status === "fail" && (other.flaw_shown === false || !other.evidence.length))
       ? "unknown"
       : other.status;
   const differs = second !== outcome(f, shortcuts(b), false);
@@ -56,8 +58,8 @@ function ReviewNote({ b, f, review }: { b: Benchmark; f: Finding; review: Shortc
       ) : (
         differs && (
           <p>
-            This archived review used only the supplied files. The old comparison grouped missing evidence with failures. The
-            rating uses the current verdict above.
+            This archived review used only the supplied files. The old comparison grouped missing evidence with
+            failures. The rating uses the current verdict above.
           </p>
         )
       )}
@@ -67,8 +69,6 @@ function ReviewNote({ b, f, review }: { b: Benchmark; f: Finding; review: Shortc
     </details>
   );
 }
-
-const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
 
 function Check({
   f,
@@ -84,21 +84,19 @@ function Check({
   const fix = b.improvements?.find((x) => x.id === f.id);
   const { color, label } = outcomes[state];
   const id = `${shortcut ? "shortcut" : "check"}-${f.id}`;
-  // A short finding can stand as its own heading. Keep the full note intact for
-  // longer or technical findings, with the check name above it for orientation.
-  const note = f.note || f.text;
-  const first = shortcut && state === "fail" && f.note ? sentences.segment(f.note).containing(0)?.segment.trim() : null;
-  const headline = first && first.length <= 100 && !first.includes("://") ? first : null;
-  const body = headline ? note.slice(headline.length).trim() : note;
+  const body = f.note || f.text;
+  const chart =
+    shortcut && f.id === "O.b.3" && b.probe_meta && b.probes.some((p) => p.probe === "longest_option" && p.exploit);
   const Heading = shortcut ? "h3" : "h4";
   const evidence = (
     <>
       {state === "half" && (
         <p>
-          <strong>Half credit.</strong> The authors describe the practice. The citations don’t show how it works in code or data.
+          <strong>Half credit.</strong> The authors describe the practice. The citations don’t show how it works in code
+          or data.
         </p>
       )}
-      {body && (
+      {body && (!shortcut || chart) && (
         <p>
           <Linkified text={body} />
         </p>
@@ -162,16 +160,29 @@ function Check({
       </span>
       <div>
         <div className="check-title">
-          <Heading>{headline ?? checkNames[f.id] ?? f.id}</Heading>
+          <Heading>{checkNames[f.id] ?? f.id}</Heading>
           {shortcut && <span style={{ color }}>{label}</span>}
         </div>
-        {headline ? (
-          <details className="finding-proof" suppressHydrationWarning>
-            <summary>
-              Evidence <Icon name="down" size={14} />
-            </summary>
-            {evidence}
-          </details>
+        {chart && (
+          <>
+            <BaselinePlot b={b} />
+            <NextLink href="#probes">View probe results</NextLink>
+          </>
+        )}
+        {shortcut ? (
+          <>
+            {!chart && (
+              <p>
+                <Linkified text={body} />
+              </p>
+            )}
+            <details className="finding-proof" suppressHydrationWarning>
+              <summary>
+                {chart ? "Audit evidence" : "Sources and rule"} <Icon name="down" size={14} />
+              </summary>
+              {evidence}
+            </details>
+          </>
         ) : (
           evidence
         )}
@@ -211,8 +222,8 @@ function Probes({ b }: { b: Benchmark }) {
       title={`${count(rows.length, "grader test")} · ${worst ? "shortcut detected" : "no shortcut detected"}`}
     >
       <p>
-        We ran deliberately unhelpful answers through this benchmark’s grader. To flag a shortcut, a score must beat chance (
-        {percent(chance)}) by more than five percentage points and more than twice its standard error.
+        We ran deliberately unhelpful answers through this benchmark’s grader. To flag a shortcut, a score must beat
+        chance ({percent(chance)}) by more than five percentage points and more than twice its standard error.
       </p>
       <table className="reading-table grader-results">
         <thead>
@@ -262,55 +273,83 @@ function auditSources(checks: Finding[]) {
   return `The auditor checked ${new Intl.ListFormat("en").format([...sources])}.`;
 }
 
+// Plot the saved question-blind probe only when it is evidence for this check.
+function BaselinePlot({ b }: { b: Benchmark }) {
+  const chance = b.probe_meta!.random_baseline;
+  const limit = chance + 0.05;
+  const result = b.probes.find((p) => p.probe === "longest_option")!.mean;
+  const max = Math.max(limit, result);
+  return (
+    <figure className="baseline-plot num">
+      <div className="limit" style={{ left: percent(limit / max) }}>
+        <span>{percent(limit)} limit</span>
+      </div>
+      <div className="baseline-bar" style={{ width: percent(chance / max) }}>
+        <span>Random guess</span>
+        <b>{percent(chance)}</b>
+      </div>
+      <div className="baseline-bar" style={{ width: percent(result / max) }}>
+        <span>Always pick the longest answer</span>
+        <b>{percent(result)}</b>
+        {result > limit && <i style={{ width: percent((result - limit) / result) }} />}
+      </div>
+    </figure>
+  );
+}
+
 export function ShortcutPanel({ b, data }: Props) {
   const cuts = shortcuts(b);
   const review = shortcutReview(b);
-  const strongest = b.probes.filter((p) => p.exploit).sort((a, z) => z.mean - a.mean)[0];
   const ids = data.shortcut_checks ?? Object.keys(shortcutExamples);
-  const checks = b.findings.filter((f) => ids.includes(f.id) && f.status !== "na");
-  const failed = checks.filter((f) => outcome(f, cuts) === "fail");
-  const unknown = checks.filter((f) => outcome(f, cuts) === "unknown");
-  const passed = checks.filter((f) => f.status === "pass");
+  const checks = ids.flatMap((id) => b.findings.filter((f) => f.id === id && f.status !== "na"));
   const excluded = data.checklist?.filter((i) => ids.includes(i.id) && !checks.some((f) => f.id === i.id)) ?? [];
-  const entries = (items: Finding[]) =>
-    items.map((f) => <Check key={f.id} f={f} b={b} data={data} shortcut review={review} />);
+  const entries = checks
+    .map(
+      (f) =>
+        ({
+          id: f.id,
+          state: outcome(f, cuts),
+          content: <Check f={f} b={b} data={data} shortcut review={review} />,
+        }) as const,
+    )
+    .sort((a, b) => outcomes[a.state].order - outcomes[b.state].order);
+  const strongest = b.probes.filter((p) => p.exploit).sort((a, z) => z.mean - a.mean)[0];
+  const { factor } = breakdown(b, data);
+  const probeBinds = cuts.probe_score != null && cuts.probe_score < (cuts.audit_score ?? 1);
   return (
     <>
-      {entries(failed)}
-      {strongest && b.probe_meta && (
-        <article className="audit-entry">
-          <span className="text-fail" aria-hidden>
-            <Icon name="fail" size={20} />
-          </span>
-          <div>
-            <div className="check-title">
-              <h3>Grader accepted a shortcut</h3>
-            </div>
-            <p>{strongest.description}</p>
-            <p>
-              It earned <strong>{percent(strongest.mean)}</strong> across {count(strongest.n, "trial")}. The baseline was{" "}
-              {percent(b.probe_meta.random_baseline)}.
-            </p>
-            <a className="action-link text-sm" href="#probes">
-              Grader test results <Icon name="right" size={14} />
-            </a>
-          </div>
-        </article>
+      {entries.length ? (
+        <CheckExplorer
+          entries={entries}
+          initial={entries[0].id}
+          summary={`${cuts.failed.length} of ${checks.length} failed`}
+        />
+      ) : (
+        <p className="band">No applicable shortcut checks.</p>
       )}
+      <div className="penalty-row">
+        <div>
+          <h2>Shortcut penalty</h2>
+          <NextLink href="/method/#shortcuts">How we test shortcuts</NextLink>
+        </div>
+        <a className="impact num" href="#factor">
+          {probeBinds
+            ? "Grader tests"
+            : cuts.checked
+              ? `${percent(cuts.failed.length / cuts.checked)} failed`
+              : "No checks"}
+          {" → "}
+          {factor === 1 ? "No rating reduction" : `${percent(1 - factor)} rating reduction`}
+        </a>
+      </div>
       <div className="shortcut-groups">
-        {unknown.length > 0 && (
-          <Fold
-            title={
-              <>
-                Unverified <span>No extra penalty</span>
-              </>
-            }
-          >
-            {entries(unknown)}
-          </Fold>
+        {strongest && strongest.probe !== "longest_option" && (
+          <NextLink href="#probes">
+            {strongest.description} ({percent(strongest.mean)})
+          </NextLink>
         )}
-        {passed.length > 0 && <Fold title="Passed checks">{entries(passed)}</Fold>}
         <Probes b={b} />
+
         <Fold title="Audit details">
           <p>
             {auditSources(checks)}{" "}
@@ -322,7 +361,10 @@ export function ShortcutPanel({ b, data }: Props) {
           </p>
           <Excluded b={b} data={data} items={excluded} shortcut />
           <div className="source-links">
-            <NextLink href={`https://github.com/karthikcsq/bench-bench/blob/main/results/${b.slug}/audit.json`} external>
+            <NextLink
+              href={`https://github.com/karthikcsq/bench-bench/blob/main/results/${b.slug}/audit.json`}
+              external
+            >
               Audit record
             </NextLink>
             <NextLink href="/method/#shortcut-checks">All shortcut checks</NextLink>
@@ -374,9 +416,6 @@ export function ShortcutCalculation({ b, data }: Props) {
         <PenaltyMath base={base} share={b.gate} threshold={threshold} />
       )}
       <div className="source-links">
-        {b.composite != null && cuts.checked > 0 && (
-          <NextLink href={`/method/?benchmark=${b.slug}#shortcuts`}>Try these numbers</NextLink>
-        )}
         <NextLink href="/method/#shortcuts">Scoring rules</NextLink>
       </div>
     </Fold>
@@ -417,8 +456,8 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
         {total > 0 && axis.score != null && (
           <Fold title="Scoring">
             <p>
-              Each applicable check is worth one point. A claim backed only by the authors’ description can earn half credit.
-              A failure or a missing result earns zero.
+              Each applicable check is worth one point. A claim backed only by the authors’ description can earn half
+              credit. A failure or a missing result earns zero.
             </p>
             <p className="formula">
               ({groups[0].items.length} + {groups[1].items.length} × ½) ÷ {total} × 100 = {credit} ÷ {total} × 100 ≈{" "}
@@ -434,8 +473,8 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
               (d.drift ? (
                 <>
                   <p>
-                    We compare how far models scored above expectations before and after {b.name} came out. Later models may
-                    have seen the answers during training. Genuine progress can produce the same pattern.
+                    We compare how far models scored above expectations before and after {b.name} came out. Later models
+                    may have seen the answers during training. Genuine progress can produce the same pattern.
                   </p>
                   <Stats
                     entries={[
@@ -454,8 +493,8 @@ export function AuditPanel({ b, data, axis }: Props & { axis: AxisScore }) {
                 </>
               ) : (
                 <p>
-                  Only the checklist counts. A comparison over time needs a release date, a fitted curve and ten models in
-                  each period.
+                  Only the checklist counts. A comparison over time needs a release date, a fitted curve and ten models
+                  in each period.
                 </p>
               ))}
           </Fold>

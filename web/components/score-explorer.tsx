@@ -25,6 +25,8 @@ export function ScoreExplorer({ panels, initial }: Props) {
     const shell = target?.closest(".reader");
     if (!target || !shell) return;
     for (let d = target.closest("details"); d; d = d.parentElement?.closest("details") ?? null) d.open = true;
+    const picker = target.closest(".check-explorer");
+    if (picker && window.innerWidth >= 800 && picker.getBoundingClientRect().top >= 0) return;
     const nested = target.id !== locationState.id;
     if (nested || shell.getBoundingClientRect().top < -16) {
       (nested ? target : shell).scrollIntoView({ block: "start", behavior: "instant" });
@@ -52,7 +54,13 @@ export function ScoreExplorer({ panels, initial }: Props) {
     function follow(e: MouseEvent) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const a = e.target instanceof Element && e.target.closest("a");
-      if (!a || !a.hash || a.origin !== location.origin || a.pathname !== location.pathname || a.search !== location.search)
+      if (
+        !a ||
+        !a.hash ||
+        a.origin !== location.origin ||
+        a.pathname !== location.pathname ||
+        a.search !== location.search
+      )
         return;
       if (!reveal(a.hash, true)) return;
       e.preventDefault();
@@ -67,11 +75,12 @@ export function ScoreExplorer({ panels, initial }: Props) {
     };
   }, [initial]);
 
+  const split = panels.findIndex((p) => p.divider);
   const hot = ["rating", "shortcuts", "discriminative_power", "novelty"];
   const quick = !expanded && hot.includes(active);
   return (
-    <div className="reader card method">
-      <h1>How ratings work</h1>
+    <div className="reader method">
+      <h1 className="sr-only">How ratings work</h1>
       <div className="reader-grid">
         <nav className="reader-index" data-quick={quick} aria-label="Method topics">
           <button
@@ -95,7 +104,7 @@ export function ScoreExplorer({ panels, initial }: Props) {
               ))}
           </div>
           <div className="reader-items" id="reader-items" data-expanded={expanded}>
-            {panels.map((p) => (
+            {panels.slice(0, split).map((p) => (
               <a
                 key={p.id}
                 href={`#${p.id}`}
@@ -115,6 +124,13 @@ export function ScoreExplorer({ panels, initial }: Props) {
           ))}
         </div>
       </div>
+      <nav className="method-more" aria-label="Research and sources">
+        {panels.slice(split).map((p) => (
+          <a key={p.id} href={`#${p.id}`} aria-current={active === p.id ? "location" : undefined}>
+            {p.label}
+          </a>
+        ))}
+      </nav>
       <noscript>
         <style>
           {
