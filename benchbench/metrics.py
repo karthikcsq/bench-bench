@@ -7,16 +7,17 @@ with a qualifying benchmark can reduce the score. The strength fit itself costs 
 from __future__ import annotations
 
 import math
+from collections import Counter
 from datetime import date, timedelta
 
 import numpy as np
 
 from .releases import BY_EPOCH, Series
+from .novelty_data import Pool, build as build_pool, identity, strengths
 from .epoch import EpochData, Score, _date
 
 MIN_MODELS = 10
 MIN_OVERLAP = 8
-NEAREST_MIN_OVERLAP = 20  # pairwise redundancy needs enough shared models to mean anything
 
 
 def _logit(x: np.ndarray) -> np.ndarray:
@@ -156,18 +157,29 @@ PRIOR_MIN_OVERLAP = 10  # small overlaps are discounted by the lower confidence 
 SATURATED_HEADROOM = 0.10  # an earlier benchmark with less room than this no longer counts as a source
 
 
-def _residuals(a: np.ndarray, b: np.ndarray, g: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    X = np.stack([np.ones_like(g), g], 1)
+def _release_controls(data, left, right, keys):
+    """Control for difficulty shifts on either side, counting collinear shifts once."""
+    controls = []
+    for name in (left, right):
+        versions = getattr(data, "versions", {}).get(name, {})
+        labels = [versions.get(k, name) for k in keys]
+        for label in sorted(set(labels))[1:]:
+            controls.append(np.array([float(v == label) for v in labels]))
+    return controls
+
+
+def _residuals(a: np.ndarray, b: np.ndarray, g: np.ndarray, controls=()) -> tuple[np.ndarray, np.ndarray]:
+    X = np.stack([np.ones_like(g), g, *controls], 1)
     return (a - X @ np.linalg.lstsq(X, a, rcond=None)[0],
             b - X @ np.linalg.lstsq(X, b, rcond=None)[0])
 
 
-def _residual_corr(a: np.ndarray, b: np.ndarray, g: np.ndarray) -> float:
+def _residual_corr(a: np.ndarray, b: np.ndarray, g: np.ndarray, controls=()) -> float:
     """Correlation of a and b after regressing each on g (a partial correlation)."""
     if len(g) < 4 or np.std(g) == 0:
         return float("nan")
-    ra, rb = _residuals(a, b, g)
-    if np.std(ra) == 0 or np.std(rb) == 0:
+    ra, rb = _residuals(a, b, g, controls)
+    if np.std(ra) < 1e-12 or np.std(rb) < 1e-12:
         return float("nan")
     return float(np.corrcoef(ra, rb)[0, 1])
 
@@ -181,7 +193,7 @@ def _headroom_of(data: EpochData, name: str, vals: dict[str, float]) -> float | 
         return None
     if ceil <= rb or not vals:
         return None
-    return (ceil - max(vals.values())) / (ceil - rb)
+    return (ceil - meta.get("latest_best", max(vals.values()))) / (ceil - rb)
 
 
 def novelty(
@@ -199,32 +211,51 @@ def novelty(
     Tracking a later benchmark or a saturated predecessor costs nothing. How well overall
     strength predicts the benchmark (r2_general) is reported, not penalized.
     """
-    tvals = {s.model: s.value for s in target}
+    series = series or BY_EPOCH.get(target_name)
+    if series:
+        released = date.fromisoformat(series.first)
+    if not released:
+        return None
+    if not isinstance(data, Pool):
+        # Raw Epoch callers also need the complete series and one vote per model.
+        if theta is None:
+            matrix = {k: v for k, v in data.matrix.items() if not series or k not in series.epoch}
+            theta = _fit_general_factor(matrix, exclude=target_name)
+        theta = strengths(data, theta)
+        values = {}
+        for row in target:
+            key = identity(data, row.model)
+            values[key] = max(values.get(key, row.value), row.value)
+        data = build_pool(data, {})
+        tvals = {}
+        if series:
+            for alias in series.epoch:
+                tvals.update(data.matrix.get(alias, {}))
+        tvals.update(values)
+    else:
+        if theta is None:
+            raise ValueError("A pooled comparison needs strength estimates from the original Epoch matrix")
+        tvals = {s.model: s.value for s in target}
     if len(tvals) < MIN_MODELS:
         return None
-
-    if theta is None:
-        theta = _fit_general_factor(data.matrix, exclude=target_name)
     shared = [m for m in tvals if m in theta]
     y = _logit(np.array([tvals[m] for m in shared])) if shared else np.array([])
     r2_general = _r2(y, np.array([theta[m] for m in shared])) if len(shared) >= MIN_MODELS else None
 
-    series = series or BY_EPOCH.get(target_name)
-    if series:
-        released = date.fromisoformat(series.first)
-    latest = {peer: name for peer in set(BY_EPOCH.values()) for name in peer.epoch if data.matrix.get(name)}
     comparisons, saturated, later = [], [], []
     insufficient = {}
     for b, vals in data.matrix.items():
         peer = BY_EPOCH.get(b)
-        if b == target_name or (peer and (peer == series or latest.get(peer) != b)):
+        if b == target_name or (peer and peer == series):
             continue
         common = [m for m in tvals if m in vals and m in theta]
         if len(common) < PRIOR_MIN_OVERLAP:
             insufficient[b] = len(common)
             continue
         b_released = date.fromisoformat(peer.first) if peer else _date((data.meta.get(b) or {}).get("release_date"))
-        if released and b_released and b_released >= released:
+        if not b_released:
+            continue
+        if b_released >= released:
             later.append(b)
             continue
         hr = _headroom_of(data, b, vals)
@@ -237,14 +268,25 @@ def novelty(
         r_raw = float(np.corrcoef(ya, yb)[0, 1]) if np.std(ya) and np.std(yb) else None
         # Agreement beyond overall strength: correlate what's left after removing the general
         # factor from both. Different methods that both track capability leave unrelated residuals.
-        r = _residual_corr(ya, yb, g)
-        r_low = _r_lower_bound(r, len(common) - 1) if r > 0 else 0.0
+        controls = _release_controls(data, target_name, b, common)
+        extra = int(np.linalg.matrix_rank(np.stack([np.ones_like(g), g, *controls]))) - 2 if controls else 0
+        extra = max(extra, 0)
+        r = _residual_corr(ya, yb, g, controls)
+        r_low = _r_lower_bound(r, len(common) - 1 - extra) if r > 0 else 0.0
+        breakdown = {}
+        for side, name in (("target", target_name), ("peer", b)):
+            labels = data.versions.get(name, {})
+            counts = Counter(labels.get(k, name) for k in common)
+            if set(counts) != {name}:
+                breakdown[side] = dict(counts)
         comparisons.append({
+            **({"editions": breakdown} if breakdown else {}),
             "name": b,
             "r": r if math.isfinite(r) else None,
             "r_raw": r_raw,
             "r_low": r_low,
             "n": len(common),
+            **({"release_controls": extra} if extra else {}),
             "released": b_released.isoformat() if b_released else None,
         })
 
@@ -272,7 +314,7 @@ def novelty(
 
 
 def model_evidence(
-    data: EpochData, target: list[Score], theta: dict[str, float], comparison: dict | None, epoch_keys: set[str],
+    data: EpochData, target: list[Score], theta: dict[str, float], comparison: dict | None, epoch_keys: set[str], *, family: str = "",
 ) -> list[dict]:
     """Inputs for this benchmark page only, separate from the aggregate leaderboard.
 
@@ -288,13 +330,17 @@ def model_evidence(
             _logit(np.array([s.value for s in common])),
             _logit(np.array([peer[s.model] for s in common])),
             np.array([theta[s.model] for s in common]),
+            _release_controls(data, family, nearest["name"], [s.model for s in common]),
         )
         for s, a, b in zip(common, ra, rb):
             paired[s.model] = {"peer": peer[s.model], "residual": float(a), "peer_residual": float(b)}
+            if family:
+                paired[s.model].update(target_release=data.versions[family][s.model],
+                                       peer_release=data.versions[nearest["name"]][s.model])
     return [
         {
             "model": data.model_names.get(s.model, s.model.removeprefix("ext:")),
-            "source": "Epoch AI" if s.model in epoch_keys else "Collected",
+            "source": family or ("Epoch AI" if s.model in epoch_keys else "Collected"),
             **({"version": s.model} if s.model in data.model_names and data.model_names[s.model] != s.model else {}),
             **({"released": s.release.isoformat()} if s.release else {}),
             **({"stderr": s.stderr} if s.stderr is not None else {}),

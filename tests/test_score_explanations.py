@@ -85,7 +85,11 @@ def test_published_headroom_and_novelty_are_reproducible_from_page_inputs():
         assert n["skipped_saturated"] == len(n["saturated"]), slug
         assert n["skipped_later"] == len(n["later"]), slug
         assert n["score"] == pytest.approx(1 - max((c["r_low"] for c in n["comparisons"]), default=0) ** 2), slug
-        shared = [row for row in rows if "peer" in row]
+        assert not any("peer" in row for row in rows), slug
+        shared = m.get("novelty_scores", [])
+        assert len({row["model"] for row in shared}) == len(shared), slug
+        assert all(row["strength"] is not None and row["target_release"] and row["peer_release"]
+                   for row in shared), slug
         if near is None:
             assert not shared, slug
             continue

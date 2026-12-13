@@ -336,8 +336,8 @@ export function ModelPlot(props: Plot) {
               </tr>
             </thead>
             <tbody>
-              <ResultRow name={props.name} score={row.score} residual={row.residual!} />
-              <ResultRow name={props.peer} score={row.peer!} residual={row.peer_residual!} />
+              <ResultRow name={row.target_release ?? props.name} score={row.score} residual={row.residual!} />
+              <ResultRow name={row.peer_release ?? props.peer} score={row.peer!} residual={row.peer_residual!} />
             </tbody>
           </table>
         </div>
@@ -359,10 +359,10 @@ export function ModelPlot(props: Plot) {
           ) : (
             <>
               <span>
-                {props.name} <strong>{percent(row.score)}</strong>
+                {row.target_release ?? props.name} <strong>{percent(row.score)}</strong>
               </span>
               <span>
-                {props.peer} <strong>{percent(row.peer!)}</strong>
+                {row.peer_release ?? props.peer} <strong>{percent(row.peer!)}</strong>
               </span>
             </>
           )}

@@ -12,6 +12,7 @@ type GraphExample = {
   name: string;
   peer: string;
   rows: MatchedModel[];
+  controls?: number;
   raw: number;
   adjusted: number;
   lower: number;
@@ -102,7 +103,7 @@ export function NoveltyGraphs({ examples }: { examples: GraphExample[] }) {
         </p>
       </div>
       <Fold title="Try the scoring calculator">
-        <NoveltyCalculator key={slug} models={rows.length} correlation={adjusted} />
+        <NoveltyCalculator key={slug} models={rows.length} correlation={adjusted} controls={current.controls} />
       </Fold>
     </div>
   );

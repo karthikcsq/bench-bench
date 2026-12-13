@@ -4,6 +4,8 @@ import { count, points } from "./explain";
 export type Comparison = {
   name: string;
   n: number;
+  release_controls?: number;
+  editions?: { target?: Record<string, number>; peer?: Record<string, number> };
   r_raw: number | null;
   r: number | null;
   r_low: number;
@@ -17,10 +19,10 @@ export function pairedModels(models: ModelScore[]): MatchedModel[] {
 }
 
 // Fisher lower limit used in metrics._r_lower_bound. The scorer accounts for
-// the extra fitted variable by passing n - 1 into its usual n - 3 formula.
-export function comparisonLimit(r: number, n: number) {
-  const margin = 1.645 / Math.sqrt(n - 4);
-  const lower = Math.tanh(Math.atanh(Math.min(0.999999, r)) - margin);
+// the extra fitted variable by passing n - 1 minus independent release controls into its usual n - 3 formula.
+export function comparisonLimit(r: number, n: number, controls = 0) {
+  const margin = 1.645 / Math.sqrt(n - 4 - controls);
+  const lower = r > 0 ? Math.max(0, Math.tanh(Math.atanh(Math.min(0.999999, r)) - margin)) : 0;
   return { margin, cutoff: Math.tanh(margin), lower };
 }
 

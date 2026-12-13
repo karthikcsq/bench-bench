@@ -71,7 +71,7 @@ def cmd_data(args) -> int:
 
 
 def cmd_metrics(args) -> int:
-    from . import collected, projection
+    from . import collected, novelty_data, projection
 
     data = epoch.load()
     as_of = getattr(args, "as_of", None) or date.today()
@@ -80,11 +80,12 @@ def cmd_metrics(args) -> int:
     results: dict[str, dict] = {}
     info: dict[str, dict] = {}
 
-    # The same leave-one-out fit drives Headroom, Novelty, drift, and the model plot.
+    # Novelty holds out every edition of the target. Other metrics hold out one column.
     # Targets outside the matrix all use the full fit. Cache only during this run.
     @lru_cache(maxsize=None)
-    def strength(exclude: str) -> dict[str, float]:
-        return metrics._fit_general_factor(data.matrix, exclude=exclude)
+    def strength(exclude: str = "", *others: str) -> dict[str, float]:
+        matrix = {k: v for k, v in data.matrix.items() if k not in others} if others else data.matrix
+        return metrics._fit_general_factor(matrix, exclude=exclude)
 
     # Pass 1: everything that can be computed directly from score data.
     for card in every:
@@ -115,8 +116,7 @@ def cmd_metrics(args) -> int:
                 or metrics.headroom_best_score(scores, rb, ceil)
             )
         first = releases.priority(card.slug, released)
-        nov = metrics.novelty(data, target_name, scores, first, theta=theta, series=releases.BY_CARD.get(card.slug))
-        evidence = metrics.model_evidence(data, scores, theta, nov, epoch_keys)
+        evidence = metrics.model_evidence(data, scores, theta, None, epoch_keys)
         if disc and not arena:
             disc["matched"] = sum(row["strength"] is not None for row in evidence)
             disc["best_model"] = evidence[0]["model"]
@@ -128,7 +128,7 @@ def cmd_metrics(args) -> int:
         results[card.slug] = {
             "discrimination": disc,
             "reliability": rel,
-            "novelty": nov,
+            "novelty": None,
             "drift": metrics.release_drift(data, target_name, scores, released, rb, ceil, theta=theta) if scores else None,
             "as_of": as_of.isoformat(),
             "model_scores": evidence,
@@ -159,6 +159,7 @@ def cmd_metrics(args) -> int:
         )
 
     archived = releases.successors(results)
+    pool = novelty_data.build(data, info)
     # Pass 2: fallbacks that lean on what pass 1 measured elsewhere.
     steps = [r["reliability"]["frontier_gap"] for r in results.values() if r["reliability"] and r["reliability"].get("frontier_gap")]
     reference_step = float(sorted(steps)[len(steps) // 2]) if steps else 0.02
@@ -181,8 +182,18 @@ def cmd_metrics(args) -> int:
                 r["reliability"] = metrics.reliability_from_scatter(
                     data, tn, sc, rb_, ceil_, theta=info[slug]["theta"], today=as_of,
                 )
+        family = pool.names[slug]
+        aliases = sorted(pool.aliases[family].intersection(data.matrix))
+        fit = strength(*aliases) if aliases else strength("")
+        ability = novelty_data.strengths(data, fit)
+        observed = [epoch.Score(key, v) for key, v in pool.matrix.get(family, {}).items()]
+        first = info[slug]["first"]
+        nov = metrics.novelty(pool, family, observed, first, theta=ability)
+        r["novelty"] = nov
+        if nov and nov["nearest"]:
+            matched = [s for s in observed if s.model in pool.matrix[nov["nearest"]["name"]] and s.model in ability]
+            r["novelty_scores"] = metrics.model_evidence(pool, matched, ability, nov, set(), family=family)
         if r["novelty"] is None:
-            first = info[slug]["first"]
             earlier = [
                 info[k]["card"]
                 for k in results
@@ -190,14 +201,14 @@ def cmd_metrics(args) -> int:
                 and (slug not in releases.BY_CARD or k not in releases.BY_CARD[slug].cards)
                 and info[k]["card"].category == card.category
                 and (room.get(k) or 0) >= metrics.SATURATED_HEADROOM
-                and (first is None or (info[k]["first"] is not None and info[k]["first"] < first))
+                and first is not None and info[k]["first"] is not None and info[k]["first"] < first
             ]
             r["novelty"] = metrics.novelty_from_catalog(card, earlier)
             r["novelty"]["released"] = first.isoformat() if first else None
-            shared = {s.model for s in info[slug]["scores"] if s.model in info[slug]["theta"]}
+            shared = {s.model for s in observed if s.model in ability}
             r["novelty"]["max_shared"] = max(
-                (len(shared.intersection(values)) for name, values in data.matrix.items()
-                 if name != info[slug]["target"]), default=0,
+                (len(shared.intersection(values)) for name, values in pool.matrix.items()
+                 if name != family), default=0,
             )
 
     fmt = lambda x: f"{x['score']:.2f}" if x and x.get("score") is not None else "–"  # noqa: E731

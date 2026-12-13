@@ -21,6 +21,19 @@ function Peer({ data, name }: { data: Leaderboard; name: string }) {
   return peer ? <Link href={`/b/${peer.slug}/#novelty`}>{peer.name}</Link> : <>{name}</>;
 }
 
+function Editions({ pair }: { pair: Comparison }) {
+  if (!pair.editions) return null;
+  return (
+    <div className="mt-1 text-left text-[13px] text-muted">
+      {[pair.editions.target, pair.editions.peer].map((counts, i) => counts && (
+        <div key={i}>
+          {Object.entries(counts).map(([name, n]) => `${n} on ${name}`).join(" · ")}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const methods: Record<string, string> = {
   llm_judge: "Model judge",
   unit_test: "Unit tests",
@@ -136,7 +149,7 @@ function ModelComparison({ b, data, axis, models }: Props) {
   const small = Object.entries<number>(d.insufficient ?? {});
   const closest = small.filter(([, n]) => n > 0).sort(([, a], [, b]) => b - a).slice(0, 3);
   const shared = pairedModels(models);
-  const limit = near?.r != null ? comparisonLimit(near.r, near.n) : null;
+  const limit = near?.r != null ? comparisonLimit(near.r, near.n, near.release_controls) : null;
   const hasPairs = near && shared.length > 0 && shared.length === near.n;
   return (
     <>
@@ -147,6 +160,7 @@ function ModelComparison({ b, data, axis, models }: Props) {
             {hasPairs ? (
               <div id="novelty-models">
                 <ModelPlot kind="novelty" name={b.name} rows={shared} color={groupColor(b.group)} peer={near.name} />
+                <Editions pair={near} />
               </div>
             ) : (
               near && <Peer name={near.name} data={data} />
@@ -213,8 +227,8 @@ function ModelComparison({ b, data, axis, models }: Props) {
             Only a positive correlation can lower Novelty.
           </p>
           <p>
-            We compare matching model versions. For each pair, we convert scores to log odds after limiting them to 1%
-            through 99%. We fit a separate line to each set of scores using overall model strength. The table shows
+            Each model counts once, using its newest measured result on each benchmark. For each pair, we convert scores to log odds after limiting them to 1%
+            through 99%. We fit a separate line to each set of scores using overall model strength and adjusting for changes in benchmark difficulty across releases. The table shows
             percentages, so for scores below 1% or above 99% the gap can change direction.
           </p>
           {d.r2_general != null && (
@@ -231,7 +245,7 @@ function ModelComparison({ b, data, axis, models }: Props) {
               </p>
               <p>
                 We use a one-sided 95% confidence interval to allow for variation in which models took both tests. For this
-                pair the lower end is {corr(limit.lower)}. We use zero if the interval includes zero.
+                pair the lower bound used for scoring is {corr(limit.lower)}. We use zero if the interval includes zero.
               </p>
               <p>
                 We square the largest such lower bound across eligible comparisons and deduct that fraction of 100 points.
@@ -242,9 +256,9 @@ function ModelComparison({ b, data, axis, models }: Props) {
                 100 × (1 − {corr(near.r_low)}²) ≈ {points(axis.score!, 0)}
               </p>
               <p>
-                We use Fisher’s transformation. We subtract 1.645 ÷ √({near.n} − 4) from the inverse hyperbolic tangent of{" "}
+                We use Fisher’s transformation. We subtract 1.645 ÷ √({near.n} − 4{near.release_controls ? ` − ${near.release_controls}` : ""}) from the inverse hyperbolic tangent of{" "}
                 {corr(near.r)} and convert back with the hyperbolic tangent. Four accounts for the usual three degrees of
-                freedom and one adjustment for strength.
+                freedom and one adjustment for strength. {near.release_controls ? `We also subtract ${near.release_controls} for differences between releases.` : ""}
               </p>
             </>
           )}
@@ -259,13 +273,13 @@ function ModelComparison({ b, data, axis, models }: Props) {
       {(rows.length > 0 || d.later?.length > 0 || d.saturated?.length > 0 || small.length > 0) && (
         <Fold title="Other benchmarks">
           <p>
-            Each pair needs 10 shared model versions with strength estimates.{" "}
-            We skip tests with less than 10% of the usable scoring range left. Tests with missing dates can qualify.
+            Each pair needs 10 distinct models with strength estimates. We take each model’s newest result on each side, regardless of effort setting.{" "}
+            We skip tests with less than 10% of the usable scoring range left. Only the first release determines which test came first.
           </p>
           {rows.length > 0 && (
             <>
               <p className="my-2 text-[13px]">
-                Correlations before and after adjusting for strength. The largest lower bound sets the deduction. Ties use
+                Correlations before and after adjusting for model strength and benchmark edition. The largest lower bound sets the deduction. Ties use
                 the higher adjusted correlation.
               </p>
               <ul className="num divide-y divide-line text-[13px] sm:hidden">
@@ -277,6 +291,7 @@ function ModelComparison({ b, data, axis, models }: Props) {
                       </strong>
                       <span className="shrink-0">{x.n} shared</span>
                     </div>
+                    <Editions pair={x} />
                     <div className="mt-1 flex flex-wrap justify-between gap-x-3">
                       <span>
                         {corr(x.r_raw)} → {corr(x.r)}
@@ -302,6 +317,7 @@ function ModelComparison({ b, data, axis, models }: Props) {
                       <tr key={x.name} className="border-t border-line">
                         <th scope="row" className="px-1 py-2 text-left font-normal">
                           <Peer data={data} name={x.name} />
+                          <Editions pair={x} />
                         </th>
                         <td className="px-1">{x.n}</td>
                         <td className="px-1">{corr(x.r_raw)}</td>
@@ -327,7 +343,7 @@ function ModelComparison({ b, data, axis, models }: Props) {
           {small.length > 0 && (
             <details className="mt-2">
               <summary className="cursor-pointer font-medium">Fewer than 10 shared models ({small.length})</summary>
-              <p className="mt-2 text-[13px]">Epoch series with the number of shared model versions in parentheses.</p>
+              <p className="mt-2 text-[13px]">Shared models per benchmark.</p>
               <p className="mt-1 text-[13px]">{small.map(([name, n]) => `${name} (${n})`).join(", ")}</p>
             </details>
           )}

@@ -145,7 +145,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
                   {axis && value === null && key !== "novelty" && <p>{explainAxis(b, key)}</p>}
                   {axis &&
                     (measured.has(key) ? (
-                      <ScoreReasons b={b} data={data} axis={axis} models={models} />
+                      <ScoreReasons b={b} data={data} axis={axis} models={key === "novelty" ? modelScores(b, true) : models} />
                     ) : (
                       <AuditPanel b={b} data={data} axis={axis} />
                     ))}

@@ -64,13 +64,12 @@ function Slider({
   );
 }
 
-export function NoveltyCalculator({ models = 15, correlation = 0.45 }: { models?: number; correlation?: number }) {
+export function NoveltyCalculator({ models = 15, correlation = 0.45, controls = 0 }: { models?: number; correlation?: number; controls?: number }) {
   const [n, setN] = useState(models);
   const [adjusted, setAdjusted] = useState(correlation * 100);
   const r = adjusted / 100;
   const eligible = n >= 10;
-  const { margin, cutoff, lower } = eligible ? comparisonLimit(r, n) : { margin: 0, cutoff: 0, lower: 0 };
-  const bound = Math.max(0, lower);
+  const { margin, cutoff, lower: bound } = eligible ? comparisonLimit(r, n, controls) : { margin: 0, cutoff: 0, lower: 0 };
   const score = 1 - bound ** 2;
   return (
     <Calculator
@@ -135,10 +134,10 @@ export function NoveltyCalculator({ models = 15, correlation = 0.45 }: { models?
         <Fold title="Show the calculation">
           <p>
             Fisher’s transformation lets us put an error margin around a correlation. Subtracting four accounts for
-            estimating the relationship with model strength.
+            estimating the relationship with model strength. {controls ? `We subtract another ${controls} for benchmark editions.` : ""}
           </p>
           <p className="formula">
-            Margin = 1.645 ÷ √({n} − 4) ≈ {corr(margin)}
+            Margin = 1.645 ÷ √({n} − 4{controls ? ` − ${controls}` : ""}) ≈ {corr(margin)}
           </p>
           <p className="formula">
             Threshold = tanh({corr(margin)}) ≈ {corr(cutoff)}

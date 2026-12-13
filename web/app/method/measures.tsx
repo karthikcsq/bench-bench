@@ -570,13 +570,14 @@ export function Novelty({ data }: { data: Leaderboard }) {
       const axis = axisOf(b, "novelty");
       const near = axis?.detail.nearest as Comparison | undefined;
       if (axis?.score == null || near?.r == null || near.r_raw == null) return [];
-      const rows = pairedModels(modelScores(b));
+      const rows = pairedModels(modelScores(b, true));
       if (!rows.length || rows.length !== near.n) return [];
       return [
         {
           slug,
           name: b.name,
           peer: near.name,
+          controls: near.release_controls,
           raw: near.r_raw,
           adjusted: near.r,
           lower: near.r_low,
@@ -604,14 +605,13 @@ export function Novelty({ data }: { data: Leaderboard }) {
           <h4>Choose comparisons</h4>
           <div>
             <p>
-              For each candidate benchmark B, match model versions to the benchmark being rated, A. We need at least 10
-              shared versions with a strength estimate. We use all matches, across subject areas.
+              We rate A against benchmarks B that first appeared before A. Later editions of either test can supply
+              results, even after A launched. We need at least 10 distinct models with strength estimates on both tests.
             </p>
             <p>
-              We compare first releases. A new version keeps the original benchmark’s date, and versions of the same
-              benchmark never compete with each other. When both dates are known, B must predate A. We skip B if its best score leaves less than 10% of the range
-              from chance to the ceiling. An older test that models have exhausted is a weak substitute. Missing dates
-              or an unknown range do not by themselves exclude a pair.
+              For each model on each side, we take its newest tested edition and the best observed score there.
+              We group effort settings by Epoch model name. We never use projected scores or compare a test to itself.
+              We exclude B if its latest edition’s best score leaves less than 10% of the range from chance to ceiling.
             </p>
           </div>
         </div>
@@ -627,11 +627,13 @@ export function Novelty({ data }: { data: Leaderboard }) {
               y<sub>ij</sub> = ln(p<sub>ij</sub> / (1 − p<sub>ij</sub>))
             </p>
             <p className="math">
-              e<sub>ij</sub> = y<sub>ij</sub> − (α<sub>j</sub> + β<sub>j</sub> θ<sub>i</sub>)
+              e<sub>ij</sub> = y<sub>ij</sub> − (α<sub>j</sub> + β<sub>j</sub> θ<sub>i</sub> + γ<sub>j</sub> · D<sub>i</sub>)
             </p>
             <p>
-              θ is <a href="#model-strength">model strength</a> estimated without A. B can contribute to θ. The
-              intercept α and slope β set the expected score. A positive residual e means the model exceeded it.
+              θ averages the model’s <a href="#model-strength">strength estimates</a> across effort settings, excluding
+              every edition of A. B can contribute. When editions differ, D identifies which releases each model took
+              on both sides. The fitted offsets γ account for differences in difficulty. A positive residual means the
+              model beat its expected score.
             </p>
           </div>
         </div>
@@ -663,10 +665,10 @@ export function Novelty({ data }: { data: Leaderboard }) {
               z = atanh(min(r<sub>B</sub>, 0.999999))
             </p>
             <p className="math">
-              L<sub>B</sub> = max(0, tanh(z − 1.645 / √(n − 4)))
+              L<sub>B</sub> = max(0, tanh(z − 1.645 / √(n − 4 − k)))
             </p>
             <p>
-              The cap keeps z finite. The standard error uses n − 4 because we control for one variable. We subtract
+              The cap keeps z finite. We subtract four for Fisher’s approximation and strength, plus k independent release indicators. For one edition per test, k is zero. We subtract
               1.645 standard errors and transform back to correlation units. Nonpositive or undefined correlations
               contribute zero.
             </p>

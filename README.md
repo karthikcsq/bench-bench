@@ -6,7 +6,11 @@ Questions, corrections and disputed verdicts go in [GitHub issues](https://githu
 
 The Coverage page lists selected unrated benchmarks from recent model reports. The displayed percentages are lab results. Only audited benchmarks enter Ratings. Both `benchbench data` and `benchbench watch` check the official Terminal-Bench tags and flag active Epoch score files without a matching card. The list can include earlier exclusions. Review each release against [the selection rules](research/selection.md) before adding it.
 
-[Release history](benchbench/releases.py) groups successive versions. Rankings show the latest rated version. Earlier reports remain available through version links. Novelty compares the first public release dates of both benchmarks and excludes a benchmark’s own series. We use the original publication or public code when no launch announcement is available. For benchmarks without a recorded series, the existing date rules apply. The audit, leak checks and model results remain specific to each release.
+[Release history](benchbench/releases.py) groups editions from oldest to newest. Rankings show the latest rated version. Earlier reports stay available through version links. Audits and Headroom use only the edition under review.
+
+Novelty uses first public releases to decide which benchmarks came earlier. We use the original paper or public code when a launch date is unavailable. [Model matching](benchbench/novelty_data.py) includes later results on both sides. Each model contributes its best measured score on the newest edition it took, grouping effort settings by Epoch model name. Projected scores never enter the calculation.
+
+A comparison needs ten shared models with strength estimates. We estimate strength without the target family, then adjust both sets of scores for strength and edition differences. Only the latest measured edition determines whether the earlier benchmark has enough room left. Each family enters once and never competes with itself.
 
 ## Rubric
 

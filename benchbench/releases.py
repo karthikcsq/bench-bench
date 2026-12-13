@@ -16,6 +16,21 @@ class Series:
 ARXIV = "https://arxiv.org/abs/"
 EPOCH = "https://epoch.ai/benchmarks"
 SERIES = (
+    # Public introductions for cards without a release field. Keep these
+    # priority dates separate from the release used to measure drift.
+    Series("2023-05-04", ARXIV + "2305.03111", ("bird",)),
+    Series("2025-12-09", "https://deepmind.google/blog/facts-benchmark-suite-systematically-evaluating-the-factuality-of-large-language-models/", ("facts-leaderboard",)),
+    Series("2025-12-16", "https://openai.com/index/frontierscience/", ("frontierscience",)),
+    Series("2023-11-21", ARXIV + "2311.12983", ("gaia",)),
+    Series("2025-11-03", ARXIV + "2511.01846", ("imo-proofbench",)),
+    Series("2025-02-14", ARXIV + "2502.10517", ("kernelbench",)),
+    Series("2025-01-30", ARXIV + "2501.18362", ("medxpertqa",)),
+    Series("2024-10-09", ARXIV + "2410.07095", ("mle-bench",)),
+    Series("2025-04-14", ARXIV + "2504.10356", ("multiloko",)),
+    Series("2024-09-19", ARXIV + "2409.12640", ("openai-mrcr",)),
+    Series("2025-02-20", ARXIV + "2502.14739", ("supergpqa",)),
+    Series("2025-02-17", ARXIV + "2502.12115", ("swe-lancer",)),
+    Series("2023-07-25", ARXIV + "2307.13854", ("webarena",)),
     Series("2025-05-19", "https://www.tbench.ai/news/announcement",
            ("terminal-bench", "terminal-bench-4-1"), ("Terminal Bench",)),
     Series("2024-04-11", ARXIV + "2404.07972", ("osworld", "osworld-2"), ("OSWorld", "OSWorld 2.0")),

@@ -68,12 +68,14 @@ export function versionProjection(b: Benchmark): {
   if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8")).projection;
 }
 
-export function modelScores(b: Benchmark): ModelScore[] {
+export function modelScores(b: Benchmark, novelty = false): ModelScore[] {
   if (!/^[a-z0-9-]+$/.test(b.slug)) return [];
   if (!fs.existsSync(REAL)) return loadLeaderboard().data.sample_scores?.[b.slug] ?? [];
   const file = path.join(path.dirname(REAL), b.slug, "metrics.json");
   if (!fs.existsSync(file)) return [];
-  const rows = JSON.parse(fs.readFileSync(file, "utf8")).model_scores;
+  const metrics = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (novelty && Array.isArray(metrics.novelty_scores)) return metrics.novelty_scores;
+  const rows = metrics.model_scores;
   return Array.isArray(rows) && rows.length === b.data?.n_scores ? rows : [];
 }
 
