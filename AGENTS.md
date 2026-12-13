@@ -52,7 +52,10 @@ Site and docs copy is short and plain. No em dashes, no "it's not X, it's Y", no
 ## Benchmark reports and Method
 
 - Use the shared template for every benchmark. Keep the same category names and order on Ratings, reports and Method.
-- Keep the header to the benchmark name, source link, audit status, rating and rank. Put supporting metadata in Sources.
+- Method explains what a criterion measures, why it matters and how we evaluate it. Show the general checks and when they apply. For Shortcuts, keep all nine checks discoverable. Use at most one clearly labeled example to illustrate a rule. The explanation should stand on its own if the example is removed.
+- Benchmark reports show which checks apply to that benchmark, what the evidence shows and how the findings affect its scores. Keep benchmark selectors, individual verdicts and rating breakdowns on reports. Link each criterion back to its general rule on Method.
+- Before presenting a mockup, check that a first-time visitor can tell what the page explains and where to click next. Remove prose that repeats a chart.
+- On reports, keep the header to the benchmark name, source link, audit status, rating and rank. Put supporting metadata in Sources.
 - Start with collapsed categories. Give Shortcuts its own row. Opening a category closes its sibling. Direct links must reveal the target.
 - Define each category once in `web/lib/definitions.ts`. Show that sentence inside the open report and on Method. Keep closed rows free of descriptions.
 - Lead with the evidence. Show the failed check and the specific problem first. Separate missing evidence from failure. Say what earned partial credit.
