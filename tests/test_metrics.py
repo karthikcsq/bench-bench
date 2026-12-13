@@ -165,3 +165,27 @@ def test_adoption_uses_release_dates_and_counts_public_names_once():
     for age, expected in ((0, 1), (90, 1), (180, 0), (181, 0)):
         data.model_dates["a2"] = today - timedelta(days=age)
         assert adoption_evidence(data, "3", rows[:1], set(), theta, today)["recency"] == expected
+
+
+def test_headroom_minimizes_score_errors_with_floor_and_ceiling():
+    import numpy as np
+    from benchbench.metrics import _logit, headroom_curve
+
+    data, *_ = _world()
+    x = np.linspace(-2, 2, 15)
+    shares = 1 / (1 + np.exp(-1.8 * (x - .4)))
+    theta = {str(i): t for i, t in enumerate(x)}
+
+    def fit(y):
+        target = [Score(str(i), .2 + .6 * v, None) for i, v in enumerate(y)]
+        return headroom_curve(data, "target", target, .2, .8, theta=theta)
+
+    d = fit(shares)
+    assert np.isclose(d["slope"], 1.8)
+    assert np.isclose(d["difficulty"], .4)
+    shares[0], shares[-1] = -.1, 1
+    d = fit(shares)
+    predicted = 1 / (1 + np.exp(-d["slope"] * (x - d["difficulty"])))
+    previous = 1 / (1 + np.exp(-np.polyval(np.polyfit(x, _logit(shares), 1), x)))
+    assert np.sum((shares - predicted) ** 2) < np.sum((shares - previous) ** 2)
+    assert fit(shares[::-1]) is None

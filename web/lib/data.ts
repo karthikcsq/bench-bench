@@ -53,6 +53,15 @@ export function tableRows(benchmarks: Benchmark[]) {
 }
 
 // Keep the model-level inputs alongside the individual metrics, off the home page.
+export function versionProjection(b: Benchmark): {
+  source: string; shared: number; minimum: number; rows: ModelScore[];
+  reason?: string; mae: number; low: number; high: number;
+} | undefined {
+  if (!/^[a-z0-9-]+$/.test(b.slug) || !fs.existsSync(REAL)) return;
+  const file = path.join(path.dirname(REAL), b.slug, "metrics.json");
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8")).projection;
+}
+
 export function modelScores(b: Benchmark): ModelScore[] {
   if (!/^[a-z0-9-]+$/.test(b.slug)) return [];
   if (!fs.existsSync(REAL)) return loadLeaderboard().data.sample_scores?.[b.slug] ?? [];

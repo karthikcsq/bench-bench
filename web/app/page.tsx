@@ -7,7 +7,7 @@ import { LeaderboardTable } from "@/components/leaderboard-table";
 const DATE = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 export default function Home() {
-  const { data } = loadLeaderboard();
+  const { data, sample } = loadLeaderboard();
   const bs = data.benchmarks;
   const metrics = chartMetrics(data, bs);
 
@@ -16,6 +16,7 @@ export default function Home() {
       <section className="chart-title flex flex-wrap items-end justify-between gap-2 pb-5 pt-4 sm:gap-4 sm:pb-6 sm:pt-7">
         <h1 className="font-serif leading-[1.1]">AI Benchmark Ratings</h1>
         <p className="text-[13px] text-muted">
+          {!sample && <a href="/coverage/#unrated" className="mr-4 underline underline-offset-4">Not yet rated</a>}
           Updated {DATE.format(new Date(data.generated_at))}
         </p>
       </section>

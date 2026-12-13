@@ -28,6 +28,7 @@ export function ModelCoverage({
   const evidence: Evidence | undefined = axisOf(b, "usefulness")?.detail.adoption;
   if (!evidence) return null;
   const { as_of, matched, total, newest, released, age_days, recency, coverage, frontier } = evidence;
+  const terminal = b.slug === "terminal-bench";
   const tested = frontier.filter((m) => m.tested).length;
   const fraction = matched && frontier.length ? tested + " of " + frontier.length : "Unknown";
   const publication = b.findings.find((f) => f.id === "U.6")?.status;
@@ -66,7 +67,7 @@ export function ModelCoverage({
           </small>
         </div>
         <div>
-          <span>Frontier coverage</span>
+          <span>{terminal ? "Frontier coverage on 2.0" : "Frontier coverage"}</span>
           <strong>{fraction}</strong>
           <small>{coverage == null ? "Excluded from score" : "Leading models with results"}</small>
         </div>
@@ -77,11 +78,14 @@ export function ModelCoverage({
             <li key={name}>
               <span>{name}</span>
               <strong className={tested ? "text-pass" : "text-muted"}>
-                {tested ? "Result found" : "No matched result"}
+                {tested ? "Result found" : terminal ? "Unconfirmed on 2.0" : "Unconfirmed"}
               </strong>
             </li>
           ))}
         </ul>
+      )}
+      {terminal && (
+        <p>Version 2.0 uses a different task set. <a href="/b/terminal-bench-4-1/#usefulness">See 4.1 results →</a></p>
       )}
       <p>
         {matched} of {total} results matched dated models on {date(as_of)}. Release dates describe the models. Run dates

@@ -2,6 +2,12 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.10.0 (2026-12-13)
+
+- Headroom now fits the logistic curve by minimizing squared errors in score units. The frontier remains the median strength of the five strongest versions. On the December 12 snapshot, holding out the strongest fifth per benchmark reduced mean absolute error from 9.11 to 8.48 points of the usable range across 68 benchmarks including Terminal-Bench 4.1. The direct fit did better on 39.
+- Added a separate preliminary Terminal-Bench 4.1 audit and 72 submissions. Only results for the audited version count toward coverage. Recent model releases now have a list of unrated benchmarks on Coverage.
+- Added optional older-model projections to Headroom. They use the median change in log odds between versions and stay separate from all measured scores and ratings.
+
 ## 0.9.0 (2026-12-13)
 
 - Added [model recency and frontier coverage](README.md#adoption-and-model-coverage) to Adoption. The same December 12 score snapshot supports recency for 72 of 90 benchmarks and coverage for 58. Ratings changed by 0.76 points on average in absolute terms. Nine of the ten leaders stayed in the top ten. All other measures and audit verdicts are unchanged.

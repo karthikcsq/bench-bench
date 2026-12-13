@@ -4,6 +4,8 @@ Bench-Bench rates how much you can learn from an AI benchmark’s results. Each 
 
 Questions, corrections and disputed verdicts go in [GitHub issues](https://github.com/karthikcsq/bench-bench/issues). Shortcut exploits go in `exploits/` (see `exploits/README.md`).
 
+The Coverage page lists selected unrated benchmarks from recent model reports. The displayed percentages are lab results. Only audited benchmarks enter Ratings. Both `benchbench data` and `benchbench watch` check the official Terminal-Bench tags and flag active Epoch score files without a matching card. The list can include earlier exclusions. Review each release against [the selection rules](research/selection.md) before adding it.
+
 ## Rubric
 
 | Part | Question | Measured by |
@@ -26,7 +28,7 @@ The audit checks for results published within six months. Separately, the newest
 
 For each target we consider recent models seen on another test in its category. We rank by strength estimated without the target, with at least three other tests per version and release within 182 days of the snapshot. We take the most widely measured eligible version per public name and up to five leading names. Any matched setting counts. Coverage needs at least three eligible names. Both measures need dated matches for at least half of the score rows and at least one match. Unmatched names and private runs can leave gaps. A model release date cannot tell us when an evaluation ran.
 
-Headroom uses the global strength frontier. Dashed segments mark extrapolation outside the observed strength range. The diamond shows the fitted score at the median strength of the five strongest model versions.
+Headroom fits a logistic curve directly to scores scaled from chance to the ceiling. It minimizes squared errors with equal weight per result. Run `uv run python research/headroom_fit.py` to compare predictions for the strongest fifth of models held out of each fit. Dashed segments mark extrapolation outside the observed strength range. The diamond shows the fitted score at the median strength of the five strongest model versions.
 
 ## Shortcut penalty
 
@@ -40,7 +42,7 @@ factor = 0.5 + 0.5 × min(1, share / 0.8)
 rating = weighted average × factor
 ```
 
-Without applicable checks or a probe, the factor stays at 1. [FrontierCode 2.0](results/frontiercode/scorecard.json) has one documented failure and two unverified checks. Its factor is 0.9167. A weighted average of 53.47 gives a rating of 49.
+Without applicable checks or a probe, the factor stays at 1. [FrontierCode 2.0](results/frontiercode/scorecard.json) has one documented failure and two unverified checks. Its factor is 0.9167. A weighted average of 54.60 gives a rating of 50.
 
 Select a score in the table to inspect its calculation. Headroom shows the fitted curve or the measure used when a curve is unavailable. Novelty shows which models overlap, how the scores change after adjusting for strength, and why a comparison costs points. The [Method page](web/app/method/page.tsx) includes interactive examples.
 

@@ -277,8 +277,9 @@ export function AuditedMeasure({ axis, data }: { axis: Axis; data: Leaderboard }
             <h4>Compare similar models</h4>
             <div>
               <p>
-                Use the <a href="#headroom-method">log-odds fit</a> to calculate how far each model scores above its
-                prediction. This comparison needs a fit but does not require the positive slope used for Headroom.
+                For this check, clip the <a href="#headroom-method">share above chance</a> to [0.01, 0.99].
+                Fit a line to its log odds by least squares against model strength. Subtract the prediction to get each
+                model’s error eᵢ.
               </p>
               <p className="math">eᵢ = ln(pᵢ / (1 − pᵢ)) − (α + βθᵢ)</p>
               <p>
@@ -420,9 +421,9 @@ export function Headroom({ data }: { data: Leaderboard }) {
           <div>
             <p>
               Let b be the score for random guessing and c the maximum score. A model scoring sᵢ covers a fraction pᵢ of
-              that range. We require c &gt; b and clip the fraction to [0.01, 0.99] to keep log odds finite.
+              that range. Scores below chance give negative values.
             </p>
-            <p className="math">pᵢ = clip((sᵢ − b) / (c − b), 0.01, 0.99)</p>
+            <p className="math">pᵢ = (sᵢ − b) / (c − b)</p>
             <p>
               For example, 70% on a test with four equally likely choices covers (70 − 25) / (100 − 25) = 60% of the
               range above chance.
@@ -434,15 +435,15 @@ export function Headroom({ data }: { data: Leaderboard }) {
           <div>
             <p>
               Match at least ten results to <a href="#model-strength">model strengths</a> θᵢ estimated from other tests.
-              We fit a line to the log odds by ordinary least squares, giving each matched observation equal weight.
+              Fit a logistic curve directly to the observed shares. A five-point miss costs the same near the
+              ceiling as it does in the middle.
             </p>
-            <p className="math">ln(pᵢ / (1 − pᵢ)) = α + βθᵢ + εᵢ</p>
-            <p>
-              The intercept α is the predicted log odds at average strength. The slope β measures how quickly log odds
-              rise with strength. εᵢ is the prediction error. We require variation in strength and β &gt; 0.05.
-            </p>
-            <p className="math">d = −α / β</p>
             <p className="math">p̂(θ) = 1 / (1 + exp(−β(θ − d)))</p>
+            <p className="math">Minimize Σᵢ (pᵢ − p̂(θᵢ))² over β and d</p>
+            <p>
+              We give each result equal weight. We use the fitted curve when strengths vary, the fit converges and
+              the slope parameter β exceeds 0.05. Larger β makes the curve steeper.
+            </p>
             <p>
               At difficulty d, the expected share is ½. The graph converts that share back to score units with b + (c −
               b)p̂(θ).
@@ -500,6 +501,21 @@ export function Headroom({ data }: { data: Leaderboard }) {
               trend cannot be estimated, Headroom is 100 × R. The projection assumes progress continues at the same
               pace. Extrapolation is especially uncertain when F lies beyond the observed models.
             </p>
+          </div>
+        </div>
+        <div id="version-projections" tabIndex={-1}>
+          <h4>Project older models</h4>
+          <div>
+            <p>When a new release lacks weaker models, we estimate how older models might score.
+              We need five distinct models with matching version IDs on both releases. Agent settings may differ.</p>
+            <p className="math">Δ = median(logit(new) − logit(old))</p>
+            <p className="math">Projected score = p × exp(Δ) / (1 − p + p × exp(Δ))</p>
+            <p>Here p is the earlier score. For the shift, we clip scores to 1%–99% before taking log odds.
+              We hold out each shared model in turn. The adjustment must lower scores and beat both the unchanged
+              score and the other models’ median on the new release by mean absolute error.</p>
+            <p>With ten or more measured strengths, we only fill gaps below the weakest measured model.
+              We exclude models already tested on the new version. Estimates outside the shared range are
+              extrapolations. Projections never count as measurements or change ratings.</p>
           </div>
         </div>
       </section>
@@ -909,7 +925,7 @@ export function Reliability({ data }: { data: Leaderboard }) {
       <MethodGroup data={data} kind="reliable" method="scatter" title="No published errors or item count">
         <p>
           We assign every matched model the same error, the standard deviation of observed scores minus fitted scores on
-          the <a href="#headroom-method">difficulty curve</a>, using n − 2 degrees of freedom. We then repeat the
+          a separate curve fitted by least squares on <a href="#model-strength">log odds</a>, using n − 2 degrees of freedom. We then repeat the
           calculations above. Differences between models also contribute to that spread, so this method can understate
           reliability. When no estimate is possible we <a href="#rating">use the median in the rating</a>.
         </p>

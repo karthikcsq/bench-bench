@@ -303,11 +303,41 @@ def model_evidence(
 # ---------------------------------------------------------------- shared: fit on the strength scale
 
 
+def _direct_logistic(x: np.ndarray, y: np.ndarray, initial: np.ndarray) -> np.ndarray | None:
+    """Fit slope and intercept by damped Gauss-Newton on untransformed shares."""
+    design = np.column_stack((x, np.ones_like(x)))
+    params = initial.copy()
+    damping = 1e-3
+
+    def predict(coef):
+        return 1 / (1 + np.exp(-np.clip(design @ coef, -700, 700)))
+
+    prob = predict(params)
+    for _ in range(1000):
+        jac = design * (prob * (1 - prob))[:, None]
+        residual = y - prob
+        gradient = jac.T @ residual
+        if np.linalg.norm(gradient) < 1e-10:
+            return params
+        step = np.linalg.solve(jac.T @ jac + damping * np.eye(2), gradient)
+        candidate = predict(params + step)
+        improvement = residual @ residual - np.sum((y - candidate) ** 2)
+        if improvement < 0:
+            damping *= 10
+            continue
+        params += step
+        prob = candidate
+        if improvement < 1e-13:
+            return params
+        damping = max(1e-10, damping / 3)
+    return None
+
+
 def _strength_fit(data: EpochData, target_name: str, target: list[Score], rb: float, ceil: float,
-                  theta: dict[str, float] | None = None):
-    """Place the benchmark on the overall-strength scale, the way Epoch AI's Capabilities Index
-    does: logit(share of the usable range) = mu + slope * strength. Returns the fit, the strength
-    of every model, and the per-model points used. None when too few models overlap."""
+                  theta: dict[str, float] | None = None, *, direct: bool = False):
+    """Fit log odds against strength. Headroom uses this as a starting point
+    and minimizes squared share errors directly. Drift and scatter keep the
+    original log-odds regression."""
     if theta is None:
         theta = _fit_general_factor(data.matrix, exclude=target_name)
     if not theta:
@@ -317,10 +347,16 @@ def _strength_fit(data: EpochData, target_name: str, target: list[Score], rb: fl
     if len(pts) < MIN_MODELS or span <= 0:
         return None
     t = np.array([th for _, th in pts])
-    y = _logit(np.array([(s.value - rb) / span for s, _ in pts]))
+    shares = np.array([(s.value - rb) / span for s, _ in pts])
+    y = _logit(shares)
     if np.std(t) == 0:
         return None
-    slope, mu = np.polyfit(t, y, 1)
+    coefficients = np.polyfit(t, y, 1)
+    if direct:
+        coefficients = _direct_logistic(t, shares, coefficients)
+        if coefficients is None:
+            return None
+    slope, mu = coefficients
     return {"mu": float(mu), "slope": float(slope), "theta": theta, "pts": pts, "y": y, "t": t}
 
 
@@ -358,12 +394,11 @@ def headroom_curve(
     score = mean(room, runway)
     """
     today = today or date.today()
-    fit = _strength_fit(data, target_name, target, rb, ceil, theta)
+    fit = _strength_fit(data, target_name, target, rb, ceil, theta, direct=True)
     if fit is None or fit["slope"] <= 0.05:
         return None
     C, g = _frontier_strength(fit["theta"], data.model_dates, today)
-    sig = lambda x: 1 / (1 + math.exp(-x))  # noqa: E731
-    expected = sig(fit["mu"] + fit["slope"] * C)
+    expected = math.exp(-float(np.logaddexp(0, -(fit["mu"] + fit["slope"] * C))))
     room = 1 - expected
     theta_sat = (math.log(9) - fit["mu"]) / fit["slope"]  # where the curve reaches 90%
     months = max(0.0, (theta_sat - C) / g) if g else None
@@ -371,6 +406,7 @@ def headroom_curve(
     return {
         "score": float(np.mean(parts)),
         "method": "curve",
+        "fit": "direct logistic least squares",
         "expected_frontier": expected,
         "room": room,
         "months_to_90": months,

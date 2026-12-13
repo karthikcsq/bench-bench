@@ -1,3 +1,4 @@
+import { versionProjection } from "@/lib/data";
 import { NoveltyReport } from "./novelty-report";
 import type { ReactNode } from "react";
 import type { AxisScore, Benchmark, Leaderboard, ModelScore } from "@/lib/types";
@@ -71,6 +72,8 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
     );
   if (d.best == null) return null;
   const curve = d.method === "curve";
+  const projection = versionProjection(b);
+  const allOutside = projection?.rows.every((r) => r.outside);
   const low = d.random_baseline ?? 0;
   const high = d.ceiling ?? 1;
   const room = d.room ?? d.headroom;
@@ -93,6 +96,7 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
             low={low}
             high={high}
             slope={d.slope}
+            projections={projection?.rows}
           />
         </div>
       )}
@@ -127,6 +131,33 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
           <i style={{ width: percent(Math.min(1, Math.max(0, 1 - room))) }} />
         </div>
       )}
+      {projection && (projection.reason || projection.rows.length > 0) && (
+        <Fold title="Older models">
+          {projection.reason === "overlap" ? (
+            <p>{projection.source} shares {count(projection.shared, "model version")} with this release.
+              We need at least {projection.minimum} to project scores.</p>
+          ) : projection.reason ? (
+            <p>The shared results did not support a reliable downward adjustment.</p>
+          ) : (
+            <>
+              <p>Holding out each of {projection.shared} shared models in turn, we missed by {points(projection.mae, 1)} percentage
+                points on average. Their {projection.source} scores ranged from {percent(projection.low)} to {percent(projection.high)}.</p>
+              <table className="reading-table">
+                <thead><tr><th>Model</th><th>{projection.source}</th><th>Projected</th></tr></thead>
+                <tbody>{projection.rows.map((row) => (
+                  <tr key={row.version}>
+                    <th scope="row">{row.model}</th><td>{percent(row.previous!)}</td>
+                    <td>{percent(row.score)}{row.outside && !allOutside && "*"}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+              {allOutside ? <p>All estimates fall outside that range. Their error is unknown.</p>
+                : projection.rows.some((r) => r.outside) && <p>* Outside the shared score range. Error here is unknown.</p>}
+            </>
+          )}
+          <a className="underline" href="/method/#version-projections">How we project scores</a>
+        </Fold>
+      )}
       <Fold title="Scoring">
         <div className="measure-evidence">
           <dl>
@@ -141,15 +172,14 @@ function Headroom({ b, axis, models }: { b: Benchmark; axis: AxisScore; models: 
               )}
               . The scale runs from a baseline of {percent(low)} to a ceiling of {percent(high)}.
               {d.best > high &&
-                " The observed best exceeds the configured ceiling. The curve treats scores above it as saturated."}
+                " The observed best exceeds the configured ceiling. The fitted prediction is bounded by the ceiling."}
               {b.decisions?.find((x) => x.topic === "Scale" && x.text.startsWith("Lower")) &&
                 " Scores here are inverted so higher is better."}
             </Step>
             {curve ? (
               <>
                 <Step label="Expected leader">
-                  Some leading models may never have taken this test. Using {d.n_models} models with results here and
-                  elsewhere, we estimate that a typical top-five model would score <strong>{percent(expected)}</strong>.
+                  The logistic curve fitted to {d.n_models} results predicts a typical top-five score of <strong>{percent(expected)}</strong>.
                 </Step>
                 <Step label="Room left">
                   {low !== 0 && <>We measure progress above the {percent(low)} baseline. </>}The estimate leaves{" "}

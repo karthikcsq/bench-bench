@@ -2,13 +2,15 @@
 
 ## Contents
 
-Ratings for 90 AI benchmarks that frontier labs report, independent evaluators track, or that are peer-reviewed and used by others. For each benchmark: a card (`benchmarks/`), an audit of the applicable subset of 87 checks with cited evidence (`results/<slug>/audit.json`), probe results where an adapter exists (`probes.json`), metrics from public model scores (`metrics.json`) and a scorecard (`scorecard.json`). `results/leaderboard.json` collects them for the site.
+Ratings for 91 AI benchmarks that frontier labs report, independent evaluators track, or that are peer-reviewed and used by others. For each benchmark: a card (`benchmarks/`), an audit of the applicable subset of 87 checks with cited evidence (`results/<slug>/audit.json`), probe results where an adapter exists (`probes.json`), metrics from public model scores (`metrics.json`) and a scorecard (`scorecard.json`). `results/leaderboard.json` collects them for the site.
 
 ## Sources
 
 Audits read each benchmark's paper, repository at a recorded commit, and official site or leaderboard. Adoption checks also use web search and OpenAlex citation counts. Model scores come from [Epoch AI](https://epoch.ai/benchmarks) (CC BY 4.0), lab reports and benchmark leaderboards. Collected scores and settings are in `research/scores/`. Each `metrics.json` includes the normalized inputs used for that benchmark, with the corresponding model strength where available. Probes run on public test items downloaded at run time; the items are not stored in this repository.
 
 ## Collection and review
+
+Terminal-Bench 4.1 has a preliminary direct audit of 67 checks against the tagged release and leaderboard rules. No agent trials were rerun. Independent review is pending. The 2.0 audit remains separate.
 
 FrontierCode 2.0 has a preliminary audit by GPT-6.3 Astra following `AGENTS.md`. Its private grader could only be assessed through public documentation and examples. Its 71 verdicts passed the evidence validator. Independent support and shortcut reviews are pending.
 

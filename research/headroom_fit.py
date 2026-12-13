@@ -9,6 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
+from benchbench.metrics import _direct_logistic
+
 
 def predict(x, coefficients):
     slope, intercept = coefficients
@@ -18,13 +20,9 @@ def predict(x, coefficients):
 def fits(x, y):
     p = np.clip(y, .01, .99)
     baseline = np.polyfit(x, np.log(p / (1 - p)), 1)
-    # Damped Gauss-Newton on score errors, initialized at the log-odds fit.
-    design = np.column_stack((x, np.ones_like(x)))
-    direct = baseline.copy()
-    for _ in range(60):
-        prob = predict(x, direct)
-        jac = design * (prob * (1 - prob))[:, None]
-        direct += np.linalg.solve(jac.T @ jac + .001 * np.eye(2), jac.T @ (y - prob))
+    direct = _direct_logistic(x, y, baseline)
+    if direct is None:
+        raise ValueError("Fit did not converge")
     return baseline, direct
 
 

@@ -8,6 +8,10 @@ Every arXiv ID was confirmed by fetching its abstract page and reading the title
 
 Adoption evidence marked (r) comes from memory of 2025 and early 2026 model cards and launch posts and was not re-fetched in this session. Evidence without the mark was seen in a search result this session. Treat (r) entries as leads to confirm during the usefulness audit.
 
+## December 13 update
+
+Terminal-Bench 4.1 now has its own [audit](../results/terminal-bench-4-1/audit.json). The December 10 exclusions below reflect the evidence at that date. Reopen FrontierSWE v2 after [Anthropic’s results](https://www.anthropic.com/claude-fable-and-mythos-5-2) and CursorBench 4.1 after [Google’s report](https://deepmind.google/models/model-cards/gemini-4-neon/). The [unrated list](../web/components/unrated.tsx) also includes results from [OpenAI](https://openai.com/index/introducing-gpt-6-3-astra/). Prioritize Terminal-Bench-Science 0.1, which all three labs report. Check the exact version and harness before pooling scores.
+
 ## Ranked candidates
 
 | # | Benchmark | Category / kind | Why it matters | Adoption evidence | Epoch models | Repo | Paper | Access |

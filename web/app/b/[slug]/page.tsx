@@ -64,6 +64,8 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             )}
           </h1>
           {questions[slug] && <p>{questions[slug]}</p>}
+          {slug === "terminal-bench" && <a className="mr-4 inline-block text-sm underline underline-offset-4" href="/b/terminal-bench-4-1/">View Terminal-Bench 4.1 →</a>}
+          {slug === "terminal-bench-4-1" && <a className="mr-4 inline-block text-sm underline underline-offset-4" href="/b/terminal-bench/">View Terminal-Bench 2.0 →</a>}
           {review && (
             <details className="review-note">
               <summary>

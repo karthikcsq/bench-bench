@@ -114,8 +114,9 @@ export function AuditQuality({ data, children }: { data: Leaderboard; children: 
           publication.
         </p>
         <p>
-          <a href="/b/frontiercode/#sources">FrontierCode 2.0</a> is preliminary. Its grader is private, so a separate GPT
-          audit used public materials. A second reviewer has yet to check it.
+          <a href="/b/frontiercode/#sources">FrontierCode 2.0</a> {data.benchmarks.some((b) => b.slug === "terminal-bench-4-1")
+            ? <>and <a href="/b/terminal-bench-4-1/#sources">Terminal-Bench 4.1</a> have preliminary GPT audits pending independent review.</>
+            : "has a preliminary GPT audit pending independent review."}
         </p>
         {completion && (
           <p>

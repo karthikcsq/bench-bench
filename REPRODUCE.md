@@ -22,6 +22,12 @@ Run `uv run --frozen benchbench score` against the stored evidence. Each scoreca
 
 The files in `review/shortcut/` preserve historical second opinions. The original comparison grouped unverified checks with failures. Version 0.8.0 distinguishes them when a fresh second audit is run. The published review counts describe those original sessions.
 
+### Terminal-Bench 4.1
+
+The [official board](https://www.tbench.ai/?version=4.1) listed 72 submissions through December 12, 2026. The [snapshot](research/scores/terminal-bench-4-1.csv) records each agent and effort. Use successes divided by 330 trials, taking the best submission per model. Divide the published 95% half-width in percentage points by 196 for the fractional standard error. The [metric code](https://github.com/harbor-framework/terminal-bench/blob/v4.1.0/leaderboard/src/leaderboard/core/metrics.py) uses variation within tasks. Model release dates come from the board. Matching to Epoch ignores effort.
+
+The preliminary audit used [v4.1.0](https://github.com/harbor-framework/terminal-bench/tree/v4.1.0) and the [release notes](https://www.tbench.ai/news/terminal-bench-4-1). Validate with `benchbench validate-audit terminal-bench-4-1 --repo PATH_TO_TAGGED_CHECKOUT --no-urls`. Rebuild with `benchbench metrics --as-of 2026-12-12` and `benchbench score`. The separate 2.0 card still uses Epoch’s 89-task series.
+
 ### FrontierCode 2.0
 
 We used the weighted Score column on [Cognition’s leaderboard](https://cognition.com/frontiercode) on December 12, 2026. The 37 best-effort rows, including harness and effort, are in [the snapshot](research/scores/frontiercode.csv). The earlier Epoch Main series covers 1.1, so we keep it separate. A match to an Epoch version estimates model strength and may use a different effort setting.
@@ -58,3 +64,9 @@ Each audit attempt's outcome is written to `results/<slug>/attempt.json`. An att
 ## Held-out benchmarks
 
 The planted-flaw benchmarks that test the auditor (`benchbench/heldout.py`) are private so no auditor can train on or search for them. `research/heldout-commitment.json` publishes a SHA-256 of each one, keys included, so they can be revealed later and checked against what was used. The hash covers every file of a set except auditor outputs (`audit*.json`) and key reviews, which are written into the folder later; a committed set keeps its label, and new sets get the next labels with the round they were added in. Their answer keys were reviewed by Codex; the results are in `results/instrument.json` (`heldout_keys`, and `heldout` and `heldout_items` broken down by round).
+
+## Projecting older model scores
+
+`benchbench metrics --as-of 2026-12-12` also writes a separate `projection` object for linked releases in [projection.py](benchbench/projection.py). FrontierCode uses Epoch's 1.1 Main series. OSWorld and Terminal-Bench use their earlier cards. The five-model minimum is a screening choice. Exact version IDs can still span different harnesses or effort settings. We drop ambiguous matches and never reuse estimates as inputs.
+
+The median paired change in log odds gives a multiplier on the earlier odds of success. We leave each pair out in turn and require lower mean absolute error than both an unchanged score and the held-in median for the new release. Held-out errors only describe shared models. When at least ten measured strengths exist, projections cover only older models below their range. Estimates remain outside the fit, coverage counts and all ratings.

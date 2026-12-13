@@ -1,3 +1,4 @@
+import { Unrated } from "@/components/unrated";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { loadLeaderboard } from "@/lib/data";
@@ -10,7 +11,7 @@ import { AreaTable, type AreaRow } from "@/components/area-table";
 export const metadata: Metadata = { title: "Coverage · Bench-Bench" };
 
 export default function CoveragePage() {
-  const { data } = loadLeaderboard();
+  const { data, sample } = loadLeaderboard();
   const cats = data.categories ?? [];
   const gs = groups(data);
   const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -80,6 +81,7 @@ export default function CoveragePage() {
       <section className="chart-title flex flex-wrap items-end justify-between gap-2 pb-5 pt-4 sm:gap-4 sm:pb-6 sm:pt-7">
         <h1 className="font-serif text-[clamp(1.7rem,8.5vw,40px)] leading-[1.1] tracking-[-.035em] sm:text-[48px]">Coverage</h1>
         <p className="text-[14px] text-muted">
+          {!sample && <a className="mr-4 underline underline-offset-4" href="#unrated">Not yet rated</a>}
           <Link href="/method/" className="text-fg underline underline-offset-4">
             Method
           </Link>
@@ -89,6 +91,8 @@ export default function CoveragePage() {
       <div id="coverage" className="chart-overview scroll-mt-6">
         <ChartCard metrics={metrics} groups={gs} searchLabel="Find an area" />
       </div>
+
+      {!sample && <Unrated />}
 
       <section className="mt-10">
         <h2 className="mb-4 font-serif text-[26px]">All areas</h2>

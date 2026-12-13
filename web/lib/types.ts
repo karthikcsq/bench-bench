@@ -25,6 +25,8 @@ export type ModelScore = {
   stderr?: number;
   score: number;
   strength: number | null;
+  previous?: number;
+  outside?: boolean;
   peer?: number;
   residual?: number;
   peer_residual?: number;

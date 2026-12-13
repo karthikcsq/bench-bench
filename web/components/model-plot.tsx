@@ -36,6 +36,7 @@ type Plot = {
       low: number;
       high: number;
       showRoom?: boolean;
+      projections?: ModelScore[];
     }
   | { kind: "novelty"; peer: string; linked?: LinkedView }
 );
@@ -75,7 +76,9 @@ export function ModelPlot(props: Plot) {
   const adjusted = linked?.adjusted ?? localAdjusted;
   const setIndex = linked?.select ?? setLocalIndex;
   const curve = props.kind === "headroom";
-  const rows = props.rows;
+  const [showEstimates, setShowEstimates] = useState(false);
+  const estimates = curve ? props.projections : undefined;
+  const rows = showEstimates && estimates ? [...props.rows, ...estimates] : props.rows;
   if (!rows.length) return null;
   const pts = rows.map((row) =>
     curve
@@ -84,8 +87,9 @@ export function ModelPlot(props: Plot) {
         ? { x: row.peer_residual!, y: row.residual! }
         : { x: logit(row.peer!), y: logit(row.score) },
   );
-  const minStrength = Math.min(...pts.map((p) => p.x));
-  const maxStrength = Math.max(...pts.map((p) => p.x));
+  const measured = pts.slice(0, props.rows.length).map((p) => p.x);
+  const minStrength = Math.min(...measured);
+  const maxStrength = Math.max(...measured);
   const [left, right] = extent([...pts.map((p) => p.x), ...(curve ? [props.frontier] : [])], !curve && adjusted);
   const [bottom, top] = curve
     ? [0, Math.max(1, props.high, ...pts.map((p) => p.y))]
@@ -220,10 +224,10 @@ export function ModelPlot(props: Plot) {
             cx={`${x(p.x)}%`}
             cy={`${y(p.y)}%`}
             r="3.5"
-            fill={props.color}
+            fill={rows[i].previous != null ? "white" : props.color}
             fillOpacity={curve ? 0.86 : 0.95}
-            stroke="white"
-            strokeWidth=".75"
+            stroke={rows[i].previous != null ? props.color : "white"}
+            strokeWidth={rows[i].previous != null ? 1.6 : .75}
           />
         ))}
         <circle cx={`${xpos}%`} cy={`${ypos}%`} r="7" fill="white" stroke={props.color} strokeWidth="1.3" />
@@ -277,6 +281,15 @@ export function ModelPlot(props: Plot) {
               <em />
               Leading models
             </span>
+            {!!estimates?.length && (
+              <label className="inline-flex cursor-pointer items-center gap-1">
+                <input type="checkbox" checked={showEstimates} onChange={(e) => {
+                  setShowEstimates(e.target.checked);
+                  setIndex(e.target.checked ? props.rows.length : 0);
+                }} />
+                ○ Project older models
+              </label>
+            )}
           </div>
         ) : (
           <div className="switch-group" aria-label="Score adjustment" role="group">
@@ -300,7 +313,7 @@ export function ModelPlot(props: Plot) {
         >
           {rows.map((r, i) => (
             <option key={i} value={i}>
-              {r.model}
+              {r.model}{r.previous != null && " · projected"}
               {duplicate.has(r.model) ? ` · ${r.version ?? r.source}` : ""}
             </option>
           ))}
@@ -333,8 +346,9 @@ export function ModelPlot(props: Plot) {
           {curve ? (
             <>
               <span>
-                Observed <strong>{percent(row.score)}</strong>
+                {row.previous != null ? "Projected" : "Observed"} <strong>{percent(row.score)}</strong>
               </span>
+              {row.previous != null && <span>{row.source} <strong>{percent(row.previous)}</strong></span>}
               <span>
                 Fitted <strong>{percent(fitted(point.x))}</strong>
               </span>
@@ -353,6 +367,10 @@ export function ModelPlot(props: Plot) {
             </>
           )}
         </div>
+      )}
+      {showEstimates && !!estimates?.length && (
+        <p className="plot-legend">Hollow dots are estimates. {estimates.every((r) => r.outside) && "All fall outside the shared score range. "}
+          Only observed scores determine the curve and rating.</p>
       )}
       {!curve && (
         <p className="plot-legend">

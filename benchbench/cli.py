@@ -51,14 +51,27 @@ def _released(card: BenchmarkCard, data: epoch.EpochData):
     return None
 
 
+def _show_catalog_gaps(cards):
+    from .watch import missing_series, terminal_release_notice
+
+    if (epoch.EPOCH_DIR / "raw" / epoch.MATRIX_FILE).exists():
+        missing = missing_series(cards, epoch.load().meta)
+        if missing:
+            print("Epoch series to review (may include prior exclusions):", ", ".join(missing))
+    notice = terminal_release_notice(cards)
+    if notice:
+        print(notice)
+
+
 def cmd_data(args) -> int:
     r = epoch.download()
     print("Epoch data updated." if r["changed"] else "Epoch data unchanged.")
+    _show_catalog_gaps(load_cards())
     return 0
 
 
 def cmd_metrics(args) -> int:
-    from . import collected
+    from . import collected, projection
 
     data = epoch.load()
     as_of = getattr(args, "as_of", None) or date.today()
@@ -131,6 +144,17 @@ def cmd_metrics(args) -> int:
             "target": target_name,
             "theta": theta,
         }
+
+    # Historical estimates stay separate from measured scores and all rating inputs.
+    for slug, (previous, label) in projection.PREDECESSORS.items():
+        if slug not in results or not info[slug]["released"]:
+            continue
+        old = (info[previous]["scores"] if previous else
+               [epoch.Score(k, v) for k, v in data.matrix.get("FrontierCode", {}).items()])
+        results[slug]["projection"] = projection.project(
+            old, info[slug]["scores"], data.model_names, data.model_dates, info[slug]["theta"],
+            info[slug]["released"], label,
+        )
 
     # Pass 2: fallbacks that lean on what pass 1 measured elsewhere.
     steps = [r["reliability"]["frontier_gap"] for r in results.values() if r["reliability"] and r["reliability"].get("frontier_gap")]
@@ -742,6 +766,7 @@ def cmd_watch(args) -> int:
 
     cards = load_cards()
     changed = epoch.download()["changed"] if args.run else False
+    _show_catalog_gaps(cards)
     stale = stale_audits(cards)
     for s in stale:
         print(f"{s.slug}: {s.reason}")
