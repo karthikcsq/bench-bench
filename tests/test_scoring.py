@@ -296,3 +296,18 @@ def test_citation_count_missing_is_distinct_from_below_threshold():
     assert missing.status == Status.UNVERIFIABLE and missing.evidence == [url]
     for n, status in ((0, Status.FAIL), (99, Status.FAIL), (100, Status.PASS)):
         assert item_for({"count": n, "checked": "2026-12-13", "source": url}).status == status
+
+
+def test_published_findings_and_direct_artifacts():
+    from benchbench.rubric import documented_only
+
+    for key in ("R.1", "R.15", "R.20", "O.x.3", "O.x.8", "T.11", "O.h.1"):
+        assert not documented_only(key, "reporting", ["paper:Section 2"])
+    script = "https://github.com/example/project/blob/main/grade.py"
+    assert not documented_only("R.2", "reporting", [script])
+    assert documented_only("O.c.2", "outcome_validity", [script])
+    assert not documented_only("R.18", "reporting", ["repo:results/outputs.zip"])
+    assert documented_only("R.18", "reporting", ["repo:README.md:1-20"])
+    probes = "https://github.com/karthikcsq/bench-bench/blob/main/results/video-mme/probes.json"
+    assert not documented_only("O.b.2", "outcome_validity", [probes])
+    assert documented_only("O.b.2", "outcome_validity", ["paper:Table 2"])

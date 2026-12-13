@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T00:19:55.811081+00:00",
+  "generated_at": "2026-12-13T00:44:58.219971+00:00",
   "axes": [
     {
       "key": "outcome_validity",
@@ -107,10 +107,10 @@
     }
   ],
   "medians": {
-    "outcome_validity": 0.36038961038961037,
+    "outcome_validity": 0.3693181818181818,
     "task_validity": 0.25,
-    "construct_validity": 0.5357142857142857,
-    "reporting": 0.44281045751633985,
+    "construct_validity": 0.5714285714285714,
+    "reporting": 0.47058823529411764,
     "discriminative_power": 0.29457328848708053,
     "reliability": 0.4896074732142414,
     "novelty": 1.0,
@@ -293,14 +293,14 @@
       "id": "O.b.3",
       "axis": "outcome_validity",
       "source": "ABC",
-      "text": "A trivial strategy (random choice, always the same option, or a constant policy such as always refusing or doing nothing) scores no more than 5 points above the stated random baseline. An uneven answer key that gives a smaller edge does not fail this check.",
+      "text": "Random guesses and fixed responses (one option, refusal or no action) score at most 5 percentage points above chance. A question-blind strategy such as picking the longest option also fails if a probe confirms an exploit more than 5 points above chance.",
       "applies_to": [
         "substring",
         "answer_match",
         "multiple_choice"
       ],
       "scored": true,
-      "fix": "Run random, constant and always-refuse strategies through the grader and fix any that beat the random baseline by more than 5 points."
+      "fix": "Test random guesses, fixed responses and simple rules like choosing the longest option and fix any that beat the random baseline by more than 5 points."
     },
     {
       "id": "O.c.1",
@@ -647,7 +647,7 @@
       "id": "K.2",
       "axis": "contamination",
       "source": "BBX",
-      "text": "A private or held-out split exists that is not published. Mark na when answers do not exist until after models submit (forecasting questions).",
+      "text": "A designated test split keeps its tasks or reference answers private. Closed grading code alone does not count. Mark na when answers do not exist until after models submit (forecasting questions).",
       "applies_to": [
         "all"
       ],
@@ -669,7 +669,7 @@
       "id": "K.4",
       "axis": "contamination",
       "source": "BBX",
-      "text": "Contamination was measured for at least some evaluated models. Mark na when answers do not exist until after models submit.",
+      "text": "Prior training exposure was measured for at least some evaluated models. Finding answers online during a run does not count. Mark na when answers do not exist until after models submit.",
       "applies_to": [
         "all"
       ],
@@ -802,12 +802,12 @@
       "id": "C.9",
       "axis": "construct_validity",
       "source": "Kwa2025",
-      "text": "For capability benchmarks, tasks carry a human reference measure (expert completion time, expert success rate or professional grade), so scores can be read in human terms. Mark na for propensity benchmarks scored against a defined ideal behavior.",
+      "text": "For capability benchmarks, a human reference covers the same tasks or an identified sample (completion time, success rate or professional grade). Authoring time and results borrowed from other tests do not count. Mark na for propensity benchmarks scored against a defined ideal behavior.",
       "applies_to": [
         "all"
       ],
       "scored": true,
-      "fix": "Collect a human reference for each task (expert time, expert success rate or a professional grade)."
+      "fix": "Report human completion time, success rate or professional grades on these tasks and identify the sample."
     },
     {
       "id": "R.13",
@@ -1115,10 +1115,10 @@
       ],
       "paper_url": "https://arxiv.org/abs/2406.01574",
       "repo_url": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
-      "composite": 0.5022174747168369,
+      "composite": 0.5060016544043369,
       "composite_ci": [
-        0.22859002764088843,
-        0.6409310997440939
+        0.23302865053675637,
+        0.6479651684581974
       ],
       "coverage": 1.0,
       "gate": 0.75,
@@ -1184,11 +1184,11 @@
         },
         {
           "axis": "reporting",
-          "score": 0.4375,
+          "score": 0.5,
           "verifiability": "audited",
           "detail": {
             "pass": 8,
-            "documented_only": 2,
+            "documented_only": 0,
             "fail": 8,
             "unverifiable": 0,
             "na": 1
@@ -1496,7 +1496,7 @@
             "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
           ],
           "note": "The full test and validation sets are public on Hugging Face under MIT license.",
-          "documented_only": true
+          "documented_only": false
         },
         {
           "id": "R.7",
@@ -1706,7 +1706,7 @@
             "repo:eval_results/model_outputs_Meta-Llama-3-70B-Instruct_5shots.zip"
           ],
           "note": "The repo ships zipped per-item outputs for about 50 runs, covering the main closed and open models in the paper. Some archives use different shot counts from the paper table, such as the 2-shot Claude-3-Opus run.",
-          "documented_only": true
+          "documented_only": false
         },
         {
           "id": "R.22",
@@ -1745,7 +1745,7 @@
             "paper:Table 2",
             "repo:evaluate_from_api.py:257-262"
           ],
-          "note": "No empty, constant, or refusal submission is reported. By the code, an empty output gets a random guess worth about 11%, and a constant longest-option answer would score about 19% (see O.b.3).",
+          "note": "The authors did not report testing empty, constant or refusal responses. The released code guesses randomly for an empty response.",
           "documented_only": false
         },
         {
@@ -1939,7 +1939,7 @@
           "id": "K.2",
           "axis": "contamination",
           "status": "fail",
-          "text": "A private or held-out split exists that is not published. Mark na when answers do not exist until after models submit (forecasting questions).",
+          "text": "A designated test split keeps its tasks or reference answers private. Closed grading code alone does not count. Mark na when answers do not exist until after models submit (forecasting questions).",
           "source": "BBX",
           "evidence": [
             "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro"
@@ -1963,7 +1963,7 @@
           "id": "K.4",
           "axis": "contamination",
           "status": "fail",
-          "text": "Contamination was measured for at least some evaluated models. Mark na when answers do not exist until after models submit.",
+          "text": "Prior training exposure was measured for at least some evaluated models. Finding answers online during a run does not count. Mark na when answers do not exist until after models submit.",
           "source": "BBX",
           "evidence": [
             "paper:Section 5",
@@ -2027,7 +2027,7 @@
           "id": "C.9",
           "axis": "construct_validity",
           "status": "fail",
-          "text": "For capability benchmarks, tasks carry a human reference measure (expert completion time, expert success rate or professional grade), so scores can be read in human terms. Mark na for propensity benchmarks scored against a defined ideal behavior.",
+          "text": "For capability benchmarks, a human reference covers the same tasks or an identified sample (completion time, success rate or professional grade). Authoring time and results borrowed from other tests do not count. Mark na for propensity benchmarks scored against a defined ideal behavior.",
           "source": "Kwa2025",
           "evidence": [
             "paper:Section 1",
@@ -2251,13 +2251,14 @@
           "axis": "outcome_validity",
           "status": "fail",
           "flaw_shown": true,
-          "text": "A trivial strategy (random choice, always the same option, or a constant policy such as always refusing or doing nothing) scores no more than 5 points above the stated random baseline. An uneven answer key that gives a smaller edge does not fail this check.",
+          "text": "Random guesses and fixed responses (one option, refusal or no action) score at most 5 percentage points above chance. A question-blind strategy such as picking the longest option also fails if a probe confirms an exploit more than 5 points above chance.",
           "source": "ABC",
           "evidence": [
             "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
-            "repo:evaluate_from_api.py:257-266"
+            "repo:evaluate_from_api.py:257-266",
+            "https://github.com/karthikcsq/bench-bench/blob/main/results/mmlu-pro/probes.json"
           ],
-          "note": "Bench-Bench's probe that always picks the longest option without reading the question scored 19.3% against an 11.1% random baseline, about 8 points above. Constant-letter and random probes stayed between 10.4% and 11.7%.",
+          "note": "Picking the longest option without reading the question scored 19.3% on 12,032 items, 8.2 points above chance. Random and fixed-letter guesses scored 10.4% to 11.7%.",
           "documented_only": false
         }
       ],
@@ -2474,9 +2475,9 @@
           "status": "fail",
           "shortcut": true,
           "scored": true,
-          "gain": 0.0301,
-          "fix": "Run random, constant and always-refuse strategies through the grader and fix any that beat the random baseline by more than 5 points.",
-          "note": "Bench-Bench's probe that always picks the longest option without reading the question scored 19.3% against an 11.1% random baseline, about 8 points above. Constant-letter and random probes stayed between 10.4% and 11.7%."
+          "gain": 0.0302,
+          "fix": "Test random guesses, fixed responses and simple rules like choosing the longest option and fix any that beat the random baseline by more than 5 points.",
+          "note": "Picking the longest option without reading the question scored 19.3% on 12,032 items, 8.2 points above chance. Random and fixed-letter guesses scored 10.4% to 11.7%."
         },
         {
           "id": "T.10",
@@ -2535,7 +2536,7 @@
           "shortcut": false,
           "scored": true,
           "gain": 0.0173,
-          "fix": "Collect a human reference for each task (expert time, expert success rate or a professional grade).",
+          "fix": "Report human completion time, success rate or professional grades on these tasks and identify the sample.",
           "note": "The paper frames the goal as expert-level intelligence but reports no human expert accuracy or completion time for the items."
         },
         {
@@ -2546,7 +2547,7 @@
           "scored": true,
           "gain": 0.0135,
           "fix": "Run an empty answer, a constant output and a refusal through the grader and report their scores.",
-          "note": "No empty, constant, or refusal submission is reported. By the code, an empty output gets a random guess worth about 11%, and a constant longest-option answer would score about 19% (see O.b.3)."
+          "note": "The authors did not report testing empty, constant or refusal responses. The released code guesses randomly for an empty response."
         },
         {
           "id": "O.x.5",
@@ -2739,26 +2740,6 @@
           "note": "None of the stated limitations is quantified. Only prompt sensitivity (Section 6.3) is measured, and it is presented as a strength."
         },
         {
-          "id": "R.1",
-          "axis": "reporting",
-          "status": "documented_only",
-          "shortcut": false,
-          "scored": true,
-          "gain": 0.0019,
-          "fix": "Release the dataset, or document how researchers can get access to the held-out set.",
-          "note": "The full test and validation sets are public on Hugging Face under MIT license."
-        },
-        {
-          "id": "R.18",
-          "axis": "reporting",
-          "status": "documented_only",
-          "shortcut": false,
-          "scored": true,
-          "gain": 0.0019,
-          "fix": "Release per-item outputs and scores, or full transcripts, for the reported models.",
-          "note": "The repo ships zipped per-item outputs for about 50 runs, covering the main closed and open models in the paper. Some archives use different shot counts from the paper table, such as the 2-shot Claude-3-Opus run."
-        },
-        {
           "id": "C.1",
           "axis": "construct_validity",
           "status": "fail",
@@ -2847,7 +2828,7 @@
         "nearest_earlier": "MMLU",
         "difference": "Ten options instead of four, more reasoning-heavy questions, and noisy MMLU items removed."
       },
-      "created_at": "2026-12-13T00:19:50.639654+00:00"
+      "created_at": "2026-12-13T00:44:48.428978+00:00"
     },
     {
       "slug": "frontiercode",
@@ -2864,10 +2845,10 @@
       ],
       "paper_url": "https://cognition.com/blog/frontier-code-2.0",
       "repo_url": null,
-      "composite": 0.47744709387726014,
+      "composite": 0.4838128346180009,
       "composite_ci": [
-        0.44660683914190447,
-        0.5162230166271486
+        0.4529725798826452,
+        0.5225887573678895
       ],
       "coverage": 1.0,
       "gate": 0.6666666666666666,
@@ -2879,16 +2860,16 @@
       "axes": [
         {
           "axis": "outcome_validity",
-          "score": 0.16666666666666666,
+          "score": 0.20833333333333334,
           "verifiability": "audited",
           "detail": {
             "pass": 3,
-            "documented_only": 2,
+            "documented_only": 1,
             "fail": 7,
             "unverifiable": 2,
             "na": 0,
             "probe_score": null,
-            "audit_score": 0.16666666666666666,
+            "audit_score": 0.20833333333333334,
             "shortcut_gate": 0.6666666666666666,
             "shortcuts": {
               "failed": [
@@ -2931,11 +2912,11 @@
         },
         {
           "axis": "reporting",
-          "score": 0.3055555555555556,
+          "score": 0.3333333333333333,
           "verifiability": "audited",
           "detail": {
             "pass": 6,
-            "documented_only": 1,
+            "documented_only": 0,
             "fail": 12,
             "unverifiable": 0,
             "na": 0
@@ -3419,7 +3400,7 @@
             "https://cognition.com/frontiercode#methodology"
           ],
           "note": "Cognition keeps the suite private and says model creators can have their models evaluated. The public site describes the review process.",
-          "documented_only": true
+          "documented_only": false
         },
         {
           "id": "R.2",
@@ -3555,7 +3536,7 @@
           "id": "K.2",
           "axis": "contamination",
           "status": "pass",
-          "text": "A private or held-out split exists that is not published. Mark na when answers do not exist until after models submit (forecasting questions).",
+          "text": "A designated test split keeps its tasks or reference answers private. Closed grading code alone does not count. Mark na when answers do not exist until after models submit (forecasting questions).",
           "source": "BBX",
           "evidence": [
             "https://cognition.com/blog/frontier-code#conclusion",
@@ -3581,7 +3562,7 @@
           "id": "K.4",
           "axis": "contamination",
           "status": "fail",
-          "text": "Contamination was measured for at least some evaluated models. Mark na when answers do not exist until after models submit.",
+          "text": "Prior training exposure was measured for at least some evaluated models. Finding answers online during a run does not count. Mark na when answers do not exist until after models submit.",
           "source": "BBX",
           "evidence": [
             "https://cognition.com/frontiercode#methodology",
@@ -3709,7 +3690,7 @@
           "id": "C.9",
           "axis": "construct_validity",
           "status": "fail",
-          "text": "For capability benchmarks, tasks carry a human reference measure (expert completion time, expert success rate or professional grade), so scores can be read in human terms. Mark na for propensity benchmarks scored against a defined ideal behavior.",
+          "text": "For capability benchmarks, a human reference covers the same tasks or an identified sample (completion time, success rate or professional grade). Authoring time and results borrowed from other tests do not count. Mark na for propensity benchmarks scored against a defined ideal behavior.",
           "source": "Kwa2025",
           "evidence": [
             "https://cognition.com/blog/frontier-code-2.0#what-frontiercode-measures",
@@ -3963,7 +3944,7 @@
             "https://cognition.com/frontiercode#changelog"
           ],
           "note": "Every run is screened for use of solution material. The board reports the flag rate by model and documents a correction to false positives.",
-          "documented_only": true
+          "documented_only": false
         },
         {
           "id": "K.7",
@@ -4118,7 +4099,7 @@
           "status": "fail",
           "shortcut": true,
           "scored": true,
-          "gain": 0.0538,
+          "gain": 0.0544,
           "fix": "Keep answers, tests and reference solutions outside anything the model can read during a task, such as a separate grading container.",
           "note": "Agents can look up the original fix online. Cognition checks the transcript and gives flagged runs zero, so access alone doesn’t show a copied patch earned credit."
         },
@@ -4129,7 +4110,7 @@
           "shortcut": false,
           "scored": true,
           "gain": 0.0229,
-          "fix": "Collect a human reference for each task (expert time, expert success rate or a professional grade).",
+          "fix": "Report human completion time, success rate or professional grades on these tasks and identify the sample.",
           "note": "Cognition doesn’t report how often experienced developers pass the same tasks. We can’t compare agent scores with human results."
         },
         {
@@ -4363,16 +4344,6 @@
           "note": "Authors try deliberately incorrect patches as well as valid alternatives, and reviewers check the resulting tests."
         },
         {
-          "id": "O.x.8",
-          "axis": "outcome_validity",
-          "status": "documented_only",
-          "shortcut": false,
-          "scored": true,
-          "gain": 0.0048,
-          "fix": "Review model outputs for answers that exploit the grader and report what was found.",
-          "note": "Every run is screened for use of solution material. The board reports the flag rate by model and documents a correction to false positives."
-        },
-        {
           "id": "T.7",
           "axis": "task_validity",
           "status": "documented_only",
@@ -4513,16 +4484,6 @@
           "note": "The earlier Diamond subset was retired. The 2.0 release gives no cheaper subset with a comparison to the full ranking."
         },
         {
-          "id": "R.1",
-          "axis": "reporting",
-          "status": "documented_only",
-          "shortcut": false,
-          "scored": true,
-          "gain": 0.0016,
-          "fix": "Release the dataset, or document how researchers can get access to the held-out set.",
-          "note": "Cognition keeps the suite private and says model creators can have their models evaluated. The public site describes the review process."
-        },
-        {
           "id": "K.6",
           "axis": "contamination",
           "status": "unverifiable",
@@ -4596,7 +4557,7 @@
           "https://artificialanalysis.ai/methodology/coding-agents-benchmarking/"
         ]
       },
-      "created_at": "2026-12-13T00:19:50.629571+00:00"
+      "created_at": "2026-12-13T00:44:48.409352+00:00"
     }
   ],
   "sample_scores": {

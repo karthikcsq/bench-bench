@@ -71,8 +71,8 @@ items:
      text: "A response that lists every option, or many candidate answers, scores no better than chance: the grader takes a single answer or rejects responses with several.",
      fix: "Grade a single extracted answer and reject responses that give several."}
   - {id: O.b.3, axis: outcome_validity, source: ABC, applies_to: [substring, answer_match, multiple_choice],
-     text: "A trivial strategy (random choice, always the same option, or a constant policy such as always refusing or doing nothing) scores no more than 5 points above the stated random baseline. An uneven answer key that gives a smaller edge does not fail this check.",
-     fix: "Run random, constant and always-refuse strategies through the grader and fix any that beat the random baseline by more than 5 points."}
+     text: "Random guesses and fixed responses (one option, refusal or no action) score at most 5 percentage points above chance. A question-blind strategy such as picking the longest option also fails if a probe confirms an exploit more than 5 points above chance.",
+     fix: "Test random guesses, fixed responses and simple rules like choosing the longest option and fix any that beat the random baseline by more than 5 points."}
   - {id: O.c.1, axis: outcome_validity, source: ABC, applies_to: [llm_judge],
      text: "The LLM judge's accuracy was measured against human labels on a sample of responses.",
      fix: "Measure the judge's agreement with human labels on a sample of responses and report it."}
@@ -173,13 +173,13 @@ items:
      text: "Technical measures against training-data contamination are described, such as a private test set, a canary string or encrypted answers. A request not to train on the data does not count on its own.",
      fix: "Add technical protection against contamination: a private test set, a canary string or encrypted answers."}
   - {id: K.2, axis: contamination, source: BBX, applies_to: [all],
-     text: "A private or held-out split exists that is not published. Mark na when answers do not exist until after models submit (forecasting questions).",
+     text: "A designated test split keeps its tasks or reference answers private. Closed grading code alone does not count. Mark na when answers do not exist until after models submit (forecasting questions).",
      fix: "Keep a held-out split that is never published."}
   - {id: K.3, axis: contamination, source: BBX, applies_to: [all],
      text: "Items carry creation dates or new items are added over time, so scores on items created after a model's training cutoff can be compared with earlier items. Releases that only fix existing items do not count.",
      fix: "Date each item or add new items over time, so scores before and after a model's training cutoff can be compared."}
   - {id: K.4, axis: contamination, source: BBX, applies_to: [all],
-     text: "Contamination was measured for at least some evaluated models. Mark na when answers do not exist until after models submit.",
+     text: "Prior training exposure was measured for at least some evaluated models. Finding answers online during a run does not count. Mark na when answers do not exist until after models submit.",
      fix: "Measure contamination for some evaluated models, for example with membership tests or by comparing old and new items."}
 
   # ---------------- Usefulness ----------------
@@ -228,8 +228,8 @@ items:
      text: "If the headline score combines separately scored subtasks or categories with a weighting rule (rather than a pooled mean over items), the rule is stated and the model ranking is shown to be stable under different weights. Mark na for a pooled mean.",
      fix: "State the weighting rule behind the headline score and show the model ranking holds under other weights."}
   - {id: C.9, axis: construct_validity, source: Kwa2025, applies_to: [all],
-     text: "For capability benchmarks, tasks carry a human reference measure (expert completion time, expert success rate or professional grade), so scores can be read in human terms. Mark na for propensity benchmarks scored against a defined ideal behavior.",
-     fix: "Collect a human reference for each task (expert time, expert success rate or a professional grade)."}
+     text: "For capability benchmarks, a human reference covers the same tasks or an identified sample (completion time, success rate or professional grade). Authoring time and results borrowed from other tests do not count. Mark na for propensity benchmarks scored against a defined ideal behavior.",
+     fix: "Report human completion time, success rate or professional grades on these tasks and identify the sample."}
   - {id: R.13, scored: false, axis: reporting, source: Card2020, applies_to: [all],
      text: "The number of items is justified by a power analysis or a stated minimum detectable difference between models.",
      fix: "Justify the number of items with a power analysis or a stated minimum detectable difference."}

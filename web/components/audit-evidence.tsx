@@ -95,7 +95,7 @@ function Check({
     <>
       {state === "half" && (
         <p>
-          <strong>Half credit.</strong> The authors describe the practice. The audit found no supporting code or data.
+          <strong>Half credit.</strong> The authors describe the practice. The citations don’t show how it works in code or data.
         </p>
       )}
       {body && (

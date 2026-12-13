@@ -102,10 +102,11 @@ def load_cards(benchmarks_dir: Path = BENCHMARKS_DIR) -> list[BenchmarkCard]:
 CLAIM_AXES = {"outcome_validity", "task_validity", "reporting", "contamination"}
 # Checks met by what the documents themselves report (results, error bars, baselines, contacts). The document is
 # the evidence, so a document-only pass earns full credit.
-REPORTED = {"R.7", "R.8", "R.10", "R.11", "R.12", "R.14", "R.16", "R.17", "R.19", "R.21", "O.x.2", "O.x.4",
-            "O.x.5", "O.x.6", "O.x.7", "BB.2", "BB.3", "O.c.1", "O.c.3",
-            # Published access terms and release history directly document these checks.
-            "K.1", "K.2", "K.3", "K.4"}
+REPORTED = {
+    "R.1", "R.7", "R.8", "R.10", "R.11", "R.12", "R.14", "R.15", "R.16", "R.17", "R.19", "R.20", "R.21",
+    "O.x.2", "O.x.3", "O.x.4", "O.x.5", "O.x.6", "O.x.7", "O.x.8", "O.c.1", "O.c.3", "O.h.1",
+    "BB.2", "BB.3", "T.11", "K.1", "K.2", "K.3", "K.4",
+}
 DOC_SUFFIXES = {".md", ".rst", ".txt", ".html", ".htm", ".pdf", ".tex", ".bib"}
 DOCUMENTED_CREDIT = 0.5
 
@@ -125,5 +126,17 @@ def code_evidence(e: str) -> bool:
 
 def documented_only(item_id: str, axis: str, evidence: list[str]) -> bool:
     """A pass that rests on what the benchmark says it did, with no code or data behind it."""
+    # A direct link to released code or outputs establishes availability.
+    # It does not establish what the code does on a specific input.
+    for ref in evidence:
+        if (item_id == "R.2" and ref.startswith("https://github.com/") and "/blob/" in ref
+                and ref.split("#")[0].endswith((".py", ".js", ".ts", ".ipynb"))):
+            return False
+        if item_id == "R.18" and (ref.startswith("https://huggingface.co/datasets/") or
+                                 (ref.startswith("repo:") and ref.endswith((".zip", ".jsonl", ".parquet")))):
+            return False
+        if (item_id in {"O.b.2", "O.b.3"} and ref.endswith("/probes.json")
+                and ref.startswith("https://github.com/karthikcsq/bench-bench/blob/main/results/")):
+            return False
     return axis in CLAIM_AXES and item_id not in REPORTED and not any(code_evidence(e) for e in evidence)
 

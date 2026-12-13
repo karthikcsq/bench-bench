@@ -87,8 +87,8 @@ export function Rating({ data }: { data: Leaderboard }) {
             <tbody>
               <tr>
                 <td>
-                  Code or data shows the safeguard works. Reports can establish published safeguards, held-out tasks and
-                  release history.
+                  Code or data verifies the check. A publication counts directly when it gives the grading rules,
+                  access terms, release dates or measured results the check asks for.
                 </td>
                 <td>1</td>
               </tr>

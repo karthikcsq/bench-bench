@@ -20,7 +20,7 @@ export const checkNames: Record<string, string> = {
   "O.a.2": "Extra words around an answer",
   "O.b.1": "Negated answers",
   "O.b.2": "Listing every option",
-  "O.b.3": "Always giving the same answer",
+  "O.b.3": "Guessing without reading the question",
   "O.b.4": "Order of answer choices",
   "O.c.1": "Judge accuracy against human labels",
   "O.c.2": "Empty or irrelevant replies",
@@ -96,7 +96,7 @@ export const shortcutFailures: Record<string, string> = {
   "T.5": "An agent can open the answer key during the test.",
   "O.b.1": "The grader accepts “not Paris” when the answer is Paris.",
   "O.b.2": "Listing all the choices beats guessing.",
-  "O.b.3": "Always picking B scores more than 5 percentage points above chance.",
+  "O.b.3": "Picking the longest option scores more than 5 percentage points above chance.",
   "O.c.2": "A model judge gives credit for a refusal or a blank reply.",
   "O.e.3": "A function passes every generated test by returning 0.",
   "O.g.3": "An agent gets credit for emptying a cart that started empty.",
@@ -111,7 +111,7 @@ export const shortcutExamples: Record<string, string> = {
   "O.b.2":
     "A model replies “A, B, C or D.” A grader that scans for the correct letter can give it credit on every question.",
   "O.b.3":
-    "With four equally likely choices, guessing scores 25%. If always choosing B scores more than 30%, the model can benefit from the answer distribution.",
+    "With four equally likely choices, guessing scores 25%. Always choosing B or picking the longest option can beat chance without solving the task.",
   "O.c.2": "A judge might reward a polite refusal even when the task requires a specific answer.",
   "O.e.3": "A function that always returns 0 can pass if none of the generated inputs changes the expected result.",
   "O.g.3": "A shopping task asks for an empty cart. If the cart starts empty, the agent can pass without using the site.",
