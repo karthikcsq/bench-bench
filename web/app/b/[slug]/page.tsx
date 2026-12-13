@@ -44,6 +44,11 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
   const review = b.decisions?.find((x) => x.context === "review");
   const ranked = data.benchmarks.filter((x) => !x.superseded_by && x.composite !== null);
   const versions = data.benchmarks.filter((x) => x.slug === b.superseded_by || x.superseded_by === slug);
+  const versionLinks = versions.map((version) => (
+    <a key={version.slug} className="mr-4 inline-block text-sm underline underline-offset-4" href={`/b/${version.slug}/`}>
+      {b.superseded_by ? "Latest rating" : "Earlier rating"} · {version.name} →
+    </a>
+  ));
   const rank = 1 + ranked.filter((x) => x.composite! > b.composite!).length;
   return (
     <article className="benchmark-report reader">
@@ -70,11 +75,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             )}
           </h1>
           {questions[slug] && <p>{questions[slug]}</p>}
-          {versions.map((version) => (
-            <a key={version.slug} className="mr-4 inline-block text-sm underline underline-offset-4" href={`/b/${version.slug}/`}>
-              {b.superseded_by ? "Latest rating" : "Earlier rating"} · {version.name} →
-            </a>
-          ))}
+          {b.superseded_by && versionLinks}
           {review && (
             <details className="review-note">
               <summary>
@@ -179,6 +180,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             )}
             <Sources b={b} models={models} />
           </details>
+          {!b.superseded_by && versionLinks}
         </section>
       </div>
     </article>

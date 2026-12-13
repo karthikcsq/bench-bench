@@ -28,27 +28,17 @@ export function ModelCoverage({
   const evidence: Evidence | undefined = axisOf(b, "usefulness")?.detail.adoption;
   if (!evidence) return null;
   const { as_of, matched, total, newest, released, age_days, recency, coverage, frontier } = evidence;
+  if (compact)
+    return (
+      <p className="model-summary">
+        Newest release <strong>{released ? date(released) : "Unknown"}</strong>
+      </p>
+    );
   const terminal = b.slug === "terminal-bench";
   const tested = frontier.filter((m) => m.tested).length;
   const fraction = matched && frontier.length ? tested + " of " + frontier.length : "Unknown";
   const publication = b.findings.find((f) => f.id === "U.6")?.status;
   const recent = publication === "pass" ? "Yes" : publication === "fail" ? "No" : "Unverified";
-  if (compact)
-    return (
-      <a className="model-summary" href="#usefulness">
-        <span>
-          Newest matched release <strong>{released ? date(released) : "Unknown"}</strong>
-        </span>
-        <span>
-          Frontier coverage{" "}
-          <strong>
-            {fraction}
-            {coverage == null && frontier.length > 0 ? " · unscored" : ""}
-          </strong>
-        </span>
-        <span>Adoption →</span>
-      </a>
-    );
   return (
     <section className="model-coverage" id="model-coverage">
       <div className="coverage-stats">

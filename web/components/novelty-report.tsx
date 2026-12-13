@@ -134,7 +134,7 @@ function ModelComparison({ b, data, axis, models }: Props) {
   const near = d.nearest as Comparison | null;
   const rows: Comparison[] = d.comparisons ?? [];
   const small = Object.entries<number>(d.insufficient ?? {});
-  const excluded = small.length + (d.skipped_saturated ?? 0) + (d.skipped_later ?? 0);
+  const closest = small.filter(([, n]) => n > 0).sort(([, a], [, b]) => b - a).slice(0, 3);
   const shared = pairedModels(models);
   const limit = near?.r != null ? comparisonLimit(near.r, near.n) : null;
   const hasPairs = near && shared.length > 0 && shared.length === near.n;
@@ -166,23 +166,36 @@ function ModelComparison({ b, data, axis, models }: Props) {
           </>
         ) : (
           <>
-            <p>{excluded ? `${count(excluded, "test")} excluded` : "There were no other tests to compare."}</p>
-            {excluded > 0 && (
-              <dl className="comparison-tally">
-                <div>
-                  <dt>Fewer than 10 shared models</dt>
-                  <dd>{small.length}</dd>
-                </div>
-                <div>
-                  <dt>Released at the same time or later</dt>
-                  <dd>{d.skipped_later ?? 0}</dd>
-                </div>
-                <div>
-                  <dt>Less than 10% of the scoring range left</dt>
-                  <dd>{d.skipped_saturated ?? 0}</dd>
-                </div>
-              </dl>
+            {closest.length > 0 && (
+              <table className="overlap-preview num">
+                <thead>
+                  <tr>
+                    <th scope="col">Benchmark</th>
+                    <th scope="col">Shared models · 10 required</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {closest.map(([name, n]) => (
+                    <tr key={name}>
+                      <th scope="row"><Peer data={data} name={name} /></th>
+                      <td>
+                        <div className="overlap-count">
+                          <span aria-hidden="true">
+                            {Array.from({ length: 10 }, (_, i) => (
+                              <i key={i} style={{ background: i < n ? "var(--accent)" : "var(--line)" }} />
+                            ))}
+                          </span>
+                          {n}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
+            {!!d.skipped_later && <p>{count(d.skipped_later, "test")} released on or after the cutoff.</p>}
+            {!!d.skipped_saturated && <p>{count(d.skipped_saturated, "test")} with less than 10% headroom.</p>}
+            {!closest.length && small.length > 0 && <p>All other pairs had zero shared models.</p>}
           </>
         )}
       </section>
