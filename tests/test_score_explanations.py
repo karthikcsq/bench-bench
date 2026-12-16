@@ -169,3 +169,21 @@ def test_published_adoption_matches_model_evidence():
             credit += 2 * mean(x["tested"] for x in e["frontier"])
             n += 2
         assert axis["score"] == pytest.approx(credit / n), slug
+
+
+def test_public_review_matches_sample_and_published_agreement():
+    from benchbench import people
+
+    rows = people.sample()["rows"]
+    votes = json.loads(people.PATH.with_name("verdicts.json").read_text())
+    assert set(votes) == {f"{r['slug']}/{r['check']}" for r in rows}
+    assert len(rows) == 40 and len({r["slug"] for r in rows}) == 33
+    assert set(votes.values()) == {"pass", "fail", "unsure"}
+    disagreements = {(r["slug"], r["check"]) for r in rows
+                     if votes[f"{r['slug']}/{r['check']}"] not in ("unsure", r["auditor"])}
+    assert disagreements == {("osworld", "C.4"), ("exploitgym", "T.8"),
+                             ("fiction-livebench", "K.3"), ("eq-bench-creative-writing", "BB.1")}
+    expected = {"sampled": 40, "reviewed": 36, "agreement": 32/36}
+    assert people.agreement() == expected
+    assert json.loads((rubric.RESULTS_DIR / "instrument.json").read_text())["people"] == expected
+    assert json.loads((rubric.RESULTS_DIR / "leaderboard.json").read_text())["instrument"]["people"] == expected

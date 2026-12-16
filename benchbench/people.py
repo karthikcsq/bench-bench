@@ -43,6 +43,13 @@ def sample() -> dict:
 def agreement() -> dict | None:
     if not PATH.exists():
         return None
-    rows = [r for r in json.loads(PATH.read_text())["rows"] if r.get("person") in ("pass", "fail")]
-    return {"sampled": N, "reviewed": len(rows),
+    records = json.loads(PATH.read_text())["rows"]
+    # The public snapshot omits reviewer identities and free-text notes.
+    published = PATH.with_name("verdicts.json")
+    if published.exists() and not any(r.get("person") for r in records):
+        votes = json.loads(published.read_text())
+        for r in records:
+            r["person"] = votes.get(f"{r['slug']}/{r['check']}")
+    rows = [r for r in records if r.get("person") in ("pass", "fail")]
+    return {"sampled": len(records), "reviewed": len(rows),
             "agreement": sum(r["person"] == r["auditor"] for r in rows) / len(rows) if rows else None}

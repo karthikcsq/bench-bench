@@ -127,6 +127,7 @@ export type Leaderboard = {
   weight_stability?: { variant: string; spearman: number; top10_kept: number }[];
   support_check?: { benchmarks: number; checked: number; unsupported: number } | null;
   instrument?: {
+    people?: { sampled: number; reviewed: number; agreement: number | null };
     baselines?: Record<string, number | null>;
     precision?: { by_checks: { share: number; checks: number; median_width: number }[]; min_detectable_difference: number; pairs_separated: number };
     auditors?: { benchmarks: number; mean_gap: number; max_gap: number; spearman: number };

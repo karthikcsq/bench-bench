@@ -39,6 +39,7 @@ export function AuditQuality({ data, children }: { data: Leaderboard; children: 
   } = data;
   const {
     human,
+    people,
     human_review: review,
     second_shortcut: shortcuts,
     fail_check: fail,
@@ -74,12 +75,33 @@ export function AuditQuality({ data, children }: { data: Leaderboard; children: 
   return (
     <>
       <h2>How much can you trust an audit?</h2>
-      <p className="lede">
-        Models assign and review the verdicts. They sometimes miss evidence or read a rule differently. No one has checked a
-        fresh random sample by hand.
-      </p>
+      {people?.agreement != null && (
+        <section className="worked-example">
+          <Meter label="Human review" value={people.agreement} text={pct(people.agreement)} />
+          <p>One reviewer agreed with the auditor on <strong>{Math.round(people.agreement * people.reviewed)} of {people.reviewed}</strong> decisions.
+            {" "}They marked {people.sampled - people.reviewed} more checks unsure. We excluded those from the percentage.</p>
+          <Fold title="Four disagreements">
+            <p>The reviewer passed all four. We checked the cited evidence again and kept the original failures.</p>
+            <Results headings={["Check", "Why the failure stands"]} rows={[
+              [<a key="eq" href="/b/eq-bench-creative-writing/#check-BB.1">EQ-Bench Creative Writing · BB.1</a>,
+               "The command runs the evaluation with one judge. The leaderboard uses different judges for rubric scores and pairwise comparisons."],
+              [<a key="eg" href="/b/exploitgym/#check-T.8">ExploitGym · T.8</a>,
+               "Removing flawed tasks leaves an open question. The authors did not establish that every remaining task had a solution."],
+              [<a key="fl" href="/b/fiction-livebench/#check-K.3">Fiction.LiveBench · K.3</a>,
+               "The February 2025 changelog mentions more questions. It does not identify which ones were added, so readers cannot compare old and new items."],
+              [<a key="os" href="/b/osworld/#check-C.4">OSWorld · C.4</a>,
+               "The paper names the sources of 84 reused tasks. It does not discuss how prior exposure to those tasks could affect results."],
+            ]} />
+          </Fold>
+          <Fold title="How we sampled">
+            <p>We randomly selected 40 pass or fail verdicts across 33 benchmarks, excluding Adoption. The reviewer could reveal the auditor’s answer. Agreement measures consistency with one person and cannot establish accuracy.</p>
+            <a href={`${github}/blob/main/review/people/sample.json`}>Sample and evidence</a>{" · "}
+            <a href={`${github}/blob/main/review/people/verdicts.json`}>Reviewer decisions</a>
+          </Fold>
+        </section>
+      )}
       <div className="worked-example">
-        {human && <Meter label="Agreement with people" value={human.agreement.share} text={pct(human.agreement.share)} />}
+        {human && <Meter label="Published reviews" value={human.agreement.share} text={pct(human.agreement.share)} />}
         {q?.agreement != null && <Meter label="Between auditors" value={q.agreement} text={pct(q.agreement)} />}
         {repeat?.same_status != null && (
           <Meter label="Same auditor twice" value={repeat.same_status} text={pct(repeat.same_status)} />
