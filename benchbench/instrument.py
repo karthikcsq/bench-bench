@@ -107,14 +107,20 @@ def precision(audits: dict, impute: dict, reps: int = 60) -> dict:
                 sizes.append(len(pool))
         rows.append({"share": frac, "checks": round(statistics.mean(sizes)), "median_width": statistics.median(widths)})
     full = rows[-1]["median_width"]
-    sc = sorted((s for s in (store.load_scorecard(c.slug) for c in load_cards()) if s and s.composite_ci),
+    return {"by_checks": rows, "min_detectable_difference": full, **rank_precision()}
+
+
+def rank_precision() -> dict:
+    """Compare the ranges of current releases shown together in Ratings."""
+    from .releases import successors
+
+    slugs = [c.slug for c in load_cards()]
+    archived = successors(slugs)
+    sc = sorted((s for s in (store.load_scorecard(k) for k in slugs if k not in archived)
+                 if s and s.composite is not None and s.composite_ci),
                 key=lambda s: s.composite)
-    gaps = [b.composite - a.composite for a, b in zip(sc, sc[1:])]
     separated = sum(1 for a, b in zip(sc, sc[1:]) if a.composite_ci[1] < b.composite_ci[0])
-    return {"by_checks": rows,
-            # Two ranges of half-width w stop overlapping once Ratings are about 2w apart.
-            "min_detectable_difference": full,
-            "neighbours_separated": separated, "neighbour_pairs": len(gaps),
+    return {"neighbours_separated": separated, "neighbour_pairs": max(0, len(sc) - 1),
             "pairs_separated": _pairs_separated(sc)}
 
 

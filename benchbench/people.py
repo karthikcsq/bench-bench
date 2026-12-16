@@ -53,3 +53,29 @@ def agreement() -> dict | None:
     rows = [r for r in records if r.get("person") in ("pass", "fail")]
     return {"sampled": len(records), "reviewed": len(rows),
             "agreement": sum(r["person"] == r["auditor"] for r in rows) / len(rows) if rows else None}
+
+
+def blind_sample() -> dict:
+    """Hold out the first round and hide verdicts, selected citations and auditor notes."""
+    from .releases import successors
+
+    seen = {(r["slug"], r["check"]) for r in sample()["rows"]}
+    cards = load_cards()
+    archived = successors({c.slug for c in cards})
+    rules = {i.id: i.text for i in checklist() if i.scored and not i.id.startswith("U.")}
+    pool = []
+    for card in cards:
+        if card.slug in archived or not (audit := store.load_audit(card.slug)):
+            continue
+        for item in audit.items:
+            if item.id not in rules or (card.slug, item.id) in seen or item.status not in (Status.PASS, Status.FAIL):
+                continue
+            pool.append({"slug": card.slug, "benchmark": card.name, "check": item.id,
+                         "text": rules[item.id], "repo": card.repo_url, "commit": audit.repo_commit,
+                         "paper": card.paper_url,
+                         "person": None, "evidence": []})
+    rows = random.Random(2028).sample(pool, N)
+    return {"instructions": "Use original sources only. Do not consult Bench-Bench reports. "
+            "Set person to pass, fail or unsure and cite the source in evidence. "
+            "Use unsure when the available evidence cannot settle the check.",
+            "seed": 2028, "rows": rows}

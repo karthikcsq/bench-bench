@@ -187,3 +187,37 @@ def test_public_review_matches_sample_and_published_agreement():
     assert people.agreement() == expected
     assert json.loads((rubric.RESULTS_DIR / "instrument.json").read_text())["people"] == expected
     assert json.loads((rubric.RESULTS_DIR / "leaderboard.json").read_text())["instrument"]["people"] == expected
+
+
+def test_rank_precision_uses_only_visible_ratings():
+    from benchbench.instrument import rank_precision
+    data = json.loads((rubric.RESULTS_DIR / "leaderboard.json").read_text())
+    visible = [b for b in data["benchmarks"] if not b.get("superseded_by") and b.get("composite_ci")]
+    stats = rank_precision()
+    assert stats["neighbour_pairs"] == len(visible) - 1
+    assert stats["neighbours_separated"] == sum(
+        a["composite_ci"][0] > b["composite_ci"][1] for a, b in zip(visible, visible[1:])
+    )
+    for key, value in stats.items():
+        assert data["instrument"]["precision"][key] == value
+
+
+def test_review_followup_matches_public_evidence():
+    from benchbench import store
+    audit = {r.id: r for r in store.load_audit("bench-bench").items}
+    for key in ("O.x.6", "O.c.1"):
+        assert "32 of 36" in audit[key].note
+        assert any("verdicts.json" in link for link in audit[key].evidence)
+    for slug, status in [("aider-polyglot", "pass"), ("ifbench", "unverifiable"), ("exploitgym", "fail")]:
+        row = next(r for r in store.load_audit(slug).items if r.id == "T.8")
+        assert row.status.value == status
+
+
+def test_second_round_is_blind_and_fresh():
+    from benchbench import people
+    rows = people.blind_sample()["rows"]
+    keys = {(r["slug"], r["check"]) for r in rows}
+    assert len(keys) == len(rows) == 40
+    assert keys.isdisjoint((r["slug"], r["check"]) for r in people.sample()["rows"])
+    assert all(not ({"auditor", "note", "status", "reviewer"} & r.keys()) and not r["evidence"]
+               and r["person"] is None for r in rows)

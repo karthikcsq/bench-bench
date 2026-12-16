@@ -129,7 +129,7 @@ export type Leaderboard = {
   instrument?: {
     people?: { sampled: number; reviewed: number; agreement: number | null };
     baselines?: Record<string, number | null>;
-    precision?: { by_checks: { share: number; checks: number; median_width: number }[]; min_detectable_difference: number; pairs_separated: number };
+    precision?: { by_checks: { share: number; checks: number; median_width: number }[]; min_detectable_difference: number; neighbour_pairs?: number; neighbours_separated?: number; pairs_separated: number };
     auditors?: { benchmarks: number; mean_gap: number; max_gap: number; spearman: number };
     clustered?: Record<string, { share: number; ci: [number, number]; n: number; groups: number }>;
     bias?: { paper_words_spearman: number; paper_benchmarks: number; anthropic_benchmarks: number; anthropic_gap: number | null; anthropic_gap_p: number | null };

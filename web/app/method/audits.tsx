@@ -64,7 +64,7 @@ export function AuditQuality({ data, children }: { data: Leaderboard; children: 
     baselines,
     trivial_validation: trivial,
   } = data.instrument ?? {};
-  const widths = data.benchmarks.flatMap((b) => (b.composite_ci ? [b.composite_ci[1] - b.composite_ci[0]] : []));
+  const widths = data.benchmarks.flatMap((b) => (!b.superseded_by && b.composite_ci ? [b.composite_ci[1] - b.composite_ci[0]] : []));
   const rates =
     clustered &&
     ([
@@ -81,7 +81,7 @@ export function AuditQuality({ data, children }: { data: Leaderboard; children: 
           <p>One reviewer agreed with the auditor on <strong>{Math.round(people.agreement * people.reviewed)} of {people.reviewed}</strong> decisions.
             {" "}They marked {people.sampled - people.reviewed} more checks unsure. We excluded those from the percentage.</p>
           <Fold title="Four disagreements">
-            <p>The reviewer passed all four. We checked the cited evidence again and kept the original failures.</p>
+            <p>The reviewer agreed with all 17 passes and 15 of 19 failures. We kept the four disputed failures after checking the sources.</p>
             <Results headings={["Check", "Why the failure stands"]} rows={[
               [<a key="eq" href="/b/eq-bench-creative-writing/#check-BB.1">EQ-Bench Creative Writing · BB.1</a>,
                "The command runs the evaluation with one judge. The leaderboard uses different judges for rubric scores and pairwise comparisons."],
@@ -92,6 +92,10 @@ export function AuditQuality({ data, children }: { data: Leaderboard; children: 
               [<a key="os" href="/b/osworld/#check-C.4">OSWorld · C.4</a>,
                "The paper names the sources of 84 reused tasks. It does not discuss how prior exposure to those tasks could affect results."],
             ]} />
+          </Fold>
+          <Fold title="What changed after review">
+            <p>We checked the same four rules across 91 reports. <a href="/b/aider-polyglot/#check-T.8">Aider Polyglot</a> earned credit for reference solutions in all 225 exercises. Ten other reports lacked evidence of an independent check. We changed those verdicts from Failed to Unverified. Both earn zero points.</p>
+            <a href={`${github}/blob/main/research/human-review-followup.md`}>Review decisions</a>
           </Fold>
           <Fold title="How we sampled">
             <p>We randomly selected 40 pass or fail verdicts across 33 benchmarks, excluding Adoption. The reviewer could reveal the auditor’s answer. Agreement measures consistency with one person and cannot establish accuracy.</p>
@@ -342,8 +346,11 @@ export function AuditQuality({ data, children }: { data: Leaderboard; children: 
       {precision && (
         <Fold title="How far apart do ratings have to be?">
           <p>
-            Among the {widths.length} reports with a range, the median width is {pts(median(widths))} points. Only{" "}
-            {pct(precision.pairs_separated)} of pairs have ranges that don’t overlap. Small rank differences deserve caution.
+            Across {widths.length} current reports, the median rating range spans {pts(median(widths))} points.{" "}
+            {pct(precision.pairs_separated)} of pairs have ranges that don’t overlap.
+            {precision.neighbour_pairs != null && precision.neighbours_separated != null && (
+              <> Among adjacent ratings, the count is {precision.neighbours_separated} of {precision.neighbour_pairs} pairs.</>
+            )}
           </p>
           <p>
             This separate simulation varies the number of questions an auditor asks. It resamples individual checks and
