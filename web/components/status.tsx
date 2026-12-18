@@ -10,9 +10,10 @@ export function Status({ s, size = "sm" }: { s: string; size?: "sm" | "md" }) {
   const c = STATUS_COLOR[s] ?? "var(--warn)";
   return (
     <span
-      className={`whitespace-nowrap rounded-full font-medium ${size === "md" ? "px-3 py-1 text-[13px]" : "px-2.5 py-0.5 text-[12px]"}`}
-      style={{ background: `color-mix(in oklab, ${c} 13%, white)`, color: c }}
+      className="inline-flex items-center gap-2 whitespace-nowrap"
+      style={{ fontSize: size === "md" ? 14 : 13 }}
     >
+      <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: c }} />
       {STATUS_LABEL[s] ?? s}
     </span>
   );

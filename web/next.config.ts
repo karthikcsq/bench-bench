@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // Hosts other than localhost that may open the dev server, comma-separated in DEV_ORIGINS (set in .env.local).
   allowedDevOrigins: (process.env.DEV_ORIGINS ?? "").split(",").filter(Boolean),
-  experimental: { agentUpgrade: false },
+  experimental: { cpus: 1, agentUpgrade: false },
 };
 
 export default nextConfig;

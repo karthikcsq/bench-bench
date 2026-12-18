@@ -138,11 +138,21 @@ def main():
             if target.fragment:
                 assert unquote(target.fragment) in pages[target.path].ids, (route, "missing anchor", href)
 
+    current = [b for b in data["benchmarks"] if not b.get("superseded_by") and b["composite"] is not None]
+    points = [int(100 * b["composite"] + 0.5) for b in current]
     reports = checks = downloads = 0
     for b in data["benchmarks"]:
         slug = b["slug"]
         route = f"/b/{slug}/"
         page = pages[route]
+        if b in current:
+            rank = 1 + sum(value > int(100 * b["composite"] + 0.5) for value in points)
+            body = page.path.read_text().replace("<!-- -->", "")
+            assert f"Rank {rank} of {len(current)}<" in body, slug
+            if b.get("composite_ci"):
+                assert "/method/#rank-span" in page.links, slug
+                start, _, end = body.split("Rank span ", 1)[1].split("<", 1)[0].partition("–")
+                assert 1 <= int(start) <= rank <= int(end or start) <= len(current), slug
         reports += 1
         assert page.definitions == len(REPORT_ORDER) + 1, slug
         assert page.categories == REPORT_ORDER, (slug, page.categories)

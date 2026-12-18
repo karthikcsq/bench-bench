@@ -9,6 +9,7 @@ import "./globals.css";
 import "./reader.css";
 import "./benchmark.css";
 import "./editorial.css";
+import "./ranking.css";
 
 const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-display", weight: "variable" });
 

@@ -84,6 +84,11 @@ export function Rating({ data }: { data: Leaderboard }) {
               with replacement and recompute the rating 400 times. The central 95% of valid ratings gives an initial
               range if at least 360 draws succeed.
             </p>
+            <p id="rank-span">
+              Equal whole points share a rank. For the best rank, we compare the high end of a rating
+              with every other low end. For the worst, we reverse that comparison. A missing range
+              counts as 0–100. The span shows extremes, not a probability that the rank falls between them.
+            </p>
             <p className="math">σ² = mean((a − b)² / 2)</p>
             <p>
               Here a and b are ratings from repeat audits of the same benchmark. If these pairs exist, we estimate the

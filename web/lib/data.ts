@@ -46,18 +46,6 @@ export function getBenchmark(slug: string): Benchmark | undefined {
   return loadLeaderboard().data.benchmarks.find((b) => b.slug === slug);
 }
 
-// Keep individual audits and metric evidence out of the interactive index payload.
-export function tableRows(benchmarks: Benchmark[]) {
-  return benchmarks.map(({ slug, name, group, category, composite, axes }) => ({
-    slug,
-    name,
-    group,
-    category,
-    composite,
-    axes: axes.map(({ axis, score }) => ({ axis, score })),
-  }));
-}
-
 // Keep the model-level inputs alongside the individual metrics, off the home page.
 export function versionProjection(b: Benchmark): {
   source: string; shared: number; minimum: number; rows: ModelScore[];

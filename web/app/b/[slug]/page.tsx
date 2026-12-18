@@ -1,5 +1,5 @@
-import { ReportSearch } from "@/components/bar-chart";
-import { benchmarkOption } from "@/lib/chart-data";
+import { ReportSearch } from "@/components/report-search";
+import { benchmarkOption, ratingRank } from "@/lib/rankings";
 import { ModelCoverage } from "@/components/adoption";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -49,7 +49,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       {b.superseded_by ? "Latest rating" : "Earlier rating"} · {version.name} →
     </a>
   ));
-  const rank = 1 + ranked.filter((x) => x.composite! > b.composite!).length;
+  const { rank, rankSpan } = ratingRank(b, ranked);
   return (
     <article className="benchmark-report reader">
       <ReportLinks />
@@ -160,6 +160,7 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             <summary>
               Rating calculation <Icon name="down" />
             </summary>
+            {rankSpan && <p>Overall rank {rank} · <a href="/method/#rank-span">Rank span {rankSpan}</a></p>}
             <WeightedAverage b={b} data={data} />
             <ShortcutCalculation b={b} data={data} />
           </details>

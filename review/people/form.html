@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench-Bench · Independent review</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;color:#251e26;margin:0 auto;padding:5vh 5vw;max-width:790px}
+h1{font:700 32px/1.15 Georgia;margin:.6em 0}h2{font-size:19px;font-weight:530}
+a{color:#781361}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+progress,textarea{width:100%;accent-color:#701459}progress{height:7px}
+section{background:#faf6fa;padding:clamp(15px,4vw,28px);border-radius:12px;margin:24px 0}
+button,select,textarea{font:inherit;background:white;color:inherit;border:1px solid #bdb2bd;border-radius:6px;padding:8px 12px}
+button,select,label{cursor:pointer}button:disabled{opacity:.5;cursor:default}fieldset{padding:0;border:0;display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+label:has(input){padding:8px 12px;border-radius:6px;background:white}label:has(:checked),button:last-child:enabled{background:#541144;color:#fff}
+input{accent-color:#541144}textarea{margin-top:6px;resize:vertical}small{color:#5b4a5a}
+</style>
+<header><strong>Bench-Bench · Independent review</strong><span id="count"></span></header>
+<progress></progress><p id="instructions"></p>
+<nav><select aria-label="Go to check"></select><small role="status"></small></nav>
+<section><h1></h1><div id="links"></div><h2></h2>
+<fieldset><legend>Verdict</legend>
+<label><input type="radio" name="vote" value="pass"> Pass</label>
+<label><input type="radio" name="vote" value="fail"> Fail</label>
+<label><input type="radio" name="vote" value="unsure"> Unsure</label>
+</fieldset>
+<label>Sources, one per line<textarea rows="3" placeholder="Paper section, URL or file and line number"></textarea></label></section>
+<footer><button id="prev">Previous</button><button id="next">Next</button><button id="download">Export JSON</button></footer>
+<p><small>Answers stay in this browser. Export after every check has a decision and a source.</small></p>
+<script>
+const packet=/*PACKET*/;
+const $=s=>document.querySelector(s), rows=packet.rows, key='benchbench-review-'+packet.seed;
+let i=0;
+try{
+ const saved=JSON.parse(localStorage.getItem(key)||'{}');
+ for(const r of rows){
+  const v=saved[r.slug+'/'+r.check];
+  if(v){r.person=v.person;r.evidence=v.evidence}
+ }
+}catch{}
+const complete=r=>r.person&&r.evidence.some(x=>x.trim());
+$('#instructions').textContent=packet.instructions;
+rows.forEach((r,n)=>$('select').add(new Option('',n)));
+function progress(){
+ const done=rows.filter(complete).length;
+ $('#count').textContent=done+' of '+rows.length;
+ $('progress').max=rows.length;$('progress').value=done;
+ $('#download').disabled=done!==rows.length;
+ rows.forEach((r,n)=>$('select').options[n].text=(complete(r)?'✓ ':'')+(n+1)+' · '+r.check);
+}
+function show(n){
+ i=n;const r=rows[i];$('select').value=i;
+ $('h1').textContent=r.benchmark;$('h2').textContent=r.text;
+ $('#links').replaceChildren();
+ for(const [label,url] of [['Source',r.paper],['Repository',r.repo&&r.commit?r.repo.replace(/\.git$/,'')+'/tree/'+r.commit:r.repo]]){
+  if(!url)continue;
+  const link=document.createElement('a');link.href=url;link.textContent=label+' ↗';link.target='_blank';link.rel='noopener noreferrer';$('#links').append(link,'  ');
+ }
+ document.querySelectorAll('input').forEach(x=>x.checked=x.value===r.person);
+ $('textarea').value=r.evidence.join('\n');
+ $('#prev').disabled=!i;$('#next').disabled=i===rows.length-1;progress();
+}
+function save(){
+ const r=rows[i];r.person=$('input:checked')?.value||null;r.evidence=$('textarea').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ try{
+  localStorage.setItem(key,JSON.stringify(Object.fromEntries(rows.map(r=>[r.slug+'/'+r.check,{person:r.person,evidence:r.evidence}]))));
+  $('small').textContent='Saved locally';
+ }catch{$('small').textContent='Keep this tab open. Local saving is unavailable.'}
+ progress();
+}
+$('section').oninput=save;$('select').onchange=e=>show(Number(e.target.value));
+$('#prev').onclick=()=>show(i-1);$('#next').onclick=()=>show(i+1);
+$('#download').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));
+ a.download='round-two-answers.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+show(Math.max(0,rows.findIndex(r=>!complete(r))));
+</script></html>

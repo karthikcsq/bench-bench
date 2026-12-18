@@ -16,6 +16,9 @@ class Series:
 ARXIV = "https://arxiv.org/abs/"
 EPOCH = "https://epoch.ai/benchmarks"
 SERIES = (
+    Series("2026-04-16", "https://www.frontierswe.com/blog/v1", ("frontierswe",), ("FrontierSWE",)),
+    Series("2026-04-20", "https://zapier.com/blog/introducing-automationbench/", ("automationbench",)),
+    Series("2026-06-14", "https://agents-last-exam.org/blogs/job-ready-agents", ("agents-last-exam",)),
     # Public introductions for cards without a release field. Keep these
     # priority dates separate from the release used to measure drift.
     Series("2023-05-04", ARXIV + "2305.03111", ("bird",)),

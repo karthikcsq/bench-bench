@@ -57,6 +57,9 @@ def agreement() -> dict | None:
 
 def blind_sample() -> dict:
     """Hold out the first round and hide verdicts, selected citations and auditor notes."""
+    frozen = PATH.with_name("round-two.json")
+    if frozen.exists():
+        return json.loads(frozen.read_text())
     from .releases import successors
 
     seen = {(r["slug"], r["check"]) for r in sample()["rows"]}

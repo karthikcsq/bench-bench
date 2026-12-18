@@ -41,3 +41,5 @@ Generate the second round from this revision with the command below. The packet 
 ```sh
 uv run python -c 'import json; from benchbench.people import blind_sample; print(json.dumps(blind_sample(), indent=2))'
 ```
+
+The [blank second round](../review/people/round-two.json) is frozen so adding benchmarks cannot change an assigned review. Run `python -m benchbench.blind_review` for a self-contained offline form. Give the reviewer only the generated HTML. Save returned files in ignored `data/review/`. Check completeness with `python -m benchbench.blind_review data/review/round-two-answers.json`. This verifies structure and source presence only. Check the citations independently before comparing with the audit snapshot at commit eb86a5c. Keep round two separate from round one.

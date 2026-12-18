@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { currentLeaderboard, tableRows } from "@/lib/data";
+import { currentLeaderboard } from "@/lib/data";
 import { groups } from "@/lib/categories";
-import { chartMetrics } from "@/lib/chart-data";
+import { benchmarkRanking } from "@/lib/rankings";
 import { areaStats, coverageScore } from "@/lib/coverage";
 import { CatIcon } from "@/components/cat-icon";
-import { ChartCard } from "@/components/bar-chart";
-import { LeaderboardTable } from "@/components/leaderboard-table";
+import { Ranking } from "@/components/ranking";
 import { Status } from "@/components/status";
 
 export const dynamicParams = false;
@@ -66,13 +65,7 @@ export default async function AreaPage({ params }: { params: Promise<{ key: stri
       </section>
 
       {st.bs.length > 0 && (
-        <>
-          <ChartCard metrics={chartMetrics(data, st.bs)} groups={[]} />
-          <section className="mt-10">
-            <h2 className="mb-4 font-serif text-[26px]">Benchmarks</h2>
-            <LeaderboardTable axes={data.axes} benchmarks={tableRows(st.bs)} groups={[]} categories={data.categories ?? []} />
-          </section>
-        </>
+        <Ranking {...benchmarkRanking(data, st.bs)} groups={[]} />
       )}
 
       <section className={`card px-6 py-6 sm:px-8 ${st.bs.length > 0 ? "mt-10" : ""}`}>

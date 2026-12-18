@@ -1,5 +1,12 @@
 // Editorial summaries. The authors' descriptions and citations are in Sources & data.
 export const questions: Record<string, string> = {
+  frontierswe: "Can a coding agent build or optimize working software within 20 hours?",
+  lvbench: "Can a model connect details across an hour-long video?",
+  "gdp-pdf": "Can an agent find and combine evidence across a long professional PDF?",
+  "aa-briefcase": "Can an agent produce accurate, well-presented work from a project’s files?",
+  "chartography": "Can a model read a professional chart precisely enough to calculate the right answer?",
+  "agents-last-exam": "Can an agent finish a professional assignment using desktop software?",
+  "automationbench": "Can an agent complete the same business workflow correctly five times in a row?",
   "aa-omniscience": "When a model draws a blank on a fact, does it admit uncertainty or guess?",
   agentharm: "How often does a tool-using agent carry out a harmful request?",
   agentif: "Can an agent follow a long list of instructions while it uses tools?",
