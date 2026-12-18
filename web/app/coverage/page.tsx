@@ -1,3 +1,4 @@
+import { CoverageHelp } from "@/components/coverage-help";
 import { Unrated } from "@/components/unrated";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -79,7 +80,10 @@ export default function CoveragePage() {
   return (
     <>
       <section className="chart-title flex flex-wrap items-end justify-between gap-2 pb-5 pt-4 sm:gap-4 sm:pb-6 sm:pt-7">
-        <h1 className="font-serif text-[clamp(1.7rem,8.5vw,40px)] leading-[1.1] tracking-[-.035em] sm:text-[48px]">Coverage</h1>
+        <div>
+          <h1 className="font-serif text-[clamp(1.7rem,8.5vw,40px)] leading-[1.1] tracking-[-.035em] sm:text-[48px]">Coverage</h1>
+          <CoverageHelp />
+        </div>
         <p className="text-[14px] text-muted">
           {!sample && <a className="mr-4 underline underline-offset-4" href="#unrated">Not yet rated</a>}
           <Link href="/method/" className="text-fg underline underline-offset-4">

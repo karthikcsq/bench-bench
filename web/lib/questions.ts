@@ -80,6 +80,7 @@ export const questions: Record<string, string> = {
   "tau2-bench": "Can a support agent guide a customer when both can change the same system?",
   "terminal-bench": "Can an agent complete a technical assignment from the command line?",
   "terminal-bench-4-1": "Can an agent complete technical work in a terminal and pass an independent check of the result?",
+  "terminal-bench-science": "Can an agent carry out a scientific workflow and produce results that pass the researcher’s tests?",
   "the-agent-company": "Can an agent finish workplace tasks inside a simulated software company?",
   toolathlon: "Can an agent coordinate tools across apps to leave them in the requested state?",
   "video-mme": "Can a model answer detailed questions about videos of different lengths?",
