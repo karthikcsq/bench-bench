@@ -85,7 +85,10 @@ export function ScoreExplorer({ panels, initial }: Props) {
   }, [initial]);
 
   const split = panels.findIndex((p) => p.divider);
-  const hot = ["rating", "shortcuts", "discriminative_power", "novelty"];
+  const topics = panels.slice(0, split);
+  const audit = panels.find(p => p.id === "audit-quality");
+  if (audit) topics.splice(1, 0, audit);
+  const hot = ["rating", "audit-quality", "shortcuts", "novelty"];
   const quick = !expanded && hot.includes(active);
   return (
     <div className="reader method">
@@ -104,7 +107,7 @@ export function ScoreExplorer({ panels, initial }: Props) {
             <Icon name="down" />
           </button>
           <div className="reader-quick" hidden={expanded}>
-            {panels
+            {topics
               .filter((p) => hot.includes(p.id))
               .map((p) => (
                 <a key={p.id} href={`#${p.id}`} aria-current={active === p.id ? "location" : undefined}>
@@ -113,7 +116,7 @@ export function ScoreExplorer({ panels, initial }: Props) {
               ))}
           </div>
           <div className="reader-items" id="reader-items" data-expanded={expanded}>
-            {panels.slice(0, split).map((p) => (
+            {topics.map((p) => (
               <a
                 key={p.id}
                 href={`#${p.id}`}
