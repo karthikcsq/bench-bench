@@ -92,7 +92,7 @@ export function ReportSearch({ bars }: { bars: Bar[] }) {
         <kbd className="shrink-0 rounded border border-line px-1.5 font-mono text-[11px] text-faint">/</kbd>
       </div>
       {open && matches.length > 0 && (
-        <ul role="listbox" className="card absolute right-0 top-[calc(100%+6px)] z-30 w-[min(20rem,100%)] overflow-hidden sm:w-80 p-1.5">
+        <ul role="listbox" className="card absolute right-0 bottom-[calc(100%+6px)] z-30 w-[min(20rem,100%)] overflow-hidden sm:w-80 p-1.5">
           {matches.map((b, i) => (
             <li key={b.slug} role="option" aria-selected={i === cursor}>
               <button

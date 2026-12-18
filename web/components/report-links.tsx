@@ -24,8 +24,10 @@ export function ReportLinks() {
         const report = target.closest(".benchmark-report")!;
         if (report.getBoundingClientRect().top < -12 || initial)
           document.querySelector(".site-header")?.scrollIntoView({ block: "start", behavior: "instant" });
-        if (focus)
-          document.querySelector<HTMLElement>(`.report-topics a[href="#${target.id}"]`)?.focus({ preventScroll: true });
+        if (focus) {
+          const selector = target.id === "scores" ? ".category-report > summary" : `.report-topics a[href="#${target.id}"]`;
+          document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+        }
         return;
       }
       if (

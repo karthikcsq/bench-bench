@@ -10,16 +10,14 @@ export default function Home() {
   return (
     <>
       <header className="index-intro">
-        <div>
-          <h1>AI Benchmark Ratings</h1>
-          <p>We rate how well each benchmark measures AI performance. <a href="/method/#rating">How ratings work</a></p>
-        </div>
-        <div className="index-meta">
-          <span>Updated {DATE.format(new Date(data.generated_at))}</span>
-          {!sample && <a href="/coverage/#unrated">Not yet rated</a>}
-        </div>
+        <h1>BenchBench</h1>
       </header>
       <Ranking {...benchmarkRanking(data)} groups={groups(data)} />
+      <footer className="index-meta page-note">
+        <span>Updated {DATE.format(new Date(data.generated_at))}</span>
+        <a href="/method/#rating">How ratings work</a>
+        {!sample && <a href="/coverage/#unrated">Not yet rated</a>}
+      </footer>
     </>
   );
 }

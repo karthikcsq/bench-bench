@@ -73,6 +73,7 @@ function ShortcutSummary({ data }: { data: Leaderboard }) {
     .map((b) => ({ b, ...breakdown(b, data) }))
     .filter((x) => x.factor < 1)
     .sort((a, z) => z.base - z.composite - (a.base - a.composite));
+  const largest = affected[0];
   const unknown = data.benchmarks.filter((b) => {
     const c = shortcuts(b);
     return c.not_shown.length + c.untested.length > 0 && c.failed.length === 0;
@@ -84,9 +85,12 @@ function ShortcutSummary({ data }: { data: Leaderboard }) {
         <h2>Shortcuts</h2>
         <NextLink href="/method/#shortcuts">How the penalty works</NextLink>
       </div>
-      <p className="note">
-        A documented failure can mean the agent could access an answer. It doesn’t establish that a model used it.
-      </p>
+      {largest && (
+        <p className="shortcut-lead">
+          <a href={`/b/${largest.b.slug}/#shortcuts`}>{largest.b.name}</a> lost {points(largest.base - largest.composite)} points
+          to the shortcut penalty, the largest drop among rated benchmarks.
+        </p>
+      )}
       <div className="folds">
         <Fold title={`${affected.length} benchmarks lost rating points`}>
           <table className="reading-table">
@@ -139,6 +143,7 @@ function ShortcutSummary({ data }: { data: Leaderboard }) {
           <Names bs={unknown} hash="shortcuts" />
         </Fold>
       </div>
+      <p className="page-note">A failed check can show that an agent could access an answer. It cannot tell us whether a model used it.</p>
     </section>
   );
 }
@@ -160,10 +165,10 @@ export default function FindingsPage() {
   ].filter((h) => h.id === "shortcut-findings" || byId[h.id.slice("finding-".length)]);
   return (
     <div className="findings">
-      <h1 className="pt-6 pb-7 font-serif text-[40px] font-semibold tracking-tight sm:text-[48px]">Findings</h1>
-      <section className="card grid grid-cols-2 divide-line px-2 py-4 md:grid-cols-4 md:divide-x">
+      <h1 className="pt-6 pb-7 font-serif text-[40px] font-semibold tracking-tight sm:text-[48px]">Audit findings</h1>
+      <section className="card grid grid-cols-2 gap-6 md:grid-cols-4">
         {headline.map((h) => (
-          <a key={h.id} href={`#${h.id}`} className="px-4 py-2 hover:text-build">
+          <a key={h.id} href={`#${h.id}`} className="hover:text-build">
             <strong className="num font-serif text-[36px] leading-none">{Math.round(h.value * 100)}%</strong>
             <div className="mt-1 text-[14px] leading-snug">{h.label}</div>
           </a>

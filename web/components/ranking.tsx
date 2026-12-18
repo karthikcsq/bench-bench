@@ -120,20 +120,17 @@ export function Ranking({ entries, measures, groups, coverage = false }: Props) 
       <div className="rank-tools" id={anchor}>
         <div className="rank-views" role="group" aria-label="View">
           <button aria-pressed={!matrix} onClick={() => changeView(false)}>
-            <svg viewBox="0 0 16 16" aria-hidden><path d="M1 3h14M1 8h10M1 13h6" strokeWidth="2" /></svg>
             Ranking
           </button>
           <button aria-pressed={matrix} onClick={() => changeView(true)}>
-            <svg viewBox="0 0 16 16" aria-hidden><path d="M1 2h14v12H1zM1 6h14M1 10h14M6 2v12" /></svg>
             All scores
           </button>
         </div>
         <label className="rank-search">
           <svg viewBox="0 0 16 16" aria-hidden><circle cx="7" cy="7" r="5" /><path d="m11 11 4 4" /></svg>
           <input ref={input} type="search" aria-label={coverage ? "Find an area" : "Find a benchmark"}
-            placeholder="Search" value={query}
+            placeholder="Search" aria-keyshortcuts="/" value={query}
             onChange={e => setQuery(e.target.value)} />
-          {!query && <kbd>/</kbd>}
         </label>
         {groups.length > 0 && (
           <select aria-label="Filter by group" value={group} onChange={e => setGroup(e.target.value)}>

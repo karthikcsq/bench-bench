@@ -56,13 +56,6 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       <noscript>
         <style>{".report-topics{display:none}#scores .category-report,#scores .category-report > summary{display:grid!important}"}</style>
       </noscript>
-      <nav className="report-search" aria-label="Browse benchmarks">
-        <a className="action-link" href="/#ratings">
-          <Icon name="back" size={18} />
-          All ratings
-        </a>
-        <ReportSearch bars={ranked.map((row) => benchmarkOption(data, row))} />
-      </nav>
       <div className="report-hero">
         <div>
           <h1>
@@ -74,7 +67,6 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
               b.name
             )}
           </h1>
-          {questions[slug] && <p>{questions[slug]}</p>}
           {b.superseded_by && versionLinks}
           {review && (
             <details className="review-note">
@@ -99,7 +91,6 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
           )}
         </div>
       </div>
-      <ModelCoverage b={b} compact />
       <div className="reader-body">
         <section id="scores" aria-labelledby="scores-title">
           <nav className="report-topics" aria-label="Benchmark categories">
@@ -176,16 +167,24 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             <summary>
               Sources &amp; data <Icon name="down" />
             </summary>
-            {b.description && (
+            {(questions[slug] || b.description) && (
               <p className="question">
-                <a href="#description">{questions[slug] ?? b.description}</a>
+                {b.description ? <a href="#description">{questions[slug] ?? b.description}</a> : questions[slug]}
               </p>
             )}
+            <ModelCoverage b={b} compact />
             <Sources b={b} models={models} />
           </details>
           {!b.superseded_by && versionLinks}
         </section>
       </div>
+      <nav className="report-search" aria-label="Browse benchmarks">
+        <a className="action-link" href="/#ratings">
+          <Icon name="back" size={18} />
+          All ratings
+        </a>
+        <ReportSearch bars={ranked.map((row) => benchmarkOption(data, row))} />
+      </nav>
     </article>
   );
 }

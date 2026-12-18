@@ -37,13 +37,13 @@ export default function CoveragePage() {
   return (
     <>
       <header className="index-intro">
-        <div>
-          <h1>Coverage</h1>
-          <CoverageHelp />
-        </div>
-        {!sample && <div className="index-meta"><a href="#unrated">Not yet rated</a></div>}
+        <h1>Coverage</h1>
       </header>
       <Ranking entries={entries} measures={measures} groups={groups(data)} coverage />
+      <footer className="index-meta page-note">
+        <CoverageHelp />
+        {!sample && <a href="#unrated">Not yet rated</a>}
+      </footer>
       {!sample && <Unrated />}
     </>
   );
