@@ -19,3 +19,18 @@ The server renders every report from the same data. `lib/data.ts` sets the measu
 `NoveltyReport` uses the saved comparison in `lib/novelty.ts`. The chart and score table share one model picker. Headroom uses a separate fitted curve. Editorial notes about the tasks belong with the benchmark description in Sources.
 
 For a new benchmark, supply the card and audit through the usual scoring process. Add the task comparison to the vetting record and its editorial question to `lib/questions.ts`. Use `lib/task-design.ts` for a reader-facing edit of the comparison when the research notes use shorthand. Keep citations and original descriptions accessible in the report. Run the static export checks against both the current leaderboard and the sample by setting `LEADERBOARD_PATH` to a nonexistent path for the sample build and checks.
+
+## Release
+
+Run these commands from the repository root with Node 22 and Python 3.11 or later.
+
+```sh
+npm ci --prefix web
+npm --prefix web run build:release
+```
+
+Vercel builds the repository root and serves only `web/out`. The build reads the committed leaderboard, metrics, score CSVs and shortcut reviews from outside `web/`. The release command rejects missing data and local leaderboard overrides. It checks report links, rank spans, evidence and downloads before publishing. No model API key or reviewer credentials are required.
+
+For a manual preview, link the root with `vercel link --project bench-bench` and run `vercel deploy --environment preview`. Verify Ratings, Coverage, a benchmark report and a CSV download on the protected preview. Promote the verified deployment in the Vercel dashboard when ready. For rollback, promote the last known good deployment.
+
+Keep completed reviews under ignored `data/review/`. Enable the local staged-file check once per clone with `git config --local core.hooksPath .githooks`. The public repository contains blank packets and anonymized counts and verdicts.

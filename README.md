@@ -1,10 +1,10 @@
 # Bench-Bench
 
-Bench-Bench rates how much you can learn from an AI benchmark’s results. Each rating combines nine measures into a score out of 100. Every pass and failure cites its evidence.
+Bench-Bench rates how much you can learn from an AI benchmark’s results. Each rating combines nine measures into a score out of 100. Each report links individual checks to the evidence behind them. Equal whole scores share a rank. Expand a row to see how much the rank could move within the audit ranges.
 
 Questions, corrections and disputed verdicts go in [GitHub issues](https://github.com/karthikcsq/bench-bench/issues). Shortcut exploits go in `exploits/` (see `exploits/README.md`).
 
-The Coverage page lists selected unrated benchmarks from recent model reports. The displayed percentages are lab results. Only audited benchmarks enter Ratings. Both `benchbench data` and `benchbench watch` check the official Terminal-Bench tags and flag active Epoch score files without a matching card. The list can include earlier exclusions. Review each release against [the selection rules](research/selection.md) before adding it.
+[Coverage](web/app/coverage/page.tsx) groups benchmarks by capability and lists candidates that still need evidence. Only audited benchmarks enter Ratings. Both `benchbench data` and `benchbench watch` check the official Terminal-Bench tags and flag active Epoch score files without a matching card. The list can include earlier exclusions. Review each release against [the selection rules](research/selection.md) before adding it.
 
 [Release history](benchbench/releases.py) groups editions from oldest to newest. Rankings show the latest rated version. Earlier reports stay available through version links. Audits and Headroom use only the edition under review.
 
@@ -72,6 +72,10 @@ The standard audit uses Claude Code (`claude -p`) in a fresh directory with the 
 `uv run benchbench claim-check` compares claims from documentation with the available code. A contradiction fails the check. A practice described only by the authors may earn half credit if the code cannot settle the question. `second-audit` asks Codex to review shortcut checks independently. `benchbench instrument` measures how well the audits hold up against human reviews and other tests.
 
 `AGENTS.md` describes the direct protocol for other coding agents. FrontierCode 2.0 has a preliminary documentation audit using that protocol. See [REPRODUCE.md](REPRODUCE.md#frontiercode-20) for its sources and review status.
+
+## Website
+
+See the [website guide](web/README.md#release) for the release build and Vercel setup. Please use [private reporting](SECURITY.md) for security concerns.
 
 ## Layout
 
