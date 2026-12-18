@@ -2,6 +2,18 @@
 
 Bench-Bench scores AI benchmarks as measuring instruments. Python engine in `benchbench/`, benchmark cards in `benchmarks/`, outputs in `results/`, site in `web/`.
 
+## Scratch work
+
+Keep project edits in the workspace. Never use the system temporary directory for scratch work, including over SSH. Before creating disposable checkouts, environments, downloads or builds, run:
+
+```bash
+mkdir -p "$HOME/scratch/agents"
+work=$(mktemp -d "$HOME/scratch/agents/task.XXXXXXXX")
+export TMPDIR="$work"
+```
+
+Use that private folder for disposable files. Reuse existing checkouts and fetch only the pinned files needed for an audit. Remove only your own disposable files when done.
+
 ## Commands
 
 ```bash

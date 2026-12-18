@@ -14,7 +14,7 @@ export function CoverageHelp() {
   return (
     <div className="relative flex flex-wrap items-center gap-x-5 text-sm">
       {Object.entries(definitions).map(([label, text]) => (
-        <span key={label} onMouseLeave={() => setOpen("")}>
+        <span key={label} onPointerLeave={e => { if (e.pointerType === "mouse") setOpen(current => current === label ? "" : current); }}>
           <button type="button" className="inline-flex items-center gap-1 py-2 font-medium"
             aria-describedby={id + label} aria-expanded={open === label}
             onPointerEnter={e => { if (e.pointerType === "mouse") setOpen(label); }}
