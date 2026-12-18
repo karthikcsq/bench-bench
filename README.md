@@ -2,7 +2,7 @@
 
 Bench-Bench rates how much you can learn from an AI benchmark’s results. Each rating combines nine measures into a score out of 100. Each report links individual checks to the evidence behind them. Equal whole scores share a rank. Expand a row to see how much the rank could move within the audit ranges.
 
-Questions, corrections and disputed verdicts go in [GitHub issues](https://github.com/karthikcsq/bench-bench/issues). Shortcut exploits go in `exploits/` (see `exploits/README.md`).
+[Request a benchmark](https://github.com/karthikcsq/bench-bench/issues/new?template=01-benchmark.yml) · [Report a site issue or discuss ratings](https://github.com/karthikcsq/bench-bench/issues/new/choose) · [Contributing guide](CONTRIBUTING.md)
 
 [Coverage](web/app/coverage/page.tsx) groups benchmarks by capability and lists candidates that still need evidence. Only audited benchmarks enter Ratings. Both `benchbench data` and `benchbench watch` check the official Terminal-Bench tags and flag active Epoch score files without a matching card. The list can include earlier exclusions. Review each release against [the selection rules](research/selection.md) before adding it.
 
