@@ -2,6 +2,10 @@
 
 Versions change when the checklist, scoring or audit process changes in a way that can move scores.
 
+## 0.11.1 (2026-12-21)
+
+- Every audit's web search now leaves out benchbench.dev. Before, a search that named only the audited benchmark could return a published verdict. Found by Codex in Bench-Bench's self-audit.
+
 ## 0.11.0 (2026-12-13)
 
 - Novelty compares first release dates on both sides. A benchmark cannot lose points to its own earlier version. The audited version still supplies the model scores.

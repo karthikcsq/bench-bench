@@ -225,7 +225,7 @@ def checklist_text(card: BenchmarkCard) -> str:
 
 
 # Where Bench-Bench publishes verdicts. Blocked from every API-path web search.
-API_BLOCKED_DOMAINS = ["github.com/karthikcsq", "raw.githubusercontent.com/karthikcsq"]
+API_BLOCKED_DOMAINS = ["github.com/karthikcsq", "raw.githubusercontent.com/karthikcsq", "benchbench.dev"]
 
 
 def run_audit(
@@ -269,7 +269,7 @@ def run_audit(
     tools: list = build_tools(RepoTools(repo_path), card, results)
     if web_search:
         # The API's web search takes no hook, so the answer key is kept out by domain: Bench-Bench's repository
-        # always, and all of GitHub when Bench-Bench audits itself, as the headless fetch guard does.
+        # and site always, and all of GitHub when Bench-Bench audits itself, as the headless fetch guard does.
         from .fetch_guard import SELF_BLOCKED_DOMAINS
 
         self_audit = card.slug == "bench-bench" or (repo_path is not None and (repo_path / "benchbench" / "checklist.yaml").exists())

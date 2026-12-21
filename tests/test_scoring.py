@@ -117,6 +117,25 @@ def test_fetch_guard_blocks_own_verdicts():
     assert run("https://github.com/sierra-research/tau-bench") == 0
 
 
+def test_fetch_guard_keeps_site_out_of_every_search():
+    import json
+    import subprocess
+    import sys
+
+    from benchbench.rubric import ROOT
+
+    def search(query, *flags, **extra):
+        call = {"tool_name": "WebSearch", "tool_input": {"query": query, **extra}}
+        out = subprocess.run([sys.executable, str(ROOT / "benchbench" / "fetch_guard.py"), "pre", *flags],
+                             input=json.dumps(call), text=True, capture_output=True)
+        assert out.returncode == 0, out.stderr
+        return json.loads(out.stdout)["hookSpecificOutput"]["updatedInput"]
+
+    assert "benchbench.dev" in search("SWE-bench Verified grading flaws")["blocked_domains"]
+    assert {"benchbench.dev", "github.com"} <= set(search("tau-bench", "--self")["blocked_domains"])
+    assert search("tau-bench", allowed_domains=["arxiv.org"]).get("blocked_domains") is None
+
+
 def test_documented_only_pass_earns_half_credit():
     from benchbench.rubric import documented_only
 

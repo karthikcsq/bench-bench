@@ -1,8 +1,10 @@
 """Hooks for audit sessions.
 
 pre (PreToolUse on WebFetch/WebSearch): refuse any fetch or search that names Bench-Bench, since its published
-verdicts would be an answer key. Claude Code permission rules can block a whole domain but not one repository. With
---self (Bench-Bench auditing itself), web searches also leave out GitHub, where the verdicts live.
+verdicts would be an answer key. Claude Code permission rules can block a whole domain but not one repository. Every
+web search also leaves out the published site, whose pages search engines index, so a query that names only the
+audited benchmark cannot return a verdict. With --self (Bench-Bench auditing itself), web searches also leave out
+GitHub, where the verdicts live.
 
 With --replay YYYYMMDD (reproducing a published audit), every web fetch is redirected to the Wayback Machine snapshot
 recorded in research/citations/archive.json, or to the copy nearest that date when none was recorded, and web search is refused, so the session reads the web as the original audit saw it.
@@ -17,7 +19,8 @@ import sys
 import time
 
 BLOCKED = re.compile(r"karthikcsq|bench-bench|benchbench", re.I)
-SELF_BLOCKED_DOMAINS = ["github.com", "raw.githubusercontent.com", "githubusercontent.com"]
+SITE_DOMAINS = ["benchbench.dev"]
+SELF_BLOCKED_DOMAINS = ["github.com", "raw.githubusercontent.com", "githubusercontent.com", *SITE_DOMAINS]
 
 
 def _snapshots() -> dict:
@@ -49,10 +52,14 @@ def pre(call: dict, self_audit: bool, replay: str | None = None) -> int:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
                                                  "updatedInput": inp}}))
         return 0
-    if self_audit and call.get("tool_name") == "WebSearch":
+    if call.get("tool_name") == "WebSearch":
         inp = dict(call.get("tool_input", {}))
-        inp.pop("allowed_domains", None)
-        inp["blocked_domains"] = sorted(set(inp.get("blocked_domains") or []) | set(SELF_BLOCKED_DOMAINS))
+        if self_audit:
+            inp.pop("allowed_domains", None)
+        # An allow-list already excludes the site: naming it is refused above. Otherwise block it outright.
+        if self_audit or not inp.get("allowed_domains"):
+            blocked = SELF_BLOCKED_DOMAINS if self_audit else SITE_DOMAINS
+            inp["blocked_domains"] = sorted(set(inp.get("blocked_domains") or []) | set(blocked))
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
                                                  "updatedInput": inp}}))
     return 0
