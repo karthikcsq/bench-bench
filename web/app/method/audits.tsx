@@ -473,3 +473,27 @@ export function AuditQuality({ data, children }: { data: Leaderboard; children: 
     </>
   );
 }
+
+const auditorName: Record<string, string> = { "claude-code": "Claude", codex: "Codex" };
+
+// Bench-Bench's own Ratings, one row per self-audit, with a link to the full report.
+export function SelfAudit({ data }: { data: Leaderboard }) {
+  const self = data.self_audit;
+  if (!self?.audits.length) return null;
+  const whole = (x: number) => points(x, 0);
+  return (
+    <>
+      <Results
+        headings={["Version", "Auditor", "Checks passed", "Rating", "Range"]}
+        rows={self.audits.map((a) => [
+          a.version ?? "–",
+          auditorName[a.model] ?? a.model,
+          `${a.passed} of ${a.decided}`,
+          a.composite == null ? "–" : whole(a.composite),
+          a.composite_ci ? `${whole(a.composite_ci[0])}–${whole(a.composite_ci[1])}` : "–",
+        ])}
+      />
+      <NextLink href={`/b/${self.report.slug}/`}>Full report</NextLink>
+    </>
+  );
+}

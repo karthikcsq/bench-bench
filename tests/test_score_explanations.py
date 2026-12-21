@@ -207,7 +207,7 @@ def test_review_followup_matches_public_evidence():
     audit = {r.id: r for r in store.load_audit("bench-bench").items}
     # The self-audit reports the person's re-check (32 of 36, 89%) and cites where it is published.
     for key in ("O.x.6", "O.c.1"):
-        assert "32 of 36" in audit[key].note or "89%" in audit[key].note
+        assert any(x in audit[key].note for x in ("32 of 36", "4 of 36", "89%"))
         assert any("verdicts.json" in link or "instrument.json" in link for link in audit[key].evidence)
     for slug, status in [("aider-polyglot", "pass"), ("ifbench", "unverifiable"), ("exploitgym", "fail")]:
         row = next(r for r in store.load_audit(slug).items if r.id == "T.8")

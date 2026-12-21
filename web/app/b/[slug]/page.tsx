@@ -3,7 +3,7 @@ import { benchmarkOption, ratingRank } from "@/lib/rankings";
 import { ModelCoverage } from "@/components/adoption";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getBenchmark, loadLeaderboard, modelScores } from "@/lib/data";
+import { getBenchmark, loadLeaderboard, modelScores, selfReport } from "@/lib/data";
 import { definitions } from "@/lib/definitions";
 import { axisOf, explainAxis, points } from "@/lib/explain";
 import { questions } from "@/lib/questions";
@@ -17,7 +17,8 @@ import { NextLink } from "@/components/reader-parts";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return loadLeaderboard().data.benchmarks.map((b) => ({ slug: b.slug }));
+  const self = selfReport();
+  return [...loadLeaderboard().data.benchmarks, ...(self ? [self] : [])].map((b) => ({ slug: b.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -49,7 +50,8 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
       {b.superseded_by ? "Latest rating" : "Earlier rating"} · {version.name} →
     </a>
   ));
-  const { rank, rankSpan } = ratingRank(b, ranked);
+  const isSelf = selfReport(slug) !== undefined;
+  const { rank, rankSpan } = isSelf ? {} : ratingRank(b, ranked);
   return (
     <article className="benchmark-report reader">
       <ReportLinks />
@@ -87,7 +89,15 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
             </strong>
           </a>
           {b.composite != null && (
-            <div>{b.superseded_by ? "Archived version" : `Rank ${rank} of ${ranked.length}`}</div>
+            <div>
+              {isSelf ? (
+                <a href="/method/#self-audit">Self-audit · not ranked</a>
+              ) : b.superseded_by ? (
+                "Archived version"
+              ) : (
+                `Rank ${rank} of ${ranked.length}`
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -179,9 +189,9 @@ export default async function BenchmarkPage({ params }: { params: Promise<{ slug
         </section>
       </div>
       <nav className="report-search" aria-label="Browse benchmarks">
-        <a className="action-link" href="/#ratings">
+        <a className="action-link" href={isSelf ? "/method/#self-audit" : "/#ratings"}>
           <Icon name="back" size={18} />
-          All ratings
+          {isSelf ? "Method" : "All ratings"}
         </a>
         <ReportSearch bars={ranked.map((row) => benchmarkOption(data, row))} />
       </nav>

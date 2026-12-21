@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -767,6 +768,7 @@ def cmd_score(args) -> int:
                 rating_interval(card, store.audit_or_failed(card), store.load_probes(card.slug), metrics, med),
                 sc.composite, judge_sd)
     (RESULTS_DIR / "stability.json").write_text(json.dumps(weight_stability(cards, med), indent=2) + "\n")
+    _score_self(med, judge_sd)
     for sc in cards:
         store.save(sc, sc.slug, "scorecard")
         if sc.slug in wanted:
@@ -775,6 +777,44 @@ def cmd_score(args) -> int:
     path = store.write_leaderboard(every)
     print(f"wrote {path}")
     return 0
+
+
+def _score_self(med: dict, judge_sd: float | None) -> None:
+    """Score Bench-Bench's own audits against the rated cohort without joining it: the Claude audit gets a full
+    report, and the independent Codex audit (review/independent/) gets a Rating beside it."""
+    from .models import AuditResult
+    from .rubric import ROOT, load_card
+    from .scoring import composite, improvements, rating_interval, with_auditor_variance
+
+    slug = store.SELF
+    card = load_card(slug)
+    if not store.load_audit(slug):
+        return
+    rows = []
+    for path in (RESULTS_DIR / slug / "audit.json", ROOT / "review" / "independent" / f"{slug}.json"):
+        if not path.exists():
+            continue
+        audit = AuditResult.model_validate_json(path.read_text())
+        sc = build_scorecard(card, audit=audit, probes=None)
+        for k, v in composite(sc.axes, med).items():
+            setattr(sc, k, v)
+        if sc.composite is not None:
+            sc.composite_ci = with_auditor_variance(rating_interval(card, audit, None, {}, med), sc.composite, judge_sd)
+        if path.parent.name == slug:  # the primary audit gets the report
+            store.save(sc, slug, "scorecard")
+            (RESULTS_DIR / slug / "improvements.json").write_text(
+                json.dumps(improvements(card, audit, None, {}, med), indent=1) + "\n")
+        shown = subprocess.run(["git", "-C", str(ROOT), "show", f"{audit.repo_commit}:pyproject.toml"],
+                               capture_output=True, text=True).stdout if audit.repo_commit else ""
+        version = re.search(r'^version = "([^"]+)"', shown, re.M)
+        rows.append({
+            "model": audit.model, "repo_commit": audit.repo_commit, "version": version[1] if version else None,
+            "audited_at": audit.created_at.date().isoformat(),
+            "passed": sum(r.status.value == "pass" for r in audit.items),
+            "decided": sum(r.status.value in ("pass", "fail") for r in audit.items),
+            "composite": sc.composite, "composite_ci": sc.composite_ci,
+        })
+    (RESULTS_DIR / slug / "audits.json").write_text(json.dumps(rows, indent=1) + "\n")
 
 
 def cmd_watch(args) -> int:

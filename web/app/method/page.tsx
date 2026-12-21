@@ -5,7 +5,7 @@ import { Fold } from "@/components/reader-parts";
 import { Rating, Shortcuts } from "./rating";
 import { AuditedMeasure, Headroom, Novelty, Reliability } from "./measures";
 import { Coverage, Selection, Sources } from "./sources";
-import { AuditQuality } from "./audits";
+import { AuditQuality, SelfAudit } from "./audits";
 
 export const metadata: Metadata = {
   title: "Method · Bench-Bench",
@@ -40,46 +40,18 @@ export default function MethodPage() {
         <AuditQuality data={data}>
           {/* SELF-AUDIT START */}
           <Fold title="How did Bench-Bench score itself?" id="self-audit">
-            <p>
-              Each benchmark counted as one task and the auditor acted as the grader. We removed the previous self-audit
-              results before each run. These scores describe earlier versions using their original rules.
-            </p>
-            <table className="reading-table">
-              <thead>
-                <tr>
-                  <th>Version</th>
-                  <th>Auditor</th>
-                  <th>Checks passed</th>
-                  <th>Rating</th>
-                  <th>Range</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>0.7.0</td>
-                  <td>Claude</td>
-                  <td>56 of 67</td>
-                  <td>69</td>
-                  <td>37–82</td>
-                </tr>
-                <tr>
-                  <td>0.7.0</td>
-                  <td>Codex</td>
-                  <td>51 of 66</td>
-                  <td>70</td>
-                  <td>60–80</td>
-                </tr>
-              </tbody>
-            </table>
-            <p>
-              The first audit of the private repository passed 17 of 67 checks and scored 26. Codex gave version 0.5.0 a 43.
-              Two shortcut fixes followed in 0.6.0. Version 0.7.0 applied an extra penalty when the grader was unavailable.
-            </p>
-            <p>
-              Version 0.8.0 reserves the extra penalty for evidence of a flaw. A remaining risk is that descriptions of
-              unverified practices can earn half credit. The earlier audits also flagged limited outside use and public
-              verdicts that may enter training data.
-            </p>
+            <SelfAudit data={data} />
+            <Fold title="Changelog" id="self-audit-changelog">
+              <ul className="self-audit-log">
+                <li>0.11.1: Audit searches leave out the published site. Claude rated 70 and Codex 71.</li>
+                <li>0.11.0: Claude rated 72 and Codex 64. Codex found that searches could return published verdicts.</li>
+                <li>0.8.0: The extra shortcut penalty now needs evidence of a flaw.</li>
+                <li>0.7.0: Claude rated 69 and Codex 70.</li>
+                <li>0.6.0: Fixed two shortcuts the self-audit found.</li>
+                <li>0.5.0: Codex rated 43.</li>
+                <li>First audit, private repository: 17 of 67 checks passed, rated 26.</li>
+              </ul>
+            </Fold>
           </Fold>
           {/* SELF-AUDIT END */}
         </AuditQuality>

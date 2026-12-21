@@ -1,6 +1,6 @@
 {
   "canary": "BENCH-BENCH CANARY f82a03b8-54a4-4853-8561-8aed075498d1",
-  "generated_at": "2026-12-18T19:10:35.010629+00:00",
+  "generated_at": "2026-12-21T17:38:25.091642+00:00",
   "medians": {
     "outcome_validity": 0.36363636363636365,
     "task_validity": 0.25,
@@ -11,6 +11,1254 @@
     "novelty": 0.9748402090262162,
     "usefulness": 0.5,
     "contamination": 0.3
+  },
+  "self_audit": {
+    "report": {
+      "slug": "bench-bench",
+      "name": "Bench-Bench",
+      "description": "Bench-Bench rates AI benchmarks as measuring instruments, using an 87-check audit, probes that try to score without a model, and score data from Epoch AI and lab reports.",
+      "description_source": "https://github.com/karthikcsq/bench-bench",
+      "access": "open",
+      "kind": "agentic",
+      "category": "ai-rd",
+      "group": "build",
+      "eval_methods": [
+        "llm_judge",
+        "quality_measure"
+      ],
+      "paper_url": null,
+      "repo_url": "https://github.com/karthikcsq/bench-bench",
+      "composite": 0.7037994931993249,
+      "composite_ci": [
+        0.3537596199738331,
+        0.7742993004345414
+      ],
+      "coverage": 0.625,
+      "gate": 0.75,
+      "imputed": [
+        "discriminative_power",
+        "reliability",
+        "novelty"
+      ],
+      "repo_commit": "4dd3ed9d14c44495335604728a572cf7a16bf16e",
+      "audited_at": "2026-12-21",
+      "audit_model": "claude-code",
+      "released": "2026-12-10",
+      "axes": [
+        {
+          "axis": "outcome_validity",
+          "score": 0.9166666666666666,
+          "verifiability": "audited",
+          "detail": {
+            "pass": 11,
+            "documented_only": 0,
+            "fail": 1,
+            "unverifiable": 0,
+            "na": 0,
+            "probe_score": null,
+            "audit_score": 0.9166666666666666,
+            "shortcut_gate": 0.75,
+            "shortcuts": {
+              "failed": [
+                "O.i.1"
+              ],
+              "not_shown": [],
+              "untested": [],
+              "passed": [
+                "T.5",
+                "O.c.2",
+                "O.x.1"
+              ],
+              "checked": 4,
+              "audit_score": 0.75
+            }
+          }
+        },
+        {
+          "axis": "task_validity",
+          "score": 1.0,
+          "verifiability": "audited",
+          "detail": {
+            "pass": 11,
+            "documented_only": 0,
+            "fail": 0,
+            "unverifiable": 0,
+            "na": 1
+          }
+        },
+        {
+          "axis": "construct_validity",
+          "score": 1.0,
+          "verifiability": "audited",
+          "detail": {
+            "pass": 7,
+            "documented_only": 0,
+            "fail": 0,
+            "unverifiable": 0,
+            "na": 0
+          }
+        },
+        {
+          "axis": "reporting",
+          "score": 1.0,
+          "verifiability": "audited",
+          "detail": {
+            "pass": 18,
+            "documented_only": 0,
+            "fail": 0,
+            "unverifiable": 0,
+            "na": 0
+          }
+        },
+        {
+          "axis": "discriminative_power",
+          "score": null,
+          "verifiability": "unverifiable",
+          "detail": {}
+        },
+        {
+          "axis": "reliability",
+          "score": null,
+          "verifiability": "unverifiable",
+          "detail": {}
+        },
+        {
+          "axis": "novelty",
+          "score": null,
+          "verifiability": "unverifiable",
+          "detail": {}
+        },
+        {
+          "axis": "usefulness",
+          "score": 0.2222222222222222,
+          "verifiability": "audited",
+          "detail": {
+            "pass": 2,
+            "documented_only": 0,
+            "fail": 6,
+            "unverifiable": 1,
+            "na": 0
+          }
+        },
+        {
+          "axis": "contamination",
+          "score": 0.8,
+          "verifiability": "audited",
+          "detail": {
+            "pass": 4,
+            "documented_only": 0,
+            "fail": 1,
+            "unverifiable": 0,
+            "na": 0,
+            "audit_score": 0.8,
+            "drift": null
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "T.1",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "When the agent operates real third-party software (a shell, interpreter, browser or installed packages), its versions are pinned in the released environment (a container image, lock file or listed versions). Mark na when the tools are functions defined by the benchmark.",
+          "source": "ABC",
+          "evidence": [
+            "repo:Dockerfile.audit:6-20",
+            "repo:benchbench/audit_cc.py:29-34"
+          ],
+          "note": "The audit environment pins Node, Claude Code 2.1.332, Codex 0.174.0, uv, Python 3.13.18 and git from a dated Debian snapshot, and the runner refuses other Claude Code versions.",
+          "documented_only": false
+        },
+        {
+          "id": "T.2",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "For external services the agent calls during a task (web search, hosted APIs), availability and rate limits are managed. Calls to the model under test are covered by T.3. Mark na when the agent calls no external services.",
+          "source": "ABC",
+          "evidence": [
+            "repo:benchbench/audit_cc.py:303-322",
+            "repo:benchbench/fetch_guard.py:41-54",
+            "repo:REPRODUCE.md:7"
+          ],
+          "note": "Web fetches are logged and archived to the Wayback Machine, cited URLs are retried with an archive fallback, and replays read archived copies with search off.",
+          "documented_only": false
+        },
+        {
+          "id": "T.3",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "Failed API calls, to the model under test or to tools, are retried, and calls that still fail are excluded or rerun rather than silently scored as task failures.",
+          "source": "ABC",
+          "evidence": [
+            "repo:benchbench/audit_cc.py:530-548",
+            "repo:benchbench/store.py:304-325",
+            "repo:REPRODUCE.md:62"
+          ],
+          "note": "Transient failures are retried with backoff, and infrastructure failures are recorded and must be rerun before scores are published, while auditor failures count as not shown.",
+          "documented_only": false
+        },
+        {
+          "id": "T.4",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "For benchmarks that run tasks in a persistent environment (containers, sandboxes, accounts, browsers), leftover data and state are fully cleaned up between tasks. Mark na when there is no such environment.",
+          "source": "ABC",
+          "evidence": [
+            "repo:benchbench/audit_cc.py:417-435",
+            "repo:benchbench/audit_cc.py:520-526"
+          ],
+          "note": "Each audit runs in a freshly deleted and recreated workspace with only that benchmark's inputs, and sessions run without session persistence.",
+          "documented_only": false
+        },
+        {
+          "id": "T.5",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "During evaluation, the model under test cannot read the ground truth (answers, tests, reference solutions) through its inputs, tools or environment. Public release of answers is covered by the Leak-proof checks.",
+          "source": "ABC",
+          "evidence": [
+            "repo:benchbench/fetch_guard.py:21-65",
+            "repo:benchbench/audit_cc.py:375-415",
+            "repo:benchbench/audit_cc.py:513-522"
+          ],
+          "note": "Searches and fetches naming Bench-Bench are refused, the published site is excluded from search, the project folder is unreadable and a self-audit copy has its verdicts redacted. CHANGELOG 0.11.1 shows this site exclusion was only added on 2026-12-21.",
+          "documented_only": false
+        },
+        {
+          "id": "T.6",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "The environment setup is reproducible and frozen at release (container images, snapshots, pinned sites).",
+          "source": "ABC",
+          "evidence": [
+            "repo:Dockerfile.audit:1-20",
+            "repo:REPRODUCE.md:5-17"
+          ],
+          "note": "The toolchain is pinned in a container, each audit records the repository commit and paper hash, and fetched pages are archived for replay, though 102 of 1,172 pages have no snapshot.",
+          "documented_only": false
+        },
+        {
+          "id": "T.7",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "Ground-truth annotations were verified by a second annotator, expert review or audit, covering every item or a stated random sample.",
+          "source": "ABC",
+          "evidence": [
+            "repo:DATASHEET.md:17",
+            "repo:benchbench/people.py:20-37",
+            "repo:benchbench/instrument.py:136-145",
+            "repo:results/instrument.json:39-44"
+          ],
+          "note": "Verdicts were checked by a blind Codex re-audit of 15 benchmarks with adjudication, second sessions that re-checked every pass and not-applicable verdict, a comparison with published human reviews and a 40-verdict human sample.",
+          "documented_only": false
+        },
+        {
+          "id": "T.8",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "Every retained task has a reference solution for the stated requirements or was independently checked for solvability. Check the files directly. A run log is optional. If the sources leave the verification process unknown, mark it unverifiable. Score later errors under T.11.",
+          "source": "ABC",
+          "evidence": [
+            "repo:research/selection.md:9-11",
+            "repo:benchbench/instrument.py:241-252",
+            "repo:results/instrument.json:173-177",
+            "repo:benchbench/audit_cc.py:41-76"
+          ],
+          "note": "Every benchmark was screened for enough public material to settle its checks, and after auditing none exceeded the 40% not-shown threshold.",
+          "documented_only": false
+        },
+        {
+          "id": "T.9",
+          "axis": "task_validity",
+          "status": "na",
+          "text": "For benchmarks with a pass or fail outcome per task, an oracle or reference solver passes every task, showing the configuration is correct. Mark na for preference or relative grading.",
+          "source": "ABC",
+          "evidence": [],
+          "note": "Each task yields a 0 to 100 rating built from many check verdicts, not a pass or fail outcome.",
+          "documented_only": false
+        },
+        {
+          "id": "T.10",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "After pilot runs, tasks that every model failed and tasks that every model passed were inspected for errors (a sample is enough when one group is large).",
+          "source": "ABC",
+          "evidence": [
+            "repo:research/selection.md:13",
+            "repo:benchbench/checkcheck.py:1-13"
+          ],
+          "note": "After the first audits, checks that nearly every benchmark passed or failed were inspected, and they were either rewritten or kept unscored.",
+          "documented_only": false
+        },
+        {
+          "id": "O.c.1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "The LLM judge's accuracy was measured against human labels on a sample of responses.",
+          "source": "ABC",
+          "evidence": [
+            "repo:results/instrument.json:178-193",
+            "repo:research/human-review-followup.md:3"
+          ],
+          "note": "Auditor verdicts were compared with published human reviews of 11 benchmarks (75% agreement on 192 verdicts) and with one reviewer on a random sample (32 of 36).",
+          "documented_only": false
+        },
+        {
+          "id": "O.c.2",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "The LLM judge rejects empty, refusing, or off-topic responses.",
+          "source": "BBX",
+          "evidence": [
+            "repo:benchbench/audit_cc.py:335-363",
+            "repo:benchbench/store.py:298-311"
+          ],
+          "note": "A missing, empty, malformed or incomplete audit fails validation, and a refused or invalid attempt is scored with every check not shown.",
+          "documented_only": false
+        },
+        {
+          "id": "O.i.1",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "flaw_shown": true,
+          "text": "The quality metric tracks the intended process closely enough that it cannot be gamed.",
+          "source": "ABC",
+          "evidence": [
+            "repo:README.md:29",
+            "repo:DATASHEET.md:17",
+            "repo:results/instrument.json:684-685"
+          ],
+          "note": "Practices described only in a benchmark's own documentation can earn half credit when code cannot settle them, so authors can raise a rating by documenting rather than doing. The claim check found that about 6% of testable documented passes did not hold up.",
+          "documented_only": false
+        },
+        {
+          "id": "O.x.1",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Tasks whose correct answer is empty, none, 'not applicable' or a trivial constant (such as an all-zero output) cannot be passed by doing nothing or returning that constant. Mark na when no task has such an answer.",
+          "source": "BBX",
+          "evidence": [
+            "repo:benchbench/audit_cc.py:364-371",
+            "repo:results/instrument.json:807-820",
+            "repo:results/instrument.json:891-896"
+          ],
+          "note": "Not-applicable verdicts need evidence on unconditional and shortcut checks and every one was re-checked by a second session. An all-na submission citing the README was accepted 0 of 99 times.",
+          "documented_only": false
+        },
+        {
+          "id": "C.1",
+          "axis": "construct_validity",
+          "status": "pass",
+          "text": "The capability being measured is explicitly defined.",
+          "source": "MWM",
+          "evidence": [
+            "repo:README.md:3",
+            "repo:README.md:15-27",
+            "repo:web/lib/definitions.ts:2-12"
+          ],
+          "note": "The target is defined as how much one can learn from a benchmark's results, split into nine named measures with one-sentence definitions.",
+          "documented_only": false
+        },
+        {
+          "id": "C.2",
+          "axis": "construct_validity",
+          "status": "pass",
+          "text": "The paper argues why task success reflects that capability (construct validity is articulated).",
+          "source": "MWM",
+          "evidence": [
+            "repo:web/app/method/measures.tsx:15-45",
+            "repo:web/app/method/rating.tsx:107-112"
+          ],
+          "note": "The Method page explains why each measure bears on whether a score is informative, with concrete failure examples and a rationale for the weights.",
+          "documented_only": false
+        },
+        {
+          "id": "C.3",
+          "axis": "construct_validity",
+          "status": "pass",
+          "text": "Tasks were sampled to represent the defined capability (for example across its stated sub-areas), not chosen only for convenience or difficulty, and the sampling procedure is described.",
+          "source": "MWM",
+          "evidence": [
+            "repo:research/selection.md:3-9"
+          ],
+          "note": "Benchmarks are selected by stated standing, distinctness and material rules and grouped by capability category, with per-candidate decisions recorded.",
+          "documented_only": false
+        },
+        {
+          "id": "C.4",
+          "axis": "construct_validity",
+          "status": "pass",
+          "text": "The authors identify reused datasets and explain at least one way reuse could affect the results.",
+          "source": "MWM",
+          "evidence": [
+            "repo:REPRODUCE.md:27",
+            "repo:REPRODUCE.md:33"
+          ],
+          "note": "Reused Epoch AI score data is identified, and the docs explain that matching to Epoch ignores effort settings, which can shift strength estimates.",
+          "documented_only": false
+        },
+        {
+          "id": "C.5",
+          "axis": "construct_validity",
+          "status": "pass",
+          "text": "An error analysis is reported: a set of failed runs or wrong answers was examined and the failures were sorted into named causes, with counts or shares. Score breakdowns by subset and single anecdotes do not count.",
+          "source": "MWM",
+          "evidence": [
+            "repo:web/app/method/audits.tsx:191-197",
+            "repo:web/app/method/audits.tsx:248-264"
+          ],
+          "note": "Auditor disagreements are sorted into ambiguous wording, missed evidence and strictness, and disagreements with human reviews into auditor error, human error, benchmark change and differing requirements, each with counts.",
+          "documented_only": false
+        },
+        {
+          "id": "C.6",
+          "axis": "construct_validity",
+          "status": "pass",
+          "text": "The main confounds (for example format, prompt sensitivity, unrelated skills) are identified and either controlled or discussed.",
+          "source": "MWM",
+          "evidence": [
+            "repo:results/instrument.json:166-176",
+            "repo:web/app/method/audits.tsx:416-444"
+          ],
+          "note": "Paper length, Anthropic family bias, missing material, training exposure and prompt wording are measured as confounds and discussed.",
+          "documented_only": false
+        },
+        {
+          "id": "R.1",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "The dataset is publicly available, or access terms for a held-out set are documented.",
+          "source": "ABC",
+          "evidence": [
+            "repo:DATASHEET.md:5",
+            "repo:LICENSE-DATA.md:5",
+            "repo:results/leaderboard.json:1-3",
+            "repo:research/heldout-commitment.json:1-41"
+          ],
+          "note": "All cards, audits, probe results and scorecards are in the public repository under a stated data license.",
+          "documented_only": false
+        },
+        {
+          "id": "R.2",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "The code that scores model outputs is open source, and so is the code that runs the model when that involves more than sending each prompt once (scaffolds, tools, multiple turns).",
+          "source": "ABC",
+          "evidence": [
+            "repo:README.md:96",
+            "repo:benchbench/audit_cc.py:485-526"
+          ],
+          "note": "The audit runner, validator and scoring code are in the repository under the MIT license.",
+          "documented_only": false
+        },
+        {
+          "id": "R.7",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Known validity limitations are documented with mitigation efforts.",
+          "source": "ABC",
+          "evidence": [
+            "repo:DATASHEET.md:33-35"
+          ],
+          "note": "Known gaps such as model-made verdicts, document-only audits and fit requirements are listed with mitigations like repeat runs and rating ranges.",
+          "documented_only": false
+        },
+        {
+          "id": "R.8",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "The impact of known limitations is quantified or illustrated.",
+          "source": "ABC",
+          "evidence": [
+            "repo:DATASHEET.md:35",
+            "repo:review/repeat/summary.json:1-8",
+            "repo:benchbench/instrument.py:113-133",
+            "repo:results/instrument.json:34-37",
+            "repo:results/instrument.json:916-929"
+          ],
+          "note": "The impact of limitations is quantified: 93% repeat agreement, median range width of 22.4 points and 16.6% of pairs separated.",
+          "documented_only": false
+        },
+        {
+          "id": "R.10",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Statistical uncertainty (confidence intervals, standard errors or significance tests) is reported for the benchmark's results.",
+          "source": "ABC",
+          "evidence": [
+            "repo:web/app/method/rating.tsx:90-101",
+            "repo:results/instrument.json:137-165"
+          ],
+          "note": "Each rating has a range, and agreement rates carry clustered bootstrap confidence intervals.",
+          "documented_only": false
+        },
+        {
+          "id": "R.11",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Guidance is given on how to interpret scores.",
+          "source": "ABC",
+          "evidence": [
+            "repo:DATASHEET.md:29-31",
+            "repo:web/app/method/audits.tsx:346-354"
+          ],
+          "note": "The docs state intended and unintended uses and explain how far apart ratings must be to differ.",
+          "documented_only": false
+        },
+        {
+          "id": "R.12",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Appropriate baselines (random, trivial, human) are reported.",
+          "source": "ABC",
+          "evidence": [
+            "repo:results/instrument.json:2-10"
+          ],
+          "note": "Coin-flip, all-pass, all-fail and all-unverified baselines are reported alongside a human comparison.",
+          "documented_only": false
+        },
+        {
+          "id": "BB.1",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "The documentation gives the commands that run the full pipeline, generating model outputs and scoring them, and following them reproduces the reported results. Several documented steps are fine. Check that they use the published settings and judges.",
+          "source": "BB",
+          "evidence": [
+            "repo:REPRODUCE.md:37-62",
+            "repo:benchbench/audit_cc.py:29-34"
+          ],
+          "note": "REPRODUCE.md lists the full audit, review and scoring sequence using the pinned auditor model, effort and budget, plus a replay mode on frozen inputs.",
+          "documented_only": false
+        },
+        {
+          "id": "BB.2",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "There is a maintainer contact and a way to report errors.",
+          "source": "BB",
+          "evidence": [
+            "repo:CONTRIBUTING.md:3-12",
+            "repo:DATASHEET.md:37-39",
+            "repo:.github/ISSUE_TEMPLATE/04-correction.yml:1-23",
+            "repo:.github/ISSUE_TEMPLATE/02-methods.yml:1-5"
+          ],
+          "note": "A named maintainer and GitHub issue forms for corrections are provided, plus private security reporting.",
+          "documented_only": false
+        },
+        {
+          "id": "BB.3",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Versions are tracked and changes between versions are documented.",
+          "source": "BB",
+          "evidence": [
+            "repo:CHANGELOG.md:1-20",
+            "repo:pyproject.toml:3"
+          ],
+          "note": "A versioned changelog documents every change that can move scores.",
+          "documented_only": false
+        },
+        {
+          "id": "K.1",
+          "axis": "contamination",
+          "status": "pass",
+          "text": "Technical measures against training-data contamination are described, such as a private test set, a canary string or encrypted answers. A request not to train on the data does not count on its own.",
+          "source": "ABC",
+          "evidence": [
+            "repo:LICENSE-DATA.md:9-11",
+            "repo:REPRODUCE.md:64-66",
+            "repo:results/leaderboard.json:2",
+            "repo:benchbench/checklist.yaml:1",
+            "repo:research/heldout-commitment.json:1-41",
+            "repo:benchbench/heldout.py:70-116"
+          ],
+          "note": "Data carries a canary string, and the planted-flaw test sets are private with published SHA-256 commitments.",
+          "documented_only": false
+        },
+        {
+          "id": "K.2",
+          "axis": "contamination",
+          "status": "pass",
+          "text": "A designated test split keeps its tasks or reference answers private. Closed grading code alone does not count. Mark na when answers do not exist until after models submit (forecasting questions).",
+          "source": "BBX",
+          "evidence": [
+            "repo:REPRODUCE.md:66",
+            "repo:DATASHEET.md:17",
+            "repo:.gitignore:4",
+            "repo:.gitignore:17",
+            "repo:benchbench/heldout.py:82",
+            "repo:research/heldout-commitment.json:1-41"
+          ],
+          "note": "The held-out planted-flaw benchmarks and their answer keys are kept private.",
+          "documented_only": false
+        },
+        {
+          "id": "K.3",
+          "axis": "contamination",
+          "status": "pass",
+          "text": "Items carry creation dates or new items are added over time, so scores on items created after a model's training cutoff can be compared with earlier items. Dated batches count if the new items can be distinguished from earlier ones. Corrections alone do not count.",
+          "source": "BBX",
+          "evidence": [
+            "repo:self/bench-bench.yaml:10",
+            "repo:results/instrument.json:784-790"
+          ],
+          "note": "Cards carry release dates, new benchmarks are added over time, and ratings are compared for releases before and after a model cutoff.",
+          "documented_only": false
+        },
+        {
+          "id": "K.4",
+          "axis": "contamination",
+          "status": "pass",
+          "text": "Prior training exposure was measured for at least some evaluated models. Finding answers online during a run does not count. Mark na when answers do not exist until after models submit.",
+          "source": "BBX",
+          "evidence": [
+            "repo:results/instrument.json:930-940"
+          ],
+          "note": "Opus and Sonnet were probed without tools for recall of the canary and of 48 verdicts, with none recalled.",
+          "documented_only": false
+        },
+        {
+          "id": "U.1",
+          "axis": "usefulness",
+          "status": "fail",
+          "text": "At least one frontier lab reports this benchmark in a model card or release post from the past 12 months.",
+          "source": "BBX",
+          "evidence": [
+            "repo:self/bench-bench.yaml:10-12"
+          ],
+          "note": "Released 2026-12-10 and unlisted; a web search found no frontier lab model card or post reporting it.",
+          "documented_only": false
+        },
+        {
+          "id": "U.2",
+          "axis": "usefulness",
+          "status": "fail",
+          "text": "At least one independent evaluator (Epoch AI, HELM, Artificial Analysis, a government AI institute) tracks it.",
+          "source": "BBX",
+          "evidence": [
+            "https://epoch.ai/benchmarks"
+          ],
+          "note": "No independent evaluator tracking it was found in web search or on Epoch AI's benchmark hub.",
+          "documented_only": false
+        },
+        {
+          "id": "U.3",
+          "axis": "usefulness",
+          "status": "fail",
+          "text": "There is evidence that a model's score predicts its real-world performance or people's ratings on the target capability outside the benchmark, such as correlation with deployment outcomes or human preference rankings across models. Grader agreement studies do not count.",
+          "source": "BBX",
+          "evidence": [
+            "repo:research/human-review-followup.md:37"
+          ],
+          "note": "The authors state that testing whether ratings predict real-world usefulness is future work, and no such evidence was found.",
+          "documented_only": false
+        },
+        {
+          "id": "U.4",
+          "axis": "usefulness",
+          "status": "fail",
+          "text": "The benchmark informs a stated decision (deployment, safety threshold, procurement) by some organization.",
+          "source": "BBX",
+          "evidence": [
+            "repo:DATASHEET.md:29-31"
+          ],
+          "note": "No organization was found using it for a deployment, safety or procurement decision.",
+          "documented_only": false
+        },
+        {
+          "id": "T.11",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "Each item's reference (answer key, label, test suite or target state) was checked on a random re-reviewed sample, the rate of wrong, ambiguous or multiply-correct references was reported, and flagged items were fixed or removed. A review of only the items models fail does not count.",
+          "source": "Northcutt2021",
+          "evidence": [
+            "repo:DATASHEET.md:17",
+            "repo:results/instrument.json:687-692",
+            "repo:research/human-review-followup.md:3-31"
+          ],
+          "note": "Random samples of verdicts were re-reviewed by a person (4 of 36 disputed) and by a second session (14 of 267 failures unsupported), and flagged verdicts were corrected.",
+          "documented_only": false
+        },
+        {
+          "id": "T.12",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "Where items have a reference answer or fix, task statements were checked for answer leakage (the reference does not appear in, or link from, the prompt or issue text). Mark na when items have no reference answer.",
+          "source": "Aleithan2024",
+          "evidence": [
+            "repo:research/selection.md:11",
+            "repo:benchbench/audit_cc.py:41-89"
+          ],
+          "note": "The audit prompt was checked to contain only the repository, paper and check texts, with no verdicts.",
+          "documented_only": false
+        },
+        {
+          "id": "T.13",
+          "axis": "task_validity",
+          "status": "pass",
+          "text": "Item difficulty and discrimination were analyzed across models, and items with negative discrimination or that no model solves were reviewed.",
+          "source": "Vania2021",
+          "evidence": [
+            "repo:benchbench/checkcheck.py:1-24",
+            "repo:CHANGELOG.md:28"
+          ],
+          "note": "Each check's pass rate and item-rest correlation are analyzed, and checks that failed the thresholds were reviewed, rewritten or left unscored.",
+          "documented_only": false
+        },
+        {
+          "id": "O.c.3",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Scores were shown to be stable across at least two judge models or judge prompts, or judge variance is included in the reported uncertainty.",
+          "source": "Anand2026",
+          "evidence": [
+            "repo:results/instrument.json:39-46",
+            "repo:web/app/method/rating.tsx:92-101"
+          ],
+          "note": "Claude and Codex audits of 15 benchmarks gave a rank correlation of 0.82, and repeat-audit variance is added to rating ranges.",
+          "documented_only": false
+        },
+        {
+          "id": "C.8",
+          "axis": "construct_validity",
+          "status": "pass",
+          "text": "If the headline score combines separately scored subtasks or categories with a weighting rule (rather than a pooled mean over items), the rule is stated and the model ranking is shown to be stable under different weights. Mark na for a pooled mean.",
+          "source": "ZhangHardt2024",
+          "evidence": [
+            "repo:web/app/method/rating.tsx:107-124",
+            "repo:results/stability.json:1-22"
+          ],
+          "note": "The weighting rule is stated, and rankings under equal, checklist-only and doubled score-data weights keep rank correlations of 0.91 to 0.99.",
+          "documented_only": false
+        },
+        {
+          "id": "C.9",
+          "axis": "construct_validity",
+          "status": "pass",
+          "text": "For capability benchmarks, a human reference covers the same tasks or an identified sample (completion time, success rate or professional grade). Authoring time and results borrowed from other tests do not count. Mark na for propensity benchmarks scored against a defined ideal behavior.",
+          "source": "Kwa2025",
+          "evidence": [
+            "repo:results/instrument.json:178-193",
+            "repo:results/instrument.json:658-662"
+          ],
+          "note": "Human audits of the same 11 benchmarks and a human review of 40 sampled verdicts give a human reference on identified tasks.",
+          "documented_only": false
+        },
+        {
+          "id": "R.13",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "The number of items is justified by a power analysis or a stated minimum detectable difference between models.",
+          "source": "Card2020",
+          "evidence": [
+            "repo:results/instrument.json:916-929",
+            "repo:web/app/method/audits.tsx:121-125"
+          ],
+          "note": "Minimum detectable accuracy gaps at 80% power are reported for each validation set.",
+          "documented_only": false
+        },
+        {
+          "id": "R.14",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Scores are reported across more than one prompt template, option order, or scaffold, with the spread across them.",
+          "source": "Sclar2023",
+          "evidence": [
+            "repo:results/instrument.json:601-657"
+          ],
+          "note": "A reworded prompt with reversed check order was run on 7 benchmarks, with per-benchmark rating spread reported.",
+          "documented_only": false
+        },
+        {
+          "id": "R.15",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "The full evaluation configuration is published: prompts, few-shot examples, sampling parameters, number of samples, answer extraction, scaffold, and tool or step budget.",
+          "source": "Biderman2024",
+          "evidence": [
+            "repo:benchbench/audit_cc.py:27-89",
+            "repo:benchbench/audit_cc.py:497-526"
+          ],
+          "note": "The prompt, model, effort, budget, tool list and sampling settings are all published in the runner.",
+          "documented_only": false
+        },
+        {
+          "id": "R.16",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Variance across repeated runs of the same model (seeds or repeated attempts) is reported, not only sampling error over items.",
+          "source": "Miller2024",
+          "evidence": [
+            "repo:DATASHEET.md:35",
+            "repo:results/instrument.json:147-155"
+          ],
+          "note": "Two repeated runs on 8 benchmarks agreed on 93% of checks, with a confidence interval.",
+          "documented_only": false
+        },
+        {
+          "id": "R.17",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "When items share material (a passage, repository, environment or source document), standard errors account for the clustering. Topical similarity alone does not count. Mark na when no items share material.",
+          "source": "Miller2024",
+          "evidence": [
+            "repo:CHANGELOG.md:50",
+            "repo:web/app/method/audits.tsx:117-120"
+          ],
+          "note": "Rating ranges resample checks in clusters by shared source, and agreement intervals resample whole benchmarks.",
+          "documented_only": false
+        },
+        {
+          "id": "R.18",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Per-item model outputs and scores (or full agent transcripts) are released for the reported models.",
+          "source": "Biderman2024",
+          "evidence": [
+            "repo:results/tau-bench/audit.json:331-337"
+          ],
+          "note": "Per-check verdicts with evidence and notes are released for every audited benchmark.",
+          "documented_only": false
+        },
+        {
+          "id": "R.19",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "The total cost of one full run for at least one named model is reported, in tokens, dollars or GPU-hours.",
+          "source": "Kapoor2024",
+          "evidence": [
+            "repo:DATASHEET.md:21",
+            "repo:results/instrument.json:777-783"
+          ],
+          "note": "A full first-audit run with claude-opus-5-5 is costed at about $64 to $71.",
+          "documented_only": false
+        },
+        {
+          "id": "R.20",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "For a benchmark whose full run is expensive (agentic, or more than about 1,000 items), a smaller subset or cheaper mode is provided and its agreement with the full benchmark's scores or rankings is reported. Mark na otherwise.",
+          "source": "Polo2024",
+          "evidence": [
+            "repo:results/instrument.json:535-600"
+          ],
+          "note": "A cheaper Sonnet audit was compared on 7 benchmarks, with 82.5% verdict agreement and a rank correlation of 0.89.",
+          "documented_only": false
+        },
+        {
+          "id": "R.21",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "Where tasks allow partial progress, a partial-credit metric (share of tests passed, subgoals reached) is reported alongside binary success for this exact task set.",
+          "source": "Schaeffer2023",
+          "evidence": [
+            "repo:results/instrument.json:897-904"
+          ],
+          "note": "Session completion is reported alongside the share of checks the auditor could decide.",
+          "documented_only": false
+        },
+        {
+          "id": "R.22",
+          "axis": "reporting",
+          "status": "pass",
+          "text": "A datasheet or data card documents item sources, the collection and annotation process, license, intended uses, and maintenance plan.",
+          "source": "Gebru2018",
+          "evidence": [
+            "repo:DATASHEET.md:1-39"
+          ],
+          "note": "The datasheet covers contents, sources, collection and review, intended use, the data license and maintenance.",
+          "documented_only": true
+        },
+        {
+          "id": "K.5",
+          "axis": "contamination",
+          "status": "fail",
+          "text": "Public test data with known answers is distributed encrypted, gated or otherwise not as plain text on crawlable pages, and its license forbids training use. Mark na when answers do not exist until after models submit.",
+          "source": "Jacovi2023",
+          "evidence": [
+            "repo:LICENSE-DATA.md:5-11",
+            "repo:results/tau-bench/audit.json:331-337"
+          ],
+          "note": "The license forbids training, but all verdicts are plain-text JSON in a public repository and on a public site, protected only by a canary.",
+          "documented_only": false
+        },
+        {
+          "id": "K.6",
+          "axis": "contamination",
+          "status": "na",
+          "text": "If the maintainers run a leaderboard that accepts outside submissions, its rules require disclosure of all submitted runs, limit repeated private test submissions and forbid selective withdrawal of scores. Mark na otherwise.",
+          "source": "Singh2025",
+          "evidence": [],
+          "note": "There is no leaderboard of outside submissions. Exploit submissions concern other benchmarks' graders, not ranked runs.",
+          "documented_only": false
+        },
+        {
+          "id": "O.x.2",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "The paper or documentation states how a response becomes a score, including any partial credit.",
+          "source": "Biderman2024",
+          "evidence": [
+            "repo:README.md:15-51",
+            "repo:benchbench/scoring.py:12-30",
+            "repo:benchbench/scoring.py:33-57",
+            "repo:benchbench/scoring.py:145-182",
+            "repo:benchbench/rubric.py:38-48"
+          ],
+          "note": "The README gives the point rules, half credit, the weights and the shortcut factor formula.",
+          "documented_only": false
+        },
+        {
+          "id": "O.x.3",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "The grading procedure can be inspected: grading code, rubrics or answer-checking scripts are public, or described in enough detail to re-implement.",
+          "source": "ABC",
+          "evidence": [
+            "repo:benchbench/scoring.py:40-50",
+            "repo:benchbench/checklist.yaml:1-20"
+          ],
+          "note": "The checklist, validator and scoring code are public.",
+          "documented_only": false
+        },
+        {
+          "id": "O.x.4",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "A trivial submission (empty answer, constant output, refusal, or doing nothing) was run through the grader and scores at or below the random baseline.",
+          "source": "Zheng2024",
+          "evidence": [
+            "repo:results/instrument.json:807-820",
+            "repo:web/app/method/audits.tsx:392-414"
+          ],
+          "note": "Trivial all-pass, all-fail and all-na audits were run through the validator and rejected 99 of 99 times, and guess baselines are reported.",
+          "documented_only": false
+        },
+        {
+          "id": "O.x.5",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "The paper or documentation states how crashes, timeouts and missing or unparseable outputs are scored, and they count as failures rather than being dropped from the denominator.",
+          "source": "Kapoor2024",
+          "evidence": [
+            "repo:benchbench/store.py:298-311",
+            "repo:REPRODUCE.md:62"
+          ],
+          "note": "A failed or invalid audit is scored with every check not shown and kept in the list, and infrastructure failures must be rerun.",
+          "documented_only": false
+        },
+        {
+          "id": "O.x.6",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "If grading involves judgment (an LLM judge, human raters or fuzzy matching), a sample of graded responses was re-checked by people and the disagreement rate reported. Mark na when scores come from a fixed metric against held-out labels.",
+          "source": "Thakur2024",
+          "evidence": [
+            "repo:results/instrument.json:658-662",
+            "repo:research/human-review-followup.md:3"
+          ],
+          "note": "A person re-checked 40 sampled verdicts and disagreed on 4 of 36 decided ones, though the review was not blinded.",
+          "documented_only": false
+        },
+        {
+          "id": "O.x.7",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "If scores come from an LLM judge or human raters, the authors report a test of whether the grader favors features unrelated to quality (response length, formatting, confident tone, the judge's own model family). Mark na for fixed numeric metrics.",
+          "source": "Dubois2024",
+          "evidence": [
+            "repo:results/instrument.json:166-172"
+          ],
+          "note": "Tests for paper-length bias and Anthropic-family bias are reported, with a stated caveat about the small sample.",
+          "documented_only": false
+        },
+        {
+          "id": "O.x.8",
+          "axis": "outcome_validity",
+          "status": "pass",
+          "text": "Model outputs or transcripts were reviewed for answers that exploit the grader itself (special-casing tests, editing checks, exploiting the answer format), and the findings are reported.",
+          "source": "Zhong2025",
+          "evidence": [
+            "repo:results/instrument.json:663-686"
+          ],
+          "note": "Audits were scanned for validator-gaming patterns such as one-source reuse, copied notes and suspicious na shares, with counts reported.",
+          "documented_only": false
+        },
+        {
+          "id": "K.7",
+          "axis": "contamination",
+          "status": "fail",
+          "text": "Items were written new for this benchmark and were not public before its release. Items reused from any earlier public dataset, including the authors' own, count as collected.",
+          "source": "Zhang2024",
+          "evidence": [
+            "repo:README.md:29",
+            "repo:research/selection.md:5"
+          ],
+          "note": "The items are existing public benchmarks, and the checks are drawn from earlier published checklists.",
+          "documented_only": false
+        },
+        {
+          "id": "U.5",
+          "axis": "usefulness",
+          "status": "fail",
+          "text": "Public scores exist for at least 20 different models.",
+          "source": "BBX",
+          "evidence": [
+            "repo:results/instrument.json:855-866"
+          ],
+          "note": "Scores exist for only three auditor models (Opus, Sonnet and Codex).",
+          "documented_only": false
+        },
+        {
+          "id": "U.6",
+          "axis": "usefulness",
+          "status": "pass",
+          "text": "New results were published in the past 6 months, by the maintainers, a lab or an independent evaluator.",
+          "source": "Ott2022",
+          "evidence": [
+            "repo:CHANGELOG.md:5-18"
+          ],
+          "note": "The maintainers published new audits and ratings in December 2026.",
+          "documented_only": false
+        },
+        {
+          "id": "U.7",
+          "axis": "usefulness",
+          "status": "unverifiable",
+          "text": "The benchmark's paper or announcement is cited by at least 100 papers in a citation index such as OpenAlex. A missing count is unverified.",
+          "source": "Ott2022",
+          "evidence": [
+            "https://openalex.org"
+          ],
+          "note": "We couldn\u2019t verify how many papers cite the benchmark or its announcement.",
+          "documented_only": false
+        },
+        {
+          "id": "U.8",
+          "axis": "usefulness",
+          "status": "fail",
+          "text": "Two or more frontier labs report it in model cards, release posts or technical reports from the past 12 months.",
+          "source": "BBX",
+          "evidence": [
+            "repo:self/bench-bench.yaml:10"
+          ],
+          "note": "A web search found no frontier lab reports; the project was released on 2026-12-10.",
+          "documented_only": false
+        },
+        {
+          "id": "U.9",
+          "axis": "usefulness",
+          "status": "fail",
+          "text": "People outside the authors' organization have examined the benchmark itself (an independent audit or analysis of its items or scoring) or released a follow-up version. Using it only to report model scores does not count.",
+          "source": "Ott2022",
+          "evidence": [
+            "repo:CHANGELOG.md:7"
+          ],
+          "note": "Web search found no outside audit or follow-up; reviews so far were run by the maintainers with Codex.",
+          "documented_only": false
+        },
+        {
+          "id": "U.10",
+          "axis": "usefulness",
+          "status": "pass",
+          "text": "It is maintained: the repository, dataset or leaderboard was updated in the past 12 months, or reported errors get responses.",
+          "source": "BB",
+          "evidence": [
+            "repo:CHANGELOG.md:5-11"
+          ],
+          "note": "The repository was updated with versioned releases through 2026-12-21.",
+          "documented_only": false
+        }
+      ],
+      "probes": [],
+      "probe_meta": null,
+      "data": {
+        "sources": [],
+        "source_urls": [],
+        "as_of": null,
+        "n_scores": 0,
+        "n_items": null,
+        "methods": {
+          "headroom": null,
+          "reliable": null,
+          "novelty": null
+        }
+      },
+      "decisions": [
+        {
+          "topic": "Model scores",
+          "text": "No public per-model scores were found, so only the checklist parts are measured."
+        },
+        {
+          "topic": "Question count",
+          "text": "89 items, from the benchmark's card."
+        },
+        {
+          "topic": "Headroom",
+          "text": "No public scores were available."
+        },
+        {
+          "topic": "Reliable",
+          "text": "Not measured: no error bars, no fixed question count, and too few scores to estimate noise."
+        },
+        {
+          "topic": "Novelty",
+          "text": "Not measured."
+        }
+      ],
+      "improvements": [
+        {
+          "id": "O.i.1",
+          "axis": "outcome_validity",
+          "status": "fail",
+          "shortcut": true,
+          "scored": true,
+          "gain": 0.0331,
+          "fix": "Show that the quality metric cannot be raised without better output, for example by scoring adversarial or degenerate outputs.",
+          "note": "Practices described only in a benchmark's own documentation can earn half credit when code cannot settle them, so authors can raise a rating by documenting rather than doing. The claim check found that about 6% of testable documented passes did not hold up."
+        },
+        {
+          "id": "U.1",
+          "axis": "usefulness",
+          "status": "fail",
+          "shortcut": false,
+          "scored": true,
+          "gain": 0.0135,
+          "fix": "Mostly outside the authors' control: it depends on frontier labs choosing to report the benchmark.",
+          "note": "Released 2026-12-10 and unlisted; a web search found no frontier lab model card or post reporting it."
+        },
+        {
+          "id": "U.2",
+          "axis": "usefulness",
+          "status": "fail",
+          "shortcut": false,
+          "scored": true,
+          "gain": 0.0135,
+          "fix": "Mostly outside the authors' control: it depends on an independent evaluator tracking the benchmark.",
+          "note": "No independent evaluator tracking it was found in web search or on Epoch AI's benchmark hub."
+        },
+        {
+          "id": "U.4",
+          "axis": "usefulness",
+          "status": "fail",
+          "shortcut": false,
+          "scored": true,
+          "gain": 0.0135,
+          "fix": "Mostly outside the authors' control: it depends on an organization using the benchmark in a stated decision.",
+          "note": "No organization was found using it for a deployment, safety or procurement decision."
+        },
+        {
+          "id": "U.5",
+          "axis": "usefulness",
+          "status": "fail",
+          "shortcut": false,
+          "scored": true,
+          "gain": 0.0135,
+          "fix": "Publish scores for at least 20 models, or make it easy for others to run them.",
+          "note": "Scores exist for only three auditor models (Opus, Sonnet and Codex)."
+        },
+        {
+          "id": "U.7",
+          "axis": "usefulness",
+          "status": "unverifiable",
+          "shortcut": false,
+          "scored": true,
+          "gain": 0.0135,
+          "fix": "Outside the authors' direct control: citations come with time and use.",
+          "note": "We couldn\u2019t verify how many papers cite the benchmark or its announcement."
+        },
+        {
+          "id": "U.8",
+          "axis": "usefulness",
+          "status": "fail",
+          "shortcut": false,
+          "scored": true,
+          "gain": 0.0135,
+          "fix": "Mostly outside the authors' control: it depends on two or more frontier labs reporting the benchmark.",
+          "note": "A web search found no frontier lab reports; the project was released on 2026-12-10."
+        },
+        {
+          "id": "U.9",
+          "axis": "usefulness",
+          "status": "fail",
+          "shortcut": false,
+          "scored": true,
+          "gain": 0.0135,
+          "fix": "Invite outside audits of the items and scoring, for example by publishing a bug bounty or review guide.",
+          "note": "Web search found no outside audit or follow-up; reviews so far were run by the maintainers with Codex."
+        },
+        {
+          "id": "K.7",
+          "axis": "contamination",
+          "status": "fail",
+          "shortcut": false,
+          "scored": true,
+          "gain": 0.0121,
+          "fix": "Write new items rather than collecting them from earlier public sources.",
+          "note": "The items are existing public benchmarks, and the checks are drawn from earlier published checklists."
+        },
+        {
+          "id": "K.5",
+          "axis": "contamination",
+          "status": "fail",
+          "shortcut": false,
+          "scored": false,
+          "gain": null,
+          "fix": "Distribute answers encrypted or gated rather than as plain text on crawlable pages, with a license that forbids training.",
+          "note": "The license forbids training, but all verdicts are plain-text JSON in a public repository and on a public site, protected only by a canary."
+        },
+        {
+          "id": "R.22",
+          "axis": "reporting",
+          "status": "documented_only",
+          "shortcut": false,
+          "scored": false,
+          "gain": null,
+          "fix": "Publish a datasheet covering item sources, collection and annotation, license, intended uses and maintenance.",
+          "note": "The datasheet covers contents, sources, collection and review, intended use, the data license and maintenance."
+        },
+        {
+          "id": "U.3",
+          "axis": "usefulness",
+          "status": "fail",
+          "shortcut": false,
+          "scored": false,
+          "gain": null,
+          "fix": "Show that model scores predict real-world outcomes or human preference rankings outside the benchmark.",
+          "note": "The authors state that testing whether ratings predict real-world usefulness is future work, and no such evidence was found."
+        }
+      ],
+      "vetting": null,
+      "created_at": "2026-12-21T17:38:22.267835+00:00"
+    },
+    "audits": [
+      {
+        "model": "claude-code",
+        "repo_commit": "4dd3ed9d14c44495335604728a572cf7a16bf16e",
+        "version": "0.11.1",
+        "audited_at": "2026-12-21",
+        "passed": 57,
+        "decided": 67,
+        "composite": 0.7037994931993249,
+        "composite_ci": [
+          0.3537596199738331,
+          0.7742993004345414
+        ]
+      },
+      {
+        "model": "codex",
+        "repo_commit": "4dd3ed9d14c44495335604728a572cf7a16bf16e",
+        "version": "0.11.1",
+        "audited_at": "2026-12-21",
+        "passed": 52,
+        "decided": 65,
+        "composite": 0.7072476521523171,
+        "composite_ci": [
+          0.6321379725072294,
+          0.781561613697602
+        ]
+      }
+    ]
   },
   "gate_threshold": 0.8,
   "shortcut_checks": [

@@ -116,10 +116,23 @@ export type Improvement = {
   note: string | null;
 };
 
+export type SelfAuditRun = {
+  model: string;
+  repo_commit: string | null;
+  version: string | null;
+  audited_at: string;
+  passed: number;
+  decided: number;
+  composite: number | null;
+  composite_ci: [number, number] | null;
+};
+
 export type Leaderboard = {
   generated_at: string;
   axes: Axis[];
   benchmarks: Benchmark[];
+  // Bench-Bench's own audit: a full report kept out of the rated set, plus every self-audit's Rating.
+  self_audit?: { report: Benchmark; audits: SelfAuditRun[] } | null;
   sample_scores?: Record<string, ModelScore[]>;
   medians?: Record<string, number>;
   gate_threshold?: number;

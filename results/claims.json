@@ -779,33 +779,104 @@
   }
  },
  "bench-bench": {
-  "checked": 3,
+  "checked": 10,
   "repo": true,
   "results": {
+   "T.7": {
+    "id": "T.7",
+    "verdict": "confirmed",
+    "evidence": [
+     "repo:benchbench/people.py:20-37",
+     "repo:benchbench/instrument.py:136-145",
+     "repo:results/instrument.json:39-44"
+    ],
+    "reason": "Verdicts get a second check: a seeded random draw of 40 verdicts goes to a human reviewer, and Codex blind-audited 15 benchmarks (review/codex*), with both sets of verdicts compared in instrument.json."
+   },
+   "T.8": {
+    "id": "T.8",
+    "verdict": "confirmed",
+    "evidence": [
+     "repo:benchbench/instrument.py:241-252",
+     "repo:results/instrument.json:173-177",
+     "repo:benchbench/audit_cc.py:41-76"
+    ],
+    "reason": "The material() screen computes each benchmark's share of not-shown checks against a 0.4 threshold and flags none, and the audit prompt holds only the repo, paper and check texts (the 4.8% median in selection.md differs from the 5.6% stored in instrument.json, which does not change the result)."
+   },
    "R.1": {
     "id": "R.1",
     "verdict": "confirmed",
     "evidence": [
-     "repo:research/heldout-commitment.json:1-9",
-     "repo:benchbench/heldout.py:61-77"
+     "repo:results/leaderboard.json:1-3",
+     "repo:research/heldout-commitment.json:1-41"
     ],
-    "reason": "The audits, scorecards and cards are shipped in repo/, and the private held-out sets are not published but are committed by SHA-256 hashes that heldout.py's commit() writes to this file."
+    "reason": "Audits, scorecards, leaderboard and review records are committed in the repository; only the planted-flaw test sets are withheld."
+   },
+   "R.7": {
+    "id": "R.7",
+    "verdict": "outside",
+    "evidence": [],
+    "reason": "Whether the known limitations are listed and mitigated is a documentation choice that code or data cannot show."
+   },
+   "R.8": {
+    "id": "R.8",
+    "verdict": "confirmed",
+    "evidence": [
+     "repo:review/repeat/summary.json:1-8",
+     "repo:benchbench/instrument.py:113-133",
+     "repo:results/instrument.json:34-37",
+     "repo:results/instrument.json:916-929"
+    ],
+    "reason": "The repeat agreement (93.2%), rating-range separation of pairs (16.2% in the stored file vs 16.6% quoted) and detectable-gap power figures are computed and stored, though the exact 22.4-point median width is not reproduced there."
    },
    "BB.2": {
     "id": "BB.2",
     "verdict": "confirmed",
     "evidence": [
-     "repo:web/app/method/page.tsx:511-515"
+     "repo:.github/ISSUE_TEMPLATE/04-correction.yml:1-23",
+     "repo:.github/ISSUE_TEMPLATE/02-methods.yml:1-5"
     ],
-    "reason": "The site's Method page links the project's GitHub repository and says issues are where verdicts are disputed."
+    "reason": "GitHub issue forms exist for rating corrections and methods questions, giving a concrete channel for reporting errors."
    },
    "BB.3": {
     "id": "BB.3",
     "verdict": "confirmed",
     "evidence": [
-     "repo:pyproject.toml:1-3"
+     "repo:pyproject.toml:3"
     ],
-    "reason": "The package carries an explicit version, 0.7.0, which is the version at the top of CHANGELOG.md, so releases are tracked, though the changelog's own score-change figures can't be checked from code."
+    "reason": "pyproject.toml carries version 0.11.1, which matches the newest entry in CHANGELOG.md, so versions are tracked in step with the changelog."
+   },
+   "K.1": {
+    "id": "K.1",
+    "verdict": "confirmed",
+    "evidence": [
+     "repo:results/leaderboard.json:2",
+     "repo:benchbench/checklist.yaml:1",
+     "repo:research/heldout-commitment.json:1-41",
+     "repo:benchbench/heldout.py:70-116"
+    ],
+    "reason": "The canary string is in the data folders, leaderboard and checklist, and heldout.py hashes each private planted-flaw set into published SHA-256 commitments."
+   },
+   "K.2": {
+    "id": "K.2",
+    "verdict": "confirmed",
+    "evidence": [
+     "repo:.gitignore:4",
+     "repo:.gitignore:17",
+     "repo:benchbench/heldout.py:82",
+     "repo:research/heldout-commitment.json:1-41"
+    ],
+    "reason": "The held-out sets and their answer keys live under the gitignored data/ folder and are absent from the repo, with only hashes published."
+   },
+   "O.x.2": {
+    "id": "O.x.2",
+    "verdict": "confirmed",
+    "evidence": [
+     "repo:benchbench/scoring.py:12-30",
+     "repo:benchbench/scoring.py:33-57",
+     "repo:benchbench/scoring.py:145-182",
+     "repo:benchbench/rubric.py:38-48"
+    ],
+    "reason": "The code gives a pass one point and a documentation-only pass half credit, applies the axis weights (0.5 for reporting and contamination), and uses factor = 0.5 + 0.5*min(1, share/0.8) as described."
    }
   }
  },

@@ -141,11 +141,18 @@ def main():
     current = [b for b in data["benchmarks"] if not b.get("superseded_by") and b["composite"] is not None]
     points = [int(100 * b["composite"] + 0.5) for b in current]
     reports = checks = downloads = 0
-    for b in data["benchmarks"]:
+    own = (data.get("self_audit") or {}).get("report")
+    if own:
+        # Bench-Bench's own report is reached from Method only, never ranked or listed with the others.
+        assert f"/b/{own['slug']}/" in method.links and "self-audit-changelog" in method.ids
+        assert all(f"/b/{own['slug']}/" not in pages[r].links for r in pages if r != "/method/" and not r.startswith("/b/"))
+    for b in data["benchmarks"] + ([own] if own else []):
         slug = b["slug"]
         route = f"/b/{slug}/"
         page = pages[route]
-        if b in current:
+        if b is own:
+            assert "Self-audit · not ranked" in page.path.read_text().replace("<!-- -->", ""), slug
+        elif b in current:
             rank = 1 + sum(value > int(100 * b["composite"] + 0.5) for value in points)
             body = page.path.read_text().replace("<!-- -->", "")
             assert f"Rank {rank} of {len(current)}<" in body, slug
@@ -157,7 +164,7 @@ def main():
         assert page.definitions == len(REPORT_ORDER) + 1, slug
         assert page.categories == REPORT_ORDER, (slug, page.categories)
         assert {"factor", "shortcuts", "scores", "sources"} <= page.ids, slug
-        assert "model-coverage" in page.ids, slug
+        assert "model-coverage" in page.ids or b is own, slug
         assert page.has_search, slug
         assert page.question and "description" in page.ids, slug
         latest = b.get("superseded_by")
@@ -165,7 +172,7 @@ def main():
             assert f"/b/{latest}/" in page.links and route in pages[f"/b/{latest}/"].links
         for key in axes | {"rating-breakdown"}:
             assert key in page.ids
-            assert (route + "#" + key in home.links) == (not latest), (slug, key)
+            assert (route + "#" + key in home.links) == (not latest and b is not own), (slug, key)
             if latest:
                 assert route + "#" + key not in pages[f"/coverage/{b['category']}/"].links
         assert {"/method/#" + axis for axis in axes} <= page.links, slug

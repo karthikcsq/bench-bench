@@ -43,7 +43,14 @@ export function currentLeaderboard() {
 }
 
 export function getBenchmark(slug: string): Benchmark | undefined {
-  return loadLeaderboard().data.benchmarks.find((b) => b.slug === slug);
+  const { data } = loadLeaderboard();
+  return data.benchmarks.find((b) => b.slug === slug) ?? selfReport(slug);
+}
+
+// Bench-Bench's own report: built like any other, reached from Method, never ranked or listed.
+export function selfReport(slug?: string): Benchmark | undefined {
+  const report = loadLeaderboard().data.self_audit?.report;
+  return report && (slug === undefined || report.slug === slug) ? report : undefined;
 }
 
 // Keep the model-level inputs alongside the individual metrics, off the home page.

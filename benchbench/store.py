@@ -71,75 +71,19 @@ def load_scorecard(slug: str, root: Path = RESULTS_DIR) -> Scorecard | None:
 
 
 def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
-    items = {i.id: i for i in checklist()}
     rows = []
     scorecards = [sc for sc in (load_scorecard(c.slug, root) for c in cards) if sc is not None]
     by_slug = {sc.slug: sc for sc in scorecards}
     archived = successors(by_slug)
     for card in cards:
         sc = by_slug.get(card.slug)
-        if sc is None:
-            continue
-        audit = load_audit(card.slug, root)
-        probes = load_probes(card.slug, root)
-        rows.append(
-            {
-                "slug": card.slug,
-                **({"superseded_by": archived[card.slug]} if card.slug in archived else {}),
-                **({"first_source": BY_CARD[card.slug].source} if card.slug in BY_CARD else {}),
-                "name": card.name,
-                "description": card.description,
-                "description_source": card.description_source,
-                "access": card.access,
-                "kind": card.kind,
-                "category": card.category,
-                "group": next(c["group"] for c in categories()["categories"] if c["key"] == card.category),
-                "eval_methods": card.eval_methods,
-                "paper_url": card.paper_url,
-                "repo_url": card.repo_url,
-                "composite": sc.composite,
-                "composite_ci": sc.composite_ci,
-                "coverage": sc.coverage,
-                "gate": sc.gate,
-                "imputed": sc.imputed,
-                "repo_commit": audit.repo_commit if audit else None,
-                # Every audit is dated, so Ratings made after an auditor model's training cutoff can be told apart.
-                "audited_at": audit.created_at.date().isoformat() if audit else None,
-                "audit_model": audit.model if audit else None,
-                "released": str(card.released) if card.released else None,
-                "axes": [a.model_dump() for a in sc.axes],
-                "findings": [
-                    {
-                        "id": r.id,
-                        "axis": items[r.id].axis,
-                        "status": effective_status(r).value,
-                        **({"flaw_shown": r.flaw_shown} if r.id in SHORTCUT_CHECKS and r.status.value == "fail" else {}),
-                        "text": items[r.id].text,
-                        "source": items[r.id].source,
-                        "evidence": r.evidence,
-                        "note": r.note,
-                        "documented_only": r.status.value == "pass" and documented_only(r.id, items[r.id].axis, r.evidence),
-                    }
-                    for r in (audit.items if audit else [])
-                    if r.id in items
-                ],
-                "probes": [o.model_dump() for o in probes.outcomes] if probes else [],
-                "probe_meta": (
-                    {"random_baseline": probes.random_baseline, "score_ceiling": probes.score_ceiling}
-                    if probes
-                    else None
-                ),
-                "data": _data_provenance(card, root),
-                "decisions": decisions_for(card, root),
-                "improvements": _improvements(card.slug, root),
-                "vetting": _vetting_of(card.slug),
-                "created_at": sc.created_at.isoformat(),
-            }
-        )
+        if sc is not None:
+            rows.append(_row(card, sc, archived, root))
     rows.sort(key=lambda r: (r["composite"] is None, -(r["composite"] or 0), r["name"]))
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "medians": cohort_medians(scorecards),
+        "self_audit": _self_audit(root),
         "gate_threshold": GATE_THRESHOLD,
         "shortcut_checks": list(SHORTCUT_CHECKS),
         "checklist_quality": _checklist_quality(),
@@ -158,6 +102,78 @@ def leaderboard(cards: list[BenchmarkCard], root: Path = RESULTS_DIR) -> dict:
             for k, v in AXES.items()
         ],
         "benchmarks": rows,
+    }
+
+
+SELF = "bench-bench"
+
+
+def _self_audit(root: Path) -> dict | None:
+    """Bench-Bench's own report and the independent Codex audit's Rating. Kept apart from the rated set."""
+    from .rubric import load_card
+
+    sc = load_scorecard(SELF, root)
+    if sc is None:
+        return None
+    p = root / SELF / "audits.json"
+    return {"report": _row(load_card(SELF), sc, {}, root), "audits": json.loads(p.read_text()) if p.exists() else []}
+
+
+def _row(card: BenchmarkCard, sc: Scorecard, archived: dict, root: Path) -> dict:
+    items = {i.id: i for i in checklist()}
+    audit = load_audit(card.slug, root)
+    probes = load_probes(card.slug, root)
+    return {
+        "slug": card.slug,
+        **({"superseded_by": archived[card.slug]} if card.slug in archived else {}),
+        **({"first_source": BY_CARD[card.slug].source} if card.slug in BY_CARD else {}),
+        "name": card.name,
+        "description": card.description,
+        "description_source": card.description_source,
+        "access": card.access,
+        "kind": card.kind,
+        "category": card.category,
+        "group": next(c["group"] for c in categories()["categories"] if c["key"] == card.category),
+        "eval_methods": card.eval_methods,
+        "paper_url": card.paper_url,
+        "repo_url": card.repo_url,
+        "composite": sc.composite,
+        "composite_ci": sc.composite_ci,
+        "coverage": sc.coverage,
+        "gate": sc.gate,
+        "imputed": sc.imputed,
+        "repo_commit": audit.repo_commit if audit else None,
+        # Every audit is dated, so Ratings made after an auditor model's training cutoff can be told apart.
+        "audited_at": audit.created_at.date().isoformat() if audit else None,
+        "audit_model": audit.model if audit else None,
+        "released": str(card.released) if card.released else None,
+        "axes": [a.model_dump() for a in sc.axes],
+        "findings": [
+            {
+                "id": r.id,
+                "axis": items[r.id].axis,
+                "status": effective_status(r).value,
+                **({"flaw_shown": r.flaw_shown} if r.id in SHORTCUT_CHECKS and r.status.value == "fail" else {}),
+                "text": items[r.id].text,
+                "source": items[r.id].source,
+                "evidence": r.evidence,
+                "note": r.note,
+                "documented_only": r.status.value == "pass" and documented_only(r.id, items[r.id].axis, r.evidence),
+            }
+            for r in (audit.items if audit else [])
+            if r.id in items
+        ],
+        "probes": [o.model_dump() for o in probes.outcomes] if probes else [],
+        "probe_meta": (
+            {"random_baseline": probes.random_baseline, "score_ceiling": probes.score_ceiling}
+            if probes
+            else None
+        ),
+        "data": _data_provenance(card, root),
+        "decisions": decisions_for(card, root),
+        "improvements": _improvements(card.slug, root),
+        "vetting": _vetting_of(card.slug),
+        "created_at": sc.created_at.isoformat(),
     }
 
 
