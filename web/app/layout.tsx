@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Source_Serif_4 } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { Analytics } from "@vercel/analytics/next";
 import { loadLeaderboard } from "@/lib/data";
 import { Nav } from "@/components/nav";
 import "./globals.css";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <span>BenchBench</span>
           <span><a href="/method/#sources" className="hover:underline">Data sources &amp; credits</a></span>
         </footer>
+        <Analytics />
       </body>
     </html>
   );
